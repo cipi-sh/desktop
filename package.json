@@ -1,0 +1,35 @@
+{
+  "name": "cipi-desktop",
+  "productName": "Cipi",
+  "version": "1.0.0",
+  "description": "Native macOS app to manage Cipi servers through the Cipi REST API — the desktop sibling of cipi/gui.",
+  "homepage": "https://cipi.sh",
+  "repository": "github:cipi-sh/desktop",
+  "license": "MIT",
+  "author": {
+    "name": "Cipi",
+    "url": "https://cipi.sh"
+  },
+  "main": "src/main/main.js",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "preview": "node dev/preview-server.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.*",
+    "dist": "electron-builder --mac --universal",
+    "dist:arm64": "electron-builder --mac --arm64",
+    "dist:x64": "electron-builder --mac --x64",
+    "dist:unsigned": "electron-builder --mac --universal -c.mac.identity=null -c.mac.notarize=false",
+    "release": "electron-builder --mac --universal --publish always",
+    "preview:demo": "node dev/preview-server.mjs --demo http://127.0.0.1:8787"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  }
+}

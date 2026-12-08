@@ -1,6 +1,6 @@
 import { Component } from '../component.js';
 import { html, cls, raw } from '../lib/html.js';
-import { invoke, on, openExternal } from '../bridge.js';
+import { invoke, on, openExternal, many } from '../bridge.js';
 import { icon, pageHeader, alert, modal, notify, confirmDialog, tabs, empty, dot, copyButton } from '../ui.js';
 import { ago, bytes } from '../lib/format.js';
 
@@ -37,6 +37,7 @@ export class LocalPage extends Component {
       linkForm: query.link === '1' ? { path: '', name: '' } : null,
       dbForm: null,
       setupError: null,
+      bindForm: null,
     };
   }
 
@@ -299,6 +300,7 @@ export class LocalPage extends Component {
       ${{ sites: () => this.sitesView(), services: () => this.servicesView(), mail: () => this.mailView(), dumps: () => this.dumpsView(), logs: () => this.logsView(), runtimes: () => this.runtimesView() }[s.tab]()}
       ${s.linkForm ? this.linkModal() : ''}
       ${s.dbForm ? this.dbModal() : ''}
+      ${s.bindForm ? this.bindModal() : ''}
       ${s.message ? this.mailModal() : ''}`;
   }
 
@@ -328,8 +330,10 @@ export class LocalPage extends Component {
               ${versions.map((v) => html`<option value="${v}" ${x.php_from === 'pinned' && x.php === v ? 'selected' : ''}>Pin ${v}${php.installed.includes(v) ? '' : ' (installs)'}</option>`)}
             </select>`
           : html`<span class="text-subtle">—</span>`}</td>
-        <td>${x.cipi ? html`<span class="badge badge-accent">${x.cipi.profile} / ${x.cipi.app}</span>` : html`<a href="#/git?site=${x.name}" class="text-2xs text-link">Bind…</a>`}</td>
+        <td>${x.cipi ? this.bindingCell(x) : html`<button type="button" class="text-2xs text-link" data-action="openBind" data-arg="${x.name}">Bind…</button>`}</td>
         <td class="text-right whitespace-nowrap">
+          ${x.cipi && this.serverOf(x.cipi) ? html`<button type="button" class="btn btn-ghost btn-sm" data-action="deployBound" data-arg="${x.name}" title="Deploy ${x.cipi.app} on ${x.cipi.profile}">${icon('rocket')} Deploy</button>` : ''}
+          <a href="#/git?site=${encodeURIComponent(x.name)}" class="btn btn-ghost btn-sm" title="Branches here, on origin and on Cipi">${icon('branch')}</a>
           <button type="button" class="btn btn-ghost btn-sm" data-action="checkEnv" data-arg="${x.name}" title="Compare .env with env.required of cipi.yml">.env</button>
           <button type="button" class="btn btn-ghost btn-sm" data-action="toggleSecure" data-arg="${x.name}" title="HTTPS on or off">${icon(x.secure ? 'lock' : 'unlock')}</button>
           ${x.parked ? '' : html`<button type="button" class="btn btn-ghost btn-sm text-danger" data-action="unlink" data-arg="${x.name}">Unlink</button>`}
@@ -337,6 +341,101 @@ export class LocalPage extends Component {
       </tr>`)}</tbody>
     </table></div></div>
     ${s.parked.length ? html`<div class="card card-body mt-4"><p class="text-sm font-medium text-strong mb-2">Parked directories</p>${s.parked.map((p) => html`<div class="flex items-center gap-2 text-sm py-1">${icon('folder')}<span class="font-mono text-xs flex-1 truncate">${p}</span><button type="button" class="btn btn-ghost btn-sm" data-action="forget" data-arg="${p}">Forget</button></div>`)}</div>` : ''}`;
+  }
+
+  // ── Cipi binding: a local site is the working copy of an app on a server ──
+
+  /** The connected server a binding names: a server is the cipi-cli profile of the same name. */
+  serverOf(binding) {
+    return binding ? this.app.activeServers().find((x) => x.name === binding.profile) || null : null;
+  }
+
+  bindingCell(x) {
+    const server = this.serverOf(x.cipi);
+    const label = html`${icon('cube', 'h-3 w-3')} ${x.cipi.profile} / ${x.cipi.app}`;
+    return html`<span class="inline-flex items-center gap-1">
+      ${server ? html`<a href="#/apps/${server.id}/${encodeURIComponent(x.cipi.app)}" class="badge badge-accent" title="Open the app on ${server.name}">${label}</a>` : html`<span class="badge badge-amber" title="No connected server is named ${x.cipi.profile}">${label}</span>`}
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-action="unbind" data-arg="${x.name}" aria-label="Unbind ${x.name}" title="Unbind">${icon('x', 'h-3 w-3')}</button>
+    </span>`;
+  }
+
+  async openBind(name) {
+    const site = this.state.sites.find((x) => x.name === name);
+    if (!site) return;
+    const servers = this.app.activeServers();
+    if (!servers.length) return notify.info('Connect a Cipi server first: Connections → Add server.');
+    this.setState({ bindForm: { site: name, apps: null, choice: '' } });
+    const results = await many(servers.map((x) => x.id), '/apps', false);
+    const apps = [];
+    for (const server of servers) {
+      const r = results[server.id];
+      const list = r && r.data ? (Array.isArray(r.data) ? r.data : Object.values(r.data)) : [];
+      for (const a of list) if (a && a.app && !a.preview_of) apps.push({ server: server.name, app: a.app, domain: a.domain || '', repository: a.repository || '' });
+    }
+    // The likeliest first: the same name, then a domain that carries it.
+    const score = (a) => (a.app === name ? 0 : a.domain.split('.')[0] === name ? 1 : a.domain.includes(name) ? 2 : 3);
+    apps.sort((a, b) => score(a) - score(b) || a.app.localeCompare(b.app) || a.server.localeCompare(b.server));
+    if (!this.state.bindForm || this.state.bindForm.site !== name) return;
+    this.setState({ bindForm: { site: name, apps, choice: apps.length && score(apps[0]) < 3 ? apps[0].server + '/' + apps[0].app : '' } });
+  }
+
+  closeBind() {
+    this.setState({ bindForm: null });
+  }
+
+  async bind() {
+    const f = this.state.bindForm;
+    const [profile, app] = String(f.choice || '').split('/');
+    if (!profile || !app) return notify.error('Choose the app this site is a working copy of.');
+    try {
+      await call('local:update', { name: f.site, cipi: { profile, app } });
+      this.setState({ bindForm: null });
+      notify.success(`${f.site} is bound to ${app} on ${profile}.`);
+      await this.reload(false);
+    } catch (e) {
+      notify.error(e.message);
+    }
+  }
+
+  async unbind(name) {
+    try {
+      await call('local:update', { name, unbind: true });
+      await this.reload(false);
+    } catch (e) {
+      notify.error(e.message);
+    }
+  }
+
+  async deployBound(name) {
+    const site = this.state.sites.find((x) => x.name === name);
+    const server = site && this.serverOf(site.cipi);
+    if (!server) return null;
+    const { app } = site.cipi;
+    if (!(await confirmDialog(`Deploy ${app} on ${server.name}?`, { label: 'Deploy', detail: 'Cipi deploys the branch the app follows, as pushed to origin — not the files of this Mac.' }))) return null;
+    return this.app.jobs.start({ serverId: server.id, label: `Deploy ${app}`, request: (a) => a.post(`/apps/${encodeURIComponent(app)}/deploy`), owner: this });
+  }
+
+  bindModal() {
+    const f = this.state.bindForm;
+    return modal({
+      title: `Bind ${f.site} to a Cipi app`,
+      subtitle: 'The local site becomes the working copy of an app: deploy it from here, see it in Git.',
+      close: 'closeBind',
+      form: 'bind',
+      body: html`<div class="modal-body space-y-4">
+        ${f.apps === null
+          ? html`<p class="text-sm text-muted">Reading the apps of your servers…</p>`
+          : f.apps.length
+            ? html`<div><label for="bind-app">App</label>
+                <select id="bind-app" data-model="bindForm.choice">
+                  <option value="">Choose…</option>
+                  ${f.apps.map((a) => html`<option value="${a.server}/${a.app}" ${f.choice === a.server + '/' + a.app ? raw('selected') : ''}>${a.app} — ${a.server}${a.domain ? ' · ' + a.domain : ''}</option>`)}
+                </select>
+                <p class="field-hint">Saved in the site's settings on this Mac; nothing changes on the server.</p></div>`
+            : html`<p class="text-sm text-muted">No app on the connected servers.</p>`}
+      </div>`,
+      footer: html`<button type="button" class="btn btn-ghost" data-action="closeBind">Cancel</button><button type="submit" class="btn btn-primary" ${f.apps && f.apps.length ? '' : raw('disabled')}>Bind</button>`,
+    });
   }
 
   setPhpOf(value, el) {

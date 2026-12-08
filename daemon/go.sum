@@ -1,7 +1,7 @@
 github.com/briandowns/spinner v1.23.1 h1:t5fDPmScwUjozhDj4FA46p5acZWIPXYE30qW2Ptu650=
 github.com/briandowns/spinner v1.23.1/go.mod h1:LaZeM4wm2Ywy6vO571mvhQNRcWfRUnXOs0RcKV0wYKM=
-github.com/cipi-sh/cli v1.20.1-0.20261208105202-346b591dc6b3 h1:vxVO9SqGu7ekuDKD1LKo9XPaXcq4m1XprCt2chm9GLY=
-github.com/cipi-sh/cli v1.20.1-0.20261208105202-346b591dc6b3/go.mod h1:wBW1HWde8PA9ItDF8CUvI7Im3Rmjqn3eDOuL4mGJP/E=
+github.com/cipi-sh/cli v1.20.1-0.20261208105623-b957d54be1d0 h1:c4qUS1/SPCqVuJOIrlVdpNZUv0nafugYr/sP9d1Jp8E=
+github.com/cipi-sh/cli v1.20.1-0.20261208105623-b957d54be1d0/go.mod h1:wBW1HWde8PA9ItDF8CUvI7Im3Rmjqn3eDOuL4mGJP/E=
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
 github.com/fatih/color v1.18.0 h1:S8gINlzdQ840/4pfAwic/ZE0djQEH3wM94VfqLTZcOM=
 github.com/fatih/color v1.18.0/go.mod h1:4FelSpRwEGDpQ12mAdzqdOukCy4u8WUtOY6lkT/6HfU=

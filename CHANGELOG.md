@@ -7,7 +7,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [2.0.0] — Unreleased
+## [2.0.0] — 2026-12-08
 
 Cipi for Mac becomes the place where an app lives its whole life: written on
 `.test` with the stack of the server it will run on, followed branch by branch

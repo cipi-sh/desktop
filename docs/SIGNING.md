@@ -72,6 +72,10 @@ npm version 2.0.1          # bumps package.json (the app, cipid and tauri.conf.j
 git push --follow-tags
 ```
 
+Nothing goes to the Mac App Store: the app is signed with Developer ID and
+notarized — Apple's automated check, a few minutes, no review and no App Store
+Connect record — so Gatekeeper opens it without a warning.
+
 Repository secrets it reads (Settings → Secrets and variables → Actions):
 
 | Secret | Value |
@@ -79,9 +83,13 @@ Repository secrets it reads (Settings → Secrets and variables → Actions):
 | `MAC_CERTIFICATE_P12` | The Developer ID Application certificate **with its private key**, exported from Keychain Access as `.p12`, then base64: `base64 -i DeveloperID.p12 \| pbcopy` |
 | `MAC_CERTIFICATE_PASSWORD` | The password you gave the `.p12` export |
 | `MAC_SIGNING_IDENTITY` | **New with Tauri**: the identity's name, `Developer ID Application: Your Name (AB12CD34EF)` |
-| `APPLE_API_KEY_P8` | The content of `AuthKey_XXXXXXXXXX.p8` (the whole text, BEGIN/END lines included) |
-| `APPLE_API_KEY_ID` | The key's ID |
-| `APPLE_API_ISSUER` | The Issuer ID |
+| **Notarization** — the three of one method: | |
+| ・ `APPLE_ID` | Your Apple ID email |
+| ・ `APPLE_PASSWORD` | An **app-specific password** (account.apple.com → Sign-In and Security → App-Specific Passwords) |
+| ・ `APPLE_TEAM_ID` | The Team ID, the 10 characters in brackets in `security find-identity` |
+| ・ or `APPLE_API_KEY_P8` | The content of `AuthKey_XXXXXXXXXX.p8` (the whole text, BEGIN/END lines included) |
+| ・ `APPLE_API_KEY_ID` | The key's ID |
+| ・ `APPLE_API_ISSUER` | The Issuer ID |
 | `TAURI_SIGNING_PRIVATE_KEY` | The private key of the update signatures (section 4) |
 | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Its password |
 

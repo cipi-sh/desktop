@@ -6,6 +6,7 @@ import { ymlResult } from '../jobs.js';
 import { LogViewer } from './logs.js';
 import {
   normalizeApp, appKind, appKindLabel, appRuntimeLabel, engineLabel, runtimeLabel, kindBadge, siteUrl, repositoryUrl, nodeModeLabel,
+  appType, appPreviewOf, appCanHavePreviews,
   wwwRedirectLabel, friendlyError, isUnsupported, isSensitiveKey, AppEnv, BuildCommand, PhpVersions, PHP_FALLBACK, Presets, DeployLog, DOMAIN_RE,
 } from '../lib/cipi.js';
 import { ago, formatDate, zoneLabel, plural, pluralCount } from '../lib/format.js';
@@ -37,6 +38,7 @@ export class AppDetailPage extends Component {
       artisanCommand: '', runCommand: '', runAllowed: [], runNotes: [], runLoaded: false, runUnsupported: false, presetEditing: '', presetDraft: '',
       basicAuth: null, basicAuthUser: '', basicAuthPassword: '', generatedPassword: null,
       deleting: false, deleteConfirmation: '',
+      previews: [], previewsLoaded: false, previewsUnavailable: null, previewsDomain: null, previewBranch: '', previewDb: 'empty', previewKeep: false, previewRefused: null,
     };
     this.statusTimer = null;
   }
@@ -149,8 +151,11 @@ export class AppDetailPage extends Component {
   tabs() {
     const a = this.state.app || {};
     const kind = appKind(a);
-    const t = { overview: 'Overview', domains: 'Domains & SSL', routing: 'Routing', deploy: 'Deploy', yml: 'cipi.yml' };
-    if (kind === 'laravel') t.env = 'Environment';
+    const t = { overview: 'Overview', domains: 'Domains & SSL', routing: 'Routing', deploy: 'Deploy' };
+    if (appCanHavePreviews(a)) t.previews = 'Previews';
+    t.yml = 'cipi.yml';
+    // Every app deployed in releases has a .env of its own (shared/.env); a custom app has none.
+    if (appType(a) !== 'custom') t.env = 'Environment';
     if (kind !== 'node') t.authjson = 'Composer auth';
     if (kind === 'laravel') t.artisan = 'Artisan';
     t.run = 'Commands';
@@ -176,6 +181,7 @@ export class AppDetailPage extends Component {
       case 'authjson': return this.loadAuthJson();
       case 'run': return this.loadRunCommands();
       case 'access': return this.loadBasicAuth();
+      case 'previews': return this.loadPreviews();
       case 'logs':
         if (!this.children.logs) this.children.logs = new LogViewer(this.app, { serverId: this.serverId, appName: this.appName });
         return this.queueRender();
@@ -197,7 +203,7 @@ export class AppDetailPage extends Component {
     if (job.type === 'app-yml-apply') this.setState({ ymlLastApply: job.yml });
     this.state.auditLoaded = false;
     await this.loadApp();
-    if (['domains', 'routing', 'deploy', 'yml'].includes(this.state.tab)) this.loadTab(this.state.tab);
+    if (['domains', 'routing', 'deploy', 'yml', 'previews'].includes(this.state.tab)) this.loadTab(this.state.tab);
     this.pollDeployStatus(true);
     if (this.children.logs && this.state.tab === 'logs') this.children.logs.reload();
   }
@@ -732,6 +738,7 @@ export class AppDetailPage extends Component {
   }
 
   onJobError(e) {
+    if (this.previewPending && e.status === 422) this.setState({ previewRefused: friendlyError(e) });
     if (ymlReason(e) === 'ability') notify.error('This token lacks the yml-manage ability (403). Recreate it from Connections with yml-manage to apply cipi.yml and turn auto-apply on or off.');
   }
 
@@ -929,6 +936,130 @@ export class AppDetailPage extends Component {
 
   // ── Basic auth ──────────────────────────────────────────────────────
 
+  // ── Previews: a branch on an address of its own under the server's domain ──
+
+  async loadPreviews() {
+    this.setState({ previewsLoaded: false, previewsUnavailable: null });
+    try {
+      const data = (await this.api.get(`/apps/${this.appName}/previews`)) || {};
+      const list = (Array.isArray(data.previews) ? data.previews : []).filter((p) => p && typeof p.name === 'string' && p.name !== '');
+      this.setState({ previews: list, previewsDomain: typeof data.server_domain === 'string' && data.server_domain ? data.server_domain : null });
+    } catch (e) {
+      const why = e.status === 403
+        ? 'The token of this connection cannot list previews: create a new one on the server and update the connection.'
+        : isUnsupported(e) || [404, 405, 501, 503].includes(e.status)
+          ? 'Previews need an up-to-date Cipi on this server (sudo cipi self-update && sudo cipi api update).'
+          : friendlyError(e);
+      this.setState({ previews: [], previewsUnavailable: why });
+    } finally {
+      this.setState({ previewsLoaded: true });
+    }
+  }
+
+  previewDbModes() {
+    const modes = [['empty', 'A new, empty database'], ['copy', 'A copy of this app’s database']];
+    if (appType(this.state.app || {}) !== 'laravel') modes.push(['none', 'No database']);
+    return modes;
+  }
+
+  async createPreview() {
+    const s = this.state;
+    const branch = String(s.previewBranch || '').trim();
+    let error = null;
+    if (!branch) error = 'Enter the branch to preview.';
+    else if (branch.length > 190 || !/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branch)) error = 'A branch name: letters, digits, dots, dashes, underscores and slashes.';
+    else if (branch.includes('..')) error = 'A branch name has no "..".';
+    else if (s.app && branch === s.app.branch) error = 'That is the branch this app itself deploys: a preview is of another branch.';
+    if (error) return this.setState({ errors: { previewBranch: error } });
+    const payload = { branch };
+    if (this.previewDbModes().some(([m]) => m === s.previewDb)) payload.db = s.previewDb;
+    if (s.previewKeep) payload.keep = true;
+    this.setState({ errors: {}, previewRefused: null });
+    this.previewPending = true;
+    const job = await this.job('Preview of ' + branch, (a) => a.post(`/apps/${this.appName}/previews`, payload)).finally(() => { this.previewPending = false; });
+    if (job) this.setState({ previewBranch: '', previewKeep: false });
+  }
+
+  async togglePreviewKeep(name) {
+    const i = this.state.previews.findIndex((p) => p.name === name);
+    if (i < 0) return;
+    const keep = !this.state.previews[i].keep;
+    try {
+      await this.api.put(`/previews/${encodeURIComponent(name)}/keep`, { keep });
+      this.state.previews[i] = { ...this.state.previews[i], keep };
+      this.queueRender();
+      notify.success(keep ? 'This preview stays when its branch is deleted.' : 'This preview is removed when its branch is deleted.');
+    } catch (e) {
+      notify.error(friendlyError(e));
+    }
+  }
+
+  deletePreview(name) {
+    // Only a preview of this app, as the server listed it.
+    if (!this.state.previews.some((p) => p.name === name)) return null;
+    return this.job('Delete preview ' + name, (a) => a.del(`/previews/${encodeURIComponent(name)}`));
+  }
+
+  previewsView(a) {
+    const s = this.state;
+    const p = s.previews;
+    let list;
+    if (!s.previewsLoaded) list = html`<div class="p-5">${skeleton('w-48')}</div>`;
+    else if (s.previewsUnavailable) list = html`<div class="p-5">${alert('warn', s.previewsUnavailable)}</div>`;
+    else if (!p.length) {
+      list = html`<div class="p-5">${empty('branch', 'No previews', s.previewsDomain
+        ? html`Create one from a branch: it gets an address like <code>${a.app}-&lt;branch&gt;-&lt;random&gt;.${s.previewsDomain}</code>.`
+        : 'Set the server’s domain first: previews get an address under it.')}</div>`;
+    } else {
+      list = html`<div class="table-scroll"><table class="table-compact">
+        <thead><tr><th>Branch</th><th>Address</th><th>Database</th><th>Deploys</th><th class="text-right"></th></tr></thead>
+        <tbody>${p.map((x) => html`<tr>
+          <td><span class="font-mono text-sm">${x.branch || ''}</span><a href="#/apps/${this.serverId}/${encodeURIComponent(x.name)}" class="block text-xs text-link" title="A preview is an app: open its page">${x.name}</a></td>
+          <td>${x.url ? html`<a href="${x.url}" target="_blank" rel="noopener" class="text-sm text-soft inline-flex items-center gap-1 break-all">${x.domain || x.url} ${icon('external', 'h-3.5 w-3.5')}</a>` : html`<span class="text-sm text-soft">${x.domain || ''}</span>`}</td>
+          <td><span class="font-mono text-xs">${x.database || '—'}</span></td>
+          <td>${x.webhook === false ? html`<span class="badge badge-neutral" title="No webhook: deploy it by hand">Manual</span>` : x.auto === false ? html`<span class="badge badge-neutral">Off</span>` : html`<span class="badge badge-green">On push</span>`}
+            ${x.keep ? html`<span class="badge badge-amber" title="Not removed when its branch is deleted">Kept</span>` : ''}</td>
+          <td><div class="btn-actions">
+            <button type="button" class="btn btn-ghost btn-sm" data-action="togglePreviewKeep" data-arg="${x.name}">${x.keep ? 'Do not keep' : 'Keep'}</button>
+            <button type="button" class="btn btn-ghost btn-icon btn-sm" data-action="deletePreview" data-arg="${x.name}" data-confirm="Delete the preview of ${x.branch || x.name}? Its address, certificate, database and files are removed." aria-label="Delete the preview of ${x.branch || x.name}">${icon('trash', 'h-3.5 w-3.5')}</button>
+          </div></td>
+        </tr>`)}</tbody>
+      </table></div>`;
+    }
+
+    let form;
+    if (s.previewsUnavailable) form = html`<p class="text-sm text-muted">${s.previewsUnavailable}</p>`;
+    else if (s.previewsLoaded && !s.previewsDomain) {
+      form = html`<p class="text-sm text-muted">Previews get an address under the server’s domain, which is not set yet. Set it on the server’s <a href="#/servers/${this.serverId}?tab=domain" class="text-link">Domain</a> tab.</p>`;
+    } else {
+      form = html`<form data-submit="createPreview" class="space-y-4">
+        <div>
+          <label for="preview-branch">Branch</label>
+          <input id="preview-branch" type="text" data-model="previewBranch" value="${s.previewBranch}" class="font-mono" placeholder="feature/new-cart" autocomplete="off" spellcheck="false">
+          ${fieldError(s.errors, 'previewBranch')}
+        </div>
+        <div>
+          <label for="preview-db">Database</label>
+          <select id="preview-db" data-model="previewDb">${this.previewDbModes().map(([m, l]) => html`<option value="${m}" ${s.previewDb === m ? raw('selected') : ''}>${l}</option>`)}</select>
+        </div>
+        <label class="check-card"><input type="checkbox" data-model="previewKeep" ${s.previewKeep ? raw('checked') : ''}><span><span class="check-card-title">Keep it</span><span class="check-card-text">Not removed when its branch is deleted from the repository.</span></span></label>
+        ${s.previewRefused ? alert('danger', s.previewRefused, 'Refused — nothing changed') : ''}
+        <div class="flex justify-end"><button type="submit" class="btn btn-primary">${icon('branch')} Create preview</button></div>
+      </form>`;
+    }
+
+    return html`<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="card card-flush lg:col-span-2">
+        <div class="card-header p-5 mb-0">
+          <div><h2 class="card-title flex items-center gap-2">${icon('branch')} Previews</h2><p class="card-subtitle">Branches of this app on an address of their own, with their own database and certificate — deployed at every push, removed when the branch is deleted.</p></div>
+          <button type="button" data-action="loadPreviews" class="btn btn-ghost btn-icon btn-sm" aria-label="Reload previews">${icon('refresh')}</button>
+        </div>
+        ${list}
+      </div>
+      <div class="card"><div class="card-header"><h2 class="card-title">New preview</h2></div>${form}</div>
+    </div>`;
+  }
+
   async loadBasicAuth() {
     try {
       const b = (await this.api.get(`/apps/${this.appName}/basicauth`)) || {};
@@ -1013,8 +1144,9 @@ export class AppDetailPage extends Component {
         subtitle: html`<span class="flex flex-wrap items-center gap-2 mt-1">
           ${a.suspended ? html`<span class="badge badge-amber">${icon('pause', 'h-3 w-3')} Suspended</span>` : html`<span class="badge badge-green">${dot('dot-green')} Live</span>`}
           ${envBadge(a.env)}
-          <span class="badge ${kindBadge(kind)}">${appKindLabel(a)}</span>
+          <span class="badge ${kindBadge(appType(a))}">${appKindLabel(a)}</span>
           <span class="badge">${appRuntimeLabel(a)}</span>
+          ${appPreviewOf(a) ? html`<a href="#/apps/${this.serverId}/${encodeURIComponent(appPreviewOf(a))}" class="badge badge-blue" title="This app is the preview of a branch: it is removed when the branch is deleted from the repository">${icon('branch', 'h-3 w-3')} Preview of ${appPreviewOf(a)}</a>` : ''}
           ${a.force_https ? html`<span class="badge">${icon('lock', 'h-3 w-3')} HTTPS</span>` : ''}
           ${a.basic_auth ? html`<span class="badge">${icon('key', 'h-3 w-3')} Basic auth</span>` : ''}
           <a href="${siteUrl(a)}" target="_blank" rel="noopener" class="text-sm text-soft inline-flex items-center gap-1 ml-1">${a.domain} ${icon('external', 'h-3.5 w-3.5')}</a>
@@ -1082,6 +1214,7 @@ export class AppDetailPage extends Component {
       case 'artisan': return this.artisanView();
       case 'run': return this.runView(a);
       case 'access': return this.accessView();
+      case 'previews': return this.previewsView(a);
       case 'logs': return html`<div data-child="logs"></div>`;
       default: return this.overviewView(a);
     }

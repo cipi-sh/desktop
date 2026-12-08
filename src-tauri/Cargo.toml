@@ -1,0 +1,31 @@
+[package]
+name = "cipi-desktop"
+version = "2.0.0"
+description = "Cipi for Mac — servers, local development and Git"
+authors = ["Cipi"]
+license = "MIT"
+repository = "https://github.com/cipi-sh/desktop"
+edition = "2021"
+rust-version = "1.80"
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = [] }
+tauri-plugin-opener = "2.7"
+tauri-plugin-clipboard-manager = "2.5"
+tauri-plugin-dialog = "2.9"
+tauri-plugin-notification = "2.8"
+tauri-plugin-deep-link = "2.6"
+tauri-plugin-single-instance = { version = "2.5", features = ["deep-link"] }
+tauri-plugin-window-state = "2.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

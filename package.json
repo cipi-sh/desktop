@@ -1,8 +1,8 @@
 {
   "name": "cipi-desktop",
   "productName": "Cipi",
-  "version": "1.0.0",
-  "description": "Native macOS app to manage Cipi servers through the Cipi REST API — the desktop sibling of cipi/gui.",
+  "version": "2.0.0",
+  "description": "Cipi for Mac: manage Cipi servers, develop locally on .test with your servers' stack, follow your branches to production.",
   "homepage": "https://cipi.sh",
   "repository": "github:cipi-sh/desktop",
   "license": "MIT",
@@ -10,26 +10,29 @@
     "name": "Cipi",
     "url": "https://cipi.sh"
   },
-  "main": "src/main/main.js",
   "private": true,
+  "type": "module",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "start": "electron .",
-    "dev": "electron . --dev",
-    "preview": "node dev/preview-server.mjs",
+    "dev": "tauri dev",
+    "build:daemon": "node scripts/build-binaries.mjs",
+    "preview": "cd daemon && go run ./cmd/cipid --preview :5199 --renderer ../src/renderer",
+    "preview:demo": "cd daemon && go run ./cmd/cipid --preview :5199 --renderer ../src/renderer --demo http://127.0.0.1:8787",
     "check": "node scripts/check.mjs",
-    "test": "node --test test/*.test.*",
-    "dist": "electron-builder --mac --universal --publish never",
-    "dist:arm64": "electron-builder --mac --arm64 --publish never",
-    "dist:x64": "electron-builder --mac --x64 --publish never",
-    "dist:unsigned": "electron-builder --mac --universal -c.mac.identity=null -c.mac.notarize=false --publish never",
-    "release": "electron-builder --mac --universal --publish always",
-    "preview:demo": "node dev/preview-server.mjs --demo http://127.0.0.1:8787"
+    "test": "node --test test/*.test.* && cd daemon && go test ./...",
+    "test:ui": "node --test test/*.test.*",
+    "dist": "tauri build --target aarch64-apple-darwin",
+    "dist:unsigned": "tauri build --target aarch64-apple-darwin --no-sign",
+    "tauri": "tauri",
+    "build:connectors": "node scripts/build-connectors.mjs",
+    "build:bundle": "node scripts/build-binaries.mjs && node scripts/build-connectors.mjs"
   },
   "devDependencies": {
-    "electron": "^39.2.0",
-    "electron-builder": "^26.0.12"
+    "@tauri-apps/cli": "^2.13.0"
+  },
+  "cipi": {
+    "connectors": "e554e9b53bbea28346b23863c5267ba323545ba5"
   }
 }

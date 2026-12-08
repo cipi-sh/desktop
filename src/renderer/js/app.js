@@ -13,6 +13,10 @@ import { AppDetailPage } from './pages/app-detail.js';
 import { DatabasesPage } from './pages/databases.js';
 import { ServerPage } from './pages/server.js';
 import { SettingsPage } from './pages/settings.js';
+import { IntegrationsPage, connectorCall } from './pages/integrations.js';
+import { InfrastructurePage } from './pages/infrastructure.js';
+import { LocalPage } from './pages/local.js';
+import { GitPage } from './pages/git.js';
 
 class App {
   constructor() {
@@ -22,6 +26,19 @@ class App {
     this.page = null;
     this.route = { name: '', params: {}, query: {} };
     this.jobs = new JobManager(this);
+    this.providers = [];
+  }
+
+  /** The connectors with an account: the sidebar's Infrastructure. */
+  async loadConnectedProviders() {
+    try {
+      const [accounts, catalog] = await Promise.all([invoke('connectors:accounts'), connectorCall('connectors:catalog')]);
+      const keys = [...new Set((accounts || []).map((a) => a.connector))];
+      this.providers = keys.map((key) => (catalog || []).find((c) => c.key === key)).filter(Boolean);
+    } catch {
+      this.providers = [];
+    }
+    if (this.sidebar) this.sidebar.queueRender();
   }
 
   async boot() {
@@ -55,6 +72,7 @@ class App {
 
     this.sidebar = new Sidebar(this);
     this.sidebar.attach(document.getElementById('nav'));
+    this.loadConnectedProviders();
     this.header = new Header(this);
     this.header.attach(document.getElementById('header'));
     this.jobs.mount(document.getElementById('overlay-root'));
@@ -94,6 +112,10 @@ class App {
     if (a === 'servers' && b) return { name: 'server', params: { serverId: Number(b) }, query };
     if (a === 'server') return { name: 'server', params: { serverId: null }, query };
     if (a === 'connections') return { name: 'connections', params: {}, query };
+    if (a === 'integrations') return { name: 'integrations', params: {}, query };
+    if (a === 'local') return { name: 'local', params: {}, query };
+    if (a === 'git') return { name: 'git', params: {}, query };
+    if (a === 'infrastructure' && b) return { name: 'infrastructure', params: { connector: b, account: c || '' }, query };
     if (a === 'settings') return { name: 'settings', params: {}, query };
     return { name: 'dashboard', params: {}, query };
   }
@@ -101,7 +123,7 @@ class App {
   route_() {
     const route = this.parse(location.hash);
     this.route = route;
-    const Page = { dashboard: DashboardPage, apps: AppsPage, app: AppDetailPage, databases: DatabasesPage, server: ServerPage, connections: ConnectionsPage, settings: SettingsPage }[route.name];
+    const Page = { dashboard: DashboardPage, apps: AppsPage, app: AppDetailPage, databases: DatabasesPage, server: ServerPage, connections: ConnectionsPage, settings: SettingsPage, integrations: IntegrationsPage, infrastructure: InfrastructurePage, local: LocalPage, git: GitPage }[route.name];
     if (this.page) this.page.destroy();
     const main = document.getElementById('main');
     main.innerHTML = '';
@@ -211,6 +233,13 @@ class App {
   async command(command) {
     if (command === 'refresh') return this.page && this.page.refresh ? this.page.refresh() : this.route_();
     if (command === 'toggle-theme') return this.toggleTheme();
+    if (command === 'back') return history.back();
+    if (command === 'forward') return history.forward();
+    if (command === 'link-site') {
+      if (this.route.name !== 'local') this.navigate('#/local?link=1');
+      else if (this.page.openLink) this.page.openLink();
+      return;
+    }
     if (command === 'new-app') {
       if (this.route.name !== 'apps') this.navigate('#/apps?create=1');
       else this.page.openCreate();
@@ -318,8 +347,22 @@ class Sidebar extends Component {
       out.push(this.link('#/databases', 'database', 'Databases', r.name === 'databases'));
       if (current) out.push(this.link(`#/servers/${current.id}`, 'server', 'Server', onServer));
     }
+    out.push(html`<p class="nav-section">This Mac</p>`);
+    out.push(this.link('#/local', 'laptop', 'Local', r.name === 'local'));
+    out.push(this.link('#/git', 'branch', 'Git', r.name === 'git'));
+    if (app.providers.length) {
+      out.push(html`<p class="nav-section">Infrastructure</p>`);
+      for (const p of app.providers) out.push(this.link(`#/infrastructure/${p.key}`, 'cloud', p.label, r.name === 'infrastructure' && app.page && app.page.connector === p.key));
+    }
     out.push(html`<p class="nav-section">App</p>`);
-    out.push(this.link('#/connections', 'servers', 'Connections', r.name === 'connections', { meta: String(app.servers.length || '') }));
+    // One entry for what the app is connected to: servers, and the integrations under it.
+    out.push(this.link('#/connections', 'servers', 'Connections', r.name === 'connections' || r.name === 'integrations', { meta: String(app.servers.length || '') }));
+    if (r.name === 'connections' || r.name === 'integrations') {
+      out.push(html`<div class="nav-sub">
+        ${this.link('#/connections', 'server', 'Servers', r.name === 'connections')}
+        ${this.link('#/integrations', 'puzzle', 'Integrations', r.name === 'integrations')}
+      </div>`);
+    }
     out.push(this.link('#/settings', 'settings', 'Settings', r.name === 'settings'));
     return html`<nav class="px-3 pb-4">${out}</nav>`;
   }

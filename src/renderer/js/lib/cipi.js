@@ -100,6 +100,7 @@ export function normalizeApp(input) {
     if (db && typeof db.name === 'string' && db.name !== '') linked.push({ name: db.name, engine: typeof db.engine === 'string' && db.engine !== '' ? db.engine : 'mariadb' });
   }
   app.databases = linked;
+  app.preview_of = typeof app.preview_of === 'string' && app.preview_of !== '' ? app.preview_of : null;
   for (const key of ['php', 'branch', 'repository', 'domain', 'created_at']) app[key] = str(app[key]);
   app.env = AppEnv.normalize(app.env);
   return app;
@@ -110,17 +111,40 @@ export const isCustomApp = (app) => flag(app && app.custom) && !isNodeApp(app);
 export const isLaravelApp = (app) => !flag(app && app.custom) && !isNodeApp(app);
 export const appKind = (app) => (isNodeApp(app) ? 'node' : isCustomApp(app) ? 'custom' : 'laravel');
 
+/**
+ * Apps made with a framework (API 1.52+ / Cipi 5.23.0+). appKind() keeps the server's view on
+ * purpose: WordPress and Symfony are custom apps to it (Laravel-only actions refuse them), Laravel
+ * Rust and Laravel Go are Node servers (blue/green). The framework is what a person reads.
+ */
+export const APP_FRAMEWORKS = { wordpress: 'WordPress', symfony: 'Symfony', 'laravel-rust': 'Laravel Rust', 'laravel-go': 'Laravel Go' };
+/** The create form's type → the `framework` the API takes. */
+export const FRAMEWORK_KINDS = { wordpress: 'wordpress', symfony: 'symfony', rust: 'laravel-rust', go: 'laravel-go' };
+export const COMPILED_KINDS = ['rust', 'go'];
+export const APP_TYPES = { laravel: 'Laravel', 'laravel-rust': 'Laravel Rust', 'laravel-go': 'Laravel Go', symfony: 'Symfony', wordpress: 'WordPress', node: 'Node', custom: 'Custom PHP' };
+
+export const appFramework = (app) => (app && typeof app.framework === 'string' && Object.hasOwn(APP_FRAMEWORKS, app.framework) ? app.framework : null);
+/** A key of APP_TYPES: what is shown and filtered. */
+export const appType = (app) => appFramework(app) || appKind(app);
+export const appPreviewOf = (app) => (app && typeof app.preview_of === 'string' && app.preview_of !== '' ? app.preview_of : null);
+/** A preview is another branch of an app deployed from a repository; not of a preview. */
+export const appCanHavePreviews = (app) => appType(app) !== 'custom' && !!(app && app.repository) && !appPreviewOf(app);
+
 export function nodeModeLabel(mode) {
   return { spa: 'SPA', static: 'Static', ssr: 'SSR' }[mode] || mode || '—';
 }
 
 export function appKindLabel(app) {
+  const framework = appFramework(app);
+  if (framework) return APP_FRAMEWORKS[framework];
   if (isNodeApp(app)) return 'Node ' + nodeModeLabel(app.node_mode);
   if (flag(app.custom)) return 'Custom PHP';
   return 'Laravel';
 }
 
 export function appRuntimeLabel(app) {
+  const framework = appFramework(app);
+  if (framework === 'laravel-rust') return 'Rust · blue/green';
+  if (framework === 'laravel-go') return 'Go · blue/green';
   if (isNodeApp(app)) return 'Node ' + (app.node_version || 'default');
   const php = app.php ? 'PHP ' + app.php : 'PHP';
   return app.octane ? php + ' · Octane' : php + ' · FPM';
@@ -139,7 +163,7 @@ export function wwwRedirectLabel(mode) {
   return { 'to-root': 'www → apex', 'from-root': 'apex → www' }[mode] || 'None';
 }
 
-export const kindBadge = (kind) => (kind === 'laravel' ? 'badge-accent' : kind === 'node' ? 'badge-blue' : 'badge-neutral');
+export const kindBadge = (kind) => (['laravel', 'laravel-rust', 'laravel-go'].includes(kind) ? 'badge-accent' : kind === 'node' ? 'badge-blue' : ['wordpress', 'symfony'].includes(kind) ? 'badge-mono' : 'badge-neutral');
 
 export function siteUrl(app) {
   const domain = String(app.domain || '').replace('*.', '').replace(/^\.+/, '');

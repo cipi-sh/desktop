@@ -64,3 +64,29 @@ test('AppEnv, Presets and friendly errors', () => {
   assert.match(Presets.error({ presets: {} }, 'artisan', 'migrate --force'), /already in the list/);
   assert.match(friendlyError({ message: 'Unauthenticated.', status: 401 }), /rejected the API token/);
 });
+
+test('apps made with a framework read as their framework, keep the server kind', async () => {
+  const { normalizeApp, appKind, appType, appKindLabel, appRuntimeLabel, appCanHavePreviews, appPreviewOf } = await import('../src/renderer/js/lib/cipi.js');
+  const wp = normalizeApp({ app: 'blog', custom: true, framework: 'wordpress', repository: 'git@github.com:a/b.git', php: '8.4' });
+  assert.equal(appKind(wp), 'custom');
+  assert.equal(appType(wp), 'wordpress');
+  assert.equal(appKindLabel(wp), 'WordPress');
+  assert.equal(appCanHavePreviews(wp), true);
+
+  const go = normalizeApp({ app: 'api', node: true, node_mode: 'ssr', framework: 'laravel-go', repository: 'git@github.com:a/c.git' });
+  assert.equal(appKind(go), 'node');
+  assert.equal(appType(go), 'laravel-go');
+  assert.equal(appRuntimeLabel(go), 'Go · blue/green');
+
+  // A Node framework preset is not an app framework.
+  const next = normalizeApp({ app: 'web', node: true, node_mode: 'ssr', framework: 'next' });
+  assert.equal(appType(next), 'node');
+  assert.equal(next.framework, 'next');
+  assert.equal(appType(normalizeApp({ app: 'x', framework: 'toString' })), 'laravel');
+
+  const custom = normalizeApp({ app: 'site', custom: true, repository: 'git@github.com:a/d.git' });
+  assert.equal(appCanHavePreviews(custom), false);
+  const preview = normalizeApp({ app: 'shopfeat', preview_of: 'shop', repository: 'git@github.com:a/e.git' });
+  assert.equal(appPreviewOf(preview), 'shop');
+  assert.equal(appCanHavePreviews(preview), false);
+});

@@ -9,65 +9,75 @@
 
 # Cipi for Mac
 
-A native macOS app to manage one or many [Cipi](https://cipi.sh) servers through the [Cipi REST API](https://github.com/cipi-sh/api) — the desktop sibling of [cipi/gui](https://github.com/cipi-sh/gui). Same features, same look, no panel to host: it runs on your Mac and talks to each server's API directly.
+A native macOS app for [Cipi](https://cipi.sh): manage one or many Cipi servers through the [Cipi REST API](https://github.com/cipi-sh/api), develop locally on `.test` with the same stack your servers run, follow each branch from your Mac to production, and drive the infrastructure around it (Cloudflare, Hackly…) — the desktop sibling of [cipi/gui](https://github.com/cipi-sh/gui).
 
 <img alt="Dashboard with three connected servers" src="docs/screenshots/dashboard.webp">
 
-Cipi stays CLI-first. The app is a thin client of the API: everything it does can still be done with `cipi` over SSH, it keeps nothing about your servers besides an API token per server — encrypted with a key in your **macOS Keychain** — and removing it leaves every server untouched.
+Cipi stays CLI-first. Against your servers the app is a thin client of the API: everything it does can still be done with `cipi` over SSH, it keeps nothing about a server besides an API token — in your **macOS Keychain**, shared with [cipi-cli](https://github.com/cipi-sh/cli) — and removing it leaves every server untouched.
 
 ## What you can do
+
+### Servers (the Cipi API)
 
 Everything [cipi/gui](https://github.com/cipi-sh/gui#what-you-can-do) does for a single operator:
 
 | | |
 |---|---|
 | **Dashboard** | Live status of every server at once: CPU, memory, disk, apps, services, Cipi version. |
-| **Apps** | Laravel (FPM or Octane), Node (SPA, static, SSR with Next, Nuxt, SvelteKit, Astro, Remix, Vite) and custom PHP apps of every server in one list, with server and type filters, search, last deploy, deploy / suspend / delete from the row. Create apps with the type picker, Node presets, asset build, environment label. |
-| **App** | Overview and configuration (domain, repository, branch, environment, PHP or Node version), HTTP healthcheck, Meilisearch · Domains & SSL, www ↔ apex · Routing (whole-app and path redirects, prefix proxies) · Deploy (deploy, rollback, unlock, webhook, hash-chained audit with durations and per-deploy log, the Deployer pipeline, a live banner for deploys started anywhere — a Git push included) · cipi.yml plan, apply, auto-apply · `.env` editor · Composer `auth.json` · Artisan and whitelisted commands with editable one-click lists · HTTP basic auth · Logs with live mode. |
-| **Databases** | MariaDB and PostgreSQL of every server: create (optionally for an app), back up, restore from a file on the server **or a dump on your Mac** (uploaded in chunks, with progress), rotate passwords, link to apps. |
-| **Server** | Overview, disk usage per app and per database, PHP versions, Node runtimes, backups (profile matrix, run, verify, edit), database engines, services, healthchecks, monitor, email notifications, SSH keys, Meilisearch, packages, Cloudflare Zero Trust, API IP whitelist. |
-| **Jobs** | Every async job in an overlay with live status and CLI output; one-time credentials shown once. Send it to the background and keep working: a **macOS notification** says when it ends, the **Dock badge** counts the jobs still running, the Activity menu reopens any of them. |
+| **Apps** | Laravel (FPM or Octane), **Laravel Rust**, **Laravel Go**, **Symfony**, **WordPress** (classic or Bedrock), Node (SPA, static, SSR with Next, Nuxt, SvelteKit, Astro, Remix, Vite) and custom PHP apps of every server in one list — with each branch **preview** under the app it comes from — server and type filters, search, last deploy, deploy / suspend / delete from the row. Create apps with the type picker and the options of each type. |
+| **App** | Overview and configuration, HTTP healthcheck, Meilisearch · Domains & SSL, www ↔ apex · Routing · Deploy (deploy, rollback, unlock, webhook, hash-chained audit, the Deployer pipeline, a live banner for deploys started anywhere) · **Previews** of a branch (own address, database and certificate; keep or delete) · cipi.yml plan, apply, auto-apply · `.env` editor for every type deployed in releases · Composer `auth.json` · Artisan and whitelisted commands · HTTP basic auth · Logs with live mode. |
+| **Databases** | MariaDB and PostgreSQL of every server: create, back up, restore from a file on the server **or a dump on your Mac** (uploaded in chunks), rotate passwords, link to apps. |
+| **Server** | Overview, **Domain** (the wildcard record under which Cipi answers every app's Git webhook and makes previews), disk usage, PHP versions, Node runtimes, backups, database engines, services, healthchecks, monitor, email notifications, SSH keys, Meilisearch, packages, Cloudflare Zero Trust, API IP whitelist. |
+| **Jobs** | Every async job in an overlay with live status and CLI output. Send it to the background and keep working: a **macOS notification** says when it ends, the **Dock badge** counts the jobs still running. |
 
-What is different from the web panel, on purpose: no accounts, roles, 2FA, SSO or invites (it is your Mac), and the IP whitelist is not edited by itself on a connection test (a laptop changes address — the app tells you which address it calls from instead).
+### This Mac
 
-<table>
-<tr><td><img alt="Apps of every server" src="docs/screenshots/apps.webp"></td><td><img alt="Deploy tab, light appearance" src="docs/screenshots/app-deploy-light.webp"></td></tr>
-<tr><td><img alt="A deploy job" src="docs/screenshots/job-deploy.webp"></td><td><img alt="Disk usage of a server" src="docs/screenshots/server-disk.webp"></td></tr>
-</table>
+| | |
+|---|---|
+| **Local** | A local environment in place of Herd or Valet, built to match a Cipi server 1:1: PHP 8.1–8.6 (per site, from the pin, `cipi.yml`, `.php-version` or the default), **MariaDB 11.4** compiled for the Mac, MySQL 8.4, PostgreSQL 16, Valkey, nginx mainline, Node 22. Sites on `https://<name>.test` (parked folders or linked ones) with a local certificate authority that can only sign `.test` names, a mail catcher (SMTP on `127.0.0.1:2525`, an inbox per `MAIL_USERNAME`), `dump()` / `dd()` collected in the app, error and service logs, Xdebug on demand (the `XDEBUG_SESSION` cookie routes to a pool that has it). Databases live on a case-sensitive volume, as on Linux. A site linked to a Cipi app shows it and deploys it. |
+| **Git** | A Git manager in place of GitHub Desktop: your repositories next to **what each Cipi server runs** of them — every app and preview built from the same origin, the commit it serves, how far your branch is ahead or behind. Fetch, pull (rebase), push, branch, checkout, stage, commit, stash, merge, promote a branch to the one a server deploys, open a preview. With guards: `.env` and files that look like secrets are never staged, no force push, a production branch is never deleted. |
+| **Integrations** | The connectors of [cipi/connectors](https://github.com/cipi-sh/gui/tree/main/packages/connectors) — Cloudflare, Hackly and the others of cipi/gui — with their accounts and credentials in the Keychain; each connected provider gets its own page under **Infrastructure**. |
 
 ### On the Mac
 
-- Window with an inset title bar, light / dark / automatic appearance (⇧⌘L).
-- Menu bar with shortcuts: ⌘1–⌘5 for Dashboard, Apps, Databases, Server, Connections · ⌘N new app · ⇧⌘N add server · ⌘R refresh · ⌘F search · ⌘[ / ⌘] back and forward · ⌘, settings.
-- Native confirmation sheets and Open panel, `cipi://` links (`cipi://apps`, `cipi://servers/2?tab=disk`).
+- Window with an inset title bar, light / dark / automatic appearance (⇧⌘L), a menu bar and `cipi://` links (`cipi://apps`, `cipi://servers/2?tab=disk`).
+- ⌘1–⌘7 for Dashboard, Apps, Databases, Server, Connections, Local, Git · ⌘N new app · ⇧⌘N add server · ⇧⌘O link a local site · ⌘R refresh · ⌘[ / ⌘] back and forward · ⌘, settings.
+- **cipi-cli** comes with the app: *Cipi → Install Command Line Tool* links it into `/usr/local/bin`. Its profiles are your connections (same Keychain items), and `cipi local …` talks to the local environment.
 - Import / export of connections (names and URLs — never the tokens).
 
 ## Requirements
 
-- macOS 12 or later, Apple silicon or Intel
-- On every server: **Cipi API** (`cipi api`), ideally API **1.39+** / Cipi 5.9.0+. Older servers work: each section a server cannot answer says what it needs.
+- macOS 13 or later on **Apple silicon** (Intel Macs are not supported)
+- On every server: **Cipi API** (`cipi api`). Older servers work: each section a server cannot answer says what it needs.
+- Integrations run the connectors with PHP: the local environment's, or one on your `PATH`.
 
 ## Connecting a server
 
 1. Enable the API on the server: `cipi api`
-2. Create a token: `cipi api token create --name=desktop --full-access` (API 1.39+), or the explicit ability list shown under **Connections**.
-3. In the app: **Connections → Add server** (⇧⌘N), with a name, the API URL (`https://vps.example.com`) and the token. The connection is tested right away.
+2. Create a token: `cipi api token create --name=desktop --full-access`, or the explicit ability list shown under **Connections**.
+3. In the app: **Connections → Add server** (⇧⌘N), with a name, the API URL and the token. The connection is tested right away.
+
+## How it is made
+
+- **`src-tauri/`** — the Tauri v2 shell (Rust): window, menu bar, deep links, notifications, Dock badge, native dialogs. It answers the platform channels and passes everything else to cipid.
+- **`daemon/`** — **cipid** (Go): API client, connections, local environment, Git manager and connectors host. It serves HTTP on a Unix socket (`~/.cipi/local/cipid.sock`, 0600) and runs as a LaunchAgent, so sites keep answering when the window is closed. Tokens never reach the page.
+- **`src/renderer/`** — the interface: cipi/gui's theme, a tiny component layer, one ES module per page; no build step.
+- **`runtimes/`** — how PHP, MariaDB, MySQL, PostgreSQL, Valkey, nginx and Node are built for the Mac, and the manifest the app installs them from (SHA-256 checked). See [runtimes/README.md](runtimes/README.md).
 
 ## Development
 
-No build step and no runtime dependency: the main process is plain Node, the interface plain ES modules.
+Needs Node 20+, Go 1.24+, Rust (stable) and, for Integrations, PHP 8.2+ with Composer.
 
 ```bash
-npm install          # Electron and electron-builder
-npm start            # run the app
-npm run dev          # … with DevTools in the View menu
+npm install
+npm run dev          # tauri dev: builds cipid and cipi-cli, opens the app
 npm run check        # syntax-check every source file
-npm test             # unit tests (node:test, no dependencies)
+npm test             # interface tests (node:test) and go test ./... in daemon/
 ```
 
-### Try it without a Cipi server
+### Try the interface without a Cipi server
 
-The interface also runs in a browser, against the demo API of cipi/gui (three fictional servers with apps, databases, deploy logs, jobs…):
+The interface also runs in a browser, served by `cipid --preview`, against the demo API of cipi/gui (three fictional servers with apps, databases, deploy logs, jobs…):
 
 ```bash
 git clone https://github.com/cipi-sh/gui ../gui
@@ -75,29 +85,14 @@ php -S 127.0.0.1:8787 ../gui/dev/demo/api/index.php &
 npm run preview:demo   # http://127.0.0.1:5199
 ```
 
-`dev/preview-server.mjs` serves `src/renderer` and answers every IPC channel over HTTP with the very same `Service` the Electron main process uses.
-
-### Layout
-
-```
-src/main/main.js        window, app:// protocol, IPC, notifications, Dock badge
-src/main/menu.js        the macOS menu bar
-src/main/cipi-api.js    the REST API client (port of cipi/gui's CipiApiClient)
-src/main/service.js     connections, API calls, settings, chunked dump uploads
-src/main/store.js       JSON store; tokens encrypted with safeStorage (Keychain)
-src/preload.js          the only bridge to the interface (tokens never cross it)
-src/renderer/           the interface: cipi/gui's theme, a tiny component layer, one module per page
-build/                  icon and hardened-runtime entitlements
-```
-
 ## Building, signing and notarizing
 
 ```bash
-npm run dist           # universal .dmg + .zip, signed with your Developer ID and notarized
+npm run dist           # Apple silicon .app and .dmg, signed with your Developer ID and notarized
 npm run dist:unsigned  # local testing only
 ```
 
-Set up once with your Apple Developer account — certificate, notarization credentials, GitHub Actions secrets for tagged releases: **[docs/SIGNING.md](docs/SIGNING.md)**.
+Set up once with your Apple Developer account — certificate, notarization credentials, GitHub Actions secrets for tagged releases: **[docs/SIGNING.md](docs/SIGNING.md)**. The runtimes of the local environment are built and published separately by the **Runtimes** workflow (Actions → Runtimes → Run).
 
 ## License
 

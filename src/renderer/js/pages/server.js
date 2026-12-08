@@ -6,7 +6,7 @@ import { engineLabel, friendlyError, isUnsupported, apiReason, PhpVersions } fro
 import { ago, number, diskSize, diskMb, meterClass, plural, pluralCount } from '../lib/format.js';
 
 const TABS = {
-  overview: 'Overview', disk: 'Disk', php: 'PHP', node: 'Node', engines: 'Databases', backups: 'Backups', services: 'Services',
+  overview: 'Overview', domain: 'Domain', disk: 'Disk', php: 'PHP', node: 'Node', engines: 'Databases', backups: 'Backups', services: 'Services',
   health: 'Health', monitor: 'Monitor', smtp: 'Email', ssh: 'SSH', search: 'Search', packages: 'Packages', zt: 'Zero Trust', ip: 'API access',
 };
 const NODE_MAJORS = ['26', '24', '22', '20'];
@@ -28,6 +28,7 @@ export class ServerPage extends Component {
       status: {}, services: [], monitor: {}, healthChecks: [], disk: {}, diskDbs: [], diskDbsError: null,
       php: { default: null, installable: [], versions: [] }, phpInstall: '', node: [], nodeInstall: '', nodeRestart: true,
       engines: { default: null, engines: [] }, sshKeys: [], sshKey: '', search: {}, packages: [], zt: {}, ip: {}, ipEntry: '',
+      serverDomain: {}, domainInput: '', domainSsl: true, domainSkipDns: false, domainRefused: null,
       smtp: {}, smtpForm: { host: '', port: '587', user: '', password: '', from: '', to: '', tls: true, enabled: true, test: true },
       backup: {}, backupRuns: null, backupRunErrors: [], backupTest: null, backupForm: null,
     };
@@ -103,6 +104,10 @@ export class ServerPage extends Component {
           healthChecks: health.status === 'fulfilled' && Array.isArray(health.value) ? health.value : [],
         });
       },
+      domain: async () => {
+        const sd = (await c.get('/server/domain')) || {};
+        this.setState({ serverDomain: sd, domainInput: this.state.domainInput || String(sd.wildcard || (sd.domain ? '*.' + sd.domain : '')), domainRefused: null });
+      },
       disk: async () => {
         this.setState({ disk: (await c.get('/disk', undefined, { slow: true })) || {}, diskDbs: [], diskDbsError: null });
         try {
@@ -154,6 +159,115 @@ export class ServerPage extends Component {
 
   onJobFailed() {
     this.onJobCompleted();
+  }
+
+  // ── Domain: one wildcard record for webhooks, previews and the API name ──
+
+  /** "*.Example.com" or "example.com" → "*.example.com"; null for what is not a domain. */
+  static wildcard(input) {
+    let d = String(input || '').trim().toLowerCase();
+    if (d.startsWith('*.')) d = d.slice(2);
+    d = d.replace(/\.$/, '');
+    if (!d || d.length > 253 || !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,}$/.test(d)) return null;
+    return '*.' + d;
+  }
+
+  async saveServerDomain() {
+    const wildcard = ServerPage.wildcard(this.state.domainInput);
+    if (!wildcard) return this.setState({ errors: { domainInput: 'Enter a wildcard record that points at this server: *.example.com, or *.cipi.example.com.' } });
+    const payload = { domain: wildcard };
+    if (!this.state.domainSsl) payload.ssl = false;
+    if (this.state.domainSkipDns) payload.skip_dns_check = true;
+    this.setState({ errors: {}, domainInput: wildcard, domainRefused: null });
+    this.domainPending = true;
+    await this.job('Server domain ' + wildcard, (a) => a.put('/server/domain', payload)).finally(() => { this.domainPending = false; });
+  }
+
+  async removeServerDomain() {
+    this.setState({ domainRefused: null });
+    this.domainPending = true;
+    const job = await this.job('Remove the server domain', (a) => a.del('/server/domain')).finally(() => { this.domainPending = false; });
+    if (job) this.setState({ domainInput: '' });
+  }
+
+  /** What the server refused (422: DNS not pointing here, previews still under the domain) shows by the form. */
+  onJobError(e, message) {
+    if (this.domainPending && e.status === 422) this.setState({ domainRefused: message });
+  }
+
+  async syncServerDomain() {
+    try {
+      const sd = await this.api.post('/server/domain/sync');
+      if (sd && typeof sd === 'object') this.setState({ serverDomain: { ...this.state.serverDomain, ...sd } });
+      notify.success('Webhook endpoints written again.');
+    } catch (e) {
+      notify.error(friendlyError(e));
+    }
+  }
+
+  domainView(server) {
+    const s = this.state;
+    const sd = s.serverDomain || {};
+    const on = !!sd.configured;
+    const base = String(sd.domain || '');
+    const hooks = sd.webhooks && typeof sd.webhooks === 'object' ? sd.webhooks : {};
+    const hookApps = (Array.isArray(hooks.apps) ? hooks.apps : []).filter((x) => typeof x === 'string');
+    const previews = (Array.isArray(sd.previews) ? sd.previews : []).filter((x) => x && typeof x === 'object');
+    const example = base || 'example.com';
+    const ip = (s.status.system || {}).ip || server.ip;
+    return html`<div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      <div class="lg:col-span-3 space-y-4">
+        <div class="card">
+          <div class="card-header">
+            <div><h2 class="card-title flex items-center gap-2">${icon('globe')} The server’s domain</h2><p class="card-subtitle">One wildcard DNS record that points at this server — <code>*.example.com</code>, or a level down, <code>*.cipi.example.com</code>. Cipi makes the names it needs under it; your apps keep the domains they have.</p></div>
+            ${on ? html`<span class="badge badge-green">*.${base}</span>` : html`<span class="badge badge-neutral">Not set</span>`}
+          </div>
+          <form data-submit="saveServerDomain" class="space-y-4">
+            <div>
+              <label for="sd-domain">Wildcard record</label>
+              <input id="sd-domain" type="text" data-model="domainInput" value="${s.domainInput}" class="font-mono" placeholder="*.example.com" autocomplete="off" spellcheck="false">
+              ${fieldError(s.errors, 'domainInput')}
+              <p class="field-hint">Create the record at your DNS provider first: type <code>A</code>, name <code>*</code> (or <code>*.cipi</code>), value this server’s address${ip ? ' — ' + ip : ''}. Cipi checks that it reaches the server before it changes anything.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <label class="check-card"><input type="checkbox" data-model="domainSsl" ${s.domainSsl ? raw('checked') : ''}><span><span class="check-card-title">Issue the certificate</span><span class="check-card-text">For the webhook address. Git providers call <code>https</code>: leave it on.</span></span></label>
+              <label class="check-card"><input type="checkbox" data-model="domainSkipDns" ${s.domainSkipDns ? raw('checked') : ''}><span><span class="check-card-title">Skip the DNS check</span><span class="check-card-text">Only when the server sits behind a proxy and cannot see its own public address.</span></span></label>
+            </div>
+            ${s.domainRefused ? alert('danger', s.domainRefused, 'Refused — nothing changed') : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex gap-2">${on
+                ? html`<button type="button" data-action="syncServerDomain" class="btn btn-ghost btn-sm" title="Write every app's webhook endpoint again">${icon('refresh')} Write endpoints again</button>
+                  <button type="button" data-action="removeServerDomain" class="btn btn-ghost btn-sm" data-confirm="Remove the server's domain? The webhook address stops answering: webhooks Cipi registered go back to each app's own domain, where a Laravel app needs the cipi/agent package to deploy on push.">${icon('trash')} Remove</button>`
+                : ''}</div>
+              <button type="submit" class="btn btn-primary">${on ? 'Save domain' : 'Set domain'}</button>
+            </div>
+          </form>
+        </div>
+        ${on ? html`<div class="card card-flush">
+          <div class="card-header p-5 mb-0"><div><h2 class="card-title flex items-center gap-2">${icon('branch')} Previews</h2><p class="card-subtitle">Branches with an address of their own under <code>${base}</code>, created from an app’s Previews tab.</p></div><span class="badge">${previews.length}</span></div>
+          ${previews.length
+            ? html`<div class="table-scroll"><table class="table-compact"><thead><tr><th>App</th><th>Branch</th><th>Address</th></tr></thead><tbody>
+                ${previews.map((p) => html`<tr><td><a href="#/apps/${server.id}/${encodeURIComponent(String(p.app || ''))}?tab=previews" class="text-link">${p.app || ''}</a></td><td><span class="font-mono text-sm">${p.branch || ''}</span></td><td><a href="https://${p.domain || ''}" target="_blank" rel="noopener" class="text-sm text-soft inline-flex items-center gap-1 break-all">${p.domain || ''} ${icon('external', 'h-3.5 w-3.5')}</a></td></tr>`)}
+              </tbody></table></div>`
+            : html`<p class="px-5 pb-5 text-sm text-muted">None yet.</p>`}
+        </div>` : ''}
+      </div>
+      <div class="lg:col-span-2 space-y-4">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">What Cipi does with it</h2></div>
+          <div class="space-y-4 text-sm">
+            <div>
+              <p class="font-medium text-strong">Deploy on push, for every app</p>
+              <p class="text-muted mt-1">The Git webhook of each app is answered at <code class="break-all">https://webhooks.${example}/&lt;app&gt;</code>, so a Laravel app deploys on push without the <code>cipi/agent</code> package.</p>
+              ${on ? html`<p class="mt-2">${hooks.certificate ? html`<span class="badge badge-green">${icon('lock', 'h-3 w-3')} Certificate installed</span>` : html`<span class="badge badge-amber">No certificate yet</span>`}
+                <span class="text-xs text-muted ml-1">${hookApps.length} ${hookApps.length === 1 ? 'app answers' : 'apps answer'} there</span></p>` : ''}
+            </div>
+            <div><p class="font-medium text-strong">A preview for a branch</p><p class="text-muted mt-1"><code class="break-all">&lt;app&gt;-&lt;branch&gt;-&lt;random&gt;.${example}</code> with its own database and HTTPS, deployed at every push and removed when the branch is deleted.</p></div>
+            <div><p class="font-medium text-strong">A name for the API</p><p class="text-muted mt-1">${sd.api_domain ? html`The API of this server answers at <code class="break-all">${sd.api_domain}</code>.` : html`A server whose API is installed without naming a domain is offered <code class="break-all">api.${example}</code>.`}</p></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
   }
 
   // ── PHP / engines / services ────────────────────────────────────────
@@ -489,7 +603,7 @@ export class ServerPage extends Component {
     if (!s.loaded[tab]) {
       body = html`<div class="card" aria-busy="true"><div class="space-y-3">${skeleton('w-40')}${skeleton('w-full')}${skeleton('w-3/4')}${skeleton('w-1/2')}</div></div>`;
     } else if (s.unsupported[tab]) {
-      const note = tab === 'backups' ? ' (API 1.39+ / Cipi 5.9.0+; abilities backups-view and backups-manage)' : ['node', 'search', 'packages', 'monitor', 'zt'].includes(tab) ? ' (API 1.31+ / Cipi 5.4.1+)' : tab === 'disk' ? ' (API 1.33+ / Cipi 5.5.2+)' : '';
+      const note = tab === 'domain' ? ' (the release that brought server domains and previews)' : tab === 'backups' ? ' (API 1.39+ / Cipi 5.9.0+; abilities backups-view and backups-manage)' : ['node', 'search', 'packages', 'monitor', 'zt'].includes(tab) ? ' (API 1.31+ / Cipi 5.4.1+)' : tab === 'disk' ? ' (API 1.33+ / Cipi 5.5.2+)' : '';
       body = alert('warn', html`This section needs a newer Cipi API or a token with the matching abilities${note}. Run <code>cipi self-update &amp;&amp; cipi api update</code> on the server and recreate the token from <a href="#/connections" class="text-link">Connections</a>.
         ${s.reason[tab] ? html`<p class="mt-2">The server answered: <span class="font-mono text-xs break-words">${s.reason[tab]}</span></p>` : ''}
         <p class="mt-3"><button type="button" data-action="refresh" class="btn btn-secondary btn-sm">${icon('refresh')} Check again</button></p>`, 'Not available on this server');

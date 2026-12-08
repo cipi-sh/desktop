@@ -280,10 +280,29 @@ export class InfrastructurePage extends Component {
       <tbody>${shown.map((r) => html`<tr>
         ${section.columns.map((c) => this.cell(c, r.cells[c.name] || { text: '' }))}
         ${hasActions
-          ? html`<td class="text-right whitespace-nowrap">${section.actions.filter((a) => r.actions.includes(a.key)).map((a) => html`<button type="button" class="${cls('btn btn-ghost btn-sm', { 'text-danger': a.danger })}" data-action="rowAction" data-arg='${JSON.stringify({ key: a.key, index: r.index })}' title="${a.label}">${a.label}</button>`)}</td>`
+          ? html`<td class="text-right whitespace-nowrap">${this.rowActions(section, r)}</td>`
           : ''}
       </tr>`)}</tbody>
     </table></div></div>`;
+  }
+
+  /** What opens a child section (records of a zone…) or is primary stays in the row, two at most; the rest in a menu. */
+  rowActions(section, r) {
+    const all = section.actions.filter((a) => r.actions.includes(a.key));
+    const inline = all.filter((a) => !a.danger && (a.opens || a.primary)).slice(0, 2);
+    const rest = all.filter((a) => !inline.includes(a));
+    const arg = (a) => JSON.stringify({ key: a.key, index: r.index });
+    return html`<div class="btn-actions justify-end" style="flex-wrap: nowrap">
+      ${inline.map((a) => html`<button type="button" class="btn btn-ghost btn-sm" data-action="rowAction" data-arg='${arg(a)}'>${a.label}</button>`)}
+      ${rest.length
+        ? html`<div class="dropdown">
+            <button type="button" class="btn btn-ghost btn-icon btn-sm" data-dropdown aria-label="More actions">${icon('more')}</button>
+            <div class="dropdown-menu" hidden>
+              ${rest.map((a) => html`${a.danger && rest.indexOf(a) > 0 && !rest[rest.indexOf(a) - 1].danger ? html`<div class="dropdown-divider"></div>` : ''}<button type="button" class="${cls('dropdown-item', { danger: a.danger })}" data-action="rowAction" data-arg='${arg(a)}'>${a.label}</button>`)}
+            </div>
+          </div>`
+        : ''}
+    </div>`;
   }
 
   cell(column, c) {

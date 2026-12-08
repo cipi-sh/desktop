@@ -1012,14 +1012,14 @@ export class AppDetailPage extends Component {
         : 'Set the server’s domain first: previews get an address under it.')}</div>`;
     } else {
       list = html`<div class="table-scroll"><table class="table-compact">
-        <thead><tr><th>Branch</th><th>Address</th><th>Database</th><th>Deploys</th><th class="text-right"></th></tr></thead>
+        <thead><tr><th>Branch</th><th>Address</th><th>Deploys</th><th class="text-right"></th></tr></thead>
         <tbody>${p.map((x) => html`<tr>
           <td><span class="font-mono text-sm">${x.branch || ''}</span><a href="#/apps/${this.serverId}/${encodeURIComponent(x.name)}" class="block text-xs text-link" title="A preview is an app: open its page">${x.name}</a></td>
-          <td>${x.url ? html`<a href="${x.url}" target="_blank" rel="noopener" class="text-sm text-soft inline-flex items-center gap-1 break-all">${x.domain || x.url} ${icon('external', 'h-3.5 w-3.5')}</a>` : html`<span class="text-sm text-soft">${x.domain || ''}</span>`}</td>
-          <td><span class="font-mono text-xs">${x.database || '—'}</span></td>
+          <td>${x.url ? html`<a href="${x.url}" target="_blank" rel="noopener" class="text-sm text-soft inline-flex items-center gap-1" style="max-width: 17rem" title="${x.domain || x.url}"><span class="truncate">${x.domain || x.url}</span>${icon('external', 'h-3.5 w-3.5 shrink-0')}</a>` : html`<span class="text-sm text-soft truncate" style="max-width: 17rem">${x.domain || ''}</span>`}
+            <p class="text-xs text-muted">${x.database ? html`Database <span class="font-mono">${x.database}</span>` : 'No database'}</p></td>
           <td>${x.webhook === false ? html`<span class="badge badge-neutral" title="No webhook: deploy it by hand">Manual</span>` : x.auto === false ? html`<span class="badge badge-neutral">Off</span>` : html`<span class="badge badge-green">On push</span>`}
             ${x.keep ? html`<span class="badge badge-amber" title="Not removed when its branch is deleted">Kept</span>` : ''}</td>
-          <td><div class="btn-actions">
+          <td class="whitespace-nowrap"><div class="flex items-center justify-end gap-1">
             <button type="button" class="btn btn-ghost btn-sm" data-action="togglePreviewKeep" data-arg="${x.name}">${x.keep ? 'Do not keep' : 'Keep'}</button>
             <button type="button" class="btn btn-ghost btn-icon btn-sm" data-action="deletePreview" data-arg="${x.name}" data-confirm="Delete the preview of ${x.branch || x.name}? Its address, certificate, database and files are removed." aria-label="Delete the preview of ${x.branch || x.name}">${icon('trash', 'h-3.5 w-3.5')}</button>
           </div></td>

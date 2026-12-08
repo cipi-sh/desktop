@@ -91,6 +91,14 @@ func targets(svc *service.Service, remote string) []Target {
 				return
 			}
 			list, _ := body.(map[string]any)["data"].([]any)
+			// A preview is an app too: the ones /apps lists already are not added
+			// again from the previews of their app.
+			listed := map[string]bool{}
+			for _, item := range list {
+				if a, _ := item.(map[string]any); a != nil {
+					listed[str(a, "app")] = true
+				}
+			}
 			for _, item := range list {
 				a, _ := item.(map[string]any)
 				if a == nil || gitx.NormalizeRemote(str(a, "repository")) != remote {
@@ -122,7 +130,7 @@ func targets(svc *service.Service, remote string) []Target {
 						rows, _ := pv.(map[string]any)["data"].(map[string]any)["previews"].([]any)
 						for _, row := range rows {
 							r, _ := row.(map[string]any)
-							if r == nil {
+							if r == nil || listed[str(r, "name")] {
 								continue
 							}
 							mu.Lock()

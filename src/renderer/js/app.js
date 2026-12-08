@@ -15,6 +15,7 @@ import { ServerPage } from './pages/server.js';
 import { SettingsPage } from './pages/settings.js';
 import { IntegrationsPage, connectorCall } from './pages/integrations.js';
 import { InfrastructurePage } from './pages/infrastructure.js';
+import { LocalPage } from './pages/local.js';
 
 class App {
   constructor() {
@@ -111,6 +112,7 @@ class App {
     if (a === 'server') return { name: 'server', params: { serverId: null }, query };
     if (a === 'connections') return { name: 'connections', params: {}, query };
     if (a === 'integrations') return { name: 'integrations', params: {}, query };
+    if (a === 'local') return { name: 'local', params: {}, query };
     if (a === 'infrastructure' && b) return { name: 'infrastructure', params: { connector: b, account: c || '' }, query };
     if (a === 'settings') return { name: 'settings', params: {}, query };
     return { name: 'dashboard', params: {}, query };
@@ -119,7 +121,7 @@ class App {
   route_() {
     const route = this.parse(location.hash);
     this.route = route;
-    const Page = { dashboard: DashboardPage, apps: AppsPage, app: AppDetailPage, databases: DatabasesPage, server: ServerPage, connections: ConnectionsPage, settings: SettingsPage, integrations: IntegrationsPage, infrastructure: InfrastructurePage }[route.name];
+    const Page = { dashboard: DashboardPage, apps: AppsPage, app: AppDetailPage, databases: DatabasesPage, server: ServerPage, connections: ConnectionsPage, settings: SettingsPage, integrations: IntegrationsPage, infrastructure: InfrastructurePage, local: LocalPage }[route.name];
     if (this.page) this.page.destroy();
     const main = document.getElementById('main');
     main.innerHTML = '';
@@ -343,6 +345,8 @@ class Sidebar extends Component {
       out.push(this.link('#/databases', 'database', 'Databases', r.name === 'databases'));
       if (current) out.push(this.link(`#/servers/${current.id}`, 'server', 'Server', onServer));
     }
+    out.push(html`<p class="nav-section">This Mac</p>`);
+    out.push(this.link('#/local', 'laptop', 'Local', r.name === 'local'));
     if (app.providers.length) {
       out.push(html`<p class="nav-section">Infrastructure</p>`);
       for (const p of app.providers) out.push(this.link(`#/infrastructure/${p.key}`, 'cloud', p.label, r.name === 'infrastructure' && app.page && app.page.connector === p.key));

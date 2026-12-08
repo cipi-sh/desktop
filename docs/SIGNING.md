@@ -61,10 +61,14 @@ only; Gatekeeper refuses that build on other Macs.
 ## 3. Release from GitHub Actions
 
 `.github/workflows/release.yml` builds, signs, notarizes and attaches the .dmg
-to a **draft** GitHub release when you push a tag:
+— with the signed update archive and `latest.json` (section 4) — to a
+**draft** GitHub release when you push a tag:
 
 ```bash
-npm version 2.0.1          # bumps package.json and tags v2.0.1 (also bump src-tauri/tauri.conf.json and Cargo.toml)
+# 1. In CHANGELOG.md: a "## [2.0.1] — 2027-01-10" section with what is new.
+#    It becomes the release notes and what the app shows when it offers the update;
+#    the workflow stops before building when it is missing.
+npm version 2.0.1          # bumps package.json (the app, cipid and tauri.conf.json read it) and tags v2.0.1
 git push --follow-tags
 ```
 
@@ -78,10 +82,56 @@ Repository secrets it reads (Settings → Secrets and variables → Actions):
 | `APPLE_API_KEY_P8` | The content of `AuthKey_XXXXXXXXXX.p8` (the whole text, BEGIN/END lines included) |
 | `APPLE_API_KEY_ID` | The key's ID |
 | `APPLE_API_ISSUER` | The Issuer ID |
+| `TAURI_SIGNING_PRIVATE_KEY` | The private key of the update signatures (section 4) |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Its password |
 
-Review the draft release on GitHub and publish it.
+And one **variable** (same page, *Variables* tab): `TAURI_UPDATER_PUBKEY`, the
+public key of section 4.
 
-## 4. What the app is allowed to do
+Review the draft release on GitHub and **publish** it: from that moment the
+installed apps are offered the update.
+
+## 4. Updates
+
+Cipi updates itself with Tauri's updater, and never without asking: it reads
+`https://github.com/cipi-sh/desktop/releases/latest/download/latest.json` at
+launch and every six hours (Settings → Updates turns that off), shows a bar
+with the notes of the new version, and downloads nothing until the person
+chooses *Install and restart* and confirms. The archive is checked against a
+public key compiled into the app before it replaces it; then the app restarts,
+and cipid with it.
+
+Update signatures have a key pair of their own — not the Developer ID
+certificate. Make it once:
+
+```bash
+npx tauri signer generate -w ~/.tauri/cipi-updater.key
+# asks for a password; writes the private key and cipi-updater.key.pub
+```
+
+- `TAURI_SIGNING_PRIVATE_KEY` secret: the content of `~/.tauri/cipi-updater.key`;
+  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password.
+- `TAURI_UPDATER_PUBKEY` variable: the content of `cipi-updater.key.pub` (or
+  put it in `plugins.updater.pubkey` of `src-tauri/tauri.conf.json`).
+- **Keep the private key safe and backed up.** Every installed app trusts only
+  this key: losing it means the installed apps cannot be updated any more
+  (people would have to download a new version by hand).
+
+Builds without the key — `npm run dev`, `npm run dist:unsigned`, CI — say in
+Settings → Updates that they do not update themselves.
+
+What a release publishes for the updater:
+
+| Asset | |
+|---|---|
+| `Cipi_<version>_aarch64.app.tar.gz` | the notarized app, compressed |
+| `Cipi_<version>_aarch64.app.tar.gz.sig` | its signature |
+| `latest.json` | version, notes (the CHANGELOG section), date, URL and signature — made by `scripts/update-manifest.mjs` |
+
+Only a **published, non-prerelease** release is `latest`: a draft offers
+nothing, and the `runtimes` release (a prerelease) never gets in the way.
+
+## 5. What the app is allowed to do
 
 `src-tauri/entitlements.plist` keeps the hardened runtime tight — Tauri uses
 the system WebKit, so no JIT exception is needed:
@@ -100,7 +150,7 @@ pointing at the copy inside the app, so the local environment keeps running
 when the window is closed; macOS lists it under System Settings → General →
 Login Items.
 
-## 5. Moving from the Electron app (1.x)
+## 6. Moving from the Electron app (1.x)
 
 The bundle identifier is still `sh.cipi.desktop` and the data folder is the
 same. At its first launch cipid moves each API token the Electron app had

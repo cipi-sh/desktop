@@ -401,11 +401,11 @@ export class AppsPage extends Component {
     const errors = scope ? (serverErrors[scope] ? { [scope]: serverErrors[scope] } : {}) : serverErrors;
 
     const subtitle = scopeServer
-      ? html`Laravel, Node and custom PHP apps on <strong class="text-strong">${scopeServer.name}</strong>. ${multi ? html`<button type="button" data-action="setScope" data-arg="0" class="text-link">Show every server</button>` : ''}`
+      ? html`The apps on <strong class="text-strong">${scopeServer.name}</strong>, with the previews of their branches. ${multi ? html`<button type="button" data-action="setScope" data-arg="0" class="text-link">Show every server</button>` : ''}`
       : multi
-        ? 'Laravel, Node and custom PHP apps on every connected server.'
+        ? 'The apps of every connected server — Laravel, Node, WordPress, Symfony, Laravel Rust and Go, custom PHP — with the previews of their branches.'
         : servers.length
-          ? html`Laravel, Node and custom PHP apps on <strong class="text-strong">${servers[0].name}</strong>.`
+          ? html`The apps on <strong class="text-strong">${servers[0].name}</strong>, with the previews of their branches.`
           : '';
 
     let body;

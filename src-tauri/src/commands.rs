@@ -177,6 +177,9 @@ pub async fn platform(app: AppHandle, window: WebviewWindow, channel: String, ar
             let now = window.theme().unwrap_or(tauri::Theme::Light);
             Ok(json!(if now == tauri::Theme::Dark { "dark" } else { "light" }))
         }
+        // Updates (updater.rs): a check, then an install the person confirms.
+        "update:check" => crate::updater::check(app.clone(), arg(&args, "interactive").as_bool().unwrap_or(false)).await,
+        "update:install" => crate::updater::install(app.clone()).await,
         _ => Err(format!("Unknown channel {channel}")),
     }
 }

@@ -7,6 +7,7 @@ mod agent;
 mod cipid;
 mod commands;
 mod menu;
+mod updater;
 
 use serde_json::Value;
 use std::time::Duration;
@@ -31,6 +32,7 @@ fn focus_main<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
 /// cipid's events (servers-changed, dbupload:progress, local:*, git:*) to
 /// the window, reconnecting when cipid restarts.
 fn forward_events(app: tauri::AppHandle) {
+    let version = app.package_info().version.to_string();
     std::thread::spawn(move || loop {
         let socket = cipid::socket_path();
         let _ = cipid::follow_events(&socket, |event, payload: Value| {
@@ -38,7 +40,7 @@ fn forward_events(app: tauri::AppHandle) {
         });
         std::thread::sleep(Duration::from_secs(1));
         if !cipid::is_up(&socket) {
-            let _ = agent::ensure_running(&socket);
+            let _ = agent::ensure_running(&socket, &version);
         }
     });
 }
@@ -58,11 +60,14 @@ fn main() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
+        // Driven from Rust only (updater.rs): every update is confirmed first.
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updater::Pending::default())
         .invoke_handler(tauri::generate_handler![commands::ipc, commands::platform])
         .setup(|app| {
             let handle = app.handle().clone();
 
-            if let Err(e) = agent::ensure_running(&cipid::socket_path()) {
+            if let Err(e) = agent::ensure_running(&cipid::socket_path(), &app.package_info().version.to_string()) {
                 use tauri_plugin_dialog::DialogExt;
                 app.dialog().message(format!("Cipi could not start its background service.\n\n{e}")).show(|_| {});
             }

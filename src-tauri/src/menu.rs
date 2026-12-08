@@ -22,6 +22,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     };
     let app_menu = SubmenuBuilder::new(app, "Cipi")
         .about(Some(about))
+        .item(&item(app, "command:check-updates", "Check for Updates…", None)?)
         .separator()
         .item(&item(app, "go:#/settings", "Settings…", Some("CmdOrCtrl+,"))?)
         .item(&item(app, "command:install-cli", "Install Command Line Tool…", None)?)
@@ -105,6 +106,11 @@ pub fn on_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     } else if let Some(command) = id.strip_prefix("command:") {
         if command == "install-cli" {
             crate::commands::install_cli(app);
+        } else if command == "check-updates" {
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move {
+                let _ = crate::updater::check(app, true).await;
+            });
         } else {
             let _ = app.emit("command", command);
         }

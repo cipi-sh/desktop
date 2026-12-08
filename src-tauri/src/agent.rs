@@ -1,7 +1,8 @@
 //! cipid as a LaunchAgent: it starts at login and keeps running when the
 //! window is closed — the local environment (.test sites, databases) does
 //! not stop with the window. The agent points at the cipid inside the app
-//! bundle; moving the app rewrites it.
+//! bundle; moving the app rewrites it, and after an update the cipid still
+//! running (the previous version) is replaced by the new one.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -76,12 +77,27 @@ fn plist(cipid: &Path) -> String {
     )
 }
 
-/// Makes sure cipid answers on its socket: installs or updates the agent and
-/// starts it. Returns an error the window can show.
-pub fn ensure_running(socket: &PathBuf) -> Result<(), String> {
-    if crate::cipid::is_up(socket) {
+/// The version the running cipid answers with; None when it does not say.
+fn running_version(socket: &PathBuf) -> Option<String> {
+    crate::cipid::ipc(socket, "daemon:info", &serde_json::json!({}))
+        .ok()
+        .and_then(|info| info.get("version").and_then(|v| v.as_str()).map(str::to_string))
+}
+
+/// cipid answers, and is the one of this app — or does not say its version.
+fn answers(socket: &PathBuf, version: &str) -> bool {
+    crate::cipid::is_up(socket) && running_version(socket).map_or(true, |v| v == version)
+}
+
+/// Makes sure cipid answers on its socket, at the app's version: installs or
+/// updates the agent and starts it — again, after an update. Returns an error
+/// the window can show.
+pub fn ensure_running(socket: &PathBuf, version: &str) -> Result<(), String> {
+    if answers(socket, version) {
         return Ok(());
     }
+    // Up, but another version: the app was updated and the old cipid runs on.
+    let restart = crate::cipid::is_up(socket);
     let cipid = bundled_cipid().ok_or("cipid is missing from the app: reinstall Cipi.")?;
     let wanted = plist(&cipid);
     let path = plist_path();
@@ -98,15 +114,21 @@ pub fn ensure_running(socket: &PathBuf) -> Result<(), String> {
         fs::write(&path, wanted).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
     }
 
-    // Loaded already: start it again. Not loaded: load it (RunAtLoad starts it).
-    let kick = Command::new("/bin/launchctl").args(["kickstart", &format!("{domain}/{LABEL}")]).output();
+    // Loaded already: start it again (-k: in place of the running one). Not
+    // loaded: load it (RunAtLoad starts it).
+    let target = format!("{domain}/{LABEL}");
+    let kick = if restart {
+        Command::new("/bin/launchctl").args(["kickstart", "-k", &target]).output()
+    } else {
+        Command::new("/bin/launchctl").args(["kickstart", &target]).output()
+    };
     if !matches!(kick, Ok(ref o) if o.status.success()) {
         let _ = Command::new("/bin/launchctl").args(["bootstrap", &domain, &path.to_string_lossy()]).output();
     }
 
     let deadline = Instant::now() + Duration::from_secs(8);
     while Instant::now() < deadline {
-        if crate::cipid::is_up(socket) {
+        if answers(socket, version) {
             return Ok(());
         }
         std::thread::sleep(Duration::from_millis(150));

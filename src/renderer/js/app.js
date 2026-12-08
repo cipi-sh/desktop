@@ -17,6 +17,7 @@ import { IntegrationsPage, connectorCall } from './pages/integrations.js';
 import { InfrastructurePage } from './pages/infrastructure.js';
 import { LocalPage } from './pages/local.js';
 import { GitPage } from './pages/git.js';
+import { Updates } from './updates.js';
 
 class App {
   constructor() {
@@ -60,12 +61,14 @@ class App {
             <div id="nav" class="flex-1 overflow-y-auto"></div>
             <div class="sidebar-footer">
               <span>Cipi ${this.info.version || ''}${bridge.preview ? ' · preview' : ''}</span>
+              <button type="button" id="update-pill" class="update-pill" hidden title="Show the update">${icon('download', 'h-3 w-3')} Update</button>
               <a href="https://cipi.sh/docs" target="_blank" rel="noopener" class="text-subtle">Docs ↗</a>
             </div>
           </div>
         </aside>
         <div class="app-column">
           <header class="cipi-gui-header app-drag" id="header"></header>
+          <div id="update-bar"></div>
           <div class="app-scroll" id="scroll"><main id="main" class="cipi-gui-main"></main></div>
         </div>
       </div>`);
@@ -76,6 +79,10 @@ class App {
     this.header = new Header(this);
     this.header.attach(document.getElementById('header'));
     this.jobs.mount(document.getElementById('overlay-root'));
+    this.updates = new Updates(this);
+    this.updates.attach(document.getElementById('update-bar'));
+    this.updates.start();
+    document.getElementById('update-pill').addEventListener('click', () => this.updates.show());
     this.jobs.onChange(() => this.header.queueRender());
 
     on('servers-changed', (servers) => {

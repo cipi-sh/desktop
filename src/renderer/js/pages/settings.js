@@ -48,6 +48,43 @@ export class SettingsPage extends Component {
     return this.set({ notifyJobs: !!on }, on ? 'You are notified when a job ends in the background.' : 'Job notifications off.');
   }
 
+  setAutoUpdate(on) {
+    return this.set({ autoUpdate: !!on }, on ? 'Cipi looks for a new version at launch and every few hours.' : 'Automatic checks off — use Check for updates.');
+  }
+
+  checkUpdates() {
+    return this.app.updates.check(true);
+  }
+
+  /** Called by the updater when a check ends. */
+  onUpdates() {
+    this.queueRender();
+  }
+
+  updatesCard() {
+    const s = this.app.settings;
+    const u = this.app.updates ? this.app.updates.state : {};
+    const version = this.app.info.version || '—';
+    let status;
+    if (u.checking) status = 'Checking…';
+    else if (u.available) status = html`<strong class="text-strong">Cipi ${u.version} is available.</strong> <button type="button" class="text-link" data-action="showUpdate">Show</button>`;
+    else if (u.error) status = html`<span style="color: var(--danger)">The last check failed: ${u.error}</span>`;
+    else if (u.configured === false) status = bridge.preview ? 'The browser preview does not update itself.' : 'This build was made without the update key (a development build): it does not update itself.';
+    else if (u.checkedAt) status = `Up to date — checked ${formatDate(u.checkedAt, 'H:i')}.`;
+    else status = 'Not checked yet in this session.';
+    return html`<div class="card">
+      <div class="card-header"><div><h2 class="card-title">Updates</h2><p class="card-subtitle">New versions come from the releases of cipi-sh/desktop, signed: Cipi checks the signature before it installs, and always asks first.</p></div></div>
+      <p class="text-sm mb-3">Version <span class="font-mono">${version}</span> · ${status}</p>
+      <label class="check"><input type="checkbox" data-change="setAutoUpdate" ${s.autoUpdate !== false ? raw('checked') : ''}> Check for updates automatically</label>
+      <p class="field-hint">At launch and every six hours. A new version shows a bar under the header; nothing is downloaded until you choose Install.</p>
+      <div class="mt-3"><button type="button" data-action="checkUpdates" class="btn btn-secondary btn-sm">${icon('refresh')} Check for updates</button></div>
+    </div>`;
+  }
+
+  showUpdate() {
+    this.app.updates.show();
+  }
+
   async testNotification() {
     const shown = await invoke('notify', { title: 'Cipi', body: 'Notifications work. Jobs that end in the background show up like this.', force: true });
     if (!shown) notify.info('macOS did not show it: allow notifications for Cipi in System Settings → Notifications.');
@@ -110,6 +147,8 @@ export class SettingsPage extends Component {
           <div class="mt-3"><button type="button" data-action="testNotification" class="btn btn-secondary btn-sm">${icon('info')} Send a test notification</button></div>
         </div>
 
+        ${this.updatesCard()}
+
         <div class="card">
           <div class="card-header"><div><h2 class="card-title">Network</h2><p class="card-subtitle">How long a request may take, and how often a running job is asked for its state.</p></div></div>
           <form data-submit="saveNetwork" class="space-y-4">
@@ -133,9 +172,10 @@ export class SettingsPage extends Component {
           <div class="card-header"><div><h2 class="card-title">About</h2></div></div>
           <dl class="kv">
             <dt>Cipi for Mac</dt><dd>${info.version || '—'}${bridge.preview ? ' (browser preview)' : ''}</dd>
-            <dt>Electron</dt><dd>${info.electron || '—'} · Chromium ${info.chrome || '—'}</dd>
+            <dt>Shell</dt><dd>${info.shell || '—'}${info.arch ? ' · ' + info.arch : ''}</dd>
+            <dt>Background service</dt><dd>cipid ${(info.daemon && info.daemon.version) || info.version || '—'}</dd>
             <dt>Written for</dt><dd>Cipi REST API 1.39 — older servers work, each missing section says what it needs.</dd>
-            <dt>API tokens</dt><dd>${info.encryption === 'keychain' || s.encryption === 'keychain' ? 'Encrypted with a key stored in the macOS Keychain' : 'Encrypted with a local development key (preview)'}; never shown to the interface.</dd>
+            <dt>API tokens</dt><dd>${info.encryption === 'keychain' || s.encryption === 'keychain' ? 'In the macOS Keychain, shared with cipi-cli' : 'Kept in memory (browser preview)'}; never shown to the interface.</dd>
             ${info.dataPath ? html`<dt>Data</dt><dd class="font-mono text-xs">${info.dataPath}</dd>` : ''}
           </dl>
           <p class="field-hint mt-4">Cipi is CLI-first: everything here can be done with <code>cipi</code> over SSH, and removing this app leaves every server untouched.</p>

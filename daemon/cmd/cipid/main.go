@@ -165,7 +165,22 @@ func runPreview(addr, renderer, dataDir, demo string, hub *server.Hub) {
 	go startLocal(env)
 	// What the window answers itself in the app, stubbed for the browser.
 	stub := func(v any) service.Handler { return func(map[string]any) (any, error) { return v, nil } }
-	handlers["app:info"] = stub(map[string]any{"version": Version, "shell": "browser preview", "platform": "browser", "encryption": "development", "dataPath": dataDir, "isDev": true})
+	// CIPI_PREVIEW_UPDATE=2.1.0 makes the preview announce that version, with
+	// the notes of the newest section of CHANGELOG.md: the update bar can be
+	// seen without a release. Install does nothing here.
+	previewUpdate := os.Getenv("CIPI_PREVIEW_UPDATE")
+	handlers["app:info"] = stub(map[string]any{"version": Version, "shell": "browser preview", "platform": "browser", "encryption": "development", "dataPath": dataDir, "isDev": true, "updatesInPreview": previewUpdate != ""})
+	handlers["update:check"] = func(map[string]any) (any, error) {
+		if previewUpdate == "" {
+			return map[string]any{"configured": false, "available": false, "current": Version}, nil
+		}
+		notes, _ := os.ReadFile(filepath.Join(renderer, "..", "..", "CHANGELOG.md"))
+		return map[string]any{"configured": true, "available": true, "version": previewUpdate, "current": Version, "notes": latestNotes(string(notes))}, nil
+	}
+	handlers["update:install"] = func(map[string]any) (any, error) {
+		log.Println("update:install — nothing to install in the preview")
+		return map[string]any{"installed": false}, nil
+	}
 	handlers["shell:open"] = func(a map[string]any) (any, error) { log.Println("open", a["url"]); return nil, nil }
 	handlers["clipboard:write"] = stub(true)
 	handlers["dialog:confirm"] = stub(true)
@@ -193,4 +208,23 @@ func previewAddr(addr string) string {
 		return "127.0.0.1" + addr
 	}
 	return addr
+}
+
+// latestNotes is the body of the first "## [x.y.z]" section of a changelog.
+func latestNotes(changelog string) string {
+	var out []string
+	in := false
+	for _, line := range strings.Split(changelog, "\n") {
+		if strings.HasPrefix(line, "## ") {
+			if in {
+				break
+			}
+			in = strings.HasPrefix(line, "## [") && !strings.HasPrefix(line, "## [Unreleased]")
+			continue
+		}
+		if in {
+			out = append(out, line)
+		}
+	}
+	return strings.TrimSpace(strings.Join(out, "\n"))
 }

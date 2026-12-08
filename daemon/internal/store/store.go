@@ -78,6 +78,7 @@ func DefaultSettings() map[string]any {
 		"serverNav":       "sidebar",
 		"currentServerId": nil,
 		"notifyJobs":      true,
+		"autoUpdate":      true,
 		"jobPollMs":       1500.0,
 		"jobPollMax":      400.0,
 		"httpTimeout":     30.0,

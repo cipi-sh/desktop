@@ -8,7 +8,7 @@
 const PLATFORM = new Set([
   'app:info', 'shell:open', 'shell:reveal', 'clipboard:write',
   'dialog:confirm', 'dialog:open-dump', 'dialog:open-folder', 'dialog:export-connections', 'dialog:import-connections',
-  'notify', 'badge', 'theme:set',
+  'notify', 'badge', 'theme:set', 'update:check', 'update:install',
 ]);
 
 function tauriBridge(tauri) {

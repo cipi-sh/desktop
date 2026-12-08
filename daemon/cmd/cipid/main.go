@@ -78,6 +78,9 @@ func main() {
 	for k, h := range localHandlers(env) {
 		handlers[k] = h
 	}
+	for k, h := range gitHandlers(st, env, svc, hub.Emit) {
+		handlers[k] = h
+	}
 	go startLocal(env)
 	handlers["daemon:info"] = func(map[string]any) (any, error) {
 		return map[string]any{"version": Version, "socket": *socket, "dataPath": *dataDir}, nil
@@ -151,6 +154,9 @@ func runPreview(addr, renderer, dataDir, demo string, hub *server.Hub) {
 		handlers[k] = h
 	}
 	for k, h := range localHandlers(env) {
+		handlers[k] = h
+	}
+	for k, h := range gitHandlers(st, env, svc, hub.Emit) {
 		handlers[k] = h
 	}
 	if sockLn, err := server.ListenSocket(env.Socket); err == nil {

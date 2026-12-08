@@ -102,3 +102,8 @@ details[open] > summary::before { transform: rotate(90deg); }
 /* dump() of VarDumper: its own colours, on a dark ground like a terminal. */
 .dump-html { overflow: auto; max-height: 26rem; border-radius: 0.5rem; }
 .dump-html pre.sf-dump { margin: 0 !important; font-size: 0.75rem !important; }
+/* Git: a patch, coloured. */
+.diff span { display: block; }
+.diff .diff-add { color: var(--success); background: var(--success-bg); }
+.diff .diff-del { color: var(--danger); background: var(--danger-bg); }
+.diff .diff-hunk { color: var(--info); }

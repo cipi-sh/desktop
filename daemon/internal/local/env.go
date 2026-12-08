@@ -882,3 +882,10 @@ func (e *Env) Handler() http.Handler {
 	})
 	return mux
 }
+
+// SitesList is every site, as the API answers.
+func (e *Env) SitesList() ([]pl.Site, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.sites(), nil
+}

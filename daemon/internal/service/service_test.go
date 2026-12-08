@@ -21,7 +21,12 @@ type memVault struct {
 	m  map[string]string
 }
 
-func (v *memVault) Save(n, _, t string) error { v.mu.Lock(); defer v.mu.Unlock(); v.m[n] = t; return nil }
+func (v *memVault) Save(n, _, t string) error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	v.m[n] = t
+	return nil
+}
 func (v *memVault) Token(n string) (string, error) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
@@ -30,7 +35,12 @@ func (v *memVault) Token(n string) (string, error) {
 	}
 	return "", errors.New("none")
 }
-func (v *memVault) Delete(n string) error { v.mu.Lock(); defer v.mu.Unlock(); delete(v.m, n); return nil }
+func (v *memVault) Delete(n string) error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	delete(v.m, n)
+	return nil
+}
 
 func fakeCipi(t *testing.T) *httptest.Server {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

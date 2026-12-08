@@ -25,9 +25,14 @@
     "test:ui": "node --test test/*.test.*",
     "dist": "tauri build --target aarch64-apple-darwin",
     "dist:unsigned": "tauri build --target aarch64-apple-darwin --no-sign",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "build:connectors": "node scripts/build-connectors.mjs",
+    "build:bundle": "node scripts/build-binaries.mjs && node scripts/build-connectors.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0"
+  },
+  "cipi": {
+    "connectors": "e554e9b53bbea28346b23863c5267ba323545ba5"
   }
 }

@@ -22,6 +22,7 @@ import (
 	"syscall"
 
 	"github.com/cipi-sh/cli/pkg/local"
+	"github.com/cipi-sh/desktop/daemon/internal/keychain"
 	"github.com/cipi-sh/desktop/daemon/internal/legacy"
 	"github.com/cipi-sh/desktop/daemon/internal/server"
 	"github.com/cipi-sh/desktop/daemon/internal/service"
@@ -54,13 +55,23 @@ func main() {
 
 	st := store.Open(*dataDir, vault.Profiles{})
 	migrateLegacyTokens(st)
-	svc := service.New(st, hub.Emit)
+	conn := newConnectors(st, keychain.Default(), findPHP)
+	defer conn.Close()
+	svc := service.New(st, func(event string, payload any) {
+		if event == "servers-changed" {
+			conn.Refresh() // DNS records may point at a server by name
+		}
+		hub.Emit(event, payload)
+	})
 
 	ln, err := server.ListenSocket(*socket)
 	if err != nil {
 		log.Fatal(err)
 	}
 	handlers := svc.Handlers()
+	for k, h := range connectorHandlers(conn) {
+		handlers[k] = h
+	}
 	handlers["daemon:info"] = func(map[string]any) (any, error) {
 		return map[string]any{"version": Version, "socket": *socket, "dataPath": *dataDir}, nil
 	}
@@ -118,6 +129,7 @@ func runPreview(addr, renderer, dataDir, demo string, hub *server.Hub) {
 	_ = os.RemoveAll(dataDir) // tokens live in memory: start from scratch
 	st := store.Open(dataDir, memoryVault{})
 	svc := service.New(st, hub.Emit)
+	conn := newConnectors(st, &keychain.Memory{}, findPHP)
 	if demo != "" && len(st.PublicServers()) == 0 {
 		for _, p := range [][2]string{{"production", "fra1"}, {"clients", "nyc1"}, {"staging", "staging"}} {
 			_, _ = st.Add(p[0], strings.TrimRight(demo, "/")+"/"+p[1], nil, "demo-token-"+p[1]+"-0123456789")
@@ -125,6 +137,9 @@ func runPreview(addr, renderer, dataDir, demo string, hub *server.Hub) {
 		log.Printf("registered the demo servers on %s", demo)
 	}
 	handlers := svc.Handlers()
+	for k, h := range connectorHandlers(conn) {
+		handlers[k] = h
+	}
 	// What the window answers itself in the app, stubbed for the browser.
 	stub := func(v any) service.Handler { return func(map[string]any) (any, error) { return v, nil } }
 	handlers["app:info"] = stub(map[string]any{"version": Version, "shell": "browser preview", "platform": "browser", "encryption": "development", "dataPath": dataDir, "isDev": true})

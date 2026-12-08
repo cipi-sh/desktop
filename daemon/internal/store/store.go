@@ -92,8 +92,11 @@ type fileData struct {
 	Settings map[string]any               `json:"settings"`
 	Backups  map[string]map[string]string `json:"backups"`
 	NextID   int                          `json:"nextId"`
-	// Local keeps cipid's local environment (sites, parked folders, PHP).
-	Local json.RawMessage `json:"local,omitempty"`
+	// Sections of cipid's other parts: "local" (sites, parked folders,
+	// PHP), "connectors" (accounts), "git" (repositories).
+	Local      json.RawMessage `json:"local,omitempty"`
+	Connectors json.RawMessage `json:"connectors,omitempty"`
+	Git        json.RawMessage `json:"git,omitempty"`
 }
 
 // Store is safe for concurrent use.
@@ -136,7 +139,7 @@ func Open(dir string, vault Vault) *Store {
 			if fd.Backups != nil {
 				s.data.Backups = fd.Backups
 			}
-			s.data.Local = fd.Local
+			s.data.Local, s.data.Connectors, s.data.Git = fd.Local, fd.Connectors, fd.Git
 			s.data.NextID = fd.NextID
 			if s.data.NextID == 0 {
 				for _, srv := range s.data.Servers {
@@ -546,19 +549,58 @@ func (s *Store) Export() []map[string]any {
 	return out
 }
 
-// LocalState is cipid's local environment, kept in the same file.
-func (s *Store) LocalState() json.RawMessage {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.data.Local
+func (s *Store) section(name string) *json.RawMessage {
+	switch name {
+	case "local":
+		return &s.data.Local
+	case "connectors":
+		return &s.data.Connectors
+	case "git":
+		return &s.data.Git
+	}
+	return nil
 }
 
-// SaveLocalState replaces it.
-func (s *Store) SaveLocalState(raw json.RawMessage) error {
+// Section reads a part of the file kept by another part of cipid: "local",
+// "connectors" or "git", decoded into v. A missing one leaves v as it is.
+func (s *Store) Section(name string, v any) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.data.Local = raw
+	raw := s.section(name)
+	if raw == nil || len(*raw) == 0 {
+		return nil
+	}
+	return json.Unmarshal(*raw, v)
+}
+
+// SaveSection replaces a part of the file with v.
+func (s *Store) SaveSection(name string, v any) error {
+	data, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	raw := s.section(name)
+	if raw == nil {
+		return errors.New("unknown section " + name)
+	}
+	*raw = data
 	return s.save()
+}
+
+// ServerTargets are the servers by name, with their address: a DNS record
+// of a connector may point at one by name.
+func (s *Store) ServerTargets() map[string]string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := map[string]string{}
+	for _, srv := range s.data.Servers {
+		if srv.IP != nil && *srv.IP != "" {
+			out[srv.Name] = *srv.IP
+		}
+	}
+	return out
 }
 
 func itoa(i int) string { return strconv.Itoa(i) }

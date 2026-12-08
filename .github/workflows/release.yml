@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
@@ -26,6 +26,10 @@ jobs:
         with:
           go-version: "1.24"
           cache-dependency-path: daemon/go.sum
+      - uses: shivammathur/setup-php@v2 # composer, for the connectors bundled in the app
+        with:
+          php-version: "8.4"
+          tools: composer
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin

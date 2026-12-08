@@ -1,0 +1,65 @@
+name: Runtimes
+
+# The binaries of the local environment, for Apple silicon: PHP 8.1–8.6 with
+# Cipi's extensions, MariaDB 11.4 (compiled), MySQL 8.4, PostgreSQL 16,
+# Valkey, nginx mainline, Node 22. Published to the rolling "runtimes"
+# release with a manifest.json that cipid reads; run it by hand when a
+# version moves (a PHP patch release, a new MariaDB 11.4.x…).
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Build only these (space separated, e.g. 'php-8.6 mariadb-11.4'); empty = everything"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [php-8.6, php-8.5, php-8.4, php-8.3, php-8.2, php-8.1, mariadb-11.4, mysql-8.4, postgresql-16, valkey-7.2, nginx-1.29, node-22]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Skip?
+        id: skip
+        run: |
+          ONLY="${{ github.event.inputs.only }}"
+          if [ -n "$ONLY" ] && ! echo " $ONLY " | grep -q " ${{ matrix.runtime }} "; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.skip.outputs.skip != '1'
+        run: brew install cmake bison autoconf automake libtool pkg-config re2c || true
+      - if: steps.skip.outputs.skip != '1'
+        name: Build ${{ matrix.runtime }}
+        run: |
+          NAME="${{ matrix.runtime }}"; RECIPE="${NAME%-*}"; SERIES="${NAME##*-}"
+          OUT="$PWD/dist" WORK="$RUNNER_TEMP/work" bash "runtimes/build/$RECIPE.sh" "$SERIES"
+      - if: steps.skip.outputs.skip != '1'
+        uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.runtime }}
+          path: dist/*
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: build
+    if: always()
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Manifest and release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view runtimes >/dev/null 2>&1 || gh release create runtimes --prerelease --title "Runtimes of the local environment" --notes "Binaries cipid installs on demand. Rebuilt by the Runtimes workflow."
+          # Archives not rebuilt this time keep their published version in the manifest.
+          gh release download runtimes --pattern '*.tar.gz' --pattern '*.sha256' --dir dist --skip-existing || true
+          python3 runtimes/build/manifest.py dist
+          gh release upload runtimes dist/*.tar.gz dist/*.sha256 dist/manifest.json --clobber

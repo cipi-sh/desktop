@@ -21,9 +21,10 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/cipi-sh/cli/pkg/local"
+	pl "github.com/cipi-sh/cli/pkg/local"
 	"github.com/cipi-sh/desktop/daemon/internal/keychain"
 	"github.com/cipi-sh/desktop/daemon/internal/legacy"
+	"github.com/cipi-sh/desktop/daemon/internal/local"
 	"github.com/cipi-sh/desktop/daemon/internal/server"
 	"github.com/cipi-sh/desktop/daemon/internal/service"
 	"github.com/cipi-sh/desktop/daemon/internal/store"
@@ -34,7 +35,7 @@ import (
 var Version = "dev"
 
 func main() {
-	socket := flag.String("socket", local.SocketPath(), "Unix socket to listen on")
+	socket := flag.String("socket", pl.SocketPath(), "Unix socket to listen on")
 	dataDir := flag.String("data", store.Dir(), "folder of cipi-desktop.json")
 	preview := flag.String("preview", "", "serve the interface in a browser on this address (development)")
 	renderer := flag.String("renderer", "src/renderer", "folder of the interface, in preview mode")
@@ -55,8 +56,10 @@ func main() {
 
 	st := store.Open(*dataDir, vault.Profiles{})
 	migrateLegacyTokens(st)
-	conn := newConnectors(st, keychain.Default(), findPHP)
+	env := newEnv(st, hub, *socket, 80, 443)
+	conn := newConnectors(st, keychain.Default(), phpFor(env))
 	defer conn.Close()
+	defer env.Stop()
 	svc := service.New(st, func(event string, payload any) {
 		if event == "servers-changed" {
 			conn.Refresh() // DNS records may point at a server by name
@@ -72,11 +75,15 @@ func main() {
 	for k, h := range connectorHandlers(conn) {
 		handlers[k] = h
 	}
+	for k, h := range localHandlers(env) {
+		handlers[k] = h
+	}
+	go startLocal(env)
 	handlers["daemon:info"] = func(map[string]any) (any, error) {
 		return map[string]any{"version": Version, "socket": *socket, "dataPath": *dataDir}, nil
 	}
 	go stopOnSignal(ln)
-	if err := server.Serve(ln, server.Handler(server.Options{Handlers: handlers, Hub: hub, Local: localHandler(st, hub)})); err != nil && !errors.Is(err, net.ErrClosed) && !errors.Is(err, http.ErrServerClosed) {
+	if err := server.Serve(ln, server.Handler(server.Options{Handlers: handlers, Hub: hub, Local: env.Handler()})); err != nil && !errors.Is(err, net.ErrClosed) && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
 	}
 }
@@ -129,7 +136,10 @@ func runPreview(addr, renderer, dataDir, demo string, hub *server.Hub) {
 	_ = os.RemoveAll(dataDir) // tokens live in memory: start from scratch
 	st := store.Open(dataDir, memoryVault{})
 	svc := service.New(st, hub.Emit)
-	conn := newConnectors(st, &keychain.Memory{}, findPHP)
+	// The local environment of the preview: its own folders, ports 8080/8443, socket in the data folder.
+	env := newEnv(st, hub, filepath.Join(dataDir, "cipid.sock"), 8080, 8443)
+	env.Paths = local.NewPaths(filepath.Join(dataDir, "local"), filepath.Join(dataDir, "local", "data"))
+	conn := newConnectors(st, &keychain.Memory{}, phpFor(env))
 	if demo != "" && len(st.PublicServers()) == 0 {
 		for _, p := range [][2]string{{"production", "fra1"}, {"clients", "nyc1"}, {"staging", "staging"}} {
 			_, _ = st.Add(p[0], strings.TrimRight(demo, "/")+"/"+p[1], nil, "demo-token-"+p[1]+"-0123456789")
@@ -140,6 +150,13 @@ func runPreview(addr, renderer, dataDir, demo string, hub *server.Hub) {
 	for k, h := range connectorHandlers(conn) {
 		handlers[k] = h
 	}
+	for k, h := range localHandlers(env) {
+		handlers[k] = h
+	}
+	if sockLn, err := server.ListenSocket(env.Socket); err == nil {
+		go server.Serve(sockLn, server.Handler(server.Options{Handlers: handlers, Hub: hub, Local: env.Handler()}))
+	}
+	go startLocal(env)
 	// What the window answers itself in the app, stubbed for the browser.
 	stub := func(v any) service.Handler { return func(map[string]any) (any, error) { return v, nil } }
 	handlers["app:info"] = stub(map[string]any{"version": Version, "shell": "browser preview", "platform": "browser", "encryption": "development", "dataPath": dataDir, "isDev": true})
@@ -161,7 +178,7 @@ func runPreview(addr, renderer, dataDir, demo string, hub *server.Hub) {
 		log.Fatal(err)
 	}
 	log.Printf("Cipi preview on http://%s (data in %s)", ln.Addr(), dataDir)
-	log.Fatal(server.Serve(ln, server.Handler(server.Options{Handlers: handlers, Hub: hub, Renderer: renderer, Local: localHandler(st, hub)})))
+	log.Fatal(server.Serve(ln, server.Handler(server.Options{Handlers: handlers, Hub: hub, Renderer: renderer, Local: env.Handler()})))
 }
 
 // previewAddr keeps the preview on the loopback interface.

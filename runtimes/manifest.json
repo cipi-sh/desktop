@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "platform": "darwin-arm64",
+  "base_url": "https://github.com/cipi-sh/desktop/releases/download/runtimes",
+  "matches": "A Cipi server on Ubuntu 24.04: nginx.org mainline, MariaDB 11.4 from MariaDB's repository, PostgreSQL and Valkey of Ubuntu 24.04, PHP with the extensions of Cipi's PHP_EXTENSIONS",
+  "published": null,
+  "runtimes": {
+    "php": {
+      "8.6": { "version": "8.6", "file": "php-8.6-darwin-arm64.tar.gz", "sha256": "" },
+      "8.5": { "version": "8.5", "file": "php-8.5-darwin-arm64.tar.gz", "sha256": "" },
+      "8.4": { "version": "8.4", "file": "php-8.4-darwin-arm64.tar.gz", "sha256": "" },
+      "8.3": { "version": "8.3", "file": "php-8.3-darwin-arm64.tar.gz", "sha256": "" },
+      "8.2": { "version": "8.2", "file": "php-8.2-darwin-arm64.tar.gz", "sha256": "" },
+      "8.1": { "version": "8.1", "file": "php-8.1-darwin-arm64.tar.gz", "sha256": "" }
+    },
+    "mariadb": {
+      "11.4": { "version": "11.4", "file": "mariadb-11.4-darwin-arm64.tar.gz", "sha256": "" }
+    },
+    "mysql": {
+      "8.4": { "version": "8.4", "file": "mysql-8.4-darwin-arm64.tar.gz", "sha256": "" }
+    },
+    "postgresql": {
+      "16": { "version": "16", "file": "postgresql-16-darwin-arm64.tar.gz", "sha256": "" }
+    },
+    "valkey": {
+      "7.2": { "version": "7.2", "file": "valkey-7.2-darwin-arm64.tar.gz", "sha256": "" }
+    },
+    "nginx": {
+      "1.29": { "version": "1.29", "file": "nginx-1.29-darwin-arm64.tar.gz", "sha256": "" }
+    },
+    "node": {
+      "22": { "version": "22", "file": "node-22-darwin-arm64.tar.gz", "sha256": "" }
+    }
+  },
+  "defaults": { "php": "8.6", "mariadb": "11.4", "mysql": "8.4", "postgresql": "16", "valkey": "7.2", "nginx": "1.29", "node": "22" }
+}

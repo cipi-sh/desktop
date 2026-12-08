@@ -1,6 +1,37 @@
-// The renderer's way to the main process. In the app this is window.cipi
-// (preload.js). Opened in a browser through dev/preview-server.mjs, the same
-// channels go over HTTP to the same handlers.
+// The renderer's way to the rest of the app. In Cipi for Mac (Tauri) every
+// channel is a command: the ones of the window itself (dialogs, clipboard,
+// notifications, Dock badge, appearance) are answered by the Rust side, all
+// the others by cipid, the daemon that holds the API tokens. Opened in a
+// browser (npm run preview), the same channels go over HTTP to cipid.
+
+// Answered by the window (src-tauri/src/commands.rs); everything else is cipid's.
+const PLATFORM = new Set([
+  'app:info', 'shell:open', 'shell:reveal', 'clipboard:write',
+  'dialog:confirm', 'dialog:open-dump', 'dialog:open-folder', 'dialog:export-connections', 'dialog:import-connections',
+  'notify', 'badge', 'theme:set',
+]);
+
+function tauriBridge(tauri) {
+  return {
+    platform: 'darwin',
+    async invoke(channel, args) {
+      const command = PLATFORM.has(channel) ? 'platform' : 'ipc';
+      return tauri.core.invoke(command, { channel, args: args ?? {} });
+    },
+    on(event, cb) {
+      let unlisten = null;
+      let stopped = false;
+      tauri.event.listen(event, (e) => cb(e.payload)).then((fn) => {
+        if (stopped) fn();
+        else unlisten = fn;
+      });
+      return () => {
+        stopped = true;
+        if (unlisten) unlisten();
+      };
+    },
+  };
+}
 
 function httpBridge() {
   const listeners = new Map();
@@ -34,7 +65,7 @@ function httpBridge() {
   };
 }
 
-export const bridge = window.cipi || httpBridge();
+export const bridge = window.__TAURI__ ? tauriBridge(window.__TAURI__) : httpBridge();
 
 export const invoke = (channel, args) => bridge.invoke(channel, args);
 export const on = (event, cb) => bridge.on(event, cb);

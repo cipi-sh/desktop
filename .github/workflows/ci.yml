@@ -13,24 +13,43 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      # No dependency is needed to check and test the sources.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: daemon/go.sum
+      # The interface needs no dependency to be checked and tested.
       - run: npm run check
-      - run: npm test
+      - run: npm run test:ui
+      - name: Daemon (cipid)
+        working-directory: daemon
+        run: |
+          go vet ./...
+          go test ./...
 
   build:
-    runs-on: macos-latest
+    runs-on: macos-14 # Apple silicon
     needs: test
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: npm install
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: daemon/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci || npm install
+      - name: Window (Rust) tests
+        run: npm run build:daemon && cd src-tauri && cargo test
       - run: npm run dist:unsigned
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v5
         with:
           name: cipi-mac-unsigned
-          path: dist/*.dmg
+          path: src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
           retention-days: 7

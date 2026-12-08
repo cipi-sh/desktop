@@ -211,6 +211,13 @@ class App {
   async command(command) {
     if (command === 'refresh') return this.page && this.page.refresh ? this.page.refresh() : this.route_();
     if (command === 'toggle-theme') return this.toggleTheme();
+    if (command === 'back') return history.back();
+    if (command === 'forward') return history.forward();
+    if (command === 'link-site') {
+      if (this.route.name !== 'local') this.navigate('#/local?link=1');
+      else if (this.page.openLink) this.page.openLink();
+      return;
+    }
     if (command === 'new-app') {
       if (this.route.name !== 'apps') this.navigate('#/apps?create=1');
       else this.page.openCreate();

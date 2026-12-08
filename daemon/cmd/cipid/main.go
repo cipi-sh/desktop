@@ -1,0 +1,158 @@
+// cipid is the daemon of Cipi Desktop. The app starts it with the window
+// (and it outlives the window while the local environment runs); cipi-cli's
+// "local" commands talk to it too.
+//
+//	cipid                         the app's daemon, on ~/.cipi/local/cipid.sock
+//	cipid --preview :5199         the interface in a browser, for UI work
+//	cipid --preview :5199 --demo http://127.0.0.1:8787
+//	                              … with cipi/gui's demo API registered
+package main
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"strings"
+	"syscall"
+
+	"github.com/cipi-sh/cli/pkg/local"
+	"github.com/cipi-sh/desktop/daemon/internal/legacy"
+	"github.com/cipi-sh/desktop/daemon/internal/server"
+	"github.com/cipi-sh/desktop/daemon/internal/service"
+	"github.com/cipi-sh/desktop/daemon/internal/store"
+	"github.com/cipi-sh/desktop/daemon/internal/vault"
+)
+
+// Version is set at build time.
+var Version = "dev"
+
+func main() {
+	socket := flag.String("socket", local.SocketPath(), "Unix socket to listen on")
+	dataDir := flag.String("data", store.Dir(), "folder of cipi-desktop.json")
+	preview := flag.String("preview", "", "serve the interface in a browser on this address (development)")
+	renderer := flag.String("renderer", "src/renderer", "folder of the interface, in preview mode")
+	demo := flag.String("demo", "", "register the servers of cipi/gui's demo API at this URL (preview mode)")
+	version := flag.Bool("version", false, "print the version")
+	flag.Parse()
+
+	if *version {
+		fmt.Println(Version)
+		return
+	}
+
+	hub := server.NewHub()
+	if *preview != "" {
+		runPreview(*preview, *renderer, *dataDir, *demo, hub)
+		return
+	}
+
+	st := store.Open(*dataDir, vault.Profiles{})
+	migrateLegacyTokens(st)
+	svc := service.New(st, hub.Emit)
+
+	ln, err := server.ListenSocket(*socket)
+	if err != nil {
+		log.Fatal(err)
+	}
+	handlers := svc.Handlers()
+	handlers["daemon:info"] = func(map[string]any) (any, error) {
+		return map[string]any{"version": Version, "socket": *socket, "dataPath": *dataDir}, nil
+	}
+	go stopOnSignal(ln)
+	if err := server.Serve(ln, server.Handler(server.Options{Handlers: handlers, Hub: hub, Local: localHandler(st, hub)})); err != nil && !errors.Is(err, net.ErrClosed) && !errors.Is(err, http.ErrServerClosed) {
+		log.Fatal(err)
+	}
+}
+
+// migrateLegacyTokens moves the tokens the Electron app encrypted into the
+// Keychain, once: macOS asks the user to let cipid read the old key.
+func migrateLegacyTokens(st *store.Store) {
+	pending := false
+	for _, p := range st.PublicServers() {
+		if p.TokenStored == "legacy" {
+			pending = true
+		}
+	}
+	if !pending {
+		return
+	}
+	password, err := legacy.Password()
+	if err != nil {
+		log.Printf("tokens of the previous version not moved: %v", err)
+		st.MigrateLegacy(func(string) (string, error) { return "", err })
+		return
+	}
+	moved, left := st.MigrateLegacy(func(stored string) (string, error) { return legacy.Decrypt(stored, password) })
+	log.Printf("tokens moved to the Keychain: %d, to paste again: %d", len(moved), len(left))
+}
+
+func stopOnSignal(ln net.Listener) {
+	c := make(chan os.Signal, 1)
+	signal.Notify(c, syscall.SIGINT, syscall.SIGTERM)
+	<-c
+	ln.Close()
+}
+
+// memoryVault keeps tokens in memory: the browser preview only.
+type memoryVault map[string]string
+
+func (m memoryVault) Save(name, _, token string) error { m[name] = token; return nil }
+func (m memoryVault) Token(name string) (string, error) {
+	if t, ok := m[name]; ok {
+		return t, nil
+	}
+	return "", errors.New("no token")
+}
+func (m memoryVault) Delete(name string) error { delete(m, name); return nil }
+
+func runPreview(addr, renderer, dataDir, demo string, hub *server.Hub) {
+	if dataDir == store.Dir() {
+		dataDir = filepath.Join(os.TempDir(), "cipi-desktop-preview")
+	}
+	_ = os.RemoveAll(dataDir) // tokens live in memory: start from scratch
+	st := store.Open(dataDir, memoryVault{})
+	svc := service.New(st, hub.Emit)
+	if demo != "" && len(st.PublicServers()) == 0 {
+		for _, p := range [][2]string{{"production", "fra1"}, {"clients", "nyc1"}, {"staging", "staging"}} {
+			_, _ = st.Add(p[0], strings.TrimRight(demo, "/")+"/"+p[1], nil, "demo-token-"+p[1]+"-0123456789")
+		}
+		log.Printf("registered the demo servers on %s", demo)
+	}
+	handlers := svc.Handlers()
+	// What the window answers itself in the app, stubbed for the browser.
+	stub := func(v any) service.Handler { return func(map[string]any) (any, error) { return v, nil } }
+	handlers["app:info"] = stub(map[string]any{"version": Version, "shell": "browser preview", "platform": "browser", "encryption": "development", "dataPath": dataDir, "isDev": true})
+	handlers["shell:open"] = func(a map[string]any) (any, error) { log.Println("open", a["url"]); return nil, nil }
+	handlers["clipboard:write"] = stub(true)
+	handlers["dialog:confirm"] = stub(true)
+	handlers["dialog:open-dump"] = stub(nil)
+	handlers["dialog:export-connections"] = stub(false)
+	handlers["dialog:import-connections"] = stub(nil)
+	handlers["notify"] = func(a map[string]any) (any, error) {
+		log.Println("notify:", a["title"], "—", a["body"])
+		return false, nil
+	}
+	handlers["badge"] = stub(true)
+	handlers["theme:set"] = func(a map[string]any) (any, error) { return a["theme"], nil }
+
+	ln, err := net.Listen("tcp", previewAddr(addr))
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Cipi preview on http://%s (data in %s)", ln.Addr(), dataDir)
+	log.Fatal(server.Serve(ln, server.Handler(server.Options{Handlers: handlers, Hub: hub, Renderer: renderer, Local: localHandler(st, hub)})))
+}
+
+// previewAddr keeps the preview on the loopback interface.
+func previewAddr(addr string) string {
+	if strings.HasPrefix(addr, ":") {
+		return "127.0.0.1" + addr
+	}
+	return addr
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Syntax-check every source file: the main process as CommonJS, the
-// interface as ES modules. No dependencies, no build step.
+// Syntax-check the interface: ES modules, no dependencies, no build step.
+// The daemon (Go) and the window (Rust) are checked by their compilers.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -25,9 +25,11 @@ const check = (file, asModule) => {
   }
 };
 
-for (const f of [...walk(path.join(root, 'src/main')), path.join(root, 'src/preload.js')]) if (f.endsWith('.js')) check(f, false);
 for (const f of walk(path.join(root, 'src/renderer/js'))) if (f.endsWith('.js') && !f.endsWith('theme-boot.js')) check(f, true);
-check(path.join(root, 'src/renderer/js/theme-boot.js'), false);
+for (const f of walk(path.join(root, 'scripts'))) if (f.endsWith('.mjs')) check(f, false);
+const boot = path.join(tmp, 'theme-boot.cjs');
+fs.copyFileSync(path.join(root, 'src/renderer/js/theme-boot.js'), boot);
+check(boot, false);
 
 fs.rmSync(tmp, { recursive: true, force: true });
 if (failed) process.exit(1);

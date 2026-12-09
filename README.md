@@ -104,7 +104,7 @@ flowchart LR
 - **The window** is a small [Tauri](https://tauri.app) app on the system WebKit: menu bar, notifications, Dock badge, `cipi://` links, native dialogs. It never sees an API token.
 - **cipid**, a Go service, does the rest: it talks to the Cipi API of your servers, runs the local environment, Git and the connectors, and answers on a Unix socket only your user can open (`~/.cipi/local/cipid.sock`). It runs as a LaunchAgent, so your `.test` sites keep answering when the window is closed.
 - **Tokens** live in the macOS Keychain. Each server is a profile of cipi-cli of the same name: `cipi-cli` in a terminal reaches the same servers, and `cipi-cli local …` the same local environment.
-- **The local environment** is installed on demand, piece by piece: PHP 8.1–8.6, MariaDB, MySQL, PostgreSQL, Valkey, nginx and Node, built for Apple silicon by the [Runtimes workflow](runtimes/README.md) and checked against their SHA-256. `.test` resolves through `/etc/resolver/test`, HTTPS comes from a local certificate authority that can only sign `.test` names, and databases live on a case-sensitive volume, as on Linux. All of it is set up with one administrator password, once.
+- **The local environment** is installed on demand, piece by piece: PHP 8.1–8.6, MariaDB, MySQL, PostgreSQL, Valkey, nginx and Node, built for Apple silicon by the [Runtimes workflow](runtimes/README.md) and checked against their SHA-256. `.test` resolves through `/etc/resolver/test`, HTTPS comes from a local certificate authority that can only sign `.test` names, and databases live on a case-sensitive volume, as on Linux. It is set up once: an administrator password for the resolver, and a confirmation in a dialog of macOS for the trust of the certificate authority.
 - **A site bound to an app** is the working copy of that app: `cipi.yml` sets its PHP, its `.env` is checked against `env.required`, and the Git page shows which server serves which of its branches.
 
 ## Updates
@@ -117,7 +117,7 @@ What changes in each version: [CHANGELOG.md](CHANGELOG.md).
 
 1. Download the `.dmg` of the [latest release](https://github.com/cipi-sh/desktop/releases/latest) and drag **Cipi** to Applications.
 2. Open it. Coming from Cipi for Mac 1.x? Your connections move by themselves: macOS asks once to let Cipi read "Cipi Safe Storage", the key the old version encrypted tokens with.
-3. For the local environment: **Local → Set up** (one administrator password), then install the PHP versions and services you need.
+3. For the local environment: **Local → Set up** (an administrator password, then macOS asks you to confirm the trust of Cipi's certificate authority), then install the PHP versions and services you need.
 4. For the terminal: **Cipi → Install Command Line Tool** links `cipi-cli` into `/usr/local/bin`.
 
 **Requirements**: macOS 13 or later on **Apple silicon** (Intel Macs are not supported). On every server, the **Cipi API** (`cipi api`); older servers work, and each section a server cannot answer says what it needs. Integrations run the connectors with PHP: the local environment's, or one on your `PATH`.

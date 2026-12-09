@@ -67,8 +67,9 @@ type Env struct {
 
 // Platform is the part of the setup that is macOS's.
 type Platform interface {
-	// Setup asks once (an administrator password) for the resolver of the
-	// TLD and the trust of the CA, and makes the case-sensitive volume.
+	// Setup puts in place what is missing: the resolver of the TLD (an
+	// administrator password), the trust of the CA (confirmed in a dialog of
+	// macOS) and the case-sensitive volume.
 	Setup(tld string, caFile string, dataDir string) error
 	// Checks says what is in place.
 	Checks(tld string, caFile string, dataDir string) (dns, ca, volume pl.Check)

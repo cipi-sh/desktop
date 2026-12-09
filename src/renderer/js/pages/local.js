@@ -288,7 +288,7 @@ export class LocalPage extends Component {
       ${needsSetup
         ? alert('warn', html`<div class="space-y-2">
             <p>${st.dns.ok ? '' : html`<strong>.${st.tld} domains</strong> do not resolve yet. `}${st.ca.ok ? '' : html`<strong>HTTPS</strong> is not trusted yet. `}${st.data_volume.ok ? '' : html`The <strong>case-sensitive volume</strong> of the databases is not there yet.`}</p>
-            <p class="text-xs">One administrator password: a resolver for .${st.tld}, the trust of a certificate authority limited to .${st.tld} and localhost, a case-sensitive APFS volume so MariaDB matches the server.</p>
+            <p class="text-xs">An administrator password for a resolver of .${st.tld}; then macOS asks you to confirm the trust of a certificate authority limited to .${st.tld} and localhost. The databases get a case-sensitive APFS volume, so MariaDB matches the server.</p>
             ${s.setupError ? html`<p class="text-xs text-danger">${s.setupError}</p>` : ''}
             <button type="button" class="btn btn-primary btn-sm" data-action="setup">Set up</button>
           </div>`, 'Set up the local environment', 'mb-4')

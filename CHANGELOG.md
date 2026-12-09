@@ -7,6 +7,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Local → Set up** no longer stops at "SecTrustSettingsSetTrustSettings:
+  The authorization was denied since no user interaction was possible": the
+  certificate authority is trusted for your user, and macOS asks you to
+  confirm it in its own dialog. A setup run again picks up where it stopped.
+
 ## [2.0.0] — 2026-12-08
 
 Cipi for Mac becomes the place where an app lives its whole life: written on

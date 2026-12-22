@@ -1,4 +1,4 @@
-import { Database, Gauge, LayoutGrid } from "lucide-vue-next";
+import { Activity, Bell, Braces, Cog, Database, DatabaseZap, Gauge, Hexagon, LayoutGrid } from "lucide-vue-next";
 import type { Component } from "vue";
 import type { RouteRecordRaw } from "vue-router";
 
@@ -38,6 +38,12 @@ export const SERVER_PAGES: readonly ServerPageDef[] = [
     keywords: "mysql mariadb postgresql sql dump restore",
     view: () => import("./views/databases/DatabasesView.vue"),
   },
+  { path: "monitoring", label: "Monitoring", icon: Activity, group: "Health", keywords: "metrics cpu memory load network disk space checks uptime heartbeat retention", view: () => import("./views/health/MonitoringView.vue") },
+  { path: "notifications", label: "Notifications", icon: Bell, group: "Health", keywords: "alerts slack email smtp telegram discord ntfy webhook events", view: () => import("./views/health/NotificationsView.vue") },
+  { path: "php", label: "PHP", icon: Braces, group: "Stack", keywords: "fpm version php.ini memory_limit upload opcache", view: () => import("./views/stack/PhpView.vue") },
+  { path: "runtimes", label: "Node, Rust and Go", icon: Hexagon, group: "Stack", keywords: "node npm cargo toolchain runtime", view: () => import("./views/stack/RuntimesView.vue") },
+  { path: "engines", label: "Database engines", icon: DatabaseZap, group: "Stack", keywords: "mariadb mysql postgresql install slow queries point in time recovery", view: () => import("./views/stack/EnginesView.vue") },
+  { path: "services", label: "Services", icon: Cog, group: "Stack", keywords: "nginx restart valkey redis meilisearch search packages swap logs syslog", view: () => import("./views/stack/ServicesView.vue") },
 ];
 
 /** `overview`, `apps`…: the route is `server-<name>`. */

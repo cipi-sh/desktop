@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { ArrowRight, RotateCw } from "lucide-vue-next";
+import { ArrowRight } from "lucide-vue-next";
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
-import Button from "@/components/ui/Button.vue";
-import Spinner from "@/components/ui/Spinner.vue";
-
-import { count, date, moment, num, sizeOf, str } from "../../lib/format";
+import { count, num, sizeOf, str } from "../../lib/format";
 import { useIntervalFn } from "../../lib/interval";
 import { newestOf, newer, problemsOf, readChecks, readHealth, readStatus, serviceTone } from "../../lib/status";
 import DetailRow from "../../ui/DetailRow.vue";
@@ -15,13 +12,13 @@ import Gauge from "../../ui/Gauge.vue";
 import Remote from "../../ui/Remote.vue";
 import Section from "../../ui/Section.vue";
 import ServerPage from "../../ui/ServerPage.vue";
+import ServiceList from "../../ui/ServiceList.vue";
 import Status from "../../ui/Status.vue";
-import { useActions, useServer, useServerData } from "../../useServer";
+import { useServer, useServerData } from "../../useServer";
 import { useServers } from "../../useServers";
 
 const { id, server } = useServer();
 const { servers } = useServers();
-const { run, isBusy } = useActions();
 
 const status = useServerData("status", async (api) => readStatus(await api.get("/status")));
 const services = useServerData("services", (api) => api.get<Record<string, unknown>[]>("/services"));
@@ -46,21 +43,6 @@ const watched = computed(() => [
 
 const refresh = (): void => void Promise.all(all.map((r) => r.refresh()));
 useIntervalFn(() => void status.refresh(), 30_000);
-
-function restart(name: string): void {
-  void run(`restart/${name}`, (api) => api.post(`/services/${name}/restart`), {
-    label: `Restart ${name}`,
-    confirm: {
-      title: `Restart ${name}?`,
-      body: name === "nginx" || name.startsWith("php") ? "Every site it serves stops answering for a moment." : "What uses it waits, or fails, for the moment it takes.",
-      action: `Restart ${name}`,
-      calm: true,
-      icon: RotateCw,
-    },
-    done: `${name} restarted`,
-    refresh: ["services", "status"],
-  });
-}
 </script>
 
 <template>
@@ -125,25 +107,7 @@ function restart(name: string): void {
           <template #actions>
             <RouterLink :to="`/servers/${id}/services`" class="text-[13px] text-brand underline-offset-4 hover:underline">All services</RouterLink>
           </template>
-          <ul>
-            <li v-for="service in listed" :key="service.name" class="flex h-10 items-center gap-4 border-b px-5 text-[13px] last:border-b-0">
-              <span class="w-40 truncate font-mono text-[12.5px]">{{ service.name }}</span>
-              <Status class="w-28" :tone="serviceTone(service.state)">{{ service.state.replace(/_/g, " ") }}</Status>
-              <span class="hidden flex-1 truncate text-xs text-muted-foreground md:block">{{ date(service.since) ? `since ${moment(service.since)}` : "" }}</span>
-              <Button
-                variant="ghost"
-                size="sm"
-                class="ml-auto h-7"
-                :disabled="serviceTone(service.state) === 'idle' || isBusy(`restart/${service.name}`)"
-                :aria-label="`Restart ${service.name}`"
-                @click="restart(service.name)"
-              >
-                <Spinner v-if="isBusy(`restart/${service.name}`)" class="size-3.5" />
-                <RotateCw v-else /> Restart
-              </Button>
-            </li>
-            <li v-if="!listed.length" class="px-5 py-6 text-center text-[13px] text-muted-foreground">The server listed no services.</li>
-          </ul>
+          <ServiceList :services="listed" />
         </Section>
         <Section title="PHP" flush>
           <template #actions>

@@ -67,6 +67,11 @@ package() {
   install -Dm755 target/release/cipi-helper  "$pkgdir/usr/bin/cipi-helper"
   install -Dm755 target/release/cipi-desktop "$pkgdir/usr/bin/cipi-desktop"
 
+  # The provider connectors, prepared by scripts/connectors.mjs. Tauri looks for
+  # the resources of the app in /usr/lib/<productName>.
+  install -d "$pkgdir/usr/lib/Cipi"
+  cp -r apps/desktop/src-tauri/resources/connectors "$pkgdir/usr/lib/Cipi/connectors"
+
   # Desktop entry + hicolor icons, named after the GUI binary (its runtime
   # WM_CLASS is `cipi-desktop`) so the dock binds the window to the launcher.
   install -Dm644 packaging/arch/cipi-desktop.desktop \

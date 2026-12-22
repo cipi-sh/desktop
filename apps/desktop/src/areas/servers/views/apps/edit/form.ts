@@ -122,3 +122,13 @@ export function consequences(app: App, body: Record<string, unknown>): string[] 
   if (later || "repository" in body) list.push("The rest takes effect with the next deploy.");
   return list;
 }
+
+/** A name and a domain for a copy that no other app has. */
+export function copyOf(app: App, all: readonly App[]): { name: string; domain: string } {
+  const domain = str(app.domain).replace(/^\*\./, "");
+  const names = new Set(all.map((other) => other.app));
+  const domains = new Set(all.flatMap((other) => [str(other.domain), ...(other.aliases ?? [])]));
+  const words = ["staging", "test", "copy", ...Array.from({ length: 20 }, (_, i) => `copy${i + 2}`)];
+  const made = words.map((word) => ({ name: `${app.app.slice(0, 32 - word.length)}${word}`, domain: `${word}.${domain}` }));
+  return made.find((one) => !names.has(one.name) && !domains.has(one.domain)) ?? { name: "", domain: "" };
+}

@@ -120,3 +120,19 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # The host of the provider connectors against the real package, prepared as a
+  # release does it. This image has the PHP and the Composer the script needs.
+  connectors:
+    name: connectors
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Prepare the package
+        run: node scripts/connectors.mjs
+
+      - name: Test
+        run: CIPI_CONNECTORS_DIR="$PWD/apps/desktop/src-tauri/resources/connectors" cargo test -p cipi-connectors

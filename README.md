@@ -49,7 +49,7 @@ Open it, and it asks what you came for. [Getting started](docs/guide/getting-sta
 
 - **No account and no telemetry.** Cipi talks to your servers, to the providers you connect, and to GitHub for updates and downloads.
 - **Nothing runs as root** in everyday use. Your password is asked once, to trust the local certificate authority, to resolve `.test` and to answer on ports 80 and 443. [Exactly what that does](docs/guide/elevation.md).
-- **API tokens** are in the Keychain, or the Secret Service on Linux. The **vault** is a file encrypted with your password, which nobody can recover.
+- **API tokens and the vault's key** are in the macOS Keychain, or in the keyring of your Linux desktop. The **vault** is one encrypted file. Give it a master password and nobody opens it without: not Cipi, not whoever signs in as you.
 - **Updates are signed**, and are installed when you say so.
 
 ## How it is made

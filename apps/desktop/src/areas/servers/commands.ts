@@ -4,6 +4,7 @@ import type { Command } from "@/lib/shortcuts/registry";
 
 import { addingServer, editingServer, importingServers } from "./connections/dialogs";
 import { pagePath, SERVER_PAGES } from "./pages";
+import { providerCommands } from "./providers/commands";
 import { useServers } from "./useServers";
 import { appCommands } from "./views/apps/commands";
 
@@ -89,5 +90,5 @@ export function commands(): Command[] {
     });
   }
   if (current.value && !current.value.paused) list.push(...appCommands(current.value));
-  return list;
+  return [...list, ...providerCommands()];
 }

@@ -23,13 +23,13 @@ const facts = computed(() => (banner.value?.branch ? `branch ${banner.value.bran
 
 <template>
   <div v-if="banner" class="border-b px-6 py-3" :class="banner.state === 'interrupted' ? 'bg-warning/10' : 'bg-selected/60'" role="status">
-    <div class="flex items-start gap-3">
+    <div class="flex items-start gap-3" :class="banner.state === 'interrupted' ? 'flex-wrap lg:flex-nowrap' : ''">
       <span class="mt-0.5 grid size-4 shrink-0 place-items-center">
         <TriangleAlert v-if="banner.state === 'interrupted'" class="size-4 text-warning" aria-hidden="true" />
         <Clock v-else-if="banner.state === 'queued'" class="size-4 text-muted-foreground" aria-hidden="true" />
         <Spinner v-else class="size-4" />
       </span>
-      <div class="min-w-0 flex-1 text-[13px]">
+      <div class="min-w-0 flex-1 text-[13px]" :class="banner.state === 'interrupted' ? 'basis-[calc(100%-2rem)] lg:basis-0' : ''">
         <p class="font-medium">
           {{ banner.title }}
           <Elapsed v-if="banner.state === 'running' && banner.startedAt" class="ml-1.5 text-xs font-normal text-muted-foreground" :from="banner.startedAt" :to="null" />
@@ -37,7 +37,7 @@ const facts = computed(() => (banner.value?.branch ? `branch ${banner.value.bran
         </p>
         <p class="mt-0.5 leading-relaxed text-muted-foreground">{{ banner.detail }}</p>
       </div>
-      <div class="flex shrink-0 items-center gap-2">
+      <div class="flex shrink-0 items-center gap-2" :class="banner.state === 'interrupted' ? 'pl-4 lg:pl-0' : ''">
         <Button v-if="banner.tail.length" variant="ghost" size="sm" :aria-expanded="reading" @click="reading = !reading"><component :is="reading ? ChevronUp : ChevronDown" /> {{ reading ? "Hide the output" : "Show the output" }}</Button>
         <template v-if="banner.state === 'interrupted'">
           <Button v-if="status?.locked !== false" variant="outline" size="sm" :disabled="working" @click="unlock(app, 'lock')">Remove the lock</Button>

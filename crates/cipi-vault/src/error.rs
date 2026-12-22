@@ -4,30 +4,30 @@ use thiserror::Error;
 #[derive(Debug, Error)]
 pub enum VaultError {
     /// The vault is locked: ask for the master password first.
-    #[error("the vault is locked")]
+    #[error("The vault is locked.")]
     Locked,
     /// The master password does not open this vault.
-    #[error("wrong master password")]
+    #[error("This is not the master password.")]
     WrongPassword,
     /// The master password is too short to protect anything.
-    #[error("use a master password of at least {min} characters")]
+    #[error("Use a master password of at least {min} characters.")]
     WeakPassword {
         /// The fewest characters accepted.
         min: usize,
     },
     /// The key does not fit the file, or the file was changed.
     #[error(
-        "the vault could not be decrypted: its file is damaged or its key is not the right one"
+        "The vault could not be decrypted: its file is damaged, or its key is not the right one."
     )]
     Damaged,
     /// The file was written by a newer Cipi.
-    #[error("this vault was written by a newer version of Cipi: update the app to open it")]
+    #[error("This vault was written by a newer version of Cipi. Update the app to open it.")]
     Newer,
     /// The file is not a vault.
-    #[error("not a vault this version of Cipi can read: {0}")]
+    #[error("This is not a vault that this version of Cipi can read: {0}")]
     Format(String),
-    /// No item, project, query or snippet has this id.
-    #[error("not in the vault any more: {0}")]
+    /// No item or project has this id; it says which of the two.
+    #[error("This {0} is not in the vault any more.")]
     NotFound(String),
     /// A field the user has to fix; the message says how.
     #[error("{0}")]
@@ -36,6 +36,6 @@ pub enum VaultError {
     #[error(transparent)]
     Secrets(#[from] cipi_secrets::SecretError),
     /// The vault's file could not be read or written.
-    #[error("the vault's file: {0}")]
+    #[error("The file of the vault could not be read or written: {0}")]
     Io(#[from] std::io::Error),
 }

@@ -51,14 +51,16 @@ const shown = computed(() => {
 const rows = computed(() => shown.value.flatMap(({ app, previews }) => [{ app, nested: false }, ...previews.map((preview) => ({ app: preview, nested: true }))]));
 const nested = computed(() => rows.value.filter((row) => row.nested).length);
 
-const HEADS: { key: SortKey | null; label: string; class?: string }[] = [
+/** An older server does not say how the last deploys went. */
+const told = computed(() => deploys.data.value !== null || !deploys.error.value);
+const heads = computed<{ key: SortKey | null; label: string; class?: string }[]>(() => [
   { key: "name", label: "App" },
   { key: "type", label: "Type", class: "w-[118px] xl:w-[150px]" },
   { key: null, label: "Database", class: "hidden w-[120px] xl:table-cell" },
   { key: null, label: "Branch", class: "hidden w-[130px] xl:table-cell" },
-  { key: "deploy", label: "Last deploy", class: "w-[146px] xl:w-[190px]" },
+  ...(told.value ? [{ key: "deploy" as const, label: "Last deploy", class: "w-[146px] xl:w-[190px]" }] : []),
   { key: "status", label: "Status", class: "w-[106px] xl:w-[116px]" },
-];
+]);
 
 const to = (app: App, section = ""): string => `/servers/${id}/apps/${segment(app.app)}${section ? `/${section}` : ""}`;
 
@@ -122,7 +124,7 @@ const open = (app: App): Promise<boolean> => toastOnError("Could not open the br
         :title="`No apps on ${server?.name ?? 'this server'} yet`"
         description="An app is a site of its own: its domain, its Linux user, its database and its deploys. Cipi sets all of it up from a Git repository, or from files you upload."
       >
-        <Button @click="creating = true"><Plus /> Create the first app</Button>
+        <Button variant="outline" @click="creating = true"><Plus /> Create the first app</Button>
       </EmptyState>
 
       <div v-else class="space-y-4">
@@ -143,7 +145,7 @@ const open = (app: App): Promise<boolean> => toastOnError("Could not open the br
           <table class="w-full table-fixed border-collapse text-[13px]">
             <thead>
               <tr class="h-9 border-b text-left text-xs text-muted-foreground">
-                <th v-for="head in HEADS" :key="head.label" scope="col" class="px-3 font-medium first:pl-4" :class="head.class" :aria-sort="head.key === sort.by ? (sort.down ? 'descending' : 'ascending') : undefined">
+                <th v-for="head in heads" :key="head.label" scope="col" class="px-3 font-medium first:pl-4" :class="head.class" :aria-sort="head.key === sort.by ? (sort.down ? 'descending' : 'ascending') : undefined">
                   <button v-if="head.key" type="button" class="-mx-1 inline-flex items-center gap-1 px-1 hover:text-foreground" :class="head.key === sort.by ? 'text-foreground' : ''" @click="sortBy(head.key)">
                     {{ head.label }}
                     <component :is="sort.down ? ArrowDown : ArrowUp" v-if="head.key === sort.by" class="size-3" aria-hidden="true" />
@@ -196,7 +198,7 @@ const open = (app: App): Promise<boolean> => toastOnError("Could not open the br
                 </td>
                 <td class="hidden truncate px-3 text-muted-foreground xl:table-cell">{{ database(app) || "None" }}</td>
                 <td class="hidden truncate px-3 font-mono text-xs text-muted-foreground xl:table-cell">{{ isNested ? "" : app.branch }}</td>
-                <td class="px-3">
+                <td v-if="told" class="px-3">
                   <Spinner v-if="deploys.loading.value" class="size-3.5" />
                   <div v-else-if="last[app.app]" :title="story(last[app.app] as LastDeploy)">
                     <span class="flex items-center gap-2">

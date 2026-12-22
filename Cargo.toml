@@ -122,6 +122,13 @@ needless_pass_by_value   = "allow"
 [profile.release]
 strip = "symbols"
 
+# Deriving a key from the master password takes seconds without optimisation.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
+
 # Consolidated MSRV-driven pins (all relax when MSRV moves past 1.85 / edition2024):
 #
 #   * indexmap 2.14+ requires edition2024; Cargo.lock pins indexmap via

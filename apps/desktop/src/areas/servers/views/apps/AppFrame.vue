@@ -79,7 +79,7 @@ const open = (data: App): Promise<boolean> => toastOnError("Could not open the b
           <DropdownMenuItem class="text-destructive focus:text-destructive" @select="actions.remove(app.data.value)"><Trash2 class="size-4" /> Delete app</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Button v-if="canDeploy(app.data.value)" :disabled="deploying" @click="actions.deploy(name)"><Spinner v-if="deploying" class="size-4" /><Rocket v-else /> Deploy</Button>
+      <Button v-if="canDeploy(app.data.value)" :disabled="deploying" @click="actions.deploy(name)"><Spinner v-if="deploying" class="size-4 text-current" /><Rocket v-else /> Deploy</Button>
     </template>
 
     <Remote v-slot="{ data }" :from="app" what="This app">

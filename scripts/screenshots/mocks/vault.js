@@ -321,7 +321,7 @@
     return saved.id;
   };
   const each = (list, change) => { for (const itemId of list) change(find(itemId)); };
-  const opened = () => (status.state === "open" ? undefined : fail("locked", "the vault is locked"));
+  const opened = () => (status.state === "open" ? undefined : fail("locked", "The vault is locked."));
 
   globalThis.__MOCK_AREAS = {
     ...globalThis.__MOCK_AREAS,
@@ -333,7 +333,7 @@
       return clone(status);
     },
     vault_unlock: ({ password }) => {
-      if (password === "wrong") fail("wrong_password", "wrong master password");
+      if (password === "wrong") fail("wrong_password", "This is not the master password.");
       status = { state: "open", protection: "password", key_store: status.key_store };
       return clone(status);
     },
@@ -342,7 +342,7 @@
       return clone(status);
     },
     vault_set_password: ({ current, password }) => {
-      if (current === "wrong") fail("wrong_password", "wrong master password");
+      if (current === "wrong") fail("wrong_password", "This is not the master password.");
       status = { ...status, protection: password ? "password" : "system" };
       return clone(status);
     },
@@ -441,6 +441,6 @@
     vault_import_cancel: () => { importing = null; return null; },
     vault_import_delete_file: () => null,
     vault_export_backup: () => store.items.filter((i) => !i.trashed_at).length,
-    vault_export_plain: ({ password }) => (password === "wrong" ? fail("wrong_password", "wrong master password") : store.items.filter((i) => !i.trashed_at).length),
+    vault_export_plain: ({ password }) => (password === "wrong" ? fail("wrong_password", "This is not the master password.") : store.items.filter((i) => !i.trashed_at).length),
   };
 })();

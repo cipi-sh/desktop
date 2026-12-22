@@ -38,8 +38,30 @@ env:
   TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
 
 jobs:
+  # The infrastructure connectors of cipi/gui, at the commit the script pins, with
+  # their PHP packages. They are the same on every system, and are made here, away
+  # from the signing secrets. The runner image has PHP 8.3 and Composer.
+  connectors:
+    name: connectors
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare the package
+        run: node scripts/connectors.mjs
+      # A tar keeps the hidden files, which upload-artifact would leave out.
+      - name: Pack it
+        run: tar -czf connectors.tar.gz -C apps/desktop/src-tauri/resources connectors
+      - uses: actions/upload-artifact@v4
+        with:
+          name: connectors
+          path: connectors.tar.gz
+          if-no-files-found: error
+
   build:
     name: build (${{ matrix.id }})
+    needs: connectors
     runs-on: ${{ matrix.runner }}
     # Empty for the GUI legs (runs on the host); archlinux image for the Arch leg.
     container: ${{ matrix.container }}
@@ -90,6 +112,20 @@ jobs:
       - name: Install frontend deps
         if: matrix.kind == 'gui' || matrix.kind == 'fedora'
         run: npm ci
+
+      # On the Arch leg this is after its own checkout, further down.
+      - uses: actions/download-artifact@v4
+        if: matrix.kind != 'arch'
+        with:
+          name: connectors
+      - name: Unpack the connectors
+        if: matrix.kind != 'arch'
+        working-directory: .
+        run: |
+          set -euo pipefail
+          mkdir -p apps/desktop/src-tauri/resources
+          tar -xzf connectors.tar.gz -C apps/desktop/src-tauri/resources
+          test -f apps/desktop/src-tauri/resources/connectors/bin/cipi-connectors
 
       # macOS: import the Developer ID cert into an ephemeral keychain and stage
       # the notarization credentials. Absolute paths, so working-directory: .
@@ -257,9 +293,9 @@ jobs:
         # (apps/desktop), so the path is src-tauri-relative.
         run: |
           if [ "$RUNNER_OS" = "macOS" ]; then
-            npm run tauri build -- --config src-tauri/tauri.bundle-macos.conf.json
+            npm run tauri build -- --config src-tauri/tauri.bundle-macos.conf.json --config src-tauri/tauri.connectors.conf.json
           else
-            npm run tauri build -- --config src-tauri/tauri.bundle-linux.conf.json
+            npm run tauri build -- --config src-tauri/tauri.bundle-linux.conf.json --config src-tauri/tauri.connectors.conf.json
           fi
 
       # `dmg` was removed from tauri.conf.json's bundle.targets: Tauri's own dmg
@@ -461,6 +497,8 @@ jobs:
               grep -Eq "(\./)?usr/bin/$b\$" <<<"$list" \
                 || { echo "::error::GUI .deb ($deb) is missing /usr/bin/$b (postinst setcap target)"; exit 1; }
             done
+            grep -Eq "usr/lib/Cipi/connectors/vendor/autoload\.php\$" <<<"$list" \
+              || { echo "::error::GUI .deb ($deb) has no connectors"; exit 1; }
             tmp=$(mktemp -d)
             dpkg-deb -x "$deb" "$tmp"
             for b in cipi-local cipid cipi-helper; do
@@ -496,6 +534,19 @@ jobs:
         if: matrix.kind == 'arch'
         with:
           persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        if: matrix.kind == 'arch'
+        with:
+          name: connectors
+      - name: Unpack the connectors (Arch)
+        if: matrix.kind == 'arch'
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          mkdir -p apps/desktop/src-tauri/resources
+          tar -xzf connectors.tar.gz -C apps/desktop/src-tauri/resources
+          test -f apps/desktop/src-tauri/resources/connectors/bin/cipi-connectors
 
       - name: Update key (Arch)
         if: matrix.kind == 'arch'
@@ -563,6 +614,8 @@ jobs:
             grep -Eq "^usr/bin/$b\$" <<<"$list" \
               || { echo "::error::Arch package missing /usr/bin/$b"; exit 1; }
           done
+          grep -q '^usr/lib/Cipi/connectors/vendor/autoload\.php$' <<<"$list" \
+            || { echo "::error::Arch package has no connectors"; exit 1; }
           grep -q '^\.INSTALL$' <<<"$list" \
             || { echo "::error::Arch package has no .INSTALL scriptlet (setcap)"; exit 1; }
           grep -q '^usr/share/applications/cipi-desktop\.desktop$' <<<"$list" \
@@ -624,7 +677,7 @@ jobs:
 
       - name: Build the Fedora .rpm (Tauri rpm bundler)
         if: matrix.kind == 'fedora'
-        run: npm run tauri build -- --config src-tauri/tauri.bundle-linux-rpm.conf.json
+        run: npm run tauri build -- --config src-tauri/tauri.bundle-linux-rpm.conf.json --config src-tauri/tauri.connectors.conf.json
 
       - name: Stage the .rpm with a Cipi_* name for the rename step
         if: matrix.kind == 'fedora'
@@ -657,6 +710,8 @@ jobs:
             grep -Eq "^/usr/bin/$b\$" <<<"$list" \
               || { echo "::error::.rpm missing /usr/bin/$b"; exit 1; }
           done
+          grep -q '^/usr/lib/Cipi/connectors/vendor/autoload\.php$' <<<"$list" \
+            || { echo "::error::.rpm has no connectors"; exit 1; }
           # The %post scriptlet (setcap) must be present.
           grep -qi "postinstall" <<<"$(rpm -qp --scripts "$pkg")" \
             || { echo "::error::.rpm has no %post scriptlet"; exit 1; }

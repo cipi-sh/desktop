@@ -205,7 +205,7 @@ fn field(app: &AppHandle, id: &str, key: &str) -> Result<cipi_vault::FieldValue,
         v.data()?
             .item(id)?
             .field(key)
-            .ok_or_else(|| VaultError::NotFound(format!("field {key}")))
+            .ok_or_else(|| VaultError::NotFound("field".to_owned()))
     })
 }
 

@@ -263,7 +263,7 @@ function close(): void {
             spellcheck="false"
             autocomplete="off"
             :disabled="locked"
-            @keydown.enter="take"
+            @keydown.enter.prevent="take"
           />
           <Button size="sm" :disabled="locked || busy" data-testid="snapshots-take" @click="take">
             <Camera class="size-3.5" /> {{ $t("services.databases.snapshots.take") }}

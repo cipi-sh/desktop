@@ -87,7 +87,7 @@ function save(): void {
       class="mt-1.5 h-8 font-mono"
       :placeholder="`api.${name}.${tld}`"
       :disabled="busy"
-      @keydown.enter="save"
+      @keydown.enter.prevent="save"
     />
     <InfoBanner v-if="shapeError" variant="destructive" class="mt-3">
       {{ shapeError }}

@@ -197,7 +197,7 @@ async function changeLocation(value: string): Promise<void> {
       placeholder="invoicer"
       :aria-label="$t('siteCreate.project.name')"
       :invalid="!!name && (!nameValid || nameTaken)"
-      @keydown.enter="emit('submit')"
+      @keydown.enter.prevent="emit('submit')"
     />
     <p v-if="name && !nameValid" class="mt-1.5 text-xs text-destructive">
       {{ $t("siteCreate.project.nameInvalid") }}

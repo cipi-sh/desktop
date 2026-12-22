@@ -154,7 +154,7 @@ function remove(key: string): void {
           spellcheck="false"
           :disabled="busy !== null"
           :class="cn(FIELD, 'min-w-0 flex-1')"
-          @keydown.enter="add"
+          @keydown.enter.prevent="add"
         />
         <input
           v-model="newValue"
@@ -163,7 +163,7 @@ function remove(key: string): void {
           spellcheck="false"
           :disabled="busy !== null"
           :class="cn(FIELD, 'w-24')"
-          @keydown.enter="add"
+          @keydown.enter.prevent="add"
         />
       </div>
       <div class="flex justify-end gap-2">

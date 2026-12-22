@@ -119,7 +119,7 @@ function setWake(value: string): void {
           :placeholder="idlePlaceholder"
           :disabled="busy"
           data-testid="settings-idle"
-          @keydown.enter="save"
+          @keydown.enter.prevent="save"
         />
         <span class="block text-[12px] text-muted-foreground">
           {{ $t("sites.processes.settingsDialog.idleHint") }}

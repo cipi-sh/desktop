@@ -232,7 +232,7 @@ function setKind(value: string): void {
           placeholder="npm run dev"
           :disabled="busy"
           data-testid="process-command"
-          @keydown.enter="save"
+          @keydown.enter.prevent="save"
         />
       </label>
 

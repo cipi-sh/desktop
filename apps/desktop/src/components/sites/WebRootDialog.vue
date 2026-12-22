@@ -89,7 +89,7 @@ function save(close: () => void): void {
         :disabled="busy"
         placeholder="public"
         :aria-label="$t('sites.webRoot.inputLabel')"
-        @keydown.enter="changed && save(() => emit('update:open', false))"
+        @keydown.enter.prevent="changed && save(() => emit('update:open', false))"
       />
       <Button
         variant="outline"

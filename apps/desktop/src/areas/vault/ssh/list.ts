@@ -1,3 +1,4 @@
+import { address, type PastedAddress } from "./lib";
 import type { Connection } from "./useSsh";
 
 export type ListFilter = "all" | "favourites" | "recent" | "production";
@@ -7,11 +8,18 @@ export function matchesConnection(c: Connection, filter: ListFilter, query: stri
   if (filter === "favourites" && !c.favorite) return false;
   if (filter === "recent" && c.last_used_at === null) return false;
   if (filter === "production" && c.environment !== "production") return false;
-  const text = [c.name, c.host, c.username, project, c.folder, ...c.tags].join(" ").toLowerCase();
+  const text = [c.name, address(c), project, c.folder, ...c.tags].join(" ").toLowerCase();
   return query
     .toLowerCase()
     .split(/\s+/)
     .every((word) => text.includes(word));
+}
+
+/** The saved connection a typed address stands for, if there is one. */
+export function savedAs(list: readonly Connection[], typed: PastedAddress | null): Connection | undefined {
+  if (!typed) return undefined;
+  const wanted = address({ host: typed.host, port: typed.port ?? 22, username: typed.username ?? "" }).toLowerCase();
+  return list.find((c) => address(c).toLowerCase() === wanted);
 }
 
 export interface ConnectionGroup {

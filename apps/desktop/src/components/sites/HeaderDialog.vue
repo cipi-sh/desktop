@@ -62,7 +62,7 @@ function save(): void {
       class="mt-1.5 h-8 font-mono"
       placeholder="Access-Control-Allow-Origin"
       :disabled="busy"
-      @keydown.enter="save"
+      @keydown.enter.prevent="save"
     />
     <label for="header-value" class="mt-3 block text-sm font-medium">{{ $t("sites.headerDialog.value") }}</label>
     <Input
@@ -71,7 +71,7 @@ function save(): void {
       class="mt-1.5 h-8 font-mono"
       placeholder="https://app.test"
       :disabled="busy"
-      @keydown.enter="save"
+      @keydown.enter.prevent="save"
     />
     <InfoBanner v-if="proxy" class="mt-3">
       {{ $t("sites.headerDialog.proxyHint") }}

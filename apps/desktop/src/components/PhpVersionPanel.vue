@@ -854,7 +854,7 @@ function discard(): void {
                   class="min-w-0 flex-1"
                   :disabled="isBusy"
                   :aria-label="$t('phpVersionPanel.newValueFor', { name })"
-                  @keydown.enter="saveEdit"
+                  @keydown.enter.prevent="saveEdit"
                   @keydown.esc.stop="cancelEdit"
                 />
                 <Button

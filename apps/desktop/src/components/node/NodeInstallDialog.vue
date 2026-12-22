@@ -160,7 +160,7 @@ function submit(): void {
             placeholder="22.9.0"
             :aria-label="$t('node.install.exactLabel')"
             class="font-mono"
-            @keydown.enter="submit"
+            @keydown.enter.prevent="submit"
           />
           <div v-else-if="majorsLoading && !majorsData" class="flex justify-center py-4">
             <Spinner class="size-5" />

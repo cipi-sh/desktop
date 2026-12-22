@@ -293,7 +293,7 @@ const COLS = "grid grid-cols-[minmax(0,1fr)_auto_64px_24px] items-center gap-2.5
             spellcheck="false"
             autocomplete="off"
             :disabled="busy"
-            @keydown.enter="doCreate"
+            @keydown.enter.prevent="doCreate"
           />
           <Button size="sm" class="h-[30px] px-4 text-[13px] font-semibold" :disabled="!canCreate" @click="doCreate">
             <Spinner v-if="busy" class="size-4" />

@@ -2,12 +2,14 @@
  * What ties a server of this area to the vault: the credentials a job says
  * once, kept as connections that open, and the way in over SSH.
  */
+import { watch } from "vue";
+
 import { vaultItem, vaultSaveItem, type DatabaseData, type Engine, type ItemData, type ItemSummary, type SshData, type TokenData } from "@/areas/vault/api";
 import { emptyDatabase } from "@/areas/vault/db/engines";
 import { emptyDraft } from "@/areas/vault/kinds";
 import { emptySshData } from "@/areas/vault/ssh/lib";
 import type { SessionView } from "@/areas/vault/ssh/sessions";
-import { useVault } from "@/areas/vault/useVault";
+import { useVault, type UseVault } from "@/areas/vault/useVault";
 
 import { serverApi, type Server } from "./api";
 
@@ -70,17 +72,33 @@ export function hostsOf(server: Pick<Server, "ip" | "hostname" | "url">): string
 const sshAt = (items: readonly ItemSummary[], hosts: readonly string[], user?: string): ItemSummary[] =>
   items.filter((i) => i.kind === "ssh" && hosts.some((h) => (user === undefined ? i.detail.split("@").pop() === h : i.detail === `${user}@${h}`)));
 
+/** Waits on the SSH page for the vault to open. False when whoever has to
+ *  unlock it goes elsewhere. `opening` tells the page not to choose a
+ *  connection of its own: it would win over the one about to open. */
+async function unlocked(vault: UseVault): Promise<boolean> {
+  const path = "/vault/ssh";
+  const { router } = await import("@/router");
+  await router.push({ path, query: { opening: "1" } });
+  return new Promise((done) => {
+    const stop = watch(
+      () => (vault.open.value ? true : router.currentRoute.value.path === path ? null : false),
+      (answer) => {
+        if (answer === null) return;
+        void Promise.resolve().then(() => stop());
+        done(answer);
+      },
+      { immediate: true },
+    );
+  });
+}
+
 /** Opens `user` on a server: with its connection in the vault, or with the
- *  keys at hand. A locked vault asks for its password first. */
+ *  keys at hand. A locked vault asks for its password on the way. */
 export async function openSshOf(server: Server, user: string, view: SessionView): Promise<void> {
   const vault = useVault();
   await vault.refresh();
   const hosts = hostsOf(server);
-  if (!vault.open.value) {
-    const { router } = await import("@/router");
-    await router.push({ path: "/vault/ssh", query: { to: `${user}@${hosts[0]}` } });
-    return;
-  }
+  if (!vault.open.value && !(await unlocked(vault))) return;
   const { openSsh, openSshAdHoc } = await import("@/areas/vault/ssh/open");
   const [saved] = sshAt(vault.items.value, hosts, user);
   await (saved ? openSsh({ itemId: saved.id, view }) : openSshAdHoc({ host: hosts[0] ?? "", username: user, view }));

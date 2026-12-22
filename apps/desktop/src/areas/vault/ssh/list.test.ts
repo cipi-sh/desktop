@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { groupConnections, matchesConnection } from "./list";
+import { groupConnections, matchesConnection, savedAs } from "./list";
 import type { Connection } from "./useSsh";
 
 const connection = (name: string, extra: Partial<Connection> = {}): Connection =>
@@ -28,11 +28,28 @@ describe("matchesConnection", () => {
     expect(matchesConnection(web, "all", "web staging")).toBe(false);
   });
 
+  it("finds an address as it is written", () => {
+    expect(matchesConnection(web, "all", "cipi@web.example.com")).toBe(true);
+    expect(matchesConnection(web, "all", "root@web.example.com")).toBe(false);
+  });
+
   it("applies the filter first", () => {
     expect(matchesConnection(web, "favourites", "")).toBe(true);
     expect(matchesConnection(web, "production", "")).toBe(true);
     expect(matchesConnection(web, "recent", "")).toBe(false);
   });
+});
+
+describe("savedAs", () => {
+  const list = [connection("web"), connection("db", { port: 2222 })];
+
+  it.each([
+    [{ host: "WEB.example.com", username: "cipi" }, "web"],
+    [{ host: "db.example.com", username: "cipi", port: 2222 }, "db"],
+    [{ host: "db.example.com", username: "cipi" }, undefined],
+    [{ host: "web.example.com" }, undefined],
+    [null, undefined],
+  ])("knows %j as %s", (typed, name) => expect(savedAs(list, typed)?.name).toBe(name));
 });
 
 describe("groupConnections", () => {

@@ -507,7 +507,7 @@ async function doImport(): Promise<void> {
           spellcheck="false"
           autocomplete="off"
           :disabled="busy"
-          @keydown.enter="doCreateDb"
+          @keydown.enter.prevent="doCreateDb"
         />
         <Button variant="ghost" size="sm" :disabled="busy" @click="cancelCreate">{{ $t("common.cancel") }}</Button>
         <Button size="sm" :disabled="!isValidDbName(trimmedName) || locked" @click="doCreateDb">
@@ -542,7 +542,7 @@ async function doImport(): Promise<void> {
           :placeholder="$t('services.databases.import.nameLabel')"
           spellcheck="false"
           autocomplete="off"
-          @keydown.enter="doImport"
+          @keydown.enter.prevent="doImport"
         />
         <Button variant="ghost" size="sm" @click="cancelImport">{{ $t("common.cancel") }}</Button>
         <Button size="sm" :disabled="!importName.trim() || locked" data-testid="import-go" @click="doImport">

@@ -119,7 +119,7 @@ async function confirm() {
             aria-describedby="tld-desc"
             class="h-[34px] pl-5 font-mono"
             data-testid="tld-input"
-            @keydown.enter="!changeDisabled && request(normalized, 'change')"
+            @keydown.enter.prevent="!changeDisabled && request(normalized, 'change')"
           />
         </div>
         <Button

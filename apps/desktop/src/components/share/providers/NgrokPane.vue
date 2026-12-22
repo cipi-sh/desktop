@@ -111,7 +111,7 @@ function cancelReplace(): void {
           :aria-label="$t('share.ngrok.tokenLabel')"
           :class="cn(FIELD, 'flex-1')"
           :disabled="locked"
-          @keydown.enter="saveToken"
+          @keydown.enter.prevent="saveToken"
         />
         <Button v-if="replacing" size="sm" variant="ghost" :disabled="locked" @click="cancelReplace">{{ $t("common.cancel") }}</Button>
         <Button size="sm" :disabled="locked || !tokenInput.trim()" @click="saveToken">
@@ -133,7 +133,7 @@ function cancelReplace(): void {
           :aria-label="$t('share.ngrok.domainAria')"
           :class="cn(FIELD, 'flex-1')"
           :disabled="locked"
-          @keydown.enter="domainChanged && saveDomain()"
+          @keydown.enter.prevent="domainChanged && saveDomain()"
         />
         <Button v-if="domainChanged" size="sm" :disabled="locked" @click="saveDomain">
           <Spinner v-if="busy === 'ngrok-domain'" class="size-4" />

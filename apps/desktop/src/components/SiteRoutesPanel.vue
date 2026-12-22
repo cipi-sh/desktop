@@ -163,7 +163,7 @@ function remove(prefix: string): void {
           placeholder="/api"
           :aria-label="$t('siteRoutes.prefixLabel')"
           class="min-w-0 flex-1"
-          @keydown.enter="add"
+          @keydown.enter.prevent="add"
         />
         <Input
           id="add-route-target"
@@ -171,7 +171,7 @@ function remove(prefix: string): void {
           placeholder="api/index.php"
           :aria-label="$t('siteRoutes.targetLabel')"
           class="min-w-0 flex-1"
-          @keydown.enter="add"
+          @keydown.enter.prevent="add"
         />
         <Button :disabled="!canAdd" @click="add">
           <Spinner v-if="busy?.startsWith('add:')" class="size-4" />

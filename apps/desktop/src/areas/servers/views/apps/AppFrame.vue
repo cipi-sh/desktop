@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowUpRight, ChevronDown, Copy, Pause, Play, Rocket, RotateCw, Settings2, Trash2, Wrench } from "lucide-vue-next";
-import { computed, defineAsyncComponent, ref } from "vue";
+import { computed, defineAsyncComponent, ref, watch } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 
 import Button from "@/components/ui/Button.vue";
@@ -54,6 +54,8 @@ const options = computed(() => groups.value.flatMap((group) => group.sections.ma
 const views = Object.fromEntries(APP_SECTIONS.map((section) => [section.name, defineAsyncComponent(section.view as never)]));
 /** A section this app does not have, from an old link, is the first one. */
 const shown = computed(() => (options.value.some((option) => option.value === props.section) ? props.section : "overview"));
+const menu = ref<HTMLElement | null>(null);
+watch([menu, shown], () => menu.value?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }), { flush: "post" });
 const at = (section: string): string => `/servers/${id}/apps/${segment(props.name)}${section === "overview" ? "" : `/${section}`}`;
 const deploying = computed(() => active.value || actions.isBusy(`deploy/${props.name}`));
 const working = computed(() => (active.value ? "Deploying" : actions.working(props.name)));
@@ -97,7 +99,7 @@ const open = (data: App): Promise<boolean> => toastOnError("Could not open the b
         <DeployBanner :app="data" />
 
         <div class="flex min-h-0 flex-1 flex-col min-[1240px]:flex-row">
-          <nav class="scrollbar-slim hidden w-48 shrink-0 overflow-y-auto border-r py-3 min-[1240px]:block" aria-label="Sections of the app">
+          <nav ref="menu" class="scrollbar-slim hidden w-48 shrink-0 overflow-y-auto border-r py-3 min-[1240px]:block" aria-label="Sections of the app">
             <div v-for="{ group, sections } in groups" :key="group" class="mb-3">
               <p v-if="group" class="eyebrow px-4 pb-1 pt-2">{{ group }}</p>
               <RouterLink

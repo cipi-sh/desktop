@@ -488,7 +488,7 @@ function finishSubmit(): void {
         placeholder="myapp"
         :aria-label="$t('sites.linkFolder.siteName')"
         @update:model-value="typeName"
-        @keydown.enter="valid && submit()"
+        @keydown.enter.prevent="valid && submit()"
       />
 
       <p v-if="ignoringFile" class="mt-5 text-xs text-muted-foreground" data-testid="project-file-defaults">

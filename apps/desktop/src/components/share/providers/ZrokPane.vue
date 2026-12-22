@@ -97,7 +97,7 @@ function enable(): void {
             :aria-label="$t('share.zrok.tokenLabel')"
             :class="cn(FIELD, 'flex-1')"
             :disabled="locked"
-            @keydown.enter="installed && enable()"
+            @keydown.enter.prevent="installed && enable()"
           />
           <Button size="sm" :disabled="locked || !installed || !tokenInput.trim()" data-action="enable" @click="enable">
             <Spinner v-if="busy === 'zrok'" class="size-4" />

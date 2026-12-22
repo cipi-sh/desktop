@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ItemDraft, ItemSummary } from "@/areas/vault/api";
+import { useVault } from "@/areas/vault/useVault";
 
 const store = vi.hoisted(() => ({ items: [] as unknown[], state: "open", next: 1 }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
@@ -30,8 +31,12 @@ const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 const opened = vi.hoisted(() => ({ openSsh: vi.fn(), openSshAdHoc: vi.fn() }));
 vi.mock("@/areas/vault/ssh/open", () => opened);
-const push = vi.hoisted(() => vi.fn());
-vi.mock("@/router", () => ({ router: { push } }));
+const here = vi.hoisted(() => ({ route: null as unknown as { value: { path: string } } }));
+vi.mock("@/router", async () => {
+  const { ref } = await import("vue");
+  here.route = ref({ path: "/servers" });
+  return { router: { currentRoute: here.route, push: async ({ path }: { path: string }) => void (here.route.value = { path }) } };
+});
 
 import { credentialsOf, hostsOf, keep, openSshOf } from "./keep";
 import { server } from "./testing";
@@ -48,6 +53,7 @@ beforeEach(() => {
   items.length = 0;
   store.state = "open";
   store.next = 1;
+  if (here.route) here.route.value = { path: "/servers" };
   vi.clearAllMocks();
   invoke.mockImplementation(async (_: string, args: { path: string }) => {
     if (args.path === "/dbs") return { data: [{ name: "shop", engine: "pgsql" }] };
@@ -124,10 +130,25 @@ describe("openSshOf", () => {
     expect(opened.openSsh).toHaveBeenCalledWith({ itemId: sshId, view: "terminal" });
   });
 
-  it("stops at a locked vault, with what to open written down", async () => {
+  it("asks a locked vault to open, then goes on with the connection in it", async () => {
+    const { sshId } = await keep(server(), credentialsOf(CREATED)!);
     store.state = "locked";
-    await openSshOf(server(), "shop", "terminal");
-    expect(push).toHaveBeenCalledWith({ path: "/vault/ssh", query: { to: "shop@203.0.113.10" } });
+    const going = openSshOf(server(), "shop", "terminal");
+    await vi.waitFor(() => expect(here.route.value.path).toBe("/vault/ssh"));
+    expect(opened.openSsh).not.toHaveBeenCalled();
+    store.state = "open";
+    await useVault().refresh();
+    await going;
+    expect(opened.openSsh).toHaveBeenCalledWith({ itemId: sshId, view: "terminal" });
+  });
+
+  it("forgets about it when the person goes elsewhere", async () => {
+    store.state = "locked";
+    const going = openSshOf(server(), "shop", "terminal");
+    await vi.waitFor(() => expect(here.route.value.path).toBe("/vault/ssh"));
+    here.route.value = { path: "/git" };
+    await going;
+    expect(opened.openSsh).not.toHaveBeenCalled();
     expect(opened.openSshAdHoc).not.toHaveBeenCalled();
   });
 

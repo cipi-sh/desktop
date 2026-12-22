@@ -21,7 +21,7 @@ import ConnectionEditor from "../components/ConnectionEditor.vue";
 import EnvironmentMark from "../components/EnvironmentMark.vue";
 import ImportConfigDialog from "../components/ImportConfigDialog.vue";
 import SshPage from "../components/SshPage.vue";
-import { groupConnections, matchesConnection, type ListFilter } from "../list";
+import { groupConnections, matchesConnection, savedAs, type ListFilter } from "../list";
 import { address, parseAddress } from "../lib";
 import { openSsh, openSshAdHoc } from "../open";
 import { useSessions } from "../sessions";
@@ -34,8 +34,7 @@ const wide = useWideLayout();
 const { connections, loading, error, refresh, connection, projectName } = useSsh();
 const { ofItem } = useSessions();
 
-/** `?to=user@host` looks for a connection, or offers to make it. */
-const query = ref(String(route.query.to ?? ""));
+const query = ref("");
 const search = ref<InstanceType<typeof Input> | null>(null);
 const list = ref<HTMLElement | null>(null);
 const importing = ref(false);
@@ -70,8 +69,11 @@ const found = computed(() =>
 );
 const groups = computed(() => groupConnections(found.value, listFilter.value, projectName));
 const rows = computed(() => groups.value.flatMap((g) => g.items));
-/** What is typed can be a server to go to, saved or not. */
-const typed = computed(() => parseAddress(query.value));
+/** What is typed can be the address of a server that is not saved. */
+const typed = computed(() => {
+  const address = parseAddress(query.value);
+  return savedAs(connections.value, address) ? null : address;
+});
 
 function select(id: string | null): void {
   void router.push(id ? `/vault/ssh/${id}` : "/vault/ssh");
@@ -83,7 +85,7 @@ watch(selectedId, () => {
 watch(
   [wide, rows, selectedId, () => loading.value],
   () => {
-    if (wide.value && selectedId.value === null && route.name === "vault-ssh" && rows.value[0]) {
+    if (wide.value && selectedId.value === null && route.name === "vault-ssh" && !route.query.opening && rows.value[0]) {
       void router.replace(`/vault/ssh/${rows.value[0].id}`);
     }
   },

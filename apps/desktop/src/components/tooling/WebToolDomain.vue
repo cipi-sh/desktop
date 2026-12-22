@@ -82,7 +82,7 @@ async function save(): Promise<void> {
         :aria-label="$t('tooling.webTool.domainLabel', { name: tool.display_name })"
         class="h-7 max-w-[240px] font-mono text-xs"
         :disabled="saving"
-        @keydown.enter="save"
+        @keydown.enter.prevent="save"
         @keydown.esc.stop="cancel"
       />
       <Button size="sm" :disabled="saving || locked || !draft.trim()" @click="save">

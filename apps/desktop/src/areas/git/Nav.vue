@@ -85,7 +85,7 @@ function openFirst(): void {
         placeholder="Find"
         aria-label="Find a repository"
         @keydown.esc="words = ''"
-        @keydown.enter="openFirst"
+        @keydown.enter.prevent="openFirst"
       />
     </label>
     <NavGroup v-for="group in groups" :key="group.label" :label="group.label" :items="[]">

@@ -68,7 +68,7 @@ function connectOnly(): void {
           <div class="mt-4 flex flex-col gap-3">
             <div class="relative w-full max-w-md">
               <Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" aria-hidden="true" />
-              <Input ref="search" v-model="typed" class="pl-9" placeholder="Find a provider, or what it does: DNS, buckets, firewall" aria-label="Find a provider" @keydown.enter="connectOnly" />
+              <Input ref="search" v-model="typed" class="pl-9" placeholder="Find a provider, or what it does: DNS, buckets, firewall" aria-label="Find a provider" @keydown.enter.prevent="connectOnly" />
             </div>
             <FilterChips :model-value="category" :chips="chips" label="Kinds of providers" @update:model-value="choose" />
           </div>

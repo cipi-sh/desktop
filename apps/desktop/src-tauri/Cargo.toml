@@ -23,6 +23,7 @@ cipi-platform = { path = "../../../crates/cipi-platform" }
 # The areas beyond the local environment (areas/).
 cipi-secrets  = { path = "../../../crates/cipi-secrets" }
 cipi-vault    = { path = "../../../crates/cipi-vault" }
+cipi-remote   = { path = "../../../crates/cipi-remote" }
 # The persisted `language` is the bridge's fallback while the daemon is down,
 # matching the CLI; `cipi-i18n` holds the tray and native-menu catalogs.
 cipi-config   = { path = "../../../crates/cipi-config" }

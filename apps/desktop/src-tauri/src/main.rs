@@ -334,6 +334,21 @@ fn main() {
             areas::vault::vault_trash_items,
             areas::vault::vault_restore_items,
             areas::vault::vault_purge_items,
+            areas::servers::servers_list,
+            areas::servers::servers_test,
+            areas::servers::servers_add,
+            areas::servers::servers_edit,
+            areas::servers::servers_remove,
+            areas::servers::servers_reorder,
+            areas::servers::servers_pause,
+            areas::servers::servers_importable,
+            areas::servers::servers_import,
+            areas::servers::servers_request,
+            areas::servers::servers_dump_info,
+            areas::servers::servers_upload_dump,
+            areas::servers::servers_cancel_upload,
+            areas::servers::servers_download,
+            areas::servers::servers_save_text,
         ])
         .setup(setup_app)
         // Cmd+W and Cmd+M on a borderless/transparent window: AppKit's

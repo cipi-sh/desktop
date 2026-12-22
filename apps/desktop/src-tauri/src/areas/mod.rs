@@ -6,6 +6,7 @@
 //! socket. The behaviour is in library crates; this module holds what the
 //! areas share (the secret store and the vault) and their Tauri commands.
 
+pub mod servers;
 pub mod vault;
 
 use std::path::PathBuf;
@@ -28,6 +29,7 @@ pub struct Areas {
     dir: PathBuf,
     secrets: OnceLock<Arc<dyn SecretStore>>,
     vault: Mutex<Option<Vault>>,
+    remote: Mutex<Option<Arc<servers::Remote>>>,
 }
 
 impl Areas {
@@ -37,6 +39,7 @@ impl Areas {
             dir,
             secrets: OnceLock::new(),
             vault: Mutex::new(None),
+            remote: Mutex::new(None),
         }
     }
 

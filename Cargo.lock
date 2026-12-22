@@ -905,6 +905,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "cipi-git"
+version = "3.0.0"
+dependencies = [
+ "hex",
+ "nix",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 1.0.69",
+]
+
+[[package]]
 name = "cipi-helper"
 version = "3.0.0"
 dependencies = [

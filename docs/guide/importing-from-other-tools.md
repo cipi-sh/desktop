@@ -20,7 +20,7 @@ Either way you see a preview first, and nothing is written until you accept it.
 > **Import before you uninstall**
 >
 > Run the import while the other tool's files are still on disk. Stopping the tool (see
-> [Switching to Cipi](importing-from-other-tools.md)) is fine; deleting its settings folder is not.
+> [Clean your Mac first](https://cipi.sh/docs/desktop-clean-mac)) is fine; deleting its settings folder is not.
 
 ## What each tool's import reads
 
@@ -136,7 +136,7 @@ them runs until you approve it through the process trust prompt.
 
 ## See also
 
-- [Switching to Cipi](importing-from-other-tools.md) - stop the other tool and hand Cipi the ports
+- [Clean your Mac first](https://cipi.sh/docs/desktop-clean-mac) - stop the other tool and hand Cipi the ports
 - [Project File](project-file.md) - what `.cipi.toml` holds and how it stays in sync
 - [Sites](sites.md) - parked and linked sites
 - [`cipi-local init`](../cli/init.md) and [`cipi-local migrate`](../cli/sites.md#cipi-local-migrate)

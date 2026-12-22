@@ -27,7 +27,7 @@ It removes, in order:
 2. **The daemon** - stops and disables the per-user service (systemd `--user` / launchd) and reaps the running `cipid` (which in turn stops its PHP-FPM pools and any managed services).
 3. **The PATH entry** - removes the cipi-local block from your shell startup files (the same block [`cipi-local path`](tooling.md) manages).
 4. **Config, data, and cache** - the `cipi.toml` config, installed PHP versions, dev tools, downloads, the local CA, and the runtime socket directory.
-5. **The binaries** - `cipi-local`, `cipid`, `cipi-helper`, and (macOS) `cipi-forward`. A package install is left for your package manager instead (`sudo apt purge cipi-local` on Debian/Ubuntu, `sudo pacman -R cipi-local` on Arch, `sudo dnf remove cipi-local` on Fedora) - cipi-local never `rm`s package-managed files.
+5. **The binaries** - `cipi-local`, `cipid`, `cipi-helper`, and (macOS) `cipi-forward`. A package install is left for your package manager instead (`sudo apt purge cipi` on Debian/Ubuntu, `sudo pacman -R cipi` on Arch, `sudo dnf remove cipi` on Fedora) - cipi-local never `rm`s package-managed files.
 
 When something can't be removed automatically, it's listed at the end as a leftover to handle manually.
 
@@ -63,7 +63,7 @@ You'll be asked to confirm before anything is removed. Pass `--yes` (`-y`) to sk
 
 ## Platform support
 
-Full uninstall is supported on **macOS** and **Linux**. The desktop app itself (the `.app` / `.deb` / `.pkg.tar.zst` / `.rpm`) is removed the usual way for your platform - drag to Trash on macOS, or `sudo apt purge cipi-local` (Debian/Ubuntu) / `sudo pacman -R cipi-local` (Arch) / `sudo dnf remove cipi-local` (Fedora) on Linux.
+Full uninstall is supported on **macOS** and **Linux**. The desktop app itself (the `.app` / `.deb` / `.pkg.tar.zst` / `.rpm`) is removed the usual way for your platform - drag to Trash on macOS, or `sudo apt purge cipi` (Debian/Ubuntu) / `sudo pacman -R cipi` (Arch) / `sudo dnf remove cipi` (Fedora) on Linux.
 
 ## See also
 

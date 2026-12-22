@@ -40,6 +40,12 @@ Settings → Secrets and variables → Actions. They are the same as for Cipi 2.
 |---|---|
 | `TAURI_UPDATER_PUBKEY` | The public half of the key that signs updates |
 
+**Check who issued the certificate.** Those of Apple's first Developer ID
+authority stop working on 1 February 2027: the
+[README](../README.md#1-get-the-certificate) says how to tell, and to replace it.
+After that, set `MAC_CERTIFICATE_P12` and `MAC_CERTIFICATE_PASSWORD` again. The
+identity's name stays the same.
+
 ## The key that signs updates
 
 It has nothing to do with the Apple certificate. Make it once:
@@ -81,3 +87,14 @@ scripts/build-mac.sh
 ```
 
 Without those variables the script makes an unsigned app, for your own Mac only.
+
+To notarize with an App Store Connect API key, set these in place of the three
+`APPLE_ID`, `APPLE_PASSWORD` and `APPLE_TEAM_ID`:
+
+```bash
+export APPLE_API_KEY="ABC123DEFG" APPLE_API_ISSUER="00000000-0000-0000-0000-000000000000"
+export APPLE_API_KEY_PATH="$HOME/keys/AuthKey_ABC123DEFG.p8"
+```
+
+The [README](../README.md#sign-the-app-with-your-own-certificate) goes through it
+from the start: the certificate, the checks, and what each error means.

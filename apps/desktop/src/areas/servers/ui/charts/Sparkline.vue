@@ -29,8 +29,8 @@ const path = computed(() => {
 </script>
 
 <template>
-  <div ref="box" class="w-full overflow-hidden" :style="{ height: `${height}px` }" :role="label ? 'img' : undefined" :aria-label="label" :aria-hidden="label ? undefined : true">
-    <svg :width="width" :height="height" class="block" aria-hidden="true">
+  <div ref="box" class="relative w-full overflow-hidden" :style="{ height: `${height}px` }" :role="label ? 'img' : undefined" :aria-label="label" :aria-hidden="label ? undefined : true">
+    <svg :width="width" :height="height" class="absolute left-0 top-0" aria-hidden="true">
       <path v-if="path" :d="path" fill="none" :stroke="INK[ink]" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
     </svg>
   </div>

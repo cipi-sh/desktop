@@ -51,7 +51,9 @@ describe("the points", () => {
 
   it("piles bars up, and takes the peak of a line", () => {
     expect(highest([bar("a", [[0, 4], [60, 1]]), bar("b", [[0, 3], [60, 9]])])).toBe(10);
-    expect(highest([{ key: "ms", label: "ms", ink: "green", points: [[0, 4, 40]] }])).toBe(40);
+    const line: Series = { key: "ms", label: "ms", ink: "green", points: [[0, 4, 40]] };
+    expect(highest([line])).toBe(4);
+    expect(highest([{ ...line, peak: "highest" }])).toBe(40);
   });
 
   it("knows every moment once, and the step between them", () => {

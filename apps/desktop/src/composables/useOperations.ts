@@ -25,7 +25,8 @@ export type OperationKind =
   | "service-install"
   | "service-start"
   | "site-create"
-  | "tool-install";
+  | "tool-install"
+  | "database-transfer";
 
 export interface Operation {
   /** Stable key; re-`begin`ing with the same id replaces the entry. */

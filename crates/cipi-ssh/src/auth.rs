@@ -121,6 +121,39 @@ pub struct Silent;
 
 impl Observer for Silent {}
 
+/// A key the running agent signs with.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct AgentKey {
+    /// Its comment, usually where it was made.
+    pub comment: String,
+    /// Its type.
+    pub algorithm: String,
+    /// Its SHA-256 fingerprint.
+    pub fingerprint: String,
+}
+
+/// The keys of the agent of `SSH_AUTH_SOCK`, or [`SshError::NoAgent`].
+pub async fn agent_keys() -> Result<Vec<AgentKey>, SshError> {
+    let mut agent = AgentClient::connect_env()
+        .await
+        .map_err(|_| SshError::NoAgent)?;
+    let identities = agent
+        .request_identities()
+        .await
+        .map_err(|_| SshError::NoAgent)?;
+    Ok(identities
+        .into_iter()
+        .map(|identity| {
+            let key = identity.public_key().into_owned();
+            AgentKey {
+                comment: identity.comment().to_owned(),
+                algorithm: key.algorithm().to_string(),
+                fingerprint: key.fingerprint(HashAlg::Sha256).to_string(),
+            }
+        })
+        .collect())
+}
+
 /// One attempt to sign in, with what it has learnt so far.
 struct SignIn<'a> {
     handle: &'a mut Handle<Client>,

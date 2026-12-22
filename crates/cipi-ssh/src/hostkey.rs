@@ -1,8 +1,8 @@
 use russh::keys::{HashAlg, PublicKey};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// The key a server shows, as the user should see it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HostKey {
     /// The host.
     pub host: String,

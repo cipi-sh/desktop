@@ -32,7 +32,7 @@ mod target;
 mod transfer;
 mod tunnel;
 
-pub use auth::{Observer, Prompt, Question, Silent, Stage};
+pub use auth::{agent_keys, AgentKey, Observer, Prompt, Question, Silent, Stage};
 pub use config::{ConfigHost, SshConfig};
 pub use connection::{connect, Connection, ExecOutput, Options};
 pub use error::{FileProblem, SshError};

@@ -18,7 +18,7 @@ describe("TimeChart", () => {
   it("reads out a moment with the arrow keys, and says when there was no data", async () => {
     const view = chart();
     const plot = view.get("[data-testid=chart]");
-    expect(view.get("[data-testid=chart-aside]").text()).toBe("now 20%, highest 60%");
+    expect(view.get("[data-testid=chart-aside]").text()).toBe("latest 20%, highest 60%");
 
     await plot.trigger("keydown", { key: "ArrowLeft" });
     expect(view.get("[data-testid=chart-readout]").text()).toContain("20%");

@@ -10,16 +10,19 @@ import { count, moment, sizeMb } from "../../../lib/format";
 import { useIntervalFn } from "../../../lib/interval";
 import { linkCharts } from "../../../ui/charts/crosshair";
 import TimeChart from "../../../ui/charts/TimeChart.vue";
+import { percentText } from "../../../ui/charts/uptime";
 import UptimeBars from "../../../ui/charts/UptimeBars.vue";
+import Figure from "../../../ui/Figure.vue";
+import Figures from "../../../ui/Figures.vue";
 import Remote from "../../../ui/Remote.vue";
 import Section from "../../../ui/Section.vue";
 import Status from "../../../ui/Status.vue";
 import { useServerData } from "../../../useServer";
 import { useApp } from "../useApp";
 import { useStored } from "../useStored";
-import { anyOf, lastOf, markersOf, milliseconds, NAMES, RANGES, rounded, sentence, statsOf, TONES, trouble, type MetricEvent, type Overview, type SeriesReply, type Uptime } from "./metrics/read";
+import { anyOf, lastOf, markersOf, NAMES, RANGES, rounded, sentence, statsOf, TONES, trouble, type MetricEvent, type Overview, type SeriesReply, type Uptime } from "./metrics/read";
+import { milliseconds } from "./parts/numbers";
 import ServerLink from "./parts/ServerLink.vue";
-import Stats from "./parts/Stats.vue";
 import { useRanged } from "./parts/useRanged";
 
 const { name, path, data } = useApp();
@@ -42,6 +45,8 @@ const frame = computed(() => ({ from: series.value.value?.from, to: series.value
 const fpmMax = computed(() => lastOf(s.value.fpm_max));
 const workersWanted = computed(() => lastOf(s.value.workers_total));
 
+const PERIODS = [["24h", "24 h"], ["7d", "7 d"], ["30d", "30 d"]] as const;
+
 let turns = 0;
 function readAgain(): void {
   void overview.refresh();
@@ -63,7 +68,7 @@ watch(live, (on) => on && readAgain());
     </InfoBanner>
 
     <template v-if="all.collector.sqlite !== false">
-      <Stats :items="stats" />
+      <Figures><Figure v-for="stat in stats" :key="stat.label" v-bind="stat" /></Figures>
 
       <section>
         <header class="mb-3 flex items-center gap-3">
@@ -125,6 +130,9 @@ watch(live, (on) => on && readAgain());
       </section>
 
       <Section title="Uptime">
+        <template v-if="own?.health && own.uptime" #actions>
+          <span v-for="[period, label] in PERIODS" :key="period" class="text-[13px] text-muted-foreground">{{ label }} <span class="tnum font-semibold text-foreground">{{ percentText(own.uptime[period]) }}</span></span>
+        </template>
         <Remote v-if="own?.health" v-slot="{ data: up }" :from="uptime" what="Uptime" bare height="96px">
           <UptimeBars :days="up.days" label="Uptime of the last 30 days" />
           <p class="mt-3 border-t pt-3 text-[13px] text-muted-foreground">

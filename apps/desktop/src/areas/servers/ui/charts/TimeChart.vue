@@ -153,7 +153,7 @@ const aside = computed(() => {
   const known = props.series[0].points.filter((p) => p[1] !== null);
   if (!known.length) return "";
   const top = props.format(Math.max(...known.map((p) => topOf(props.series[0], p))));
-  return bars.value.length ? `highest ${top}` : `now ${props.format(average(known[known.length - 1]))}, highest ${top}`;
+  return bars.value.length ? `highest ${top}` : `latest ${props.format(average(known[known.length - 1]))}, highest ${top}`;
 });
 
 function point(event: PointerEvent): void {

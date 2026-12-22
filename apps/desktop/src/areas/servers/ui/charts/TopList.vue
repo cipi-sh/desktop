@@ -39,9 +39,9 @@ const shown = computed(() => (all.value ? props.rows : props.rows.slice(0, props
       <li v-for="row in shown" :key="row.key" class="group/row relative flex h-7 items-center gap-3 px-2 text-[13px]">
         <span class="absolute inset-y-0 left-0 opacity-[0.16]" :style="{ background: INK[ink], width: `${Math.max(0.5, (row.value / top) * 100)}%` }" aria-hidden="true" />
         <span class="selectable relative min-w-0 flex-1 truncate" :class="mono ? 'font-mono text-[12.5px]' : ''" :title="row.hint ?? row.label"><slot name="label" :row="row">{{ row.label }}</slot></span>
+        <slot name="row-action" :row="row" />
         <span v-if="row.aside" class="tnum relative shrink-0 text-xs text-muted-foreground">{{ row.aside }}</span>
         <span class="tnum relative shrink-0 font-medium">{{ format(row.value) }}</span>
-        <slot name="row-action" :row="row" />
       </li>
     </ol>
     <button v-if="rows.length > show" type="button" class="mt-1.5 px-2 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" @click="all = !all">

@@ -1,8 +1,8 @@
 /** What the server measured of an app, in the shape the page shows. */
 import type { Marker, Point } from "../../../../ui/charts/scale";
-import { percentText, uptimeTone, type UptimeDay } from "../../../../ui/charts/uptime";
+import type { UptimeDay } from "../../../../ui/charts/uptime";
 import type { Tone } from "../../../../ui/Status.vue";
-import type { Stat } from "../parts/Stats.vue";
+import { milliseconds } from "../parts/numbers";
 
 export const RANGES = [
   { value: "1h", label: "1 h" },
@@ -50,7 +50,6 @@ export interface MetricEvent {
   summary: string;
 }
 
-export const milliseconds = (ms: number): string => (ms >= 1000 ? `${(ms / 1000).toFixed(ms >= 10_000 ? 0 : 1).replace(/\.0$/, "")} s` : `${Math.round(ms)} ms`);
 export const rounded = (value: number): string => (value >= 100 ? Math.round(value) : Math.round(value * 10) / 10).toLocaleString("en-US");
 
 /** What the page says above the charts when they cannot be trusted, or cannot be there. */
@@ -63,14 +62,19 @@ export function trouble(collector: Overview["collector"], now: number): { text: 
   return null;
 }
 
-const uptimeStat = (pct: number | null | undefined): Tone | undefined => ({ ok: undefined, none: undefined, warn: "warn" as const, bad: "bad" as const })[uptimeTone(pct ?? null)];
+export interface Stat {
+  label: string;
+  value: string;
+  note: string;
+  tone?: Tone;
+}
 
 export function statsOf(own: OwnMetrics | null, memory: (mb: number) => string): Stat[] {
   const v = own?.values ?? {};
   const known = (value: number | null | undefined): value is number => value !== null && value !== undefined;
   const say = (value: number | null | undefined, text: (n: number) => string): string => (known(value) ? text(value) : "-");
   const failing = known(v.http_ok) && v.http_ok === 0;
-  const stats: Stat[] = [
+  return [
     {
       label: "Response",
       value: failing ? "Down" : say(v.http_ms, milliseconds),
@@ -86,8 +90,6 @@ export function statsOf(own: OwnMetrics | null, memory: (mb: number) => string):
       tone: (v.fpm_saturated ?? 0) > 0 ? "warn" : undefined,
     },
   ];
-  if (own?.health) stats.push({ label: "Uptime, 30 days", value: percentText(own.uptime?.["30d"]), note: `24 h ${percentText(own.uptime?.["24h"])}, 7 d ${percentText(own.uptime?.["7d"])}`, tone: uptimeStat(own.uptime?.["24h"]) });
-  return stats;
 }
 
 /** Deploys and incidents, as marks on the charts. */

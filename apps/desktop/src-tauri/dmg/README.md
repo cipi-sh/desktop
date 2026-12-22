@@ -1,7 +1,7 @@
 # DMG installer background
 
 `background.html` is the source for the macOS `.dmg` installer window art (the
-dark surface, logo, drag arrow, caption, and the Forjed credit). The
+dark surface, logo, drag arrow and caption). The
 `Cipi.app` and `Applications` icons are placed on top by `appdmg` - headless,
 no Finder/AppleScript involved (see `../scripts/build-macos-dmg.sh`) - at the
 positions configured in `appdmg.json` (`contents[].x`/`y`), so the arrow in

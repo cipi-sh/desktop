@@ -335,8 +335,8 @@ const RING: &str = "<svg class=\"ring\" viewBox=\"0 0 96 96\" aria-hidden=\"true
 /// The GUI's faces, subset to printable ASCII and inlined so the page needs no
 /// network. See `assets/gate/README.md` for how the subsets are made.
 const FONT_CSS: &str = concat!(
-    "@font-face{font-family:\"Cipi Inter\";font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,",
-    include_str!("../../assets/gate/fonts/inter.woff2.b64"),
+    "@font-face{font-family:\"Cipi Grotesk\";font-weight:400 900;font-display:swap;src:url(data:font/woff2;base64,",
+    include_str!("../../assets/gate/fonts/schibsted-grotesk.woff2.b64"),
     ") format(\"woff2\")}",
     "@font-face{font-family:\"Cipi Mono\";font-weight:400;font-display:swap;src:url(data:font/woff2;base64,",
     include_str!("../../assets/gate/fonts/jetbrains-mono.woff2.b64"),
@@ -458,7 +458,7 @@ mod tests {
             failure_page("app.test", "app", "vite", "x", &["a".to_owned()], 10),
             shared_failure_page("app.test", 10),
         ] {
-            assert!(page.contains("font-family:\"Cipi Inter\""));
+            assert!(page.contains("font-family:\"Cipi Grotesk\""));
             assert!(page.contains("class=\"wordmark\">Cipi<"));
             assert!(page.contains("aria-label=\"Cipi\""));
             assert!(!page.contains("src=\"http"));

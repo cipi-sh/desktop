@@ -104,9 +104,9 @@ describe("permissionCopy", () => {
     ["unknown", perm({ value: null, fixable: true, unelevatable: false }), "Unknown", "Unknown", "Status unknown", /couldn't read/],
     [
       "not granted and not fixable yet",
-      perm({ target: "ports", value: false, fixable: false, unelevatable: false, no: "not serving - set working ports first" }),
-      "Not serving - set working ports first",
-      "Not serving",
+      perm({ target: "ports", value: false, fixable: false, unelevatable: false, no: "not answering - set working ports first" }),
+      "Not answering - set working ports first",
+      "Not answering",
       "Not available yet",
       /can't fix/,
     ],

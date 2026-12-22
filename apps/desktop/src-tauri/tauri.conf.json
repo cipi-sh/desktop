@@ -77,7 +77,7 @@
       "icons/icon.ico"
     ],
     "category": "DeveloperTool",
-    "shortDescription": "Local PHP development environment",
-    "longDescription": "Cipi serves .test sites over HTTP/HTTPS with per-site PHP versions."
+    "shortDescription": "Local PHP sites, Cipi servers, passwords and SSH",
+    "longDescription": "Cipi serves your projects on .test with a PHP version each, manages your Cipi servers, and keeps passwords, SSH connections and databases in an encrypted vault."
   }
 }

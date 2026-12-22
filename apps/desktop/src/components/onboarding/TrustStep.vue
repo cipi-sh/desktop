@@ -13,6 +13,6 @@ const tld = useTld();
       This is the one time Cipi needs your password: to let the browser trust its certificates, to send .{{ tld }}
       addresses to this computer, and to drop the port number from them. You can undo each one at any time in Doctor.
     </p>
-    <EnvironmentCard class="mt-6" />
+    <div class="mt-6"><EnvironmentCard /></div>
   </section>
 </template>

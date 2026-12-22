@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Undo2 } from "lucide-vue-next";
+import { LockOpen, Undo2 } from "lucide-vue-next";
 import { useI18n } from "vue-i18n";
 
 import ComingSoon from "@/components/ComingSoon.vue";
@@ -7,9 +7,6 @@ import StatusPill, { type Tone } from "@/components/StatusPill.vue";
 import Button from "@/components/ui/Button.vue";
 import Card from "@/components/ui/Card.vue";
 import CardContent from "@/components/ui/CardContent.vue";
-import CardDescription from "@/components/ui/CardDescription.vue";
-import CardHeader from "@/components/ui/CardHeader.vue";
-import CardTitle from "@/components/ui/CardTitle.vue";
 import Modal from "@/components/ui/Modal.vue";
 import Spinner from "@/components/ui/Spinner.vue";
 import { useDaemon } from "@/composables/useDaemon";
@@ -49,24 +46,7 @@ function triTone(v: Tri): Tone {
 
 <template>
   <Card>
-    <CardHeader class="flex-row items-center justify-between space-y-0">
-      <div class="space-y-1.5">
-        <CardTitle>{{ $t("environment.title") }}</CardTitle>
-        <CardDescription>
-          {{ $t("environment.description") }}
-        </CardDescription>
-      </div>
-      <Button
-        v-if="canElevate"
-        size="sm"
-        :disabled="!anyFixable || busy !== null"
-        @click="fixAll"
-      >
-        <Spinner v-if="busy === 'elevate:all'" class="size-4" />
-        {{ $t("environment.fixAll") }}
-      </Button>
-    </CardHeader>
-    <CardContent>
+    <CardContent class="p-5 pt-2">
       <p
         v-if="!report && connected === false"
         class="py-6 text-center text-sm text-muted-foreground"
@@ -127,11 +107,18 @@ function triTone(v: Tri): Tone {
           </tr>
         </tbody>
       </table>
-      <p v-if="report" class="mt-3 text-xs text-muted-foreground">
-        <i18n-t scope="global" keypath="environment.footnote" tag="span">
-          <template #command><code>cipi-local elevate</code></template>
-        </i18n-t>
-      </p>
+      <div v-if="report" class="mt-4 flex items-center gap-4">
+        <Button v-if="canElevate && anyFixable" class="shrink-0" :disabled="busy !== null" @click="fixAll">
+          <Spinner v-if="busy === 'elevate:all'" class="size-4" />
+          <LockOpen v-else class="size-4" />
+          {{ $t("environment.fixAll") }}
+        </Button>
+        <p class="text-xs text-muted-foreground">
+          <i18n-t scope="global" keypath="environment.footnote" tag="span">
+            <template #command><code>cipi-local elevate</code></template>
+          </i18n-t>
+        </p>
+      </div>
     </CardContent>
   </Card>
 

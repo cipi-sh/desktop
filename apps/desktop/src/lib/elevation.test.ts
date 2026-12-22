@@ -95,7 +95,7 @@ describe("privilegeItems", () => {
   });
 
   it.each([
-    ["web unbound on Linux", mk(unbound), false, { value: false, fixable: true, no: "not serving - elevate to bind 80/443", note: undefined }],
+    ["web unbound on Linux", mk(unbound), false, { value: false, fixable: true, no: "not answering yet", note: undefined }],
     [
       "web unbound on macOS",
       mk(unbound),
@@ -103,8 +103,8 @@ describe("privilegeItems", () => {
       {
         value: false,
         fixable: false,
-        no: "not serving - set working ports first",
-        note: "Cipi couldn't bind its web ports. Set working ports in Settings, then elevate.",
+        no: "not answering - set working ports first",
+        note: "Cipi couldn't bind its web ports. Set working ports in Settings, then try again.",
       },
     ],
     ["fell back without redirect", mk(fellBack), false, { value: false, fixable: true, no: "fell back to high ports", note: undefined }],

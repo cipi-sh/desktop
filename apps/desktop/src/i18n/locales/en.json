@@ -242,7 +242,7 @@
   },
   "sideNav": {
     "openMailViewer": "Open mail viewer",
-    "needsElevation": "Something needs elevated permissions",
+    "needsElevation": "Something needs your password once",
     "updateAvailable": "Update available",
     "unreachable": "Unreachable",
     "connecting": "Connecting…",
@@ -441,19 +441,17 @@
     "loadFailed": "Couldn't load daemon info"
   },
   "environment": {
-    "title": "Environment",
-    "description": "OS-level trust, resolver, and privileged-port configuration.",
-    "fixAll": "Fix all (elevate)",
-    "daemonDown": "Start the daemon to view and change OS privileges.",
-    "colPrivilege": "Privilege",
+    "fixAll": "Set up all",
+    "daemonDown": "Start the daemon to see and change these.",
+    "colPrivilege": "What",
     "colStatus": "Status",
     "colAction": "Action",
-    "fixOne": "Fix (elevate)",
+    "fixOne": "Set up",
     "fix": "Fix",
     "elevationUnavailable": "In-app elevation isn't available on this platform yet - use `cipi-local elevate` in a terminal for now.",
     "revert": "Revert",
-    "revertTitle": "Revert privilege",
-    "footnote": "Fixes run {command} after your system asks for the password; the app itself never runs as root."
+    "revertTitle": "Undo this",
+    "footnote": "Your system asks for the password, then {command} does the rest. The app itself never runs as root."
   },
   "elevation": {
     "trustLabel": "Certificates of your sites",
@@ -466,10 +464,10 @@
     "portsLabel": "Ports 80 and 443",
     "redirected": "redirected",
     "bound": "bound",
-    "notServingMac": "not serving - set working ports first",
-    "notServingLinux": "not serving - elevate to bind 80/443",
+    "notServingMac": "not answering - set working ports first",
+    "notServingLinux": "not answering yet",
     "fellBack": "fell back to high ports",
-    "webUnboundNote": "Cipi couldn't bind its web ports. Set working ports in Settings, then elevate.",
+    "webUnboundNote": "Cipi couldn't bind its web ports. Set working ports in Settings, then try again.",
     "unknown": "unknown",
     "untrustTitle": "Untrust local CA",
     "untrustBody": "Removes Cipi's local CA trust for your user account. HTTPS .{tld} sites will show certificate warnings until you trust it again.",
@@ -482,9 +480,9 @@
     "stepResolverPorts": "resolver + ports",
     "stepResolver": "resolver",
     "stepPorts": "ports",
-    "grantedAll": "Privileges granted",
-    "grantedOne": "Privilege granted",
-    "failed": "Elevation failed",
+    "grantedAll": "All set up",
+    "grantedOne": "Set up",
+    "failed": "Couldn't set it up",
     "partlyDone": "Partly done",
     "partlyDoneDetail": "Couldn't complete - {failures}",
     "removedForUser": "Removed for your user",
@@ -809,7 +807,7 @@
       "copied": "Copied to clipboard",
       "recheckHealth": "Re-check health",
       "runFixes": "Run safe fixes",
-      "revertTitle": "Revert privilege"
+      "revertTitle": "Undo this"
     }
   },
   "addExtension": {

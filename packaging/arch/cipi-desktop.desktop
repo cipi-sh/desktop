@@ -2,7 +2,7 @@
 Type=Application
 Name=Cipi
 GenericName=PHP development environment
-Comment=Local PHP development environment
+Comment=Local PHP sites, Cipi servers, passwords and SSH
 Exec=cipi-desktop
 Icon=cipi-desktop
 Terminal=false

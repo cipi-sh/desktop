@@ -72,7 +72,7 @@ describe("changing a .env", () => {
   });
 
   it("keeps the last of two", () => {
-    expect(pairs(dropDuplicates(FILE)).at(-1)).toEqual(["MAIL_PORT", "465"]);
+    expect(pairs(dropDuplicates(FILE)).slice(-1)[0]).toEqual(["MAIL_PORT", "465"]);
     expect(duplicates(parse(dropDuplicates(FILE)).entries)).toEqual([]);
   });
 

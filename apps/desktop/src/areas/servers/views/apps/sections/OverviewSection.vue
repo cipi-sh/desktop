@@ -32,7 +32,7 @@ const { run, isBusy } = useActions();
 const { status } = useDeploy(name);
 const type = computed(() => appType(app.value));
 
-const engines = useServerData<{ engines?: Engine[] }>("engines", (api) => api.get("/dbs/engines"));
+const engines = useServerData<{ engines?: Engine[] }>("dbs/engines", (api) => api.get("/dbs/engines"));
 const health = useServerData<{ enabled?: boolean; state?: string | null; failcount?: number }>(data("health"), (api) => api.get(path("health")));
 const node = useServerData<NodeInfo>(data("node"), (api) => api.get(path("node")), { immediate: isNode(app.value) });
 

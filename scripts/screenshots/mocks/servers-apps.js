@@ -1,6 +1,6 @@
 /* The apps and the databases of the servers of servers.js. `__SHOT` options:
  * `noApps`, `appsFail`, `deploying` (running | queued | interrupted), `oldServer`
- * (one that lacks what came later), `keepJobs`. */
+ * (one that lacks what came later), `keepJobs`, `noDbs`, `noDomain`, `ymlBlocked`, `uploading`. */
 (() => {
   const shot = globalThis.__SHOT || {};
   const fail = (...args) => globalThis.__MOCK_SERVER_FAIL(...args);
@@ -71,6 +71,7 @@
     : { app: name, available: true, mode: name === "shop" ? "server" : "agent", url: name === "shop" ? "https://webhooks.web-01.example.com/shop" : `https://${one(name).domain}/cipi/webhook`, token: "whsec_9f2c41d7a86b", branch: one(name).branch ?? "main", auto: one(name).webhook_auto !== false, ready: true, provider: "github", registered: name === "shop", in_sync: true };
   const keyOf = (name) => ({ app: name, public_key: `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGl4Zm9yIGV4YW1wbGUgb25seSBub3QgYSBrZXk ${name}@cipi`, type: "ED25519", fingerprint: "SHA256:p8Yk1sT5uX7zB3cD9eF4gH6jK8lN0pR2tV4wqWm2v0r", repository: one(name).repository, branch: one(name).branch ?? "main", needed: true, provider: "github", provider_label: "GitHub", token: name === "shop", registered: name === "shop", title: `cipi ${name} web-01`, where: name === "shop" ? [] : ["GitHub: Settings, Deploy keys, Add deploy key. Leave Allow write access off."] });
   const envs = new Map();
+  const basic = new Map([["shopstaging", "admin"]]);
   const ENV = [
     'APP_NAME="Acme shop"', "APP_ENV=production", "APP_KEY=base64:2fLk9QmZ8yT1vXc4R7uJ0pNsWbE5hGdA3iKoYqVtMxU=", "APP_DEBUG=false", "APP_URL=https://shop.example.com", "",
     "# Database", "DB_CONNECTION=mariadb", "DB_HOST=127.0.0.1", "DB_PORT=3306", "DB_DATABASE=shop", "DB_USERNAME=shop", "DB_PASSWORD=J7rT2mQ9xW4v", "",
@@ -229,5 +230,68 @@
     "PUT /apps/:app/env/raw": ({ params, body }) => (envs.set(params.app, body.text), { app: params.app, text: body.text }),
     "GET /apps/:app/env": ({ params }) => ({ app: params.app, vars: { APP_NAME: "Shop", APP_ENV: "production", APP_KEY: "base64:Zm9v", DB_PASSWORD: "x" } }),
     "PUT /apps/:app/env": ({ params, body }) => ({ app: params.app, vars: { APP_NAME: "Shop", ...body.set } }),
+    "GET /apps/:app/previews": ({ params }) => (old(), { server_domain: shot.noDomain ? null : "web-01.example.com", previews: params.app !== "shop" ? [] : [
+      { name: "shopcheckout", app: "shop", branch: "feature/checkout", domain: "shop-feature-checkout-k3x9q.web-01.example.com", url: "https://shop-feature-checkout-k3x9q.web-01.example.com", php: "8.5", created_at: iso(3), keep: false, auto: true, webhook: true, database: "shopcheckout" },
+      { name: "shopvat", app: "shop", branch: "fix/vat-rounding", domain: "shop-fix-vat-rounding-p7d2m.web-01.example.com", url: "https://shop-fix-vat-rounding-p7d2m.web-01.example.com", php: "8.5", created_at: iso(9), keep: true, auto: false, webhook: true, database: "shopvat" },
+      { name: "shopsearch", app: "shop", branch: "spike/search", domain: "shop-spike-search-a1b2c.web-01.example.com", url: "https://shop-spike-search-a1b2c.web-01.example.com", php: "8.5", created_at: iso(1), keep: false, auto: true, webhook: false, database: null },
+    ] }),
+    "POST /apps/:app/previews": ({ params, body }) => (/nope/.test(body.branch) ? (() => { throw fail(422, "validation", `Branch '${body.branch}' does not exist in the repository of ${params.app}.`); })() : job(["Creating the preview…", "Copying the database…", "✓ Preview ready"])),
+    "PUT /previews/:name/keep": ({ params, body }) => ({ name: params.name, keep: body.keep }),
+    "DELETE /previews/:name": () => job(["Deleting the preview…", "✓ Deleted"]),
+    "GET /apps/:app/yml": ({ params }) => {
+      old();
+      if (params.app === "crm") return { env: "production", file: null, auto: false, valid: null, in_sync: null, errors: [], warnings: [], changes: [], blockers: [], notes: [] };
+      if (params.app === "blog") return { env: "production", file: "cipi.yml", auto: false, valid: false, in_sync: null, errors: ["line 14: php.memory_limit: '512' is not a size such as 512M", "line 22: unknown key 'worker'"], warnings: [], changes: [], blockers: [], notes: [] };
+      if (params.app === "orders") return { env: "production", file: "cipi-production.yml", auto: true, sudoers: false, valid: true, in_sync: true, errors: [], warnings: [], changes: [], blockers: [], notes: [] };
+      return { env: "production", file: "cipi.yml", auto: false, valid: true, in_sync: false, errors: [], warnings: ["workers.default.timeout is longer than the 300 seconds a deploy waits for a worker to end."], blockers: shot.ymlBlocked ? ["store.example.com belongs to the app 'blog'."] : [], notes: ["Backups follow the schedule of the server: cipi.yml sets none."],
+        changes: [{ kind: "alias-add", summary: "store.example.com" }, { kind: "ini", summary: "memory_limit 256M -> 512M" }, { kind: "worker-add", summary: "emails: 2 processes, tries 3" }, { kind: "limits", summary: "disk 10 GB" }] };
+    },
+    "POST /apps/:app/yml/apply": () => job(["Reading cipi.yml…", "✓ Applied 4 changes"], { outcome: "applied", applied: 4, failed: 0 }),
+    "POST /apps/:app/yml/auto/enable": () => ({ auto: true, sudoers: true, file: "cipi.yml" }),
+    "POST /apps/:app/yml/auto/disable": () => ({ auto: false, sudoers: true, file: "cipi.yml" }),
+    "GET /apps/:app/auth": ({ params }) => {
+      if (params.app === "crm") throw fail(404, "not_found", "auth.json not found");
+      return { app: params.app, content: { "http-basic": { "nova.laravel.com": { username: "team@example.com", password: "not-a-real-key" } }, "github-oauth": { "github.com": "not-a-real-token" } } };
+    },
+    "POST /apps/:app/auth": ({ params }) => ({ app: params.app }),
+    "PUT /apps/:app/auth": ({ params, body }) => ({ app: params.app, content: body }),
+    "DELETE /apps/:app/auth": () => null,
+    "POST /apps/:app/artisan": ({ body }) => /^migrate:status/.test(body.command)
+      ? job(["", "  Migration name .................................................. Batch / Status  ", "  0001_01_01_000000_create_users_table ................................... [1] Ran  ", "  2025_03_02_101500_create_products_table ................................ [1] Ran  ", "  2026_11_20_083000_add_vat_to_orders_table .............................. Pending  ", ""])
+      : job(["", "   ERROR  Command \"" + body.command + "\" is not defined.", ""], { error: null }, "failed"),
+    "GET /apps/:app/run-commands": ({ params }) => (old(), { app: params.app, type: "laravel", commands: ["composer", "du", "git", "grep", "head", "ls", "node", "npm", "npx", "php", "pnpm", "tail", "wp", "yarn"], suggested: [], notes: ["No shell: no pipes, no redirects, no quotes."] }),
+    "GET /run-commands": () => ({ commands: ["composer", "git", "ls", "npm", "php"], notes: [] }),
+    "POST /apps/:app/run": ({ body }) => job([`$ ${body.command}`, "total 48", "drwxr-xr-x 12 shop shop 4096 app", "-rw-r--r--  1 shop shop 1712 artisan", "-rw-r--r--  1 shop shop 2411 composer.json"]),
+    "GET /apps/:app/basicauth": ({ params }) => ({ enabled: basic.has(params.app), users: basic.has(params.app) ? [basic.get(params.app)] : [], agent: shot.oldServer ? undefined : { mode: "public", public: true, prefix: "/cipi/" } }),
+    "POST /apps/:app/basicauth/enable": ({ params, body }) => (basic.set(params.app, body.user), { enabled: true, user: body.user, ...(body.password ? {} : { password: "made-up-pass-1234" }) }),
+    "POST /apps/:app/basicauth/disable": ({ params }) => (basic.delete(params.app), { enabled: false }),
+    "PUT /apps/:app/basicauth/agent": ({ body }) => ({ mode: body.mode, public: body.mode === "public", prefix: "/cipi/" }),
+    "GET /apps/:app/disable-functions": ({ params }) => (old(), { php: "8.5", functions: params.app === "blog" ? ["exec", "passthru", "shell_exec", "system"] : [], suggested: ["exec", "passthru", "shell_exec", "system", "proc_open", "popen"] }),
+    "GET /apps/:app/ini": (call) => {
+      const all = globalThis.__MOCK_SERVER_API["GET /php/ini"]({ ...call, params: {} });
+      return { ...all, scope: "app", app: call.params.app, fpm: call.params.app !== "shop", settings: all.settings.map((s) => ({ ...s, set: s.key === "memory_limit", server_value: s.value, ...(s.key === "memory_limit" ? { value: "512M", source: "app" } : {}) })) };
+    },
+    "GET /dbs": () => shot.noDbs ? [] : [
+      { engine: "mariadb", name: "shop", user: "shop", size: "842.17 MB", app: "shop", link: "own" },
+      { engine: "mariadb", name: "shopstaging", user: "shopstaging", size: "120.40 MB", app: "shopstaging", link: "own" },
+      { engine: "mariadb", name: "blog", user: "blog", size: "96.40 MB", app: "blog", link: "linked" },
+      { engine: "mariadb", name: "analytics", user: "stats", size: "1.93 GB", app: null, link: null },
+      { engine: "pgsql", name: "shop_reports", user: "reports", size: "64.10 MB", app: "shop", link: "namespace" },
+      { engine: "pgsql", name: "crm", user: "crm", size: "1.12 GB", app: "crm", link: "linked" },
+      { engine: "pgsql", name: "orders", user: "orders", size: "311.52 MB", app: "orders", link: "linked" },
+    ].map((db) => (shot.oldServer ? { engine: db.engine, name: db.name, user: db.user, size: db.size } : db)),
+    "GET /dbs/uploads/limits": () => (old(), { max_size: 2147483648, chunk_size: 8388608, extensions: ["sql", "sql.gz"] }),
+    "POST /dbs": ({ body }) => job([`Creating ${body.name}…`, "✓ Database ready"], { database: body.name, username: body.name, password: "made-up-pass-1234", engine: body.engine }),
+    "POST /dbs/:name/backup": ({ params }) => job(["Dumping…", "✓ Done"], { file: `/home/cipi/backups/${params.name}_2026-11-27_110320.sql.gz` }),
+    "POST /dbs/:name/restore": () => job(["Reading the dump…", "✓ Restored"]),
+    "POST /dbs/:name/password": ({ params }) => job(["✓ Password changed"], { database: params.name, username: params.name, password: "made-up-pass-5678" }),
+    "POST /dbs/:name/link": ({ params, body }) => ({ database: params.name, app: body.app, linked: true }),
+    "DELETE /dbs/:name/link": ({ params }) => ({ database: params.name, app: null, linked: false }),
   });
+  globalThis.__MOCK_AREAS = {
+    ...globalThis.__MOCK_AREAS,
+    servers_dump_info: ({ path }) => ({ path, name: path.split("/").pop(), size: 356515840 }),
+    servers_upload_dump: ({ upload }) => shot.uploading ? new Promise(() => globalThis.__MOCK_EMIT?.("servers-upload-progress", { upload, sent: 121634816, total: 356515840 })) : "0f0e0d0c-0b0a-4908-8706-050403020100",
+    servers_cancel_upload: () => null,
+  };
 })();

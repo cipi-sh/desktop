@@ -113,15 +113,17 @@ watch(
 
 const visit = computed(() => (account.value && section.value ? reactive(visitOf(account.value.id, section.value)) : null));
 const context = computed(() => ({ ...visit.value?.filters, ...(section.value?.parent ? scope.value : {}) }));
+/** The connectors hear of the servers before a list is read: an address that is
+ *  one of theirs says so. */
+const introduced = ref(false);
+onMounted(() => shareServers().finally(() => (introduced.value = true)));
+watch(servers, () => void shareServers());
+
 const target = computed<Target | null>(() =>
-  catalog.value && account.value && section.value ? { account: account.value.id, section: section.value.key, context: context.value } : null,
+  introduced.value && catalog.value && account.value && section.value ? { account: account.value.id, section: section.value.key, context: context.value } : null,
 );
 const list = useListing(target);
 
-/** The connectors know the servers by name before a list is read: an address
- *  that is one of theirs says so. */
-onMounted(shareServers);
-watch(servers, () => void shareServers());
 watch(results.finished, () => void list.refresh());
 
 const choices = useChoices((field) =>

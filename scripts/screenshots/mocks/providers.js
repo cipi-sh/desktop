@@ -82,12 +82,13 @@
     zone("z1", "example.com", "Pro Website"), zone("z2", "example.org", "Free Website"),
     zone("z3", "shop.example", "Free Website", { paused: true }), zone("z4", "launch.example", "Free Website", { status: "pending" }),
   ];
+  const SERVERS = { "web-01": "203.0.113.10", "web-02": "203.0.113.24", staging: "198.51.100.7" };
   let lastRecord = 0;
   const record = (type, name, content, more = {}) => ({ id: `r${(lastRecord += 1)}`, type, name, content, proxied: false, ttl: "auto", ...more });
   let records = [
-    record("A", "example.com", "203.0.113.10 (web-01)", { proxied: true }),
-    record("A", "www.example.com", "203.0.113.10 (web-01)", { proxied: true }),
-    record("A", "staging.example.com", "198.51.100.7 (staging)", { comment: "Behind Basic Auth" }),
+    record("A", "example.com", "203.0.113.10 → web-01", { proxied: true }),
+    record("A", "www.example.com", "203.0.113.10 → web-01", { proxied: true }),
+    record("A", "staging.example.com", "198.51.100.7 → staging", { comment: "Behind Basic Auth" }),
     record("AAAA", "example.com", "2001:db8:42::10", { proxied: true }),
     record("CNAME", "docs.example.com", "acme-docs.pages.dev", { proxied: true }),
     record("MX", "example.com", "10 mx1.mail.example.net"), record("MX", "example.com", "20 mx2.mail.example.net"),
@@ -95,19 +96,17 @@
     record("TXT", "_dmarc.example.com", "v=DMARC1; p=quarantine; rua=mailto:postmaster@example.com", { ttl: "3600" }),
     record("TXT", "mail._domainkey.example.com", "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC7vexampleexampleexampleexampleexampleexampleexampleIDAQAB", { ttl: "3600", comment: "Rotated in October" }),
     record("CAA", "example.com", '0 issue "letsencrypt.org"'),
-    ...Array.from({ length: 48 }, (_, i) => record("A", `client-${String(i + 1).padStart(2, "0")}.example.com`, i % 3 ? "203.0.113.24 (web-02)" : "203.0.113.10 (web-01)", { proxied: i % 4 !== 0 })),
+    ...Array.from({ length: 48 }, (_, i) => record("A", `client-${String(i + 1).padStart(2, "0")}.example.com`, i % 3 ? "203.0.113.24 → web-02" : "203.0.113.10 → web-01", { proxied: i % 4 !== 0 })),
   ];
   const buckets = ["acme-media", "acme-backups", "acme-logs"].map((name, i) => ({ id: name, name, location: i ? "WEUR" : "EEUR", storage_class: i === 1 ? "InfrequentAccess" : "Standard", creation_date: (90 + i * 140) * DAY }));
 
   /* AWS */
-  const instances = [["web-eu-1", "running", "t3.medium"], ["worker-eu-1", "running", "c7g.large"], ["old-import", "stopped", "t3.small"]].map(([name, state, type], i) => ({ id: `i-0a1b2c3d4e5f6070${i}`, name, state, type }));
-  /* Some names of the columns are paths, so the rows go by the label. */
-  const guess = (at, rows) => rows.map((r) => Object.fromEntries([["id", r.id], ...at.columns.map((c) => {
-    const said = `${c.name} ${c.label}`.toLowerCase();
-    if (c.format === "date") return [c.name, 80 * DAY];
-    const key = Object.keys(r).find((k) => k !== "id" && said.includes(k));
-    return [c.name, key ? r[key] : said.includes("id") ? r.id : said.includes("ip") ? "203.0.113.80" : said.includes("zone") ? "eu-west-1a" : null];
-  })]));
+  const instance = (n, name, state, type, ip, days) => ({ id: `i-0a1b2c3d4e5f6070${n}`, name, "instanceState.name": state, instanceType: type, ipAddress: ip, privateIpAddress: `10.0.1.${10 + n}`, "placement.availabilityZone": "eu-west-1a", launchTime: days * DAY });
+  const instances = [
+    instance(1, "web-eu-1", "running", "t3.medium", "203.0.113.80", 212), instance(2, "worker-eu-1", "running", "c7g.large", "203.0.113.81", 96),
+    instance(3, "old-import", "stopped", "t3.small", null, 640),
+  ];
+  const canInstance = (key, i) => (key === "StartInstances" ? i["instanceState.name"] === "stopped" : /^(Stop|Reboot)/.test(key) ? i["instanceState.name"] === "running" : true);
 
   /* Hackly */
   const finding = (id, severity, title, subject, category, status, days) => ({ id, severity, title, subject, category_label: category, status, created_at: days * DAY });
@@ -132,8 +131,8 @@
       { title: "By service", lines: [{ label: "EC2", value: "96.10 USD" }, { label: "RDS", value: "51.40 USD" }, { label: "S3", value: "22.05 USD" }, { label: "CloudFront", value: "14.65 USD" }], text: null },
       { title: "Note", lines: null, text: "Cost Explorer updates its figures a few times a day." },
     ] }),
-    "aws/ec2": (at) => table(at, guess(at, instances)),
-    "aws/s3": (at) => table(at, guess(at, ["acme-assets", "acme-invoices"].map((name) => ({ id: name, name, bucket: name, region: "eu-west-1" })))),
+    "aws/ec2": (at) => table(at, instances, canInstance),
+    "aws/s3": (at) => table(at, ["acme-assets", "acme-invoices"].map((name, i) => ({ id: name, name, Name: name, BucketRegion: "eu-west-1", CreationDate: (300 + i * 90) * DAY }))),
     "hackly/overview": () => ({ kind: "info", info: [block("Plan", { Name: "Team", "Scans left": "38 of 50", "Renews on": "14 December 2026" }), block("Open findings", { High: 1, Medium: 2, Low: 0 })] }),
     "hackly/targets": (at) => table(at, ["example.com", "example.org", "shop.example"].map((domain, i) => ({ id: domain, domain, verified: i < 2, status: i < 2 ? "active" : "pending", open_findings: [1, 0, 2][i], "latest_scan.status": i < 2 ? "completed" : null, created_at: 60 * DAY }))),
     "hackly/findings": (at, context) => table(at, findings.filter((f) => (!context.status || f.status === context.status) && (!context.severity || f.severity.toLowerCase() === context.severity))),
@@ -144,7 +143,7 @@
     server_type: ["cx22 · 2 vCPU, 4 GB, 3.79 EUR/month", "cx32 · 4 vCPU, 8 GB, 6.80 EUR/month", "ccx13 · 2 dedicated vCPU, 8 GB, 12.49 EUR/month"], location: ["nbg1 · Nuremberg", "fsn1 · Falkenstein", "hel1 · Helsinki", "ash · Ashburn"],
     image: ["ubuntu-24.04 · Ubuntu 24.04", "debian-13 · Debian 13"], ssh_keys: ["1 · alex@laptop", "2 · deploy"], firewalls: ["11 · web", "12 · office-only"], account: ["acc1 · Acme Ltd"], server: ["48213901 · web-01", "48213977 · web-02", "50117340 · staging"],
   };
-  const servers = () => ["web-01", "web-02", "staging"].map((name) => ({ value: name, label: name }));
+  const servers = () => Object.entries(SERVERS).map(([name, ip]) => ({ value: name, label: `${name} · ${ip}` }));
   const optionsOf = ({ field: name }) => {
     if (["content", "value"].includes(name)) return servers();
     if (!OPTIONS[name]) return fail("provider", "The token may not read this list.");
@@ -181,8 +180,8 @@
     }
     if (ask.section === "records") {
       const input = ask.input;
-      const ip = { "web-01": "203.0.113.10", "web-02": "203.0.113.24", staging: "198.51.100.7" }[input.content];
-      const next = { ...input, content: ip ? `${ip} (${input.content})` : input.content, ttl: input.ttl === "1" ? "auto" : input.ttl };
+      const ip = SERVERS[input.content];
+      const next = { ...input, content: ip ? `${ip} → ${input.content}` : input.content, ttl: input.ttl === "1" ? "auto" : input.ttl };
       if (ask.action === "create") records = [record(next.type, next.name, next.content, next), ...records];
       else if (ask.action === "delete") records = records.filter((r) => r.id !== row.id);
       else if (ask.action === "edit") records = records.map((r) => (r.id === row.id ? { ...r, ...next } : r));
@@ -202,13 +201,15 @@
     if (ask.method === "run") return run(at, ask);
     const row = ask.row ? JSON.parse(ask.row) : {};
     const act = (ask.toolbar ? known.toolbar : known.actions).find((a) => a.key === ask.action);
-    return Object.fromEntries(act.fields.map((f) => [f.name, f.name === "content" ? (row.content ?? "").replace(/ \(.*\)$/, "") : f.name === "ttl" ? 1 : (row[f.name] ?? f.default)]));
+    return Object.fromEntries(act.fields.map((f) => [f.name, f.name === "content" ? (row.content ?? "").split(" → ").pop() : f.name === "ttl" ? 1 : (row[f.name] ?? f.default)]));
   }
 
+  const php = shot.providers === "no-php" ? null : "8.4";
+  const INSTALLING = { type: "job_progress", state: "running", phase: "Installing", next_cursor: 0, error: null, log: ["Downloading php-8.5.1-macos-aarch64.tar.gz"] };
   const check = (at) => ({ ...at, checked_at: NOW });
   globalThis.__MOCK_AREAS = {
     ...globalThis.__MOCK_AREAS,
-    connectors_state: () => ({ bundled: shot.providers !== "not-bundled", php: shot.providers === "no-php" ? null : "8.4", accounts }),
+    connectors_state: () => ({ bundled: shot.providers !== "not-bundled", php, accounts }),
     connectors_catalog: () => catalog,
     connectors_sections: ({ connector }) => sections[connector] ?? fail("unexpected", "The made-up data has no pages for this provider."),
     connectors_values: () => ({ values: { region: "eu-west-1" }, stored: ["token", "key", "secret", "api_token"] }),
@@ -229,6 +230,7 @@
       return null;
     },
     connectors_servers: () => null,
+    ...(shot.providers === "no-php" && { install_php_streamed: () => ({ type: "job_started", job_id: "job-php" }), job_status: () => INSTALLING }),
     connectors_ask: (args) => slow(null).then(() => answer(args)),
   };
 })();

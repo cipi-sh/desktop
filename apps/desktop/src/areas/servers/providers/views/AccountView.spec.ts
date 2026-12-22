@@ -130,7 +130,7 @@ describe("a list below a row", () => {
     await open(`${AT}/zones`);
     await press("DNS records");
     expect(router.currentRoute.value.path).toBe(`${AT}/records`);
-    expect(asks("list").at(-1)).toEqual({ method: "list", section: "records", context: { zone_id: "z1", zone_name: "example.com" } });
+    expect(asks("list").pop()).toEqual({ method: "list", section: "records", context: { zone_id: "z1", zone_name: "example.com" } });
     expect(document.body.textContent).toContain("example.com");
     expect(document.querySelector(`a[href='${AT}/zones']`)?.textContent).toBe("Zones");
   });

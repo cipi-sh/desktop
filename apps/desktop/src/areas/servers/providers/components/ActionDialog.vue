@@ -37,6 +37,8 @@ const values = ref<Values | null>(null);
 const busy = ref(false);
 const typed = ref("");
 const choices = useChoices((field) => askOptions(props.account, props.place, field.name));
+/** "Edit" opens the form; what the button does is save it. */
+const button = computed(() => (props.action.label === "Edit" ? "Save" : props.action.label));
 const sure = computed(() => props.typeName === null || typed.value.trim() === props.typeName);
 
 onMounted(async () => {
@@ -73,7 +75,7 @@ async function submit(): Promise<void> {
   <FormDialog
     open
     :title="about ? `${action.label}: ${about}` : action.label"
-    :action="action.label"
+    :action="button"
     :busy="busy"
     :disabled="values === null || !sure"
     :danger="action.danger"

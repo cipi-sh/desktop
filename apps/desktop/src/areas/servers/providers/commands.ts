@@ -6,10 +6,10 @@ import { useProviders } from "./store";
 
 const GROUP = "Servers";
 
-/** The providers in the palette: the page, a new one, and every account. */
+/** The providers in the palette: the page, a new one, and every account. When
+ *  it opens before the area did, the accounts are there the next time. */
 export function providerCommands(): Command[] {
   const { state, accounts, connectorOf, loadState } = useProviders();
-  // The palette may open before the area did; the next time they are there.
   if (!state.value) void loadState();
   const command = (id: string, title: string, path: string, rest: Partial<Command>): Command => ({
     id: `providers:${id}`,

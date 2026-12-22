@@ -1,59 +1,122 @@
 name: CI
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
+
+# One run per ref; newer pushes cancel older in-progress CI.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
+  # What CONTRIBUTING.md asks for before a change is done, on both systems.
+  rust:
+    name: rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # macos-latest = Apple Silicon. ubuntu-22.04-arm gates the arm64 Linux leg
+        # the release builds natively (free GitHub-hosted arm64 runner), so the
+        # shipped arm64 .deb is test-covered, not built blind.
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-latest]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.24"
-          cache-dependency-path: daemon/go.sum
-      # The interface needs no dependency to be checked and tested.
-      - run: npm run check
-      - run: npm run test:ui
-      - name: Daemon (cipid)
-        working-directory: daemon
-        run: |
-          go vet ./...
-          go test ./...
+      - uses: actions/checkout@v4
 
-  build:
-    runs-on: macos-latest # Apple silicon
-    needs: test
+      # The GUI crate links GTK/WebKit/etc., so `clippy/test --workspace` needs
+      # the -dev packages on Linux. macOS uses system frameworks (nothing extra).
+      - name: Install Linux GUI build deps
+        if: runner.os == 'Linux'
+        uses: ./.github/actions/install-gui-deps
+
+      # Toolchain comes from rust-toolchain.toml (1.96.0 + clippy + rustfmt);
+      # rustup installs it on first use.
+      - name: Show toolchain
+        run: rustup show active-toolchain
+
+      - uses: Swatinem/rust-cache@v2
+
+      # Tauri reads the built frontend at compile time; the tests need no more
+      # than the folder.
+      - name: Placeholder frontend
+        run: mkdir -p apps/desktop/dist && echo '<!doctype html>' > apps/desktop/dist/index.html
+
+      - name: Format
+        if: runner.os == 'Linux'
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace
+
+      # The Arch package builds the daemon with `--features cipid/pacman`, which
+      # default `--workspace` never exercises — so lint + test that path too
+      # (the `PkgFormat::Pacman` selection arm + the cfg-gated stage_update
+      # fixtures). Linux-only: it's where the Arch package ships, and the arm64
+      # leg also covers the aarch64 selection arm. Mirrors the release `arch`
+      # job's build flag so a feature-gated break fails on push, not at tag time.
+      - name: Clippy + test (pacman feature)
+        if: runner.os == 'Linux'
+        run: |
+          cargo clippy -p cipid -p cipi-update --features cipid/pacman \
+            --all-targets -- -D warnings
+          cargo test -p cipid -p cipi-update --features cipid/pacman
+
+      # The Fedora package builds the daemon with `--features cipid/rpm`, which
+      # default `--workspace` never exercises (the `PkgFormat::Rpm` selection arm +
+      # the cfg-gated stage_update fixtures). Mirrors the pacman step above; both
+      # matrix arches run it, so the aarch64 selection arm is covered too.
+      - name: Clippy + test (rpm feature)
+        if: runner.os == 'Linux'
+        run: |
+          cargo clippy -p cipid -p cipi-update --features cipid/rpm \
+            --all-targets -- -D warnings
+          cargo test -p cipid -p cipi-update --features cipid/rpm
+
+      # The `pacman` and `rpm` self-update features are mutually exclusive; enabling
+      # both must fail to compile (the `compile_error!` guard in cipi-update). An
+      # explicit guard, not a bare `! cargo build` (which `set -e` ignores unless it
+      # is the block's terminal command).
+      - name: Assert pacman + rpm features are mutually exclusive
+        if: runner.os == 'Linux'
+        run: |
+          if cargo build -p cipid --features cipid/pacman,cipid/rpm 2>/dev/null; then
+            echo "::error::cipid with both pacman and rpm features must not compile"
+            exit 1
+          fi
+          echo "OK: pacman+rpm correctly refuses to compile"
+
+  # Frontend unit/component tests + production build (type-check via vue-tsc).
+  frontend:
+    name: frontend
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: apps/desktop
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.24"
-          cache-dependency-path: daemon/go.sum
-      - uses: shivammathur/setup-php@v2 # composer, for the connectors bundled in the app
-        with:
-          php-version: "8.4"
-          tools: composer
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
-      - run: npm ci || npm install
-      - name: Window (Rust) tests
-        run: npm run build:bundle && cd src-tauri && cargo test
-      - run: npm run dist:unsigned
-      - uses: actions/upload-artifact@v5
-        with:
-          name: cipi-mac-unsigned
-          path: src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
-          retention-days: 7
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Test
+        run: npm run test
+
+      - name: Build
+        run: npm run build

@@ -28,3 +28,6 @@ apps/desktop/src-tauri/binaries/
 .vscode/
 *.log
 __pycache__/
+
+# The connectors of cipi/gui, prepared by scripts/connectors.mjs
+apps/desktop/src-tauri/resources/connectors/

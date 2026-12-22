@@ -349,6 +349,15 @@ fn main() {
             areas::git::git_clone,
             areas::git::git_cancel,
             areas::git::git_open_in_ide,
+            areas::connectors::connectors_state,
+            areas::connectors::connectors_catalog,
+            areas::connectors::connectors_sections,
+            areas::connectors::connectors_values,
+            areas::connectors::connectors_save,
+            areas::connectors::connectors_verify,
+            areas::connectors::connectors_remove,
+            areas::connectors::connectors_ask,
+            areas::connectors::connectors_servers,
         ])
         .setup(setup_app)
         // Cmd+W and Cmd+M on a borderless/transparent window: AppKit's

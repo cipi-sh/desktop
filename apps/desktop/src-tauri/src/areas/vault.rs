@@ -7,7 +7,6 @@ pub mod transfer;
 
 use std::path::Path;
 
-use cipi_secrets::StoreKind;
 use cipi_vault::{
     generate, key_facts, strength, Code, Generated, Id, Item, ItemDraft, ItemView, KeyFacts,
     Project, ProjectDraft, ProjectRemoval, Recipe, Secret, Settings, Strength, Summary, Totp,
@@ -38,13 +37,10 @@ pub struct Status {
 
 fn status(areas: &Areas) -> Result<Status, GuiError> {
     let vault = areas.with_vault(|v| Ok(v.status()))?;
-    let key_store = match areas.secrets().kind() {
-        StoreKind::Keychain => "keychain",
-        StoreKind::SecretService => "secret_service",
-        StoreKind::File => "file",
-        StoreKind::Memory => "memory",
-    };
-    Ok(Status { vault, key_store })
+    Ok(Status {
+        vault,
+        key_store: areas.key_store(),
+    })
 }
 
 #[tauri::command]

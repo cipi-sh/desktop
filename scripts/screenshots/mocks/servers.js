@@ -63,6 +63,7 @@
 
   globalThis.__MOCK_AREAS = {
     ...globalThis.__MOCK_AREAS,
+    secret_store: () => "keychain",
     servers_list: () => servers,
     servers_test: () => ({ data: { hostname: "web-03", system: { cipi: "6.1.0" } } }),
     servers_importable: () => [

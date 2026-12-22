@@ -17,7 +17,7 @@
     created_at: iso(320), ...more,
   });
   let apps = shot.noApps ? [] : [
-    app("shop", { aliases: ["www.shop.example.com", "store.example.com"], domain: "shop.example.com", php: "8.5", octane: "frankenphp", octane_port: 9001, databases: [{ name: "shop_reports", engine: "pgsql" }], shared_dirs: ["public/uploads"], horizon: true }),
+    app("shop", { aliases: ["www.shop.example.com", "store.example.com"], domain: "shop.example.com", php: "8.5", octane: "frankenphp", octane_port: 9001, databases: [{ name: "shop_reports", engine: "pgsql" }], shared_dirs: ["public/uploads"], horizon: true, redirects: [{ from: "/blog/", to: "https://blog.example.com/", code: 301, keep_path: true }, { from: "/sale", to: "/collections/winter-sale-2026", code: 302, keep_path: true }], proxies: [{ prefix: "/live/", upstream: "http://127.0.0.1:6001", strip_prefix: true, preserve_host: true, timeout: 3600, buffering: false }] }),
     app("shopcheckout", { preview_of: "shop", branch: "feature/checkout", domain: "feature-checkout.shop.example.com", env: "preview" }),
     app("shopvat", { preview_of: "shop", branch: "fix/vat-rounding", domain: "fix-vat-rounding.shop.example.com", env: "preview" }),
     app("shopstaging", { domain: "staging.shop.example.com", env: "staging", branch: "develop", basic_auth: true, php: "8.5" }),
@@ -54,6 +54,13 @@
   const change = (name, more) => {
     apps = apps.map((a) => (a.app === name ? { ...a, ...more } : a));
     return one(name);
+  };
+  const redirectsOf = (name) => ({ app: name, redirect: one(name).redirect, redirects: one(name).redirects });
+  const caches = new Map();
+  const cacheOf = (name) => caches.get(name) ?? {
+    app: name, supported: !one(name).node, kind: "fastcgi", enabled: name !== "shopstaging", active: name !== "shopstaging", ttl: "10m", size: "256m", storage: "disk", in_memory: false,
+    memory: { tmpfs_mb: 320, ram_mb: 4096, share_percent: 25, limit_mb: 1024, others_mb: 64 }, clear_on_deploy: true, exclude: ["/cart*", "/checkout*"], exclude_max: 50, cookies: ["wmc_current_currency"], cookies_max: 20,
+    params: [], params_max: 20, warm: true, warm_max: 30, files: 1284, bytes: 73400320, clear_command: `sudo /usr/local/bin/cipi-cache-clear ${name}`,
   };
   globalThis.__MOCK_APPS = { iso, one, old, change, run, job, fail, shot };
 
@@ -144,5 +151,30 @@
     "POST /apps/:app/www/clear": ({ params }) => (change(params.app, { www_redirect: null }), job(["✓ Done"])),
     "GET /apps/:app/ssl/custom": ({ params }) => (old(), params.app === "crm" ? { installed: true, active: true, names: ["crm.example.com"], issuer: "Example Corporate CA", self_signed: false, expires_at: "2026-12-14T23:59:59Z", days_left: 17, chain_length: 1 } : { installed: false, active: false }),
     "GET /ssl/dns": () => (shot.noDns ? [] : [{ account: "default", provider: "cloudflare", certificates: ["orders.example.com"] }]),
+    "GET /apps/:app/redirects": ({ params }) => redirectsOf(params.app),
+    "PUT /apps/:app/redirect": ({ params, body }) => (change(params.app, { redirect: { enabled: true, ...body } }), redirectsOf(params.app)),
+    "POST /apps/:app/redirect/enable": ({ params }) => (change(params.app, { redirect: { ...one(params.app).redirect, enabled: true } }), redirectsOf(params.app)),
+    "POST /apps/:app/redirect/disable": ({ params }) => (change(params.app, { redirect: { ...one(params.app).redirect, enabled: false } }), redirectsOf(params.app)),
+    "DELETE /apps/:app/redirect": ({ params }) => (change(params.app, { redirect: null }), redirectsOf(params.app)),
+    "POST /apps/:app/redirects": ({ params, body }) => (change(params.app, { redirects: [...one(params.app).redirects.filter((r) => r.from !== body.from), body] }), redirectsOf(params.app)),
+    "DELETE /apps/:app/redirects": ({ params, body }) => (change(params.app, { redirects: one(params.app).redirects.filter((r) => r.from !== body.from) }), redirectsOf(params.app)),
+    "GET /apps/:app/proxies": ({ params }) => ({ app: params.app, proxies: one(params.app).proxies }),
+    "POST /apps/:app/proxies": ({ params, body }) => ({ app: params.app, proxies: change(params.app, { proxies: [...one(params.app).proxies.filter((r) => r.prefix !== body.prefix), body] }).proxies }),
+    "DELETE /apps/:app/proxies": ({ params, body }) => ({ app: params.app, proxies: change(params.app, { proxies: one(params.app).proxies.filter((r) => r.prefix !== body.prefix) }).proxies }),
+    "GET /apps/:app/nginx": ({ params }) => ({ app: params.app, config: params.app === "shop" ? 'client_max_body_size 512M;\n\nlocation ^~ /downloads/ {\n    add_header Cache-Control "public, max-age=31536000, immutable";\n}\n' : "", max_bytes: 32768, active: params.app === "shop", suspended: false }),
+    "PUT /apps/:app/nginx": ({ params, body }) => {
+      if (/include/.test(body.config)) throw fail(422, "invalid", "Refused.", { reasons: ["line 1: include is not allowed from the API"] });
+      return { app: params.app, config: body.config, max_bytes: 32768, active: true };
+    },
+    "GET /apps/:app/cache": ({ params }) => cacheOf(params.app),
+    "PUT /apps/:app/cache": ({ params, body }) => (caches.set(params.app, { ...cacheOf(params.app), ...body, active: body.enabled }), cacheOf(params.app)),
+    "PUT /apps/:app/cache/exclude": ({ params, body }) => (caches.set(params.app, { ...cacheOf(params.app), ...body }), cacheOf(params.app)),
+    "PUT /apps/:app/cache/cookies": ({ params, body }) => (caches.set(params.app, { ...cacheOf(params.app), ...body }), cacheOf(params.app)),
+    "POST /apps/:app/cache/clear": ({ params }) => (caches.set(params.app, { ...cacheOf(params.app), files: 0, bytes: 0 }), { ...cacheOf(params.app), cleared: 128 }),
+    "POST /apps/:app/cache/purge": ({ params, body }) => ({ app: params.app, purged: body.paths.length * 3 }),
+    "GET /apps/:app/cache/object": ({ params }) => ({ supported: true, wordpress: params.app === "blog", enabled: params.app === "blog", memory: "64mb", config: { state: "on", conflict: null }, dropin: shot.dropin ?? "redis-cache", instance: "running", used_memory: "21.4M", keys: 5210, hit_ratio: 94.7 }),
+    "PUT /apps/:app/cache/object": ({ body }) => ({ supported: true, wordpress: true, enabled: body.enabled, memory: body.memory ?? "64mb", config: { state: body.enabled ? "on" : "none" }, dropin: "none", instance: "running", keys: 0 }),
+    "GET /valkey": () => ({ shared_port: 6379, apps: [{ app: "shop", uses: "own", port: 6401, instance: "running", memory: "46.2M", keys: 18423 }, { app: "shopstaging", uses: "shared" }], shared: ["shopstaging", "oldshop"], isolated: 1 }),
+    "GET /apps/:app/octane": () => ({ php: "8.5", octane_php: shot.octane === "mismatch" ? "8.4.14" : "8.5.4", build: "1.14.0-php8.5.4-1a2b3c4d", frankenphp: "1.14.0", state: shot.octane ?? "ok", restart_pending: false, available_php: ["8.5", "8.4"], fix: shot.octane === "mismatch" ? { command: "cipi frankenphp php shop 8.5", why: "" } : null }),
   });
 })();

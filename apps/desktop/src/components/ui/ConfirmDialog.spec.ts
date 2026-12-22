@@ -1,5 +1,3 @@
-// @vitest-environment happy-dom
-
 import { DOMWrapper, mount } from "@vue/test-utils";
 import { Trash2 } from "lucide-vue-next";
 import { afterEach, expect, it } from "vitest";

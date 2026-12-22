@@ -47,7 +47,9 @@ pub struct Found {
 }
 
 impl Found {
-    fn new(root: &Path) -> Self {
+    /// The entry of the folder `root`, whether it is a repository or not.
+    #[must_use]
+    pub fn at(root: &Path) -> Self {
         let name = root.file_name().map_or_else(
             || root.display().to_string(),
             |n| n.to_string_lossy().into_owned(),
@@ -83,7 +85,7 @@ pub fn discover(folder: &Path, home: Option<&Path>) -> Option<Found> {
         .ancestors()
         .take_while(|dir| home.as_deref() != Some(*dir) && dir.parent().is_some())
         .find(|dir| dir.join(".git").exists())
-        .map(Found::new)
+        .map(Found::at)
 }
 
 /// Clones `url` into a new folder `name` of `parent`, and says where it is.
@@ -829,8 +831,14 @@ impl<'a> Repo<'a> {
             .collect())
     }
 
+    /// Its top folder.
+    #[must_use]
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
     /// A path of the work tree, never outside of it.
-    pub(crate) fn inside(&self, path: &str) -> Result<PathBuf, GitError> {
+    pub fn inside(&self, path: &str) -> Result<PathBuf, GitError> {
         let plain = Path::new(path)
             .components()
             .all(|c| matches!(c, std::path::Component::Normal(_)));

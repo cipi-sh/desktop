@@ -833,6 +833,7 @@ version = "3.0.0"
 dependencies = [
  "block2 0.6.2",
  "cipi-core",
+ "cipi-git",
  "cipi-i18n",
  "cipi-ipc",
  "cipi-platform",

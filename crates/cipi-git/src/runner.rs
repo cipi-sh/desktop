@@ -214,7 +214,7 @@ pub trait Runner: Send + Sync {
 /// The git installed on this computer.
 #[derive(Debug, Clone)]
 pub struct SystemGit {
-    program: OsString,
+    program: Option<PathBuf>,
     env: Vec<(OsString, OsString)>,
 }
 
@@ -244,7 +244,7 @@ impl SystemGit {
             env.push(("GIT_CEILING_DIRECTORIES".into(), home.into()));
         }
         Self {
-            program: find(path).unwrap_or_else(|| "git".into()),
+            program: find(path),
             env,
         }
     }
@@ -256,8 +256,8 @@ impl SystemGit {
         self
     }
 
-    fn command(&self, call: &Call) -> Command {
-        let mut command = Command::new(&self.program);
+    fn command(&self, program: &Path, call: &Call) -> Command {
+        let mut command = Command::new(program);
         command.args(&call.args).current_dir(&call.dir);
         for name in INHERITED {
             command.env_remove(name);
@@ -286,11 +286,23 @@ impl SystemGit {
 
 /// Where `git` is on `path`. Looked up once, so that the program run does not
 /// depend on how the system searches a changed `PATH`.
-fn find(path: &OsStr) -> Option<OsString> {
+fn find(path: &OsStr) -> Option<PathBuf> {
     std::env::split_paths(path)
         .map(|dir| dir.join("git"))
-        .find(|file| file.is_file())
-        .map(PathBuf::into_os_string)
+        .find(|file| file.is_file() && !is_placeholder(file))
+}
+
+/// A Mac without the developer tools has a `/usr/bin/git` that only opens a
+/// window to install them. Looking at a list must not do that, again and again.
+fn is_placeholder(file: &Path) -> bool {
+    let real = [
+        "/Library/Developer/CommandLineTools/usr/bin/git",
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/git",
+        "/var/db/xcode_select_link",
+    ];
+    cfg!(target_os = "macos")
+        && file == Path::new("/usr/bin/git")
+        && !real.iter().any(|path| Path::new(path).exists())
 }
 
 /// The `PATH` for git: the one of the app, after the folders a shell would have
@@ -396,10 +408,14 @@ impl Runner for SystemGit {
         if !call.dir.is_dir() {
             return Err(GitError::Missing(call.dir.clone()));
         }
-        let mut child = self.command(call).spawn().map_err(|e| match e.kind() {
-            std::io::ErrorKind::NotFound => GitError::NotInstalled,
-            _ => GitError::Io(e),
-        })?;
+        let program = self.program.as_deref().ok_or(GitError::NotInstalled)?;
+        let mut child = self
+            .command(program, call)
+            .spawn()
+            .map_err(|e| match e.kind() {
+                std::io::ErrorKind::NotFound => GitError::NotInstalled,
+                _ => GitError::Io(e),
+            })?;
         if let (Some(mut stdin), Some(bytes)) = (child.stdin.take(), call.stdin.clone()) {
             std::thread::spawn(move || {
                 let _ = stdin.write_all(&bytes);
@@ -536,8 +552,10 @@ mod tests {
     fn a_missing_git_is_told_apart() {
         let dir = tempfile::tempdir().unwrap();
         let git = SystemGit::new(OsStr::new("/nowhere"), None);
+        let error = git.run(&Call::look(dir.path()), &Quiet).unwrap_err();
+        assert!(matches!(error, GitError::NotInstalled));
         let git = SystemGit {
-            program: "/nowhere/git".into(),
+            program: Some("/nowhere/git".into()),
             ..git
         };
         let error = git.run(&Call::look(dir.path()), &Quiet).unwrap_err();
@@ -555,7 +573,7 @@ mod tests {
         }
         let dir = tempfile::tempdir().unwrap();
         let sleep = SystemGit {
-            program: "sleep".into(),
+            program: Some("sleep".into()),
             env: Vec::new(),
         };
         let mut call = Call::act(dir.path());

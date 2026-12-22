@@ -521,6 +521,13 @@ export function connectKind(s: ServiceStatus): ConnectKind {
   return "none";
 }
 
+/** The engine name the database pages know a service by, or null when they
+ *  cannot look inside it. */
+export function browsable(s: ServiceStatus): "mysql" | "mariadb" | "postgres" | "redis" | null {
+  const type = s.type_id ?? s.service;
+  return type === "mysql" || type === "mariadb" || type === "postgres" || type === "redis" ? type : null;
+}
+
 /** The last segment of a POSIX or Windows path. */
 export function fileName(path: string): string {
   return path.split(/[/\\]/).pop() ?? path;

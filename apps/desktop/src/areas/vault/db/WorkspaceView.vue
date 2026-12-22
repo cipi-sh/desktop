@@ -218,8 +218,8 @@ const redisDatabase = computed(() => (ws.value.state === "open" && redis.value ?
           <h3 class="mt-4 font-display text-xl font-bold tracking-tight">Not connected to {{ name }}</h3>
           <p class="selectable mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">{{ ws.error }}</p>
           <div class="mt-5 flex gap-2">
-            <Button v-if="ws.keyPage" @click="router.push(ws.keyPage)">Check the key in SSH</Button>
-            <Button variant="outline" @click="connect(ws)">Try again</Button>
+            <Button v-if="ws.sshStep" @click="router.push(ws.sshStep.path)">{{ ws.sshStep.label }}</Button>
+            <Button :variant="ws.sshStep ? 'outline' : 'default'" @click="connect(ws)">Try again</Button>
             <Button v-if="item" variant="ghost" @click="editing = true">Edit the connection</Button>
             <Button v-else variant="ghost" @click="router.push('/services')">Open Services</Button>
           </div>

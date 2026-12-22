@@ -9,9 +9,6 @@ import InfoBanner from "@/components/ui/InfoBanner.vue";
 import Input from "@/components/ui/Input.vue";
 import Spinner from "@/components/ui/Spinner.vue";
 import type { IpcError } from "@/ipc/client";
-import { matchChord } from "@/lib/shortcuts/chord";
-import { formatChord } from "@/lib/shortcuts/format";
-import { isMac } from "@/lib/shortcuts/platform";
 
 import { vaultItem, vaultSaveItem, type ItemData, type ItemDraft, type ItemKind } from "../api";
 import { emptyData, emptyDraft, KIND_ORDER, KINDS } from "../kinds";
@@ -20,6 +17,7 @@ import { tagsOf } from "../lists";
 import { filledCodes } from "../codes";
 import { takeNext } from "../made";
 import { useUnsaved } from "../unsaved";
+import { useSaveKey } from "../useSaveKey";
 import { useVault } from "../useVault";
 import DiscardDialog from "./DiscardDialog.vue";
 import EditorField from "./EditorField.vue";
@@ -204,13 +202,9 @@ async function cancel(): Promise<void> {
   if (await mayLeave()) emit("cancel");
 }
 
-const SAVE = { mod: true, key: "s" };
-const saveHint = formatChord(SAVE, isMac());
+const saveHint = useSaveKey(save);
 function onKeydown(event: KeyboardEvent): void {
-  if (matchChord(event, SAVE, isMac())) {
-    event.preventDefault();
-    void save();
-  } else if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing) {
+  if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing) {
     if (layerOpen()) return;
     event.preventDefault();
     void cancel();

@@ -5,7 +5,7 @@ use std::time::Duration;
 use cipi_ssh::{open_tunnel, Auth};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
-use tokio::time::{sleep, timeout};
+use tokio::time::timeout;
 
 use crate::server::{options, Rules, Server, PASSWORD};
 
@@ -114,12 +114,6 @@ async fn a_tunnel_says_why_the_other_end_does_not_answer() {
     let _ = timeout(Duration::from_secs(5), stream.read_to_end(&mut rest))
         .await
         .unwrap();
-    for _ in 0..50 {
-        if tunnel.last_problem().is_some() {
-            break;
-        }
-        sleep(Duration::from_millis(20)).await;
-    }
     let problem = tunnel.last_problem().unwrap();
     assert!(problem.contains("nothing answers there"), "{problem}");
 }

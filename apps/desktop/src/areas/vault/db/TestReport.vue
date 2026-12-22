@@ -8,14 +8,18 @@ import { cn } from "@/lib/utils";
 
 import type { Report, Stage } from "./api";
 import { ENGINES } from "./engines";
-import { keyToCheck } from "./hostKey";
 import { seconds } from "./jobs";
+import { sshStep } from "./sshStep";
 
 /** How far a connection got, step by step, and what to do where it stopped. */
 const props = defineProps<{ report: Report | null; busy: boolean; sqlite?: boolean; sshId?: string | null; unsaved?: boolean }>();
 /** The page to go to. When something is `unsaved`, it is to be saved first. */
-const emit = defineEmits<{ checkKey: [path: string] }>();
-const key = computed(() => keyToCheck(props.report?.host_key, props.sshId));
+const emit = defineEmits<{ goToSsh: [path: string] }>();
+const next = computed(() => sshStep(props.report?.ssh_code, props.sshId));
+const nextLabel = computed(() => {
+  const label = next.value?.label ?? "";
+  return props.unsaved ? `Save and ${label.charAt(0).toLowerCase()}${label.slice(1)}` : label;
+});
 
 const LABELS: Record<Stage, string> = {
   find: "Find the server",
@@ -70,8 +74,8 @@ const failed = computed(() => props.report?.steps.find((s) => !s.ok));
       </li>
     </ol>
     <p v-if="!busy && report?.advice" class="border-t bg-background px-3 py-2 text-[13px] leading-relaxed">{{ report.advice }}</p>
-    <div v-if="!busy && key" class="border-t bg-background px-3 py-2">
-      <Button variant="outline" class="h-8" @click="emit('checkKey', key)">{{ unsaved ? "Save and check the key in SSH" : "Check the key in SSH" }}</Button>
+    <div v-if="!busy && next" class="border-t bg-background px-3 py-2">
+      <Button variant="outline" class="h-8" @click="emit('goToSsh', next.path)">{{ nextLabel }}</Button>
     </div>
   </div>
 </template>

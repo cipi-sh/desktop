@@ -242,6 +242,13 @@ describe("ServiceDatabasesCard", () => {
     expect(toasts()).toContainEqual(["Backed up app", "Saved to /tmp/app.sql"]);
   });
 
+  it("opens a database from its name and from its menu", async () => {
+    const w = await mountCard();
+    await w.get('[data-db="blog"] button[title="Browse the tables of blog"]').trigger("click");
+    await menu(w, "blog", "browse");
+    expect(w.emitted("browse")).toEqual([["blog"], ["blog"]]);
+  });
+
   it("emits Use in Connect and reports an open row menu as a layer", async () => {
     const w = await mountCard();
     await menu(w, "blog", "use");

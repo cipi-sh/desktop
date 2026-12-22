@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 
 import { vaultItem, vaultSaveItem, type ItemDraft, type SshData } from "@/areas/vault/api";
+import { useSaveKey } from "@/areas/vault/useSaveKey";
 import { useVault } from "@/areas/vault/useVault";
 import AsyncState from "@/components/ui/AsyncState.vue";
 import Button from "@/components/ui/Button.vue";
@@ -86,6 +87,7 @@ async function save(): Promise<void> {
     busy.value = false;
   }
 }
+const saveHint = useSaveKey(save);
 </script>
 
 <template>
@@ -121,7 +123,7 @@ async function save(): Promise<void> {
         <InspectorFooter>
           <template v-if="dirty && id !== null" #start>Not saved yet</template>
           <Button variant="ghost" @click="emit('cancel')">Cancel</Button>
-          <Button :disabled="busy || (id !== null && !dirty)" data-testid="ssh-save" @click="save">
+          <Button :disabled="busy || (id !== null && !dirty)" data-testid="ssh-save" :title="saveHint" @click="save">
             {{ id === null ? "Save connection" : "Save changes" }}
           </Button>
         </InspectorFooter>

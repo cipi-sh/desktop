@@ -170,14 +170,18 @@ describe("the connection", () => {
     const other = await opened();
     expect(other.state).toBe("failed");
     expect(other.error).not.toBe("");
-    expect(other.keyPage).toBeNull();
+    expect(other.sshStep).toBeNull();
   });
 
   it("leads to the SSH connection whose host key has to be checked", async () => {
     await startDb({ db: "host_key" });
     const ws = await opened("harbourDb");
     expect(ws.state).toBe("failed");
-    expect(ws.keyPage).toMatch(/^\/vault\/ssh\/.+/);
+    expect(ws.sshStep).toEqual({ path: `/vault/ssh/${id("harbourWeb")}`, label: "Check the key in SSH" });
+
+    await startDb({ db: "needs_answer" });
+    const asking = await opened("harbourDb");
+    expect(asking.sshStep?.label).toBe("Open the server in SSH");
   });
 
   it("lets go of the rows but keeps tabs and changes when it is closed", async () => {

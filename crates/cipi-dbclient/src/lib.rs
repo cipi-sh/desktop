@@ -29,7 +29,7 @@ pub use client::{test, Client, Lane, Report, Step};
 pub use conn::{
     execute, fetch, Cancel, Collect, Connection, Done, Flow, ResultSet, Server, Sink, Transaction,
 };
-pub use dial::{Dialer, Direct, Endpoint};
+pub use dial::{Dialer, Direct, Endpoint, Way};
 pub use error::{DbError, ServerError, Stage};
 pub use options::{Engine, Options, Tls};
 pub use sql::classify::{classify, refusal, Effect, Verdict};

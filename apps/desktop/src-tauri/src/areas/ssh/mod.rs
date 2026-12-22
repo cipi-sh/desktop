@@ -45,6 +45,9 @@ pub struct Ssh {
 /// One signed-in connection.
 struct Session {
     connection: Connection,
+    /// The vault's item it was made from, and where that led then.
+    item: Option<Id>,
+    address: Address,
     /// For looking around.
     browsing: OnceCell<Files>,
     /// For transfers, so a large one does not hold up the listings.
@@ -58,6 +61,23 @@ struct Session {
 struct Attempt {
     cancel: CancellationToken,
     answer: Mutex<Option<oneshot::Sender<Option<Vec<String>>>>>,
+}
+
+/// Host, port and username.
+type Address = (String, u16, String);
+
+fn address(target: &Target) -> Address {
+    (target.host.clone(), target.port, target.username.clone())
+}
+
+/// The connection the user has open to the SSH item `id`, for whoever wants
+/// to go through that server too. None when the item leads elsewhere by now.
+pub fn open_connection(app: &AppHandle, id: &Id, target: &Target) -> Option<Connection> {
+    let wanted = address(target);
+    held(&ssh(app).sessions)
+        .values()
+        .find(|s| s.item.as_ref() == Some(id) && s.address == wanted && !s.connection.is_closed())
+        .map(|s| s.connection.clone())
 }
 
 /// The state, made on first use so it costs nothing to who has no servers.
@@ -288,6 +308,8 @@ pub async fn ssh_connect(
     let id = cipi_vault::new_id();
     let session = Arc::new(Session {
         connection: connection.clone(),
+        item: plan.item.clone(),
+        address: address(&plan.target),
         browsing: OnceCell::new(),
         moving: OnceCell::new(),
         directory: plan.directory,

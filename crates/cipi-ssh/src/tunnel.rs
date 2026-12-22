@@ -54,8 +54,9 @@ impl Tunnel {
         self.connection.closed().await
     }
 
-    /// Why the server last failed to reach the other end. A client of the
-    /// tunnel only sees its connection close; this says what happened.
+    /// Why the server failed to reach the other end, when that is how the last
+    /// connection went. A client of the tunnel only sees its connection close;
+    /// by then this says what happened.
     #[must_use]
     pub fn last_problem(&self) -> Option<String> {
         self.problem
@@ -140,10 +141,7 @@ async fn serve(
                 let (connection, host) = (connection.clone(), host.clone());
                 let problem = Arc::clone(&problem);
                 open.spawn(async move {
-                    if let Err(e) = carry(stream, from, &connection, &host, port).await {
-                        tracing::debug!(error = %e, "tunnel connection failed");
-                        *problem.lock().unwrap_or_else(PoisonError::into_inner) = Some(e.to_string());
-                    }
+                    carry(stream, from, &connection, &host, port, &problem).await;
                 });
             }
             Some(_) = open.join_next(), if !open.is_empty() => {}
@@ -152,18 +150,27 @@ async fn serve(
     }
 }
 
+/// Carries one connection to its end. The problem is written down before the
+/// stream closes, so whoever sees it close can read why.
 async fn carry(
     mut stream: TcpStream,
     from: SocketAddr,
     connection: &Connection,
     host: &str,
     port: u16,
-) -> Result<(), SshError> {
+    problem: &Mutex<Option<String>>,
+) {
     let _ = stream.set_nodelay(true);
-    let channel = connection
+    let opened = connection
         .forward_channel(host, port, (from.ip().to_string(), from.port()))
-        .await?;
-    let mut remote = channel.into_stream();
-    let _ = tokio::io::copy_bidirectional(&mut stream, &mut remote).await;
-    Ok(())
+        .await;
+    *problem.lock().unwrap_or_else(PoisonError::into_inner) =
+        opened.as_ref().err().map(ToString::to_string);
+    match opened {
+        Ok(channel) => {
+            let mut remote = channel.into_stream();
+            let _ = tokio::io::copy_bidirectional(&mut stream, &mut remote).await;
+        }
+        Err(e) => tracing::debug!(error = %e, "tunnel connection failed"),
+    }
 }

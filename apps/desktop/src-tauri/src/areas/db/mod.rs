@@ -74,7 +74,7 @@ fn explained(error: &DbError, through_ssh: bool) -> GuiError {
     if let Some(advice) = error.advice(through_ssh) {
         message = format!("{}. {advice}", message.trim_end_matches('.'));
     }
-    GuiError::daemon(error.host_key().unwrap_or(error.code()), message)
+    GuiError::daemon(error.ssh_code().unwrap_or(error.code()), message)
 }
 
 impl From<DbError> for GuiError {

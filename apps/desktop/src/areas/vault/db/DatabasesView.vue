@@ -167,6 +167,7 @@ const facts = computed(() => {
   return [
     ["Engine", i.engine ? ENGINES[i.engine].label : ""],
     [i.engine === "sqlite" ? "File" : "Address", i.detail],
+    ["Through", i.via ? (items.value.find((other) => other.id === i.via)?.name ?? "An SSH server that is gone") : ""],
     ["Project", projectOf(i)],
     ["Folder", i.folder],
     ["Tags", i.tags.join(", ")],
@@ -303,7 +304,7 @@ const TOOL = "h-[34px] gap-1.5 px-3 text-[13px] font-semibold";
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-            <TestReport v-if="testing || report" class="mt-5" :report="report" :busy="testing" :sqlite="current.engine === 'sqlite'" :ssh-id="sshId" @check-key="router.push" />
+            <TestReport v-if="testing || report" class="mt-5" :report="report" :busy="testing" :sqlite="current.engine === 'sqlite'" :ssh-id="sshId" @go-to-ssh="router.push" />
             <dl class="mt-6 border">
               <div v-for="[label, value] in facts" :key="label" class="grid min-h-10 grid-cols-[130px_minmax(0,1fr)] items-center gap-3 border-b px-4 py-2 text-[13px] last:border-b-0">
                 <dt class="text-muted-foreground">{{ label }}</dt>

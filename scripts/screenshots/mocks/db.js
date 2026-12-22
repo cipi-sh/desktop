@@ -10,7 +10,7 @@
  * `globalThis.__VAULT`; without it this file brings its own.
  *
  * `__SHOT.db`: "refused" (no server), "empty" (no tables), "slow" (never
- * answers), "host_key" (an SSH server nobody has seen yet), "refuse_change" (a save fails) or "test_fails"; `__SHOT.dbJobs`
+ * answers), "host_key" (an SSH server nobody has seen yet), "needs_answer" (one that asks for a password), "refuse_change" (a save fails) or "test_fails"; `__SHOT.dbJobs`
  * shows exports under way and done.
  */
 (() => {
@@ -420,6 +420,7 @@
 
   const REFUSED = "Nothing answers at 127.0.0.1:3306. Check that the server runs and listens on this port, and that a firewall does not keep it closed.";
   const HOST_KEY = "This is the first connection to deploy@web-1.harbourbooks.example.com. Check that its key is the one you expect.";
+  const NEEDS_ANSWER = "web-1.harbourbooks.example.com asks for a password, which only you can give: connect in a terminal. Leave it open and come back: the database goes through that same connection.";
   const job = (id, state, kind, title, more) => ({
     id, connection: "x", connection_name: "Shop database", database: "harbour_production", kind, title, path: kind === "export" ? `/Users/dev/Desktop/${title}.csv` : null, state,
     progress: { item: "", done: 0, total: null }, outcome: null, failure: null, started_at: NOW - 40, took_ms: 0, ...more,
@@ -431,7 +432,7 @@
       ? [{ stage: "find", ok: true, detail: "10.20.0.31" }, { stage: "reach", ok: true, detail: "port 5432" }, { stage: "encrypt", ok: true, detail: "TLS 1.3, certificate verified" }, { stage: "sign_in", ok: false, detail: 'password authentication failed for user "portal_ro"' }]
       : [{ stage: "find", ok: true, detail: "10.20.0.31" }, { stage: "reach", ok: true, detail: "port 3306" }, { stage: "encrypt", ok: true, detail: "TLS 1.3, certificate not checked" }, { stage: "sign_in", ok: true, detail: "harbour" }, { stage: "database", ok: true, detail: "harbour_production, 11 tables" }],
     server: failed ? null : { engine: "mysql", version: "8.4.7", user: "harbour", database: "harbour_production", encrypted: true },
-    host_key: failed === "key" ? "host_key_unknown" : null,
+    ssh_code: failed === "key" ? "host_key_unknown" : null,
     advice: failed === true ? "The username or the password is not the one the server knows. Check both, and that this user may sign in from this address." : null, took_ms: 184,
   });
   const forever = () => new Promise(() => {});
@@ -442,6 +443,7 @@
       if (shot.db === "slow") return forever();
       if (shot.db === "refused") fail("connect", REFUSED);
       if (shot.db === "host_key") fail("host_key_unknown", HOST_KEY);
+      if (shot.db === "needs_answer") fail("needs_answer", NEEDS_ANSWER);
       const c = connection(id);
       const server = { engine: c.engine, version: VERSION[c.engine], user: "harbour", database: c.database, encrypted: !c.ssh && !id.startsWith("local:") && c.engine !== "sqlite" };
       return { id, name: c.name, engine: c.engine, environment: c.environment, read_only: c.read_only, through_ssh: c.ssh, address: c.address, database: c.database, server };

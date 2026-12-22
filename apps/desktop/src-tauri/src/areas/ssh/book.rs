@@ -141,7 +141,6 @@ pub(super) fn host_keys(data: &VaultData) -> Arc<dyn HostKeys> {
 
 /// How to reach the SSH item `id` and which host keys to trust, for whoever
 /// tunnels through it: see [`cipi_ssh::open_tunnel`].
-#[allow(dead_code, reason = "the database area calls it for tunnels")]
 pub async fn target_of(app: &AppHandle, id: Id) -> Result<(Target, Arc<dyn HostKeys>), GuiError> {
     let app = app.clone();
     blocking(move || {

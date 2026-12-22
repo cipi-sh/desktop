@@ -1,4 +1,3 @@
-use std::any::Any;
 use std::io;
 use std::net::SocketAddr;
 use std::time::Duration;
@@ -14,7 +13,33 @@ pub struct Endpoint {
     pub addresses: Vec<SocketAddr>,
     /// Held while the client is in use; dropping it closes the way (an SSH
     /// tunnel). `Box::new(())` when there is nothing to keep.
-    pub guard: Box<dyn Any + Send + Sync>,
+    pub guard: Box<dyn Way>,
+}
+
+/// What keeps the way to a host open.
+pub trait Way: Send + Sync {
+    /// Why the other end was not reached, when that is what happened to the
+    /// last connection. Behind a tunnel a client only sees it close.
+    fn problem(&self) -> Option<String> {
+        None
+    }
+}
+
+impl Way for () {}
+
+impl Endpoint {
+    /// The failure of a connection made here, as it really was: a tunnel with
+    /// nothing at its other end looks like a server that hangs up.
+    pub(crate) fn explain(&self, error: DbError) -> DbError {
+        match self.guard.problem() {
+            Some(message) if error.is_lost() => DbError::Connect {
+                stage: Stage::Reach,
+                message,
+                code: "refused".to_owned(),
+            },
+            _ => error,
+        }
+    }
 }
 
 /// Finds the way to a host. The client asks once, keeps the answer for all its

@@ -11,6 +11,7 @@ import Spinner from "@/components/ui/Spinner.vue";
 import type { IpcError } from "@/ipc/client";
 
 import { vaultItem, vaultSaveItem, type DatabaseData, type ItemDraft } from "../api";
+import { useSaveKey } from "../useSaveKey";
 import { useVault } from "../useVault";
 import { dbTestDraft, type Report } from "./api";
 import DatabaseForm from "./DatabaseForm.vue";
@@ -116,12 +117,13 @@ async function save(open: boolean): Promise<boolean> {
     saving.value = null;
   }
 }
-/** The key is on another page, so what was typed is saved on the way out. */
-async function checkKey(path: string): Promise<void> {
+/** The SSH server has its own page, so what was typed is saved on the way out. */
+async function goToSsh(path: string): Promise<void> {
   if (changed.value && !(await save(false))) return;
   emit("close");
   await router.push(path);
 }
+const saveHint = useSaveKey(() => save(false));
 const LABEL = "mb-1.5 block text-[13px] font-medium";
 </script>
 
@@ -140,7 +142,7 @@ const LABEL = "mb-1.5 block text-[13px] font-medium";
             <Select id="connection-project" v-model="project" :options="projectOptions" class="h-9 w-full" />
           </div>
         </div>
-        <TestReport v-if="testing || report" :report="report" :busy="testing" :sqlite="data.engine === 'sqlite'" :ssh-id="data.ssh_id" :unsaved="changed" @check-key="checkKey" />
+        <TestReport v-if="testing || report" :report="report" :busy="testing" :sqlite="data.engine === 'sqlite'" :ssh-id="data.ssh_id" :unsaved="changed" @go-to-ssh="goToSsh" />
         <p v-if="error" role="alert" class="selectable border border-destructive/40 bg-destructive/10 px-3 py-2 text-[13px] text-destructive">{{ error }}</p>
       </form>
     </AsyncState>
@@ -148,8 +150,8 @@ const LABEL = "mb-1.5 block text-[13px] font-medium";
       <Button variant="outline" class="text-foreground" :disabled="!complete || testing" @click="test"><Spinner v-if="testing" class="!size-3.5" /> Test connection</Button>
     </template>
     <template #footer>
-      <Button v-if="!itemId" variant="outline" :disabled="!complete || saving !== null" @click="save(false)">Save</Button>
-      <Button type="submit" form="connection-form" :disabled="!complete || saving !== null">
+      <Button v-if="!itemId" variant="outline" :title="saveHint" :disabled="!complete || saving !== null" @click="save(false)">Save</Button>
+      <Button type="submit" form="connection-form" :title="itemId ? saveHint : undefined" :disabled="!complete || saving !== null">
         <Spinner v-if="saving" class="!size-3.5 text-current" /> {{ itemId ? "Save the connection" : "Save and open" }}
       </Button>
     </template>

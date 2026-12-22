@@ -17,6 +17,7 @@ import {
   canStop,
   changeVersionNote,
   compareServiceVersions,
+  browsable,
   connectKind,
   currentVersion,
   databasesFooter,
@@ -364,6 +365,21 @@ describe("connectKind", () => {
     [unknown, "none"],
   ])("%# is %s", (s, expected) => {
     expect(connectKind(s)).toBe(expected);
+  });
+});
+
+describe("browsable", () => {
+  it.each([
+    [svc(), "mysql"],
+    [postgres, "postgres"],
+    [redis, "redis"],
+    [meili, null],
+    [mongo, null],
+    [s3, null],
+    [reverb, null],
+    [unknown, null],
+  ])("%# is %s", (s, expected) => {
+    expect(browsable(s)).toBe(expected);
   });
 });
 

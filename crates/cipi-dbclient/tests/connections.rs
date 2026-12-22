@@ -588,3 +588,54 @@ async fn a_tunnel_can_stand_in_for_the_host() {
         assert!(report.server.is_some(), "{engine:?}: {report:?}");
     }
 }
+
+/// A tunnel whose other end is not there: it answers, then closes.
+struct DeadEnd(std::net::SocketAddr);
+
+struct Reason;
+
+impl cipi_dbclient::Way for Reason {
+    fn problem(&self) -> Option<String> {
+        Some("web.example.com could not reach 127.0.0.1:3306: nothing answers there.".to_owned())
+    }
+}
+
+#[async_trait::async_trait]
+impl Dialer for DeadEnd {
+    async fn endpoint(&self, _: &str, _: u16) -> Result<cipi_dbclient::Endpoint, DbError> {
+        Ok(cipi_dbclient::Endpoint {
+            addresses: vec![self.0],
+            guard: Box::new(Reason),
+        })
+    }
+}
+
+#[tokio::test]
+async fn a_tunnel_that_leads_nowhere_says_so() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    tokio::spawn(async move { while listener.accept().await.is_ok() {} });
+    for engine in [
+        Engine::Mysql,
+        Engine::Mariadb,
+        Engine::Postgres,
+        Engine::Redis,
+    ] {
+        let mut options = Options::new(engine);
+        options.host = "127.0.0.1".into();
+        let report = test(&options, &DeadEnd(address), true).await;
+        let last = report.steps.last().unwrap();
+        assert_eq!(report.steps.len(), 2, "{engine:?}: {report:?}");
+        assert_eq!((last.stage, last.ok), (Stage::Reach, false), "{engine:?}");
+        assert!(last.detail.contains("nothing answers there"), "{engine:?}");
+        assert!(report.advice.unwrap().contains("the one the server sees"));
+        if engine != Engine::Redis {
+            let client = Client::new(options, Arc::new(DeadEnd(address))).unwrap();
+            let error = client.lane("tab", "").await.err().unwrap();
+            assert!(
+                error.to_string().contains("nothing answers there"),
+                "{error}"
+            );
+        }
+    }
+}

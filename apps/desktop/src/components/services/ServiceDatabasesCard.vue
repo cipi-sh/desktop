@@ -10,6 +10,7 @@ import {
   Plug,
   Plus,
   Search,
+  Table2,
   Trash2,
   Upload,
 } from "lucide-vue-next";
@@ -94,6 +95,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   changed: [];
+  /** Opens a database to look at its tables. */
+  browse: [name: string];
   useInConnect: [name: string];
 }>();
 
@@ -662,7 +665,14 @@ async function doImport(): Promise<void> {
             v-else
             :class="cn(ROW, 'mx-1.5 rounded-md', row.name === connectDb && 'bg-selected/50')"
           >
-            <span class="min-w-0 flex-1 truncate font-mono text-[13px]">{{ row.name }}</span>
+            <button
+              type="button"
+              class="min-w-0 flex-1 truncate text-left font-mono text-[13px] hover:text-brand hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              :title="$t('services.databases.browseTitle', { name: row.name })"
+              @click="emit('browse', row.name)"
+            >
+              {{ row.name }}
+            </button>
             <span
               v-if="row.copies"
               :class="cn('shrink-0 text-[11px]', row.name === connectDb ? 'text-brand' : 'text-faint')"
@@ -685,6 +695,10 @@ async function doImport(): Promise<void> {
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" class="w-[220px]">
+                <DropdownMenuItem data-action="browse" @select="emit('browse', row.name)">
+                  <Table2 class="size-4" /> {{ $t("services.databases.browse") }}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem :disabled="locked" data-action="backup" @select="doBackupDb(row.name)">
                   <Download class="size-4" /> {{ $t("services.databases.backup") }}
                 </DropdownMenuItem>

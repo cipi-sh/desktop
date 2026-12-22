@@ -41,6 +41,7 @@ import {
 } from "@/ipc/client";
 import type { ServiceStatus, SiteEntry } from "@/ipc/types";
 import {
+  browsable,
   changeVersionNote,
   currentVersion,
   isInstalled,
@@ -318,6 +319,14 @@ function doToggleAutostart(s: ServiceStatus, enabled: boolean): Promise<void> {
       : t("services.toast.autostartOff", { name: s.display_name }),
     t("services.toast.updateFailed", { name: s.display_name }),
   );
+}
+
+/** Opens the engine in the database pages, which load only when asked for. */
+async function browse(service: ServiceStatus, database?: string): Promise<void> {
+  const engine = browsable(service);
+  if (!engine) return;
+  const { openLocalDatabase } = await import("@/areas/vault/db/open");
+  await openLocalDatabase({ engine, port: service.port, database });
 }
 
 async function openSite(site: SiteEntry): Promise<void> {
@@ -602,6 +611,7 @@ onUnmounted(registerViewActions({ refresh: reloadAll }));
               @buckets-changed="storage.reload()"
               @bucket-dropped="storage.bucketDropped"
               @open-site="openSite"
+              @browse="(database?: string) => selected && browse(selected, database)"
             />
             <p
               v-if="wide && !selected"

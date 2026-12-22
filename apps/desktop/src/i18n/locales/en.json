@@ -3143,6 +3143,8 @@
       "backup": "Back up to file…",
       "restoreFrom": "Restore from file…",
       "useInConnect": "Use in Connect",
+      "browse": "Browse tables",
+      "browseTitle": "Browse the tables of {name}",
       "openInAdminer": "Open in Adminer",
       "adminerFailed": "Couldn't open Adminer",
       "delete": "Delete database",
@@ -3252,6 +3254,7 @@
     },
     "inspector": {
       "label": "Service details",
+      "browse": "Browse data",
       "moreActions": "More actions for {name}",
       "removeInstance": "Remove this instance",
       "uninstall": "Uninstall {name} {version}…",

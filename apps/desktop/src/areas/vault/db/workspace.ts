@@ -39,11 +39,11 @@ import {
   type TableKind,
   type TransactionState,
 } from "./api";
-import { keyToCheck } from "./hostKey";
 import { ask, questionFor } from "./ask";
 import { parseLocalId } from "./engines";
 import { describe, nothingPending, summary, type Pending } from "./grid";
 import { readHistory, remember, type Past } from "./history";
+import { sshStep, type SshStep } from "./sshStep";
 
 export const PAGE_SIZES = [50, 100, 200, 500, 1000];
 /** Counting stops here, until the user asks for all of it. */
@@ -121,8 +121,8 @@ export interface Workspace {
   state: "idle" | "connecting" | "open" | "failed";
   opened: Opened | null;
   error: string | null;
-  /** The page with the SSH host key to check, when that is what failed. */
-  keyPage: string | null;
+  /** What to settle with the SSH server on the way, when that is what failed. */
+  sshStep: SshStep | null;
   databases: DatabaseEntry[];
   /** The database in the sidebar. */
   database: string;
@@ -247,7 +247,7 @@ export function workspace(id: string): Workspace {
     state: "idle",
     opened: null,
     error: null,
-    keyPage: null,
+    sshStep: null,
     databases: [],
     database: kept?.database ?? "",
     objects: null,
@@ -318,7 +318,7 @@ export async function connect(ws: Workspace): Promise<void> {
   if (ws.state === "connecting") return;
   ws.state = "connecting";
   ws.error = null;
-  ws.keyPage = null;
+  ws.sshStep = null;
   try {
     const opened = await dbOpen(ws.id);
     ws.opened = opened;
@@ -333,7 +333,7 @@ export async function connect(ws: Workspace): Promise<void> {
     const { code, message } = e as IpcError;
     ws.state = "failed";
     ws.error = message;
-    if (keyToCheck(code, ws.id)) ws.keyPage = keyToCheck(code, await dbSsh(ws.id).catch(() => null));
+    if (sshStep(code, ws.id)) ws.sshStep = sshStep(code, await dbSsh(ws.id).catch(() => null));
   }
 }
 

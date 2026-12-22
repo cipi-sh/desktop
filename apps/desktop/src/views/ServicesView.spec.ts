@@ -8,6 +8,8 @@ vi.mock("@tauri-apps/api/core", () => ({
 
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: vi.fn() }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: vi.fn(), save: vi.fn() }));
+const openLocalDatabase = vi.hoisted(() => vi.fn());
+vi.mock("@/areas/vault/db/open", () => ({ openLocalDatabase }));
 
 import ServicesView from "./ServicesView.vue";
 import { useDaemon } from "@/composables/useDaemon";
@@ -948,5 +950,25 @@ describe("ServicesView S3 storage", () => {
     getViewActions().refresh?.();
     await flushPromises();
     expect(calls("list_buckets")).toHaveLength(2);
+  });
+});
+
+describe("looking inside an engine", () => {
+  it("opens it in the database pages, at the database chosen", async () => {
+    stubIpc({ services: [MYSQL], databases: { mysql: ["blog"] } });
+    const w = await mountView();
+    await inspector(w).get('[data-action="browse"]').trigger("click");
+    await vi.waitFor(() => expect(openLocalDatabase).toHaveBeenCalledTimes(1));
+    expect(openLocalDatabase).toHaveBeenLastCalledWith({ engine: "mysql", port: MYSQL.port, database: undefined });
+    await w.get('[data-db="blog"] button').trigger("click");
+    await vi.waitFor(() => expect(openLocalDatabase).toHaveBeenCalledTimes(2));
+    expect(openLocalDatabase).toHaveBeenLastCalledWith({ engine: "mysql", port: MYSQL.port, database: "blog" });
+  });
+
+  it("does not offer it for a stopped engine, or one the pages do not know", async () => {
+    stubIpc({ services: [{ ...MYSQL, state: "stopped" }] });
+    expect(inspector(await mountView()).find('[data-action="browse"]').exists()).toBe(false);
+    stubIpc({ services: [S3] });
+    expect(inspector(await mountView()).find('[data-action="browse"]').exists()).toBe(false);
   });
 });

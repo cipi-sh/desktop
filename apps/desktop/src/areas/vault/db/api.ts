@@ -33,7 +33,7 @@ export interface Report {
   server: Server | null;
   advice: string | null;
   /** The code of an SSH host key to look at, when that is what failed. */
-  host_key: string | null;
+  ssh_code: string | null;
   took_ms: number;
 }
 

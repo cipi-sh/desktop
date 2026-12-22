@@ -136,13 +136,17 @@ impl DbError {
         }
     }
 
-    /// The code of a failure that ends once the user looks at the key of the
-    /// SSH server on the way, which a [`crate::Dialer`] reports as it is.
+    /// The code of a failure that ends once the user opens the SSH server on
+    /// the way, to look at its key or to answer it. A [`crate::Dialer`] reports
+    /// these codes as they are.
     #[must_use]
-    pub fn host_key(&self) -> Option<&str> {
+    pub fn ssh_code(&self) -> Option<&str> {
         match self {
             Self::Connect { code, .. }
-                if matches!(code.as_str(), "host_key_unknown" | "host_key_changed") =>
+                if matches!(
+                    code.as_str(),
+                    "host_key_unknown" | "host_key_changed" | "needs_answer"
+                ) =>
             {
                 Some(code)
             }
@@ -156,10 +160,9 @@ impl DbError {
         let Self::Connect { stage, code, .. } = self else {
             return None;
         };
-        if self.host_key().is_some() {
-            return None;
-        }
         match (stage, code.as_str()) {
+            (Stage::Find, "needs_answer") => Some("Leave it open and come back: the database goes through that same connection."),
+            (Stage::Find, _) if self.ssh_code().is_some() => None,
             (Stage::Find, _) if through_ssh => Some("Open the SSH connection on its own first: once that works, the database can go through it."),
             (Stage::Find, _) => Some("Check the host for a typo. A name that only the server knows needs an SSH tunnel."),
             (Stage::Reach, "refused") if through_ssh => Some("The SSH server was reached, but nothing answered there. The host is the one the server sees: usually 127.0.0.1."),

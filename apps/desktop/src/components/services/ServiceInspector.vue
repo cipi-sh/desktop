@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { Ellipsis, FileText, Play, RotateCw, Square, Trash2, X } from "lucide-vue-next";
+import { Ellipsis, FileText, Play, RotateCw, Square, Table2, Trash2, X } from "lucide-vue-next";
 
 import ServiceBucketsCard from "@/components/services/ServiceBucketsCard.vue";
 import ServiceConnectCard from "@/components/services/ServiceConnectCard.vue";
@@ -22,6 +22,7 @@ import type { S3StorageState } from "@/composables/useS3Storage";
 import type { ServiceStatus, SiteEntry, StatusReport } from "@/ipc/types";
 import {
   address,
+  browsable,
   canStart,
   canStop,
   connectKind,
@@ -69,6 +70,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: [];
+  /** Looks inside the engine, in one of its databases when named. */
+  browse: [database?: string];
   start: [];
   stop: [];
   restart: [];
@@ -184,6 +187,15 @@ const LINK =
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
+          <Button
+            v-if="state === 'running' && browsable(service)"
+            variant="outline"
+            :class="INSPECTOR_TOOL"
+            data-action="browse"
+            @click="emit('browse')"
+          >
+            <Table2 /> {{ $t("services.inspector.browse") }}
+          </Button>
           <Button variant="outline" :class="INSPECTOR_TOOL" data-action="logs" @click="emit('logs')">
             <FileText /> {{ $t("services.logs.title") }}
           </Button>
@@ -366,6 +378,7 @@ const LINK =
           :connect-db="connectDb"
           @use-in-connect="(name: string) => (connectDb = name)"
           @changed="emit('databasesChanged')"
+          @browse="(name: string) => emit('browse', name)"
         />
         <div class="flex min-w-0 flex-col gap-4">
           <ServiceConnectCard

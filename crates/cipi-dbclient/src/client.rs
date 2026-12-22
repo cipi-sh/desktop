@@ -58,8 +58,12 @@ impl Route {
     where
         F: Future<Output = Result<T, DbError>> + Send,
     {
+        let attempt = |endpoint: Arc<Endpoint>| {
+            let made = connect(Arc::clone(&endpoint));
+            async move { made.await.map_err(|e| endpoint.explain(e)) }
+        };
         let (endpoint, known) = self.addresses().await?;
-        match connect(endpoint).await {
+        match attempt(endpoint).await {
             Err(
                 DbError::Connect {
                     stage: Stage::Find | Stage::Reach | Stage::Encrypt,
@@ -68,7 +72,7 @@ impl Route {
                 | DbError::Lost(_),
             ) if known => {
                 *self.endpoint.lock().await = None;
-                connect(self.addresses().await?.0).await
+                attempt(self.addresses().await?.0).await
             }
             result => result,
         }
@@ -431,8 +435,9 @@ pub struct Report {
     pub server: Option<Server>,
     /// What to try, when one failed.
     pub advice: Option<String>,
-    /// The code of an SSH host key to look at, when that is what failed.
-    pub host_key: Option<String>,
+    /// The code of what the user has to settle with the SSH server on the way,
+    /// when that is what failed: see [`DbError::ssh_code`].
+    pub ssh_code: Option<String>,
     /// How long all of it took, in milliseconds.
     pub took_ms: u64,
 }
@@ -443,7 +448,7 @@ pub async fn test(options: &Options, dialer: &dyn Dialer, through_ssh: bool) -> 
     let started = Instant::now();
     let mut steps = Vec::new();
     let outcome = probe(options, dialer, through_ssh, &mut steps).await;
-    let (server, advice, host_key) = match outcome {
+    let (server, advice, ssh_code) = match outcome {
         Ok(server) => (Some(server), None, None),
         Err(error) => {
             let stage = match &error {
@@ -462,14 +467,14 @@ pub async fn test(options: &Options, dialer: &dyn Dialer, through_ssh: bool) -> 
                 detail: error.to_string(),
             });
             let advice = error.advice(through_ssh).map(str::to_owned);
-            (None, advice, error.host_key().map(str::to_owned))
+            (None, advice, error.ssh_code().map(str::to_owned))
         }
     };
     Report {
         steps,
         server,
         advice,
-        host_key,
+        ssh_code,
         took_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
     }
 }
@@ -504,16 +509,31 @@ async fn probe(
         },
     ));
     let shown_as = format!("{}:{}", options.host, options.port);
-    drop(reach(&endpoint.addresses, &shown_as, options.connect_timeout).await?);
-    steps.push(step(Stage::Reach, shown_as));
-    let server = if options.engine == Engine::Redis {
+    if !through_ssh {
+        drop(reach(&endpoint.addresses, &shown_as, options.connect_timeout).await?);
+        steps.push(step(Stage::Reach, shown_as.clone()));
+    }
+    let opened = if options.engine == Engine::Redis {
         crate::redis::connect(options, &endpoint.addresses)
-            .await?
-            .server()
-            .clone()
+            .await
+            .map(|redis| redis.server().clone())
     } else {
-        open(options, &endpoint.addresses).await?.server().clone()
-    };
+        open(options, &endpoint.addresses)
+            .await
+            .map(|conn| conn.server().clone())
+    }
+    .map_err(|e| endpoint.explain(e));
+    let stopped_on_the_way = matches!(
+        &opened,
+        Err(DbError::Connect {
+            stage: Stage::Find | Stage::Reach,
+            ..
+        })
+    );
+    if through_ssh && !stopped_on_the_way {
+        steps.push(step(Stage::Reach, shown_as));
+    }
+    let server = opened?;
     steps.push(step(
         Stage::Encrypt,
         if server.encrypted {

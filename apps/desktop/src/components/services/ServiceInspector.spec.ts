@@ -163,7 +163,7 @@ afterEach(() => {
 
 describe("ServiceInspector header", () => {
   it.each([
-    ["running", ["logs", "restart", "stop"], "Running · PID 56020"],
+    ["running", ["browse", "logs", "restart", "stop"], "Running · PID 56020"],
     ["stopped", ["logs", "start"], "Stopped"],
     ["failed", ["logs", "start", "stop"], "Failed"],
   ] as const)("shows the buttons that apply when %s", async (state, expected, status) => {

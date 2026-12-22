@@ -11,7 +11,7 @@ import EditorField from "./EditorField.vue";
 /** The bare address of a connection, for a build without the full form of the
  *  SSH or database area. What it does not show it leaves as it was. */
 const props = defineProps<{ modelValue: SshData | DatabaseData }>();
-const emit = defineEmits<{ "update:modelValue": [SshData | DatabaseData] }>();
+const emit = defineEmits<{ "update:modelValue": [SshData | DatabaseData]; name: [string] }>();
 
 const id = useId();
 const set = (part: Partial<Pick<SshData, "host" | "port" | "username" | "environment">>): void =>

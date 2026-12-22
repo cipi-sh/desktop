@@ -2095,7 +2095,7 @@ fn write_mail_attachment_file(
 /// encoder in `cipi-mail`'s MIME path).
 fn base64_decode(input: &str) -> Result<Vec<u8>, GuiError> {
     let raw = input.as_bytes();
-    if raw.len() % 4 != 0 {
+    if !raw.len().is_multiple_of(4) {
         return Err(invalid_base64());
     }
     let mut out = Vec::with_capacity(raw.len() / 4 * 3);

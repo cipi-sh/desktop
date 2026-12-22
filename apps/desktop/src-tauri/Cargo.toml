@@ -3,7 +3,7 @@ name              = "cipi-desktop"
 version.workspace = true
 edition.workspace = true
 # NOT the workspace 1.77: current Tauri v2 needs edition2024 (rustc ≥ 1.85).
-rust-version      = "1.85"
+rust-version      = "1.89"
 license.workspace = true
 publish.workspace = true
 description            = "Cipi desktop GUI (Tauri v2) — a thin cipi-ipc client of cipid."

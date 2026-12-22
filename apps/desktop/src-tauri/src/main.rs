@@ -332,6 +332,82 @@ fn main() {
             areas::vault::vault_trash_items,
             areas::vault::vault_restore_items,
             areas::vault::vault_purge_items,
+            areas::vault::vault_exists,
+            areas::vault::vault_active,
+            areas::vault::vault_view,
+            areas::vault::vault_copy,
+            areas::vault::vault_copy_secret,
+            areas::vault::vault_reveal,
+            areas::vault::vault_touch,
+            areas::vault::vault_code,
+            areas::vault::vault_copy_code,
+            areas::vault::vault_check_totp,
+            areas::vault::vault_generate,
+            areas::vault::vault_strength,
+            areas::vault::vault_key_facts,
+            areas::vault::vault_read_key,
+            areas::vault::vault_move_items,
+            areas::vault::vault_tag_items,
+            areas::vault::vault_rename_folder,
+            areas::vault::vault_save_project,
+            areas::vault::vault_order_projects,
+            areas::vault::vault_remove_project,
+            areas::vault::vault_settings,
+            areas::vault::vault_save_settings,
+            areas::vault::transfer::vault_import_open,
+            areas::vault::transfer::vault_import_state,
+            areas::vault::transfer::vault_import_passphrase,
+            areas::vault::transfer::vault_import_columns,
+            areas::vault::transfer::vault_import_arrange,
+            areas::vault::transfer::vault_import_choose,
+            areas::vault::transfer::vault_import_apply,
+            areas::vault::transfer::vault_import_cancel,
+            areas::vault::transfer::vault_import_delete_file,
+            areas::vault::transfer::vault_export_backup,
+            areas::vault::transfer::vault_export_plain,
+            areas::git::git_repositories,
+            areas::git::git_add,
+            areas::git::git_init,
+            areas::git::git_forget,
+            areas::git::git_trust,
+            areas::git::git_summary,
+            areas::git::git_snapshot,
+            areas::git::git_branches,
+            areas::git::git_log,
+            areas::git::git_commit,
+            areas::git::git_diff,
+            areas::git::git_stashes,
+            areas::git::git_stash_files,
+            areas::git::git_conflict,
+            areas::git::git_compare,
+            areas::git::git_act,
+            areas::git::git_clone,
+            areas::git::git_cancel,
+            areas::git::git_open_in_ide,
+            areas::connectors::connectors_state,
+            areas::connectors::connectors_catalog,
+            areas::connectors::connectors_sections,
+            areas::connectors::connectors_values,
+            areas::connectors::connectors_save,
+            areas::connectors::connectors_verify,
+            areas::connectors::connectors_remove,
+            areas::connectors::connectors_ask,
+            areas::connectors::connectors_servers,
+            areas::servers::servers_list,
+            areas::servers::servers_test,
+            areas::servers::servers_add,
+            areas::servers::servers_edit,
+            areas::servers::servers_remove,
+            areas::servers::servers_reorder,
+            areas::servers::servers_pause,
+            areas::servers::servers_importable,
+            areas::servers::servers_import,
+            areas::servers::servers_request,
+            areas::servers::servers_dump_info,
+            areas::servers::servers_upload_dump,
+            areas::servers::servers_cancel_upload,
+            areas::servers::servers_download,
+            areas::servers::servers_save_text,
             areas::ssh::ssh_connect,
             areas::ssh::ssh_test,
             areas::ssh::ssh_answer,
@@ -412,8 +488,9 @@ fn main() {
             eprintln!("cipi-desktop: fatal error while running: {e}");
             std::process::exit(1);
         })
-        .run(|_app, event| {
+        .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
+                areas::vault::stop(app);
                 daemon::stop_on_exit();
             }
         });
@@ -424,6 +501,7 @@ fn main() {
 fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     set_main_window_icon(app);
     app.manage(areas::Areas::new(areas_dir(app)?));
+    areas::vault::start(app.handle());
     #[cfg(target_os = "linux")]
     disable_webview_zoom(app);
     #[cfg(target_os = "macos")]

@@ -49,7 +49,8 @@ export function useToast() {
     toasts: readonly(toasts),
     success: (title: string, detail?: string, ttlMs?: number, action?: ToastAction) =>
       push("success", title, detail, ttlMs, action),
-    error: (title: string, detail?: string, ttlMs?: number) => push("error", title, detail, ttlMs),
+    error: (title: string, detail?: string, ttlMs?: number, action?: ToastAction) =>
+      push("error", title, detail, ttlMs, action),
     info: (title: string, detail?: string, ttlMs?: number, action?: ToastAction) =>
       push("info", title, detail, ttlMs, action),
     dismiss,

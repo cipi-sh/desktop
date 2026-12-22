@@ -8,6 +8,7 @@ use crate::model::{
     new_id, Id, Item, ItemData, KnownHost, Login, OldPassword, Project, SavedQuery, Secret,
     Snippet, SshAuth, VaultData,
 };
+use crate::totp::Totp;
 
 /// How many old passwords a login remembers.
 const HISTORY: usize = 10;
@@ -62,7 +63,7 @@ pub enum ProjectRemoval {
     TrashItems,
 }
 
-fn name_of(name: &str) -> Result<String, VaultError> {
+pub(crate) fn name_of(name: &str) -> Result<String, VaultError> {
     let name = name.trim();
     if name.is_empty() {
         return Err(VaultError::Invalid("Give it a name.".to_owned()));
@@ -71,7 +72,7 @@ fn name_of(name: &str) -> Result<String, VaultError> {
 }
 
 /// `a//b/ ` as `a/b`.
-fn folder_of(folder: &str) -> String {
+pub(crate) fn folder_of(folder: &str) -> String {
     folder
         .split('/')
         .map(str::trim)
@@ -80,7 +81,7 @@ fn folder_of(folder: &str) -> String {
         .join("/")
 }
 
-fn tags_of(tags: Vec<String>) -> Vec<String> {
+pub(crate) fn tags_of(tags: Vec<String>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for tag in tags {
         let tag = tag.trim();
@@ -89,6 +90,51 @@ fn tags_of(tags: Vec<String>) -> Vec<String> {
         }
     }
     out
+}
+
+/// Whether `text` is a day that exists, as `YYYY-MM-DD`.
+pub(crate) fn is_day(text: &str) -> bool {
+    let parts: Vec<Option<u32>> = text.split('-').map(|part| part.parse().ok()).collect();
+    let [Some(year), Some(month), Some(day)] = parts.as_slice() else {
+        return false;
+    };
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month {
+        2 => 28 + u32::from(leap),
+        4 | 6 | 9 | 11 => 30,
+        1..=12 => 31,
+        _ => return false,
+    };
+    text.len() == 10 && (1..=days).contains(day)
+}
+
+/// Refuses what would only be found wrong later: a two-factor secret that
+/// makes no codes, a day that does not exist.
+fn check_values(data: &ItemData) -> Result<(), VaultError> {
+    match data {
+        ItemData::Login(login) if !login.totp.is_empty() => {
+            Totp::parse(login.totp.expose()).map(|_| ())
+        }
+        ItemData::Token(token) if !token.expires_on.is_empty() && !is_day(&token.expires_on) => {
+            Err(VaultError::Invalid(
+                "Write the day it expires as year-month-day, e.g. 2027-01-31.".to_owned(),
+            ))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Two histories as one, newest first, without what both have.
+pub(crate) fn merge_history(one: &[OldPassword], other: &[OldPassword]) -> Vec<OldPassword> {
+    let mut all: Vec<OldPassword> = one.to_vec();
+    for old in other {
+        if !all.iter().any(|known| known.password == old.password) {
+            all.push(old.clone());
+        }
+    }
+    all.sort_by_key(|old| std::cmp::Reverse(old.replaced_at));
+    all.truncate(HISTORY);
+    all
 }
 
 /// Keeps the history on the vault's side: a draft's is ignored, and a replaced
@@ -147,6 +193,7 @@ impl VaultData {
             .transpose()?
             .cloned();
         let mut data = draft.data;
+        check_values(&data)?;
         self.check_references(&id, &data)?;
         if let ItemData::Login(login) = &mut data {
             remember_password(current.as_ref().map(|i| &i.data), login, now);
@@ -259,6 +306,86 @@ impl VaultData {
             item.folder = folder_of(folder);
         }
         Ok(())
+    }
+
+    /// Adds a label to items; the ones that have it stay as they are.
+    pub fn tag_items(&mut self, ids: &[Id], tag: &str) -> Result<(), VaultError> {
+        for id in ids {
+            let item = self.item_mut(id)?;
+            let mut tags = std::mem::take(&mut item.tags);
+            tags.push(tag.to_owned());
+            item.tags = tags_of(tags);
+        }
+        Ok(())
+    }
+
+    /// Renames a folder of a project (or of the items without one), with the
+    /// folders in it. An empty new name puts the items outside any folder.
+    pub fn rename_folder(&mut self, project_id: Option<&Id>, from: &str, to: &str) -> usize {
+        let (from, to) = (folder_of(from), folder_of(to));
+        if from.is_empty() {
+            return 0;
+        }
+        let mut moved = 0;
+        for item in self
+            .items
+            .iter_mut()
+            .filter(|i| i.project_id.as_ref() == project_id)
+        {
+            let rest = match item.folder.strip_prefix(&from) {
+                Some(rest) if rest.is_empty() || rest.starts_with('/') => rest,
+                _ => continue,
+            };
+            item.folder = folder_of(&format!("{to}{rest}"));
+            moved += 1;
+        }
+        moved
+    }
+
+    /// Lets go of references that lead nowhere, for contents that come from a
+    /// file: a connection through a host that was left out connects directly.
+    pub(crate) fn mend_references(&mut self) {
+        let projects: Vec<Id> = self.projects.iter().map(|p| p.id.clone()).collect();
+        for item in &mut self.items {
+            if item
+                .project_id
+                .as_ref()
+                .is_some_and(|id| !projects.contains(id))
+            {
+                item.project_id = None;
+            }
+        }
+        for at in 0..self.items.len() {
+            let Some(item) = self.items.get(at) else {
+                continue;
+            };
+            let mut data = item.data.clone();
+            if let ItemData::Ssh(ssh) = &mut data {
+                if let SshAuth::Key { key_id } = &ssh.auth {
+                    let known = self
+                        .items
+                        .iter()
+                        .any(|i| i.id == *key_id && matches!(i.data, ItemData::SshKey(_)));
+                    if !known {
+                        ssh.auth = SshAuth::Agent;
+                    }
+                }
+            }
+            if self.check_references(&item.id, &data).is_err() {
+                match &mut data {
+                    ItemData::Ssh(ssh) => ssh.jump_id = None,
+                    ItemData::Database(db) => db.ssh_id = None,
+                    _ => {}
+                }
+            }
+            if let Some(item) = self.items.get_mut(at) {
+                item.data = data;
+            }
+        }
+        let known: Vec<&Id> = self.items.iter().map(|i| &i.id).collect();
+        let alive = |id: &Option<Id>| id.as_ref().is_none_or(|id| known.contains(&id));
+        self.queries.retain(|q| alive(&q.connection_id));
+        self.snippets.retain(|s| alive(&s.connection_id));
     }
 
     /// Copies an item under a new id and name, and returns the id.
@@ -613,7 +740,8 @@ mod tests {
         let a = data.save_item(d, 1).unwrap();
         let b = data.duplicate_item(&a, 2).unwrap();
         assert_eq!(data.item(&b).unwrap().name, "a copy");
-        data.move_items(std::slice::from_ref(&b), Some(&beta), "x").unwrap();
+        data.move_items(std::slice::from_ref(&b), Some(&beta), "x")
+            .unwrap();
         data.remove_project(&acme, ProjectRemoval::KeepItems, 3)
             .unwrap();
         assert_eq!(data.item(&a).unwrap().project_id, None);
@@ -624,6 +752,110 @@ mod tests {
         assert!(data
             .remove_project(&beta, ProjectRemoval::KeepItems, 3)
             .is_err());
+    }
+
+    #[test]
+    fn values_that_would_fail_later_are_refused_now() {
+        let mut data = VaultData::default();
+        let with_totp = |totp: &str| {
+            ItemData::Login(Login {
+                totp: totp.into(),
+                ..Login::default()
+            })
+        };
+        assert!(data
+            .save_item(draft(None, "a", with_totp("no")), 1)
+            .is_err());
+        data.save_item(draft(None, "a", with_totp("GEZDGNBVGY3TQOJQ")), 1)
+            .unwrap();
+        for (day, fine) in [
+            ("2027-01-31", true),
+            ("2028-02-29", true),
+            ("2027-02-29", false),
+            ("2027-13-01", false),
+            ("31/01/2027", false),
+            ("", true),
+        ] {
+            let token = ItemData::Token(crate::model::Token {
+                expires_on: day.into(),
+                ..crate::model::Token::default()
+            });
+            assert_eq!(
+                data.save_item(draft(None, "t", token), 1).is_ok(),
+                fine,
+                "{day}"
+            );
+        }
+    }
+
+    #[test]
+    fn folders_are_renamed_with_what_is_in_them() {
+        let mut data = VaultData::default();
+        let mut make = |folder: &str| {
+            let mut d = draft(None, folder, ItemData::Note);
+            d.folder = folder.into();
+            data.save_item(d, 1).unwrap()
+        };
+        let ids = [make("Hosting"), make("Hosting/DNS"), make("Hosting2")];
+        assert_eq!(data.rename_folder(None, "Hosting", "Infra/Hosting"), 2);
+        let folders = |data: &VaultData| {
+            ids.iter()
+                .map(|id| data.item(id).unwrap().folder.clone())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            folders(&data),
+            ["Infra/Hosting", "Infra/Hosting/DNS", "Hosting2"]
+        );
+        assert_eq!(data.rename_folder(None, "Infra/Hosting", ""), 2);
+        assert_eq!(folders(&data), ["", "DNS", "Hosting2"]);
+        assert_eq!(data.rename_folder(None, "", "x"), 0);
+        assert_eq!(data.rename_folder(Some(&"p".to_owned()), "DNS", "x"), 0);
+    }
+
+    #[test]
+    fn a_label_is_added_once() {
+        let mut data = VaultData::default();
+        let a = data.save_item(draft(None, "a", ItemData::Note), 1).unwrap();
+        let ids = std::slice::from_ref(&a);
+        data.tag_items(ids, " Client ").unwrap();
+        data.tag_items(ids, "client").unwrap();
+        assert_eq!(data.item(&a).unwrap().tags, ["Client"]);
+    }
+
+    #[test]
+    fn references_from_a_file_are_mended() {
+        let mut data = VaultData::default();
+        let a = data.save_item(draft(None, "a", ssh(None)), 1).unwrap();
+        let b = data.save_item(draft(None, "b", ssh(Some(&a))), 1).unwrap();
+        for item in &mut data.items {
+            item.project_id = Some("gone".into());
+            if let (ItemData::Ssh(ssh), true) = (&mut item.data, item.id == a) {
+                ssh.jump_id = Some(b.clone());
+                ssh.auth = SshAuth::Key {
+                    key_id: "gone".into(),
+                };
+            }
+        }
+        data.mend_references();
+        let jump = |id: &str| match &data.item(id).unwrap().data {
+            ItemData::Ssh(ssh) => (ssh.jump_id.clone(), ssh.auth.clone()),
+            _ => unreachable!(),
+        };
+        assert_eq!(jump(&a), (None, SshAuth::Agent));
+        assert_eq!(jump(&b).0, Some(a.clone()));
+        assert_eq!(data.item(&a).unwrap().project_id, None);
+    }
+
+    #[test]
+    fn histories_merge_without_repeating() {
+        let old = |password: &str, replaced_at| OldPassword {
+            password: password.into(),
+            replaced_at,
+        };
+        let merged = merge_history(&[old("a", 5), old("b", 3)], &[old("b", 9), old("c", 4)]);
+        let order: Vec<_> = merged.iter().map(|o| o.password.expose()).collect();
+        assert_eq!(order, ["a", "c", "b"]);
     }
 
     #[test]

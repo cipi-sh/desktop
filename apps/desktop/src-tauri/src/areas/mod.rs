@@ -6,6 +6,9 @@
 //! socket. The behaviour is in library crates; this module holds what the
 //! areas share (the secret store and the vault) and their Tauri commands.
 
+pub mod connectors;
+pub mod git;
+pub mod servers;
 pub mod ssh;
 pub mod vault;
 
@@ -29,6 +32,7 @@ pub struct Areas {
     dir: PathBuf,
     secrets: OnceLock<Arc<dyn SecretStore>>,
     vault: Mutex<Option<Vault>>,
+    remote: Mutex<Option<Arc<servers::Remote>>>,
 }
 
 impl Areas {
@@ -38,6 +42,7 @@ impl Areas {
             dir,
             secrets: OnceLock::new(),
             vault: Mutex::new(None),
+            remote: Mutex::new(None),
         }
     }
 
@@ -68,6 +73,17 @@ impl Areas {
             Some(vault) => Ok(f(vault)?),
             None => Err(GuiError::internal("the vault did not open")),
         }
+    }
+
+    /// Runs `f` with the vault if it was opened already. It never reads the
+    /// file or the secret store, so it can run on its own, in the background.
+    pub fn peek_vault<T>(&self, f: impl FnOnce(&mut Vault) -> T) -> Option<T> {
+        self.guard().as_mut().map(f)
+    }
+
+    /// Whether there is a vault to open. Asks nobody for anything.
+    pub fn has_vault(&self) -> bool {
+        self.guard().is_some() || self.dir.join("vault.json").exists()
     }
 
     /// Like [`Areas::with_vault`], then tells every window.

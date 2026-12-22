@@ -18,6 +18,15 @@ base64           = { workspace = true }
 zeroize          = { workspace = true }
 chacha20poly1305 = { workspace = true }
 argon2           = { workspace = true }
+# One-time codes (RFC 6238), and the fingerprints of SSH keys.
+hmac             = { workspace = true }
+sha1             = "0.10"
+sha2             = { workspace = true }
+# How long a password would take to guess, from patterns and not only length.
+zxcvbn           = { version = "3", default-features = false }
+# Other password managers' exports: CSV, and 1Password's zipped 1PUX.
+csv              = "1"
+zip              = { workspace = true, features = ["deflate"] }
 
 [dev-dependencies]
 tempfile = { workspace = true }

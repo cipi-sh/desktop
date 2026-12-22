@@ -18,6 +18,8 @@ import type { NavItem } from "@/components/shell/types";
  *
  * `warn`, an amber square on a row that needs attention (e.g. Doctor when an
  * OS privilege is unelevated), titled by `warnTitle`.
+ *
+ * `count`, how many things the page lists: plain figures, not news.
  */
 const props = defineProps<NavItem>();
 
@@ -82,6 +84,9 @@ function handleBadge(e: MouseEvent): void {
       </span>
       <span v-else-if="warn" data-testid="nav-warn" class="ml-auto size-2 shrink-0 bg-warning" :title="warnTitle">
         <span class="sr-only">{{ warnTitle ?? $t("navLink.needsAttention") }}</span>
+      </span>
+      <span v-else-if="count" data-testid="nav-count" class="ml-auto shrink-0 font-mono text-[11px] text-faint tabular-nums">
+        {{ count }}
       </span>
     </a>
   </RouterLink>

@@ -16,7 +16,7 @@ vi.mock("@/composables/useDaemon", async () => {
 });
 
 vi.mock("@tauri-apps/api/core", () => ({
-  invoke: vi.fn(async () => ({ type: "ok" })),
+  invoke: vi.fn(async (cmd: string) => (/^(git_repositories|servers_list)$/.test(cmd) ? [] : { type: "ok" })),
 }));
 
 vi.mock("@tauri-apps/api/window", () => ({

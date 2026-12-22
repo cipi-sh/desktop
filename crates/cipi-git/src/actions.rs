@@ -670,6 +670,8 @@ impl Repo<'_> {
         }))
     }
 
+    /// Whether the uncommitted changes came back is read from the repository:
+    /// what git says about it differs between its versions.
     fn pull(&self, watch: &dyn Watch) -> Done {
         let (branch, status) = self.current()?;
         if self.remotes().is_empty() {
@@ -689,16 +691,23 @@ impl Repo<'_> {
         if !self.config.says_how_to_pull(&branch) {
             args.push("--rebase");
         }
-        let (output, conflicts) = self.may_conflict(&args, watch)?;
+        let (_, conflicts) = self.may_conflict(&args, watch)?;
+        let after = self.status()?;
+        if after.stashes > status.stashes {
+            return Ok(if after.files.iter().any(|f| f.conflict.is_some()) {
+                Outcome::conflicts(
+                    "Pulled. Your uncommitted changes conflict with it; a copy of them is in the stash.",
+                )
+            } else {
+                Outcome::new(
+                    "Pulled. Your uncommitted changes did not fit back; they are in the stash.",
+                )
+            });
+        }
         if conflicts {
             return Ok(Outcome::conflicts(format!(
                 "{upstream} and your commits conflict."
             )));
-        }
-        if String::from_utf8_lossy(&output.stderr).contains("autostash resulted in conflicts") {
-            return Ok(Outcome::conflicts(
-                "Pulled. Your uncommitted changes conflict with it; a copy of them is in the stash.",
-            ));
         }
         let new = match &status.head {
             Some(head) => self.count_between(head, &upstream)?,

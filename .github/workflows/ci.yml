@@ -57,7 +57,7 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Test
-        run: cargo test --workspace
+        run: cargo test --workspace --no-fail-fast
 
       # The Arch package builds the daemon with `--features cipid/pacman`, which
       # default `--workspace` never exercises — so lint + test that path too

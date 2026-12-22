@@ -33,6 +33,7 @@ const kinds = computed<NavItem[]>(() =>
     label: KINDS[kind].many,
     icon: KINDS[kind].icon,
     count: items.value.filter((i) => i.kind === kind).length,
+    except: kind === "ssh" ? [KINDS.ssh_key.path, sessionPath("").replace(/\/$/, "")] : undefined,
   })),
 );
 /** Servers open in tabs, at hand from every page of the vault. */

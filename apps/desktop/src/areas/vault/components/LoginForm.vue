@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Plus, X } from "lucide-vue-next";
-import { computed, onUnmounted, ref, useId, watch } from "vue";
+import { computed, nextTick, onUnmounted, ref, useId, watch } from "vue";
 
 import Button from "@/components/ui/Button.vue";
 import Input from "@/components/ui/Input.vue";
@@ -61,6 +61,13 @@ onUnmounted(() => {
 const codes = computed(() => (props.modelValue.codes.length ? props.modelValue.codes : [{ label: "", secret: "" }]));
 const setCode = (at: number, next: CodeKey): void => set({ codes: codes.value.map((c, n) => (n === at ? next : c)) });
 
+const list = ref<HTMLElement | null>(null);
+async function addCode(): Promise<void> {
+  set({ codes: [...codes.value, { label: "", secret: "" }] });
+  await nextTick();
+  list.value?.lastElementChild?.querySelector("input")?.focus();
+}
+
 const urls = computed(() => (props.modelValue.urls.length ? props.modelValue.urls : [""]));
 const setUrl = (at: number, url: string): void => set({ urls: urls.value.map((u, n) => (n === at ? url : u)) });
 
@@ -96,7 +103,7 @@ const setField = (at: number, part: Partial<CustomField>): void =>
     :for="`${id}-code-0`"
     :hint="codes.some((c) => c.secret.trim()) ? undefined : 'Paste the setup key, or the otpauth:// link behind the QR code.'"
   >
-    <div class="space-y-2.5">
+    <div ref="list" class="space-y-2.5">
       <CodeKeyInput
         v-for="(key, n) in codes"
         :id="`${id}-code-${n}`"
@@ -115,7 +122,7 @@ const setField = (at: number, part: Partial<CustomField>): void =>
       size="sm"
       class="-ml-3 mt-1 text-muted-foreground"
       data-testid="add-code"
-      @click="set({ codes: [...codes, { label: '', secret: '' }] })"
+      @click="addCode"
       ><Plus /> Add another code</Button
     >
   </EditorField>

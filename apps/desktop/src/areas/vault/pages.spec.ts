@@ -117,8 +117,10 @@ describe("one-time codes", () => {
     expect(page.find('[aria-label="Name of code 1"]').exists()).toBe(false);
 
     await page.get('[data-testid="add-code"]').trigger("click");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Name of code 2");
     const link = "otpauth://totp/Git%20hosting:deploy?secret=MZXW6YTBOJQXGZDG&issuer=Git%20hosting";
-    await page.findAll('[data-testid="code-key"]')[1].findAll("input")[1].setValue(link);
+    const key = page.findAll('[data-testid="code-key"]')[1].findAll("input")[1];
+    for (const typed of [link.slice(0, 16), link.slice(0, 60), link]) await key.setValue(typed);
     await flushPromises();
     expect(page.get<HTMLInputElement>('[aria-label="Name of code 2"]').element.value).toBe("Git hosting");
     expect(page.findAll('[data-testid="totp-preview"]')).toHaveLength(2);

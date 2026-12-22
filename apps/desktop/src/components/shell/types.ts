@@ -17,4 +17,6 @@ export interface NavItem {
   dot?: "ok" | "bad" | "idle";
   /** Match only the exact path, for a link that is a prefix of others. */
   exact?: boolean;
+  /** Pages below it that have a link of their own. */
+  except?: readonly string[];
 }

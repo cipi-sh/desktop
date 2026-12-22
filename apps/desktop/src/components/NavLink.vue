@@ -25,9 +25,10 @@ const props = defineProps<NavItem>();
 
 const route = useRoute();
 
+const within = (path: string): boolean => route.path === path || route.path.startsWith(`${path}/`);
 /** With `exact`, a prefix link does not light up on the pages below it. */
 const active = computed(() =>
-  props.exact ? route.path === props.to : route.path === props.to || route.path.startsWith(`${props.to}/`),
+  props.exact ? route.path === props.to : within(props.to) && !props.except?.some(within),
 );
 
 function handleBadge(e: MouseEvent): void {

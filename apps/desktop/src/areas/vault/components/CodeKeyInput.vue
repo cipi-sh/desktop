@@ -28,9 +28,11 @@ const { code, left, problem } = useCode(
 );
 watch([code, problem], () => emit("checked", props.modelValue.secret.trim(), !problem.value));
 
+/** A link names the code, until the user does. */
 function type(secret: string): void {
-  const label = props.modelValue.label || (props.several ? labelIn(secret) : "");
-  emit("update:modelValue", { label, secret });
+  const { label, secret: before } = props.modelValue;
+  const chosen = label !== "" && label !== labelIn(before);
+  emit("update:modelValue", { label: chosen || !props.several ? label : labelIn(secret), secret });
 }
 </script>
 
@@ -41,7 +43,7 @@ function type(secret: string): void {
         v-if="several"
         class="w-[36%] shrink-0"
         :model-value="modelValue.label"
-        :placeholder="`One-time code ${at + 1}`"
+        placeholder="Name"
         :aria-label="`Name of code ${at + 1}`"
         @update:model-value="emit('update:modelValue', { ...modelValue, label: String($event) })"
       />

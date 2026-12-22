@@ -14,7 +14,7 @@ Servers you have in `~/.ssh/config` come in from **Import**, with their ports, u
 
 | | |
 |---|---|
-| **Automatic** | the keys of your SSH agent, then the ones in `~/.ssh`, then a password it asks you for |
+| **SSH agent or ~/.ssh** | the keys of your SSH agent, then the ones in `~/.ssh`, then a password it asks you for |
 | **Password** | from the vault, or asked each time if you leave it empty |
 | **Key in the vault** | made here or imported, never written to the disk |
 | **Key file** | a file of yours, which stays where it is |

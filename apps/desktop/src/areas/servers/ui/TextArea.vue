@@ -1,11 +1,20 @@
 <script setup lang="ts">
+import { onMounted, ref } from "vue";
+
 /** Several lines of text; mono for anything a machine reads. */
-defineProps<{ modelValue: string; rows?: number; placeholder?: string; disabled?: boolean; mono?: boolean }>();
+const props = defineProps<{ modelValue: string; rows?: number; placeholder?: string; disabled?: boolean; mono?: boolean; autofocus?: boolean }>();
 defineEmits<{ "update:modelValue": [string] }>();
+
+const el = ref<HTMLTextAreaElement | null>(null);
+onMounted(() => {
+  if (props.autofocus) el.value?.focus();
+});
 </script>
 
 <template>
   <textarea
+    ref="el"
+    :autofocus="autofocus || undefined"
     :value="modelValue"
     :rows="rows ?? 4"
     :placeholder="placeholder"

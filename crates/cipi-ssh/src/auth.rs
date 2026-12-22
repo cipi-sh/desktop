@@ -104,7 +104,7 @@ pub trait Observer: Send + Sync {
                 .map_or_else(|| question.title.clone(), |p| p.label.clone());
             Err(SshError::NeedsAnswer {
                 host: question.host,
-                what: what.trim_end_matches([':', ' ']).to_lowercase(),
+                what: what.trim().trim_end_matches(':').to_owned(),
             })
         })
     }

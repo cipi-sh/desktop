@@ -184,6 +184,21 @@ describe("the connection", () => {
     expect(asking.sshStep?.label).toBe("Open the server in SSH");
   });
 
+  it("offers the server on the way when the connection is lost and it asks for something", async () => {
+    const ws = await opened("harbourDb");
+    const tab = openTable(ws, entry("orders"));
+    await startDb({ db: "lost" });
+    await loadTable(ws, tab, { fresh: true });
+    await flushPromises();
+    expect(tab.error).toContain("only you can give");
+    expect(ws.sshStep?.label).toBe("Open the server in SSH");
+    await startDb();
+    await connect(ws);
+    expect(ws.sshStep).toBeNull();
+    expect(tab.error).toBeNull();
+    expect(tab.page).not.toBeNull();
+  });
+
   it("lets go of the rows but keeps tabs and changes when it is closed", async () => {
     const ws = await opened();
     const tab = openTable(ws, entry("orders"));

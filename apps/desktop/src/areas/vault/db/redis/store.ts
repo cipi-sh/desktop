@@ -22,6 +22,7 @@ import {
 } from "../api";
 import { ask } from "../ask";
 import { shown } from "../grid";
+import { told } from "../sshStep";
 import type { Workspace } from "../workspace";
 
 export const KEY_KINDS = ["string", "hash", "list", "set", "zset", "stream"];
@@ -146,7 +147,7 @@ export async function scan(ws: Workspace, more = false): Promise<void> {
     space.keys = markRaw(found.sort((a, b) => nameOf(a.name).localeCompare(nameOf(b.name), "en", { numeric: true })));
     space.scanned = true;
   } catch (e) {
-    if (mine()) space.error = (e as IpcError).message;
+    if (mine()) space.error = told(ws, e);
   } finally {
     if (mine()) space.scanning = false;
   }

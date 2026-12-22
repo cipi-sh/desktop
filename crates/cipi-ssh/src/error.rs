@@ -103,7 +103,9 @@ pub enum SshError {
         reason: String,
     },
     /// The server asked something and nobody was there to answer.
-    #[error("{host} asks for {what}, which only you can give: connect in a terminal.")]
+    #[error(
+        "{host} asks for something only you can give: \"{what}\". Connect to it in a terminal."
+    )]
     NeedsAnswer {
         /// The host asking.
         host: String,

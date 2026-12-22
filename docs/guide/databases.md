@@ -4,11 +4,11 @@
 
 ## Connect
 
-The databases of [Local](services.md) are at the top of the list, ready to open. For the others, **New connection**.
+The databases of [Local](services.md) are at the top of the list, ready to open. **Browse data** in **Services** opens them too, even while the vault is locked. For the others, **New connection**.
 
 Paste a connection URL, or the `.env` of a Laravel project, and the form fills itself. **Test connection** goes one step at a time (find the server, connect, encrypt, sign in), so you see where it stops and what to do.
 
-- **Way there** goes through one of your [SSH connections](ssh.md), for a server that is not open to the internet.
+- **Way there** goes through one of your [SSH connections](ssh.md), for a server that is not open to the internet. The host is then the one that server sees, usually `127.0.0.1`. If the server asks for a password or a code when you sign in, open it in SSH and leave it open: the database uses that same connection.
 - **Encryption** is used when the server offers it. *Always, verified* also checks the certificate.
 - **Read-only** lets you look, search and export. Whatever would change something is refused.
 - Mark the **environment**. On a production connection every change asks first, and says where it is about to happen.

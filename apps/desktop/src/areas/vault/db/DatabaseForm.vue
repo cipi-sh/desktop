@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ClipboardPaste, Eye, EyeOff, FolderOpen } from "lucide-vue-next";
-import { computed, ref, useId } from "vue";
+import { computed, ref, useId, type VNode } from "vue";
 
 import Button from "@/components/ui/Button.vue";
 import Input from "@/components/ui/Input.vue";
@@ -128,7 +128,7 @@ const HINT = "mt-1.5 text-xs leading-relaxed text-muted-foreground";
         <textarea
           :value="pasted"
           rows="4"
-          autofocus
+          @vue:mounted="(node: VNode) => (node.el as HTMLTextAreaElement).focus()"
           spellcheck="false"
           class="block w-full resize-y border border-input bg-card px-2.5 py-2 font-mono text-xs leading-relaxed outline-none placeholder:text-faint focus-visible:ring-1 focus-visible:ring-ring"
           placeholder="mysql://user:password@db.example.com:3306/shop"

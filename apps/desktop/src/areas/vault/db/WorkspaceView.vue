@@ -56,11 +56,12 @@ const known = computed(() => local.value !== null || item.value !== null);
 const Through: FunctionalComponent = (_, { slots }) => slots["default"]?.();
 
 /** Opens it as soon as it can be: at once for this computer's own, else once
- *  the vault is open. */
+ *  the vault is open. Again when the user is back from the SSH server that
+ *  wanted something first. */
 watch(
   [id, () => local.value !== null || (vaultOpen.value && item.value !== null)],
   ([, ready]) => {
-    if (ready && ws.value.state === "idle") void connect(ws.value);
+    if (ready && (ws.value.state === "idle" || ws.value.sshStep)) void connect(ws.value);
     if (ready) void loadQueries(id.value);
   },
   { immediate: true },
@@ -226,23 +227,29 @@ const redisDatabase = computed(() => (ws.value.state === "open" && redis.value ?
         </div>
       </div>
 
-      <div v-else class="flex min-h-0 flex-1">
-        <div v-if="showTree" class="relative shrink-0 border-r bg-background" :style="{ width: `${width}px` }">
-          <KeyList v-if="redis" ref="tree" :key="`keys-${id}`" :ws="ws" @create="keyDialog = 'create'" @export="keyDialog = 'export'" @import="keyDialog = 'import'" />
-          <SchemaTree v-else ref="tree" :key="id" :ws="ws" />
-          <div class="absolute -right-[3px] top-0 z-20 h-full w-[6px] cursor-col-resize hover:bg-brand/40" role="separator" aria-orientation="vertical" aria-label="Width of the list" @pointerdown="onResize" @dblclick="width = usualWidth" />
+      <template v-else>
+        <div v-if="ws.sshStep" class="flex shrink-0 items-center gap-3 border-b bg-warning/10 px-4 py-2 text-[13px]" role="alert" data-testid="ssh-step">
+          <span class="min-w-0 flex-1">The connection was lost, and the server on the way needs you before it opens again.</span>
+          <Button size="sm" @click="router.push(ws.sshStep.path)">{{ ws.sshStep.label }}</Button>
         </div>
-        <RedisPane v-if="redis" ref="pane" :key="`${id}-${redisDatabase}`" class="min-w-0 flex-1" :ws="ws" @create="keyDialog = 'create'" />
-        <div v-else class="flex min-w-0 flex-1 flex-col">
-          <TabStrip :ws="ws" />
-          <div class="min-h-0 flex-1">
-            <OverviewTab v-if="!tab" ref="pane" :key="id" :ws="ws" />
-            <TableTab v-else-if="tab.kind === 'table'" ref="pane" :key="tab.id" :ws="ws" :tab="tab" />
-            <QueryTab v-else-if="tab.kind === 'query'" ref="pane" :key="`q-${tab.id}`" :ws="ws" :tab="tab" />
-            <DefinitionView v-else ref="pane" :key="`d-${tab.id}`" class="h-full" :ws="ws" :database="tab.database" :object="tab.object" :name="tab.title" />
+        <div class="flex min-h-0 flex-1">
+          <div v-if="showTree" class="relative shrink-0 border-r bg-background" :style="{ width: `${width}px` }">
+            <KeyList v-if="redis" ref="tree" :key="`keys-${id}`" :ws="ws" @create="keyDialog = 'create'" @export="keyDialog = 'export'" @import="keyDialog = 'import'" />
+            <SchemaTree v-else ref="tree" :key="id" :ws="ws" />
+            <div class="absolute -right-[3px] top-0 z-20 h-full w-[6px] cursor-col-resize hover:bg-brand/40" role="separator" aria-orientation="vertical" aria-label="Width of the list" @pointerdown="onResize" @dblclick="width = usualWidth" />
+          </div>
+          <RedisPane v-if="redis" ref="pane" :key="`${id}-${redisDatabase}`" class="min-w-0 flex-1" :ws="ws" @create="keyDialog = 'create'" />
+          <div v-else class="flex min-w-0 flex-1 flex-col">
+            <TabStrip :ws="ws" />
+            <div class="min-h-0 flex-1">
+              <OverviewTab v-if="!tab" ref="pane" :key="id" :ws="ws" />
+              <TableTab v-else-if="tab.kind === 'table'" ref="pane" :key="tab.id" :ws="ws" :tab="tab" />
+              <QueryTab v-else-if="tab.kind === 'query'" ref="pane" :key="`q-${tab.id}`" :ws="ws" :tab="tab" />
+              <DefinitionView v-else ref="pane" :key="`d-${tab.id}`" class="h-full" :ws="ws" :database="tab.database" :object="tab.object" :name="tab.title" />
+            </div>
           </div>
         </div>
-      </div>
+      </template>
     </component>
 
     <WorkspaceDialogs v-if="ws.state === 'open' && !redis" :ws="ws" />

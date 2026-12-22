@@ -37,7 +37,7 @@ import { disconnect, openWorkspaces } from "./workspace";
 const route = useRoute();
 const router = useRouter();
 const toast = useToast();
-const { items, projects } = useVault();
+const { items, projects, open } = useVault();
 const { services } = useLocalDatabases();
 
 const SEARCH_KEY = "cipi.db.list";
@@ -180,7 +180,7 @@ const TOOL = "h-[34px] gap-1.5 px-3 text-[13px] font-semibold";
 <template>
   <div class="flex h-full min-h-0 flex-col">
     <PageHeader title="Databases">
-      <template #actions>
+      <template v-if="open" #actions>
         <JobsMenu />
         <Button variant="outline" size="sm" @click="editing = { id: null }"><Plus /> New connection</Button>
       </template>

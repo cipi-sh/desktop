@@ -43,7 +43,7 @@ import { ask, questionFor } from "./ask";
 import { parseLocalId } from "./engines";
 import { describe, nothingPending, summary, type Pending } from "./grid";
 import { readHistory, remember, type Past } from "./history";
-import { sshStep, type SshStep } from "./sshStep";
+import { sshStep, told, type SshStep } from "./sshStep";
 
 export const PAGE_SIZES = [50, 100, 200, 500, 1000];
 /** Counting stops here, until the user asks for all of it. */
@@ -328,7 +328,7 @@ export async function connect(ws: Workspace): Promise<void> {
     void loadDatabases(ws);
     await loadObjects(ws);
     const tab = activeTab(ws);
-    if (tab?.kind === "table" && !tab.page) await loadTable(ws, tab, { fresh: true });
+    if (tab?.kind === "table" && (!tab.page || tab.error)) await loadTable(ws, tab, { fresh: true });
   } catch (e) {
     const { code, message } = e as IpcError;
     ws.state = "failed";
@@ -366,8 +366,9 @@ export async function loadObjects(ws: Workspace): Promise<void> {
   try {
     const objects = await dbObjects(ws.id, database);
     if (ws.database === database) ws.objects = markRaw(objects);
+    ws.sshStep = null;
   } catch (e) {
-    if (ws.database === database) ws.objectsError = (e as IpcError).message;
+    if (ws.database === database) ws.objectsError = told(ws, e);
   } finally {
     if (ws.database === database) ws.loadingObjects = false;
   }
@@ -568,8 +569,9 @@ export async function loadTable(
     tab.table = markRaw(table);
     tab.page = markRaw(page);
     tab.tableKind = table.kind;
+    ws.sshStep = null;
   } catch (e) {
-    if (mine()) tab.error = (e as IpcError).message;
+    if (mine()) tab.error = told(ws, e);
   } finally {
     if (mine()) tab.loading = false;
   }
@@ -670,8 +672,9 @@ export async function run(ws: Workspace, tab: QueryTab, statements: string[], of
         ran.outcomes.map((o) => ({ sql: o.sql, database: tab.database, at, took_ms: Math.round(o.took_ms), rows: rowsOf(o) })),
       );
     }
+    ws.sshStep = null;
   } catch (e) {
-    tab.error = (e as IpcError).message;
+    tab.error = told(ws, e);
   } finally {
     tab.running = null;
   }

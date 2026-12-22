@@ -99,7 +99,8 @@ buckets. Selecting one opens its inspector:
 
 - **Databases** (SQL engines): **New database**, **Import**, a filter, and
   **Hide test copies**, which folds Laravel's parallel-testing copies
-  (`app_test_1`, …) under the database they came from. Each row's `···` menu
+  (`app_test_1`, …) under the database they came from. Click a
+  database to [browse its tables](databases.md). Each row's `···` menu
   offers **Back up to file…**, **Restore from file…**, **Snapshots…**, **Use in
   Connect**, **Open in Adminer** (once [Adminer](tooling.md#adminer) is
   installed: opens the database in your browser, already signed in) and
@@ -191,6 +192,9 @@ each database are kept (configurable, and a restore's safety snapshot counts
 toward them), named ones are never pruned, and a restore never prunes the
 snapshot it restores from. See the
 [Databases CLI reference](../cli/db.md) for details.
+
+**Browse data** at the top of a running MySQL, MariaDB, PostgreSQL or Redis
+opens it in [Cipi's own database client](databases.md).
 
 To browse a database in [Adminer](tooling.md#adminer), run
 `cipi-local adminer open mysql my_app`: it opens your browser already signed in.

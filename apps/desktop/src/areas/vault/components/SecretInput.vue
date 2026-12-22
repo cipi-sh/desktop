@@ -18,6 +18,7 @@ const props = defineProps<{
   placeholder?: string;
   generate?: boolean;
   invalid?: boolean;
+  autofocus?: boolean;
 }>();
 const emit = defineEmits<{ "update:modelValue": [string]; blur: [] }>();
 
@@ -43,6 +44,7 @@ defineExpose({ focus: () => input.value?.focus() });
       :model-value="modelValue"
       :type="shown ? 'text' : 'password'"
       :placeholder="placeholder"
+      :autofocus="autofocus"
       :class="['font-mono text-[13px]', generate ? 'pr-[74px]' : 'pr-10']"
       :aria-invalid="invalid || undefined"
       autocomplete="off"

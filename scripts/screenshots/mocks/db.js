@@ -10,7 +10,7 @@
  * `globalThis.__VAULT`; without it this file brings its own.
  *
  * `__SHOT.db`: "refused" (no server), "empty" (no tables), "slow" (never
- * answers), "host_key" (an SSH server nobody has seen yet), "needs_answer" (one that asks for a password), "refuse_change" (a save fails) or "test_fails"; `__SHOT.dbJobs`
+ * answers), "host_key" (an SSH server nobody has seen yet), "needs_answer" (one that asks for a password), "lost" (the same, once open), "refuse_change" (a save fails) or "test_fails"; `__SHOT.dbJobs`
  * shows exports under way and done.
  */
 (() => {
@@ -420,7 +420,7 @@
 
   const REFUSED = "Nothing answers at 127.0.0.1:3306. Check that the server runs and listens on this port, and that a firewall does not keep it closed.";
   const HOST_KEY = "This is the first connection to deploy@web-1.harbourbooks.example.com. Check that its key is the one you expect.";
-  const NEEDS_ANSWER = "web-1.harbourbooks.example.com asks for a password, which only you can give: connect in a terminal. Leave it open and come back: the database goes through that same connection.";
+  const NEEDS_ANSWER = "web-1.harbourbooks.example.com asks for something only you can give: \"Password\". Connect to it in a terminal. Leave it open and come back: the database goes through that same connection.";
   const job = (id, state, kind, title, more) => ({
     id, connection: "x", connection_name: "Shop database", database: "harbour_production", kind, title, path: kind === "export" ? `/Users/dev/Desktop/${title}.csv` : null, state,
     progress: { item: "", done: 0, total: null }, outcome: null, failure: null, started_at: NOW - 40, took_ms: 0, ...more,
@@ -484,6 +484,7 @@
     },
     db_page: async ({ connection: id, table, query }) => {
       if (shot.db === "slow_rows") return forever();
+      if (shot.db === "lost") fail("needs_answer", NEEDS_ANSWER);
       const { engine } = connection(id);
       const { rows, cells } = matching(table, query, engine);
       const t = describe(table, engine);

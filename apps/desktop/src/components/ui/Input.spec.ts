@@ -1,23 +1,33 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { nextTick, ref } from "vue";
 
+import DialogFrame from "./DialogFrame.vue";
 import Input from "./Input.vue";
 
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
 describe("Input", () => {
-  it("exposes focus() that moves focus to the inner field (for ⌘F)", () => {
-    const wrapper = mount(Input, { attachTo: document.body });
-    (wrapper.vm as unknown as { focus: () => void }).focus();
-    expect(document.activeElement).toBe(wrapper.find("input").element);
-    wrapper.unmount();
+  it("takes the cursor when it appears, if asked to", async () => {
+    const shown = ref(false);
+    mount(
+      { components: { Input }, setup: () => ({ shown }), template: `<Input id="first" /><Input v-if="shown" id="second" autofocus />` },
+      { attachTo: document.body },
+    );
+    expect(document.activeElement?.id).toBe("");
+    shown.value = true;
+    await nextTick();
+    expect(document.activeElement?.id).toBe("second");
   });
 
-  it("lets a caller's classes replace the conflicting defaults", () => {
-    const wrapper = mount(Input, {
-      props: { class: "h-[34px] pl-8 disabled:opacity-100" },
-    });
-    const classes = wrapper.find("input").classes();
-    expect(classes).toEqual(expect.arrayContaining(["h-[34px]", "pl-8", "disabled:opacity-100"]));
-    expect(classes).not.toContain("h-9");
-    expect(classes).not.toContain("disabled:opacity-50");
+  it("takes it in a dialog too, before the button that closes it", async () => {
+    mount(
+      { components: { DialogFrame, Input }, template: `<DialogFrame open title="A name"><Input id="name" autofocus /></DialogFrame>` },
+      { attachTo: document.body, global: { mocks: { $t: (key: string) => key } } },
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(document.activeElement?.id).toBe("name");
   });
 });

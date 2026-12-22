@@ -25,7 +25,7 @@ const props = defineProps<{
   projectId?: string | null;
 }>();
 const emit = defineEmits<{ close: []; saved: [id: string, open: boolean] }>();
-const { projects } = useVault();
+const { items, projects } = useVault();
 const router = useRouter();
 
 const draft = ref<ItemDraft | null>(null);
@@ -65,12 +65,14 @@ const complete = computed(() => {
   if (!d) return false;
   return d.engine === "sqlite" ? d.path.trim() !== "" : d.host.trim() !== "";
 });
-/** The name it gets when none is typed. */
+/** The name it gets when none is typed. Behind a server the host is mostly
+ *  127.0.0.1, so that server names it. */
 const usual = computed(() => {
   const d = data.value;
   if (!d) return "";
   if (d.engine === "sqlite") return d.path.split(/[\\/]/).pop() || "SQLite";
-  return d.database && d.engine !== "redis" ? `${d.database} on ${d.host}` : `${ENGINES[d.engine].label} on ${d.host}`;
+  const server = items.value.find((i) => i.id === d.ssh_id)?.name ?? d.host;
+  return `${(d.engine !== "redis" && d.database) || ENGINES[d.engine].label} on ${server}`;
 });
 
 const report = ref<Report | null>(null);

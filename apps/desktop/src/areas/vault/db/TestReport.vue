@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Check, Minus, X } from "lucide-vue-next";
-import { computed } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 
 import Button from "@/components/ui/Button.vue";
 import Spinner from "@/components/ui/Spinner.vue";
@@ -37,10 +37,19 @@ const steps = computed(() => {
   });
 });
 const failed = computed(() => props.report?.steps.find((s) => !s.ok));
+
+/** A form is often taller than its window, so the result comes into view. */
+const root = ref<HTMLElement | null>(null);
+async function show(): Promise<void> {
+  await nextTick();
+  root.value?.scrollIntoView?.({ block: "nearest" });
+}
+onMounted(show);
+watch(() => [props.busy, props.report], show);
 </script>
 
 <template>
-  <div class="border" aria-live="polite" data-testid="test-report">
+  <div ref="root" class="scroll-my-4 border" aria-live="polite" data-testid="test-report">
     <p
       :class="
         cn(

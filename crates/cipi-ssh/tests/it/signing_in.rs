@@ -194,7 +194,7 @@ async fn a_key_then_a_code() {
     let SshError::NeedsAnswer { what, .. } = &error else {
         panic!("{error}");
     };
-    assert_eq!(what, "verification code");
+    assert_eq!(what, "Verification code");
 }
 
 #[tokio::test]

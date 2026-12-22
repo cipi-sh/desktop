@@ -1,5 +1,5 @@
 /** The vault's lists: their addresses, titles and what to say when empty. */
-import { FileText, Globe, History, KeyRound, Star, Ticket, Trash2, Vault } from "lucide-vue-next";
+import { FileText, Globe, History, Star, Ticket, Trash2, Vault } from "lucide-vue-next";
 import type { Component } from "vue";
 
 import type { ItemKind } from "./api";
@@ -66,16 +66,6 @@ export const SECTIONS: Record<Section, SectionFacts> = {
     kind: "note",
     empty: { title: "No notes yet", text: "Recovery codes, licence keys, how to restart that old server: encrypted like the rest." },
   },
-  ssh_key: {
-    section: "ssh_key",
-    title: "SSH keys",
-    icon: KeyRound,
-    kind: "ssh_key",
-    empty: {
-      title: "No SSH keys yet",
-      text: "Paste a private key or choose its file. SSH connections use it from here, without a copy on the disk.",
-    },
-  },
   trash: {
     section: "trash",
     title: "Trash",
@@ -92,7 +82,6 @@ const PATHS: Record<string, Section> = {
   passwords: "login",
   tokens: "token",
   notes: "note",
-  keys: "ssh_key",
   trash: "trash",
 };
 

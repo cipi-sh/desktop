@@ -7,6 +7,9 @@
  * The listener runs in the capture phase so it sees the chord before the
  * webview's own handling; on a registry match it prevents default (e.g. stops a
  * ⌘R page reload) and runs the command.
+ *
+ * Where the accelerator is Ctrl, a focused terminal (`data-terminal`) keeps
+ * Ctrl+R, Ctrl+W and the like for its shell.
  */
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { onMounted, onUnmounted, ref, watch, type Ref } from "vue";
@@ -119,8 +122,10 @@ export function useShortcuts(scope: WindowScope): UseShortcuts {
   function onKey(e: KeyboardEvent): void {
     if (paletteOpen.value) return;
     const editable = isEditable(e.target);
+    const typing = !mac && e.target instanceof Element && e.target.closest("[data-terminal]") !== null;
     for (const cmd of commands) {
       if (!cmd.chord) continue;
+      if (typing && cmd.chord.mod && !cmd.chord.shift) continue;
       if (editable && !cmd.chord.mod && !cmd.chord.ctrl) continue;
       if (!matchChord(e, cmd.chord, mac)) continue;
       e.preventDefault();

@@ -7,14 +7,16 @@ import type { Command } from "@/lib/shortcuts/registry";
 import { copyField, mainField } from "./actions";
 import { canLock, LOCK_CHORD, lockVault } from "./activity";
 import { vaultExists, type ItemSummary, type Project } from "./api";
-import { connectPath, ENGINES, ENVIRONMENTS, KIND_ORDER, KINDS } from "./kinds";
+import { ENGINES, ENVIRONMENTS, KIND_ORDER, KINDS } from "./kinds";
 import { shortDetail } from "./lists";
+import { sshCommands } from "./ssh/commands";
 import { useVault } from "./useVault";
 
 const GROUP = "Vault";
 
 /** The palette entries of the items: one to open each, and one to connect or
- *  to copy its secret, in groups of their own so none crowds out the others. */
+ *  to copy its secret, in groups of their own so none crowds out the others.
+ *  Connecting to a server is said with the rest of SSH. */
 export function itemCommands(items: readonly ItemSummary[], projects: readonly Project[]): Command[] {
   const names = new Map(projects.map((p) => [p.id, p.name]));
   return items.flatMap((item): Command[] => {
@@ -43,15 +45,15 @@ export function itemCommands(items: readonly ItemSummary[], projects: readonly P
       icon: KINDS[item.kind].icon,
       run: (ctx) => ctx.push(`/vault?item=${item.id}`),
     };
-    const target = connectPath(item);
-    if (target) {
+    if (item.kind === "ssh") return [open];
+    if (item.kind === "database") {
       const connect: Command = {
         ...shared,
         id: `vault-connect:${item.id}`,
         title: `Connect to ${item.name}`,
         group: "Vault: connect",
         icon: Plug,
-        run: (ctx) => ctx.push(target),
+        run: (ctx) => ctx.push(`/vault/databases/${item.id}`),
       };
       return [open, connect];
     }
@@ -126,5 +128,5 @@ export function vaultCommands(): Command[] {
   }
   if (!exists.value) return commands;
   const { items, projects } = useVault();
-  return [...commands, ...itemCommands(items.value, projects.value)];
+  return [...commands, ...itemCommands(items.value, projects.value), ...sshCommands()];
 }

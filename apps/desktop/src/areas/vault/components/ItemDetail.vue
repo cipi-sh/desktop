@@ -11,7 +11,9 @@ import { humaniseAgo } from "@/lib/utils";
 
 import { fieldLabel, openItemUrl, toggleFavourite } from "../actions";
 import { vaultView, type ItemField, type ItemSummary, type ItemView } from "../api";
-import { connectPath, ENGINES } from "../kinds";
+import { codeName } from "../codes";
+import { canConnect, connectTo } from "../connect";
+import { ENGINES } from "../kinds";
 import { expiry, onDay } from "../lists";
 import { useItemLink } from "../useItemRoute";
 import { useVault } from "../useVault";
@@ -69,7 +71,7 @@ watch(
 onUnmounted(() => (turn += 1));
 
 const project = computed(() => projects.value.find((p) => p.id === props.item.project_id) ?? null);
-const target = computed(() => (props.item.trashed_at === null ? connectPath(props.item) : null));
+const connects = computed(() => props.item.trashed_at === null && canConnect(props.item.kind));
 const trashed = computed(() => props.item.trashed_at !== null);
 const token = computed(() => (props.item.expires_on ? expiry(props.item.expires_on) : null));
 
@@ -92,9 +94,9 @@ const mono = (field: ItemField): boolean => MONO.has(field.key.split(":")[0]);
 const fields = computed(() =>
   (view.value?.fields ?? []).filter((f) => f.key !== "notes" && f.key !== "expires_on" && f.value !== ""),
 );
-/** The code goes right after the password, where the eye already is. */
+/** The codes go right after the password, where the eye already is. */
 const codeAfter = computed(() => {
-  if (!props.item.has_totp) return null;
+  if (!props.item.codes.length) return null;
   const keys = fields.value.map((f) => f.key);
   return keys.includes("password") ? "password" : keys.includes("username") ? "username" : (keys[0] ?? "");
 });
@@ -177,7 +179,7 @@ const dates = computed(() => {
               <EnvironmentMark :environment="item.environment" />
             </p>
           </div>
-          <Button v-if="target" data-testid="connect" @click="router.push(target)"><Plug /> Connect</Button>
+          <Button v-if="connects" data-testid="connect" @click="connectTo(item, router)"><Plug /> Connect</Button>
         </header>
 
         <InfoBanner v-if="token?.soon && !trashed" :variant="token.past ? 'destructive' : 'warning'" :icon="CalendarClock">
@@ -204,8 +206,10 @@ const dates = computed(() => {
             >{{ view.notes }}</p>
             <p v-else-if="item.kind === 'note'" class="text-[13.5px] text-muted-foreground">This note is empty.</p>
 
-            <div v-if="fields.length || item.has_totp || token" class="border bg-card" :key="item.id">
-              <CodeRow v-if="codeAfter === ''" :item-id="item.id" />
+            <div v-if="fields.length || item.codes.length || token" class="border bg-card" :key="item.id">
+              <template v-if="codeAfter === ''">
+                <CodeRow v-for="(_, at) in item.codes" :key="at" :item-id="item.id" :at="at" :name="codeName(item.codes, at)" />
+              </template>
               <template v-for="field in fields" :key="field.key">
                 <FieldRow
                   :item-id="item.id"
@@ -218,7 +222,9 @@ const dates = computed(() => {
                 >
                   <StrengthMark v-if="field.key === 'password' && view.strength" :strength="view.strength" class="mr-1" />
                 </FieldRow>
-                <CodeRow v-if="codeAfter === field.key" :item-id="item.id" />
+                <template v-if="codeAfter === field.key">
+                  <CodeRow v-for="(_, at) in item.codes" :key="at" :item-id="item.id" :at="at" :name="codeName(item.codes, at)" />
+                </template>
               </template>
               <div v-if="token && item.expires_on" class="px-4 py-2" data-testid="field-expires_on">
                 <p class="text-xs text-muted-foreground">{{ fieldLabel("expires_on") }}</p>

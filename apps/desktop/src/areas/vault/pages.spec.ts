@@ -92,6 +92,61 @@ describe("making and changing items", () => {
   });
 });
 
+describe("one-time codes", () => {
+  const save = async (page: Awaited<ReturnType<typeof openPage>>["page"]): Promise<void> => {
+    await page.get('[data-testid="item-editor"]').trigger("submit");
+    await flushPromises();
+  };
+  const saved = (): unknown => (called("vault_save_item")[0].args.draft as { data: { codes: unknown } }).data.codes;
+
+  it("shows one code for each second factor, and copies the one pressed", async () => {
+    const { page } = await openPage(`/vault/passwords?item=${id("harbourAdmin")}`);
+    const rows = page.findAll('[data-testid="field-totp"]');
+    expect(rows.map((row) => row.text().replace(/\s+/g, " "))).toEqual([
+      expect.stringContaining("Staff account · one-time code"),
+      expect.stringContaining("Owner account · one-time code"),
+    ]);
+    expect(rows[1].text()).toContain("073 554");
+    await page.get('[aria-label="Copy Owner account"]').trigger("click");
+    expect(called("vault_copy_code").map((c) => c.args)).toEqual([{ id: id("harbourAdmin"), at: 1 }]);
+  });
+
+  it("takes a second key, names it after its link, and drops the line left empty", async () => {
+    const { page } = await openPage(`/vault/passwords?item=${id("studioGit")}&edit=1`);
+    expect(page.findAll('[data-testid="code-key"]')).toHaveLength(1);
+    expect(page.find('[aria-label="Name of code 1"]').exists()).toBe(false);
+
+    await page.get('[data-testid="add-code"]').trigger("click");
+    const link = "otpauth://totp/Git%20hosting:deploy?secret=MZXW6YTBOJQXGZDG&issuer=Git%20hosting";
+    await page.findAll('[data-testid="code-key"]')[1].findAll("input")[1].setValue(link);
+    await flushPromises();
+    expect(page.get<HTMLInputElement>('[aria-label="Name of code 2"]').element.value).toBe("Git hosting");
+    expect(page.findAll('[data-testid="totp-preview"]')).toHaveLength(2);
+
+    await page.get('[aria-label="Name of code 1"]').setValue("Mine");
+    await page.get('[data-testid="add-code"]').trigger("click");
+    await save(page);
+    expect(saved()).toEqual([
+      { label: "Mine", secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP" },
+      { label: "Git hosting", secret: link },
+    ]);
+  });
+
+  it("does not save a key that gives no code until it is put right or taken away", async () => {
+    const { page } = await openPage(`/vault/passwords?item=${id("studioGit")}&edit=1`);
+    await page.get('[data-testid="add-code"]').trigger("click");
+    await page.findAll('[data-testid="code-key"]')[1].findAll("input")[1].setValue("nope");
+    await flushPromises();
+    await save(page);
+    expect(called("vault_save_item")).toHaveLength(0);
+    expect(page.findAll('[data-testid="code-key"]')[1].get('[role="alert"]').text()).not.toBe("");
+
+    await page.get('[aria-label="Remove code 2"]').trigger("click");
+    await save(page);
+    expect(saved()).toEqual([{ label: "", secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP" }]);
+  });
+});
+
 describe("a form with changes", () => {
   it("is not left before asking", async () => {
     const { page, router } = await openPage(`/vault/passwords?item=${id("harbourAdmin")}&edit=1`);

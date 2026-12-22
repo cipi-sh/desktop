@@ -99,6 +99,39 @@ fn hmac<M: Mac + KeyInit>(key: &[u8], message: &[u8]) -> Option<Vec<u8>> {
     Some(mac.finalize().into_bytes().to_vec())
 }
 
+/// `text` with what a link cannot hold escaped.
+fn percent_encode(text: &str) -> String {
+    text.bytes()
+        .map(|byte| match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                char::from(byte).to_string()
+            }
+            byte => format!("%{byte:02X}"),
+        })
+        .collect()
+}
+
+/// `secret` as an `otpauth://` link, which says what it is wherever it ends up.
+/// One that is a link already stays as it is.
+pub(crate) fn link_of(label: &str, secret: &str) -> String {
+    let secret = secret.trim();
+    if is_link(secret) {
+        return secret.to_owned();
+    }
+    let key: String = secret.split([' ', '-', '=']).collect();
+    format!(
+        "otpauth://totp/{}?secret={key}",
+        percent_encode(label.trim())
+    )
+}
+
+/// Whether `text` is the link of a QR code for two-factor sign-in.
+pub(crate) fn is_link(text: &str) -> bool {
+    text.trim()
+        .get(..10)
+        .is_some_and(|start| start.eq_ignore_ascii_case("otpauth://"))
+}
+
 impl Totp {
     /// Reads what a site gives when two-factor sign-in is set up.
     pub fn parse(text: &str) -> Result<Self, VaultError> {
@@ -110,10 +143,7 @@ impl Totp {
             digits: 6,
             period: 30,
         };
-        let is_link = text
-            .get(..10)
-            .is_some_and(|start| start.eq_ignore_ascii_case("otpauth://"));
-        if is_link {
+        if is_link(text) {
             let rest = text.get(10..).unwrap_or_default();
             if !rest
                 .get(..4)
@@ -226,6 +256,21 @@ mod tests {
             assert_eq!(base32(text).unwrap().as_slice(), expected.as_bytes());
         }
         assert!(base32("MZXW1").is_none());
+    }
+
+    #[test]
+    fn a_key_written_as_a_link_makes_the_same_codes() {
+        let key = " gezd-gnbv gy3t qojq gezd gnbv gy3t qojq==";
+        let link = link_of("Backup & co", key);
+        assert_eq!(
+            link,
+            "otpauth://totp/Backup%20%26%20co?secret=gezdgnbvgy3tqojqgezdgnbvgy3tqojq"
+        );
+        assert_eq!(
+            Totp::parse(&link).unwrap().at(59),
+            Totp::parse(key).unwrap().at(59)
+        );
+        assert_eq!(link_of("x", &link), link);
     }
 
     #[test]

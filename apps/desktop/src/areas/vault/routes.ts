@@ -35,6 +35,7 @@ export const routes: RouteRecordRaw[] = [
     meta: { area: "vault" },
     component: () => import("./views/SecurityView.vue"),
   },
+  { path: "/vault/keys", redirect: "/vault/ssh/keys" },
   ...sshRoutes,
   ...databaseRoutes,
 ];

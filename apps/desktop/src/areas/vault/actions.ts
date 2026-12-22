@@ -59,7 +59,8 @@ async function copied(label: string, copy: () => Promise<number | null>): Promis
 
 export const copyField = (id: string, key: string, label = fieldLabel(key)): Promise<boolean> =>
   copied(label, () => vaultCopy(id, key));
-export const copyCode = (id: string): Promise<boolean> => copied("One-time code", () => vaultCopyCode(id));
+export const copyCode = (id: string, at = 0, name = "One-time code"): Promise<boolean> =>
+  copied(name, () => vaultCopyCode(id, at));
 export const copySecret = (text: string, label: string): Promise<boolean> => copied(label, () => vaultCopySecret(text));
 export const copyPlain = (text: string, label: string): Promise<boolean> =>
   copyWithToast(text, { title: `${label} copied` });

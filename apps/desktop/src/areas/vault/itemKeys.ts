@@ -1,4 +1,5 @@
 /** The keys that act on the open item, wherever a page shows one. */
+import { codeName } from "./codes";
 import { onMounted, onUnmounted } from "vue";
 
 import { isEditable } from "@/lib/desktop";
@@ -42,8 +43,8 @@ export const CODE = { mod: true, alt: true, code: "KeyC" } satisfies Chord;
 function act(event: KeyboardEvent, item: ItemSummary, actions: ItemKeyActions, typing: boolean): boolean {
   const mac = isMac();
   if (matchChord(event, CODE, mac)) {
-    if (item.has_totp) void copyCode(item.id);
-    return item.has_totp;
+    if (item.codes.length) void copyCode(item.id, 0, codeName(item.codes, 0));
+    return item.codes.length > 0;
   }
   if (matchChord(event, SECRET, mac)) {
     const field = mainField(item.kind);

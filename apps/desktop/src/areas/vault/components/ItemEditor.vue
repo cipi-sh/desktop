@@ -17,6 +17,7 @@ import { vaultItem, vaultSaveItem, type ItemData, type ItemDraft, type ItemKind 
 import { emptyData, emptyDraft, KIND_ORDER, KINDS } from "../kinds";
 import { layerOpen } from "../itemKeys";
 import { tagsOf } from "../lists";
+import { filledCodes } from "../codes";
 import { takeNext } from "../made";
 import { useUnsaved } from "../unsaved";
 import { useVault } from "../useVault";
@@ -56,7 +57,8 @@ const failure = ref("");
 const saving = ref(false);
 const submitted = ref(false);
 const touched = ref(new Set<string>());
-const codeWorks = ref(true);
+/** Setup keys that were tried and gave no code. */
+const deadKeys = ref(new Set<string>());
 const keyRead = ref(false);
 const nameInput = ref<InstanceType<typeof Input> | null>(null);
 const tagsInput = ref<InstanceType<typeof TagsInput> | null>(null);
@@ -121,7 +123,7 @@ const problems = computed(() => {
   const d = data.value;
   if (!draft.value.name.trim() && !suggestedName.value) out.name = "Give it a name, so you find it again.";
   if (d.kind === "login") {
-    if (d.totp.trim() && !codeWorks.value) out.totp = "The setup key gives no code.";
+    if (filledCodes(d.codes).some((code) => deadKeys.value.has(code.secret))) out.codes = "A setup key gives no code.";
     d.fields.forEach((field, n) => {
       if (!field.label.trim() && field.value) out[`field-${n}`] = "Give this field a label.";
     });
@@ -145,6 +147,12 @@ const said = computed(() =>
   Object.fromEntries(Object.entries(problems.value).filter(([key]) => submitted.value || touched.value.has(key))),
 );
 const banner = computed(() => failure.value || (saysProblems(data.value.kind) ? "" : said.value.connection));
+function checkedKey(secret: string, works: boolean): void {
+  const next = new Set(deadKeys.value);
+  if (works) next.delete(secret);
+  else next.add(secret);
+  deadKeys.value = next;
+}
 const touch = (key: string): void => {
   touched.value = new Set(touched.value).add(key);
 };
@@ -156,7 +164,7 @@ function cleaned(): ItemDraft {
   if (d.kind === "login") {
     d.urls = d.urls.map((url) => url.trim()).filter(Boolean);
     d.fields = d.fields.filter((field) => field.label.trim() || field.value);
-    d.totp = d.totp.trim();
+    d.codes = filledCodes(d.codes);
   }
   if (d.kind === "token") d.secret = d.secret.trim();
   return next;
@@ -295,7 +303,7 @@ const title = computed(() => (props.id === null ? `New ${KINDS[data.value.kind].
               :problems="said"
               @update:model-value="setData"
               @blur="touch"
-              @code="codeWorks = $event"
+              @code="checkedKey"
             />
             <TokenForm v-else-if="data.kind === 'token'" :model-value="data" :problems="said" @update:model-value="setData" @blur="touch" />
             <KeyForm

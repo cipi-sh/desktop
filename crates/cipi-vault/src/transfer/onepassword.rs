@@ -8,7 +8,7 @@ use zeroize::Zeroizing;
 use super::entry::{collect, Entry, Shape};
 use super::{unreadable, Incoming, LeftOut, MAX_BYTES};
 use crate::error::VaultError;
-use crate::model::{DatabaseConnection, Engine, OldPassword, Secret};
+use crate::model::{DatabaseConnection, Engine, OldPassword};
 
 const DATA: &str = "export.data";
 
@@ -165,8 +165,10 @@ fn read_item(item: &Value, vault: &str) -> Result<Entry, LeftOut> {
         let Some((shown, hidden)) = section_value(value) else {
             continue;
         };
-        if value.get("totp").is_some() && entry.totp.is_empty() {
-            entry.totp = Secret::from(shown);
+        if value.get("totp").is_some() {
+            let label = text(field, "title");
+            let usual = label.eq_ignore_ascii_case("one-time password");
+            entry.add_code(if usual { "" } else { label }, shown);
             continue;
         }
         match (category, text(field, "id")) {
@@ -249,6 +251,7 @@ mod tests {
                     "notesPlain": "hi",
                     "sections": [{"fields": [
                         {"title": "one-time password", "id": "TOTP_1", "value": {"totp": "GEZDGNBVGY3TQOJQ"}},
+                        {"title": "Root user", "id": "TOTP_2", "value": {"totp": "MZXW6YTBOJQXGZDG"}},
                         {"title": "PIN", "id": "x", "value": {"concealed": "0000"}},
                         {"title": "Since", "id": "y", "value": {"date": 951_868_800}},
                         {"title": "Mail", "id": "z", "value": {"email": {"email_address": "a@example.com", "provider": null}}}]}],
@@ -313,7 +316,15 @@ mod tests {
             (login.username.as_str(), login.password.expose()),
             ("jo", "pw")
         );
-        assert_eq!(login.totp.expose(), "GEZDGNBVGY3TQOJQ");
+        let codes: Vec<_> = login
+            .codes
+            .iter()
+            .map(|code| (code.label.as_str(), code.secret.expose()))
+            .collect();
+        assert_eq!(
+            codes,
+            [("", "GEZDGNBVGY3TQOJQ"), ("Root user", "MZXW6YTBOJQXGZDG")]
+        );
         assert_eq!(login.history[0].replaced_at, 5);
         let fields: Vec<_> = login
             .fields

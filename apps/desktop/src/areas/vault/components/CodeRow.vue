@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Check, Copy } from "lucide-vue-next";
-import { onUnmounted, ref } from "vue";
+import { computed, onUnmounted, ref } from "vue";
 
 import Button from "@/components/ui/Button.vue";
 
@@ -8,18 +8,20 @@ import { copyCode } from "../actions";
 import { vaultCode } from "../api";
 import { spaced, useCode } from "./useCode";
 
-/** The one-time code of a login, with the time it has left. */
-const props = defineProps<{ itemId: string }>();
+/** A one-time code of a login, with the time it has left. */
+const props = defineProps<{ itemId: string; at: number; name: string }>();
 
 const { code, left, problem } = useCode(
-  () => props.itemId,
-  () => vaultCode(props.itemId),
+  () => [props.itemId, props.at],
+  () => vaultCode(props.itemId, props.at),
 );
+/** A name of the user's own does not say what the digits are. */
+const named = computed(() => !props.name.startsWith("One-time code"));
 const copied = ref(false);
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 async function copy(): Promise<void> {
-  copied.value = await copyCode(props.itemId);
+  copied.value = await copyCode(props.itemId, props.at, props.name);
   clearTimeout(timer);
   timer = setTimeout(() => (copied.value = false), 1500);
 }
@@ -34,11 +36,11 @@ onUnmounted(() => clearTimeout(timer));
     <button
       type="button"
       class="min-w-0 flex-1 self-stretch py-2 pl-4 pr-2 text-left focus-visible:outline-offset-[-2px]"
-      aria-label="Copy one-time code"
+      :aria-label="`Copy ${name}`"
       :disabled="!code"
       @click="copy"
     >
-      <span class="block text-xs text-muted-foreground">One-time code</span>
+      <span class="block text-xs text-muted-foreground">{{ name }}<span v-if="named" class="text-faint"> · one-time code</span></span>
       <span v-if="problem" class="mt-0.5 block text-[13px] text-destructive">{{ problem }}</span>
       <span v-else class="mt-0.5 block font-mono text-lg font-medium leading-6 tracking-[1px] tabular-nums">
         {{ code ? spaced(code.code) : "··· ···" }}

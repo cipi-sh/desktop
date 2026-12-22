@@ -6,14 +6,14 @@ import Button from "@/components/ui/Button.vue";
 import Input from "@/components/ui/Input.vue";
 import Switch from "@/components/ui/Switch.vue";
 
-import { vaultCheckTotp, vaultStrength, type CustomField, type LoginData, type Strength } from "../api";
+import { vaultStrength, type CodeKey, type CustomField, type LoginData, type Strength } from "../api";
 import { usernamesOf } from "../lists";
 import { useVault } from "../useVault";
+import CodeKeyInput from "./CodeKeyInput.vue";
 import EditorField from "./EditorField.vue";
 import SecretInput from "./SecretInput.vue";
 import StrengthMark from "./StrengthMark.vue";
 import SuggestInput from "./SuggestInput.vue";
-import { spaced, useCode } from "./useCode";
 
 /** The fields of a password. */
 const props = defineProps<{
@@ -22,7 +22,7 @@ const props = defineProps<{
   name: string;
   problems: Record<string, string>;
 }>();
-const emit = defineEmits<{ "update:modelValue": [LoginData]; blur: [string]; code: [boolean] }>();
+const emit = defineEmits<{ "update:modelValue": [LoginData]; blur: [string]; code: [string, boolean] }>();
 
 const id = useId();
 const { items } = useVault();
@@ -57,11 +57,9 @@ onUnmounted(() => {
   clearTimeout(timer);
 });
 
-const { code, left, problem } = useCode(
-  () => props.modelValue.totp.trim(),
-  () => (props.modelValue.totp.trim() ? vaultCheckTotp(props.modelValue.totp.trim()) : null),
-);
-watch(problem, (said) => emit("code", !said));
+/** Always one line to type in, so the field is there to be found. */
+const codes = computed(() => (props.modelValue.codes.length ? props.modelValue.codes : [{ label: "", secret: "" }]));
+const setCode = (at: number, next: CodeKey): void => set({ codes: codes.value.map((c, n) => (n === at ? next : c)) });
 
 const urls = computed(() => (props.modelValue.urls.length ? props.modelValue.urls : [""]));
 const setUrl = (at: number, url: string): void => set({ urls: urls.value.map((u, n) => (n === at ? url : u)) });
@@ -94,24 +92,32 @@ const setField = (at: number, part: Partial<CustomField>): void =>
   </EditorField>
 
   <EditorField
-    label="One-time code"
-    :for="`${id}-totp`"
-    :error="problem"
-    :hint="code ? undefined : 'Paste the setup key, or the otpauth:// link behind the QR code.'"
+    :label="codes.length > 1 ? 'One-time codes' : 'One-time code'"
+    :for="`${id}-code-0`"
+    :hint="codes.some((c) => c.secret.trim()) ? undefined : 'Paste the setup key, or the otpauth:// link behind the QR code.'"
   >
-    <SecretInput
-      :id="`${id}-totp`"
-      :model-value="modelValue.totp"
-      label="setup key"
-      placeholder="None"
-      :invalid="!!problem"
-      @update:model-value="set({ totp: $event })"
-    />
-    <p v-if="code" class="mt-1.5 text-xs text-muted-foreground" data-testid="totp-preview">
-      The code now is
-      <span class="font-mono text-[13px] font-medium tabular-nums text-foreground">{{ spaced(code.code) }}</span>
-      ({{ left }}s). The site asks for it to finish.
-    </p>
+    <div class="space-y-2.5">
+      <CodeKeyInput
+        v-for="(key, n) in codes"
+        :id="`${id}-code-${n}`"
+        :key="n"
+        :model-value="key"
+        :at="n"
+        :several="codes.length > 1 || !!key.label"
+        @update:model-value="setCode(n, $event)"
+        @remove="set({ codes: codes.filter((_, at) => at !== n) })"
+        @checked="(secret, works) => emit('code', secret, works)"
+      />
+    </div>
+    <Button
+      v-if="codes[codes.length - 1]?.secret.trim()"
+      variant="ghost"
+      size="sm"
+      class="-ml-3 mt-1 text-muted-foreground"
+      data-testid="add-code"
+      @click="set({ codes: [...codes, { label: '', secret: '' }] })"
+      ><Plus /> Add another code</Button
+    >
   </EditorField>
 
   <EditorField label="Website" :for="`${id}-url-0`">

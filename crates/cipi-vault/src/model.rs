@@ -214,12 +214,22 @@ pub struct Login {
     pub password: Secret,
     /// Where it is used; the first is the one opened.
     pub urls: Vec<String>,
-    /// The two-factor secret, as an `otpauth://` URL or a Base32 key.
-    pub totp: Secret,
+    /// What makes its one-time codes: one for each second factor.
+    pub codes: Vec<CodeKey>,
     /// Extra fields, e.g. a recovery code.
     pub fields: Vec<CustomField>,
     /// Earlier passwords, newest first.
     pub history: Vec<OldPassword>,
+}
+
+/// The key of one second factor: what a site shows, once, as a QR code.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CodeKey {
+    /// What it is for, to tell it from the others; empty when it is alone.
+    pub label: String,
+    /// The `otpauth://` link, or the Base32 key under the QR code.
+    pub secret: Secret,
 }
 
 /// An extra field of a login.

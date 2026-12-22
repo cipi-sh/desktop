@@ -172,7 +172,6 @@ pub(super) fn read(json: serde_json::Value, now: u64) -> Result<Incoming, VaultE
             folder,
             username: item.login.username,
             password: item.login.password,
-            totp: item.login.totp,
             urls: item.login.uris.into_iter().map(|u| u.uri).collect(),
             created_at: item.creation_date.as_deref().and_then(seconds),
             updated_at: item.revision_date.as_deref().and_then(seconds),
@@ -190,6 +189,7 @@ pub(super) fn read(json: serde_json::Value, now: u64) -> Result<Incoming, VaultE
                 .collect(),
             ..Entry::default()
         };
+        entry.add_code("", item.login.totp);
         match item.kind {
             1 => {}
             2 => entry.shape = Shape::Note,

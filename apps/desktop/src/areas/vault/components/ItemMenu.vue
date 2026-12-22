@@ -19,6 +19,7 @@ import { isMac } from "@/lib/shortcuts/platform";
 
 import { copyCode, copyField, mainField } from "../actions";
 import { vaultDuplicateItem, type ItemSummary } from "../api";
+import { codeName } from "../codes";
 import { CODE, SECRET, USERNAME } from "../itemKeys";
 import { useVault } from "../useVault";
 
@@ -31,7 +32,7 @@ const { refresh } = useVault();
 const keys = (chord: Chord): string => formatChord(chord, isMac());
 
 const copies = computed(() => {
-  const { id, kind, detail, has_totp } = props.item;
+  const { id, kind, detail, codes } = props.item;
   const main = mainField(kind);
   const out: { label: string; icon: Component; keys: string; run: () => void }[] = [];
   if (kind === "login" && detail) {
@@ -45,7 +46,15 @@ const copies = computed(() => {
       run: () => void copyField(id, main.key, main.label),
     });
   }
-  if (has_totp) out.push({ label: "Copy one-time code", icon: Timer, keys: keys(CODE), run: () => void copyCode(id) });
+  codes.forEach((label, at) => {
+    const name = codeName(codes, at);
+    out.push({
+      label: label ? `Copy code: ${label}` : `Copy ${name.toLowerCase()}`,
+      icon: Timer,
+      keys: at === 0 ? keys(CODE) : "",
+      run: () => void copyCode(id, at, name),
+    });
+  });
   return out;
 });
 

@@ -7,6 +7,7 @@ import Input from "@/components/ui/Input.vue";
 import Select from "@/components/ui/Select.vue";
 import Switch from "@/components/ui/Switch.vue";
 
+import { answerOf } from "../../api";
 import { count, num, size, str } from "../../lib/format";
 import CopyText from "../../ui/CopyText.vue";
 import DetailRow from "../../ui/DetailRow.vue";
@@ -93,7 +94,7 @@ const dropBeat = (): void =>
     refresh: ["metrics/settings"],
   });
 const tested = ref<{ code?: number | null; host?: string; error?: string | null; ok?: boolean } | null>(null);
-const testBeat = (): void => void run("heartbeat", (api) => api.post("/metrics/heartbeat/test"), { label: "Test the heartbeat", accepted: (reply) => (tested.value = reply as typeof tested.value) });
+const testBeat = (): void => void run("heartbeat", (api) => api.post("/metrics/heartbeat/test"), { label: "Test the heartbeat", accepted: (reply) => (tested.value = answerOf<NonNullable<typeof tested.value>>(reply)) });
 </script>
 
 <template>

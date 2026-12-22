@@ -5,7 +5,7 @@ import Input from "@/components/ui/Input.vue";
 import SegmentedControl from "@/components/ui/SegmentedControl.vue";
 import Select from "@/components/ui/Select.vue";
 
-import { segment, type Reply } from "../../api";
+import { answerOf, segment, type Reply } from "../../api";
 import { CHANNEL_TYPES, channelEvents, channelProblem, channelType, channelValues, isStored, PRIORITIES, URGENT, type Channel } from "../../lib/channels";
 import Check from "../../ui/Check.vue";
 import Field from "../../ui/Field.vue";
@@ -106,7 +106,7 @@ function save(): void {
       form: errors,
       refresh: ["notifications"],
       accepted: (reply: Reply) => {
-        emit("tested", name, (reply as { test?: { ok?: boolean; message?: string } }).test);
+        emit("tested", name, answerOf<{ test?: { ok?: boolean; message?: string } }>(reply).test);
         emit("close");
       },
     },

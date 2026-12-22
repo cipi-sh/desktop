@@ -25,8 +25,10 @@ const props = withDefaults(
     height?: string;
     everyMs?: number;
     autoFollow?: boolean;
+    /** What it means that there is nothing in it. */
+    empty?: string;
   }>(),
-  { height: "28rem", everyMs: 5000, file: undefined },
+  { height: "28rem", everyMs: 5000, file: undefined, empty: "This log is empty." },
 );
 
 const lines = ref<string[]>([]);
@@ -107,7 +109,7 @@ defineExpose({ read });
       :subtitle="filter ? `${shown.length} of ${lines.length} lines` : `${lines.length} lines`"
       :height="height"
       :file="file"
-      :empty="filter && lines.length ? 'No line holds that.' : 'This log is empty.'"
+      :empty="filter && lines.length ? 'No line holds that.' : empty"
       follow
     />
   </div>

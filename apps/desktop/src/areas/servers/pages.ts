@@ -1,4 +1,4 @@
-import { Activity, Bell, Braces, Cog, Database, DatabaseZap, Gauge, Hexagon, Globe, LayoutGrid, Newspaper, Route, Split } from "lucide-vue-next";
+import { Activity, Bell, Boxes, Braces, Cog, Container, Database, DatabaseZap, Gauge, Hexagon, Globe, LayoutGrid, Mail, Newspaper, Route, Split } from "lucide-vue-next";
 import type { Component } from "vue";
 import type { RouteRecordRaw } from "vue-router";
 
@@ -56,6 +56,17 @@ export const SERVER_PAGES: readonly ServerPageDef[] = [
   { path: "runtimes", label: "Node, Rust and Go", icon: Hexagon, group: "Stack", keywords: "node npm cargo toolchain runtime", view: () => import("./views/stack/RuntimesView.vue") },
   { path: "engines", label: "Database engines", icon: DatabaseZap, group: "Stack", keywords: "mariadb mysql postgresql install slow queries point in time recovery", view: () => import("./views/stack/EnginesView.vue") },
   { path: "services", label: "Services", icon: Cog, group: "Stack", keywords: "nginx restart valkey redis meilisearch search packages swap logs syslog", view: () => import("./views/stack/ServicesView.vue") },
+  { path: "docker", label: "Docker", icon: Container, group: "Stack", keywords: "containers compose images registry mailpit gotenberg rabbitmq", view: () => import("./views/stack/DockerView.vue") },
+  { path: "mailer", label: "Mailer", icon: Mail, group: "Stack", keywords: "smtp email postfix dkim spf dmarc relay queue", view: () => import("./views/stack/MailerView.vue") },
+  {
+    path: "storage",
+    label: "Storage",
+    icon: Boxes,
+    group: "Stack",
+    keywords: "s3 buckets objects garage uploads keys",
+    view: () => import("./views/stack/StorageView.vue"),
+    below: [{ path: "storage/:bucket", name: "server-bucket", component: () => import("./views/stack/BucketView.vue"), props: true }],
+  },
 ];
 
 /** `overview`, `apps`…: the route is `server-<name>`. */

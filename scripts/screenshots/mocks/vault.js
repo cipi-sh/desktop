@@ -279,7 +279,7 @@
   };
   const sources = { backup: "cipi_backup", bitwarden: "bitwarden", csv: "other_csv", ssh: "ssh_config" };
   const files = { backup: "cipi-backup-2026-11-20.cipi", bitwarden: "bitwarden_export_20261127.json", csv: "passwords-office.csv", ssh: "config" };
-  const CSV_COLUMNS = [["Service", "Printer", "name"], ["Address", "http://192.168.1.40", "url"], ["Login", "office", "username"], ["Pass phrase", "p•••••", "field"], ["Department", "O•••••", "field"]];
+  const CSV_COLUMNS = [["Service", "Printer", "name"], ["Address", "http://192.168.1.40", "url"], ["Login", "office", "username"], ["Pass phrase", "p•••••", "password"], ["Department", "O•••••", "field"]];
   const importState = () => {
     if (!importing) return null;
     const { kind, step, rows, placement, mode, columns } = importing;

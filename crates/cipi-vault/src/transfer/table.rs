@@ -151,7 +151,9 @@ fn guess(header: &str) -> Column {
         | "site" | "web" | "address" | "hostname" => Column::Url,
         "username" | "user" | "login" | "loginname" | "loginusername" | "userid" | "email"
         | "mail" | "emailaddress" | "utente" => Column::Username,
-        "password" | "pass" | "pwd" | "loginpassword" => Column::Password,
+        "password" | "pass" | "pwd" | "passphrase" | "passcode" | "loginpassword" => {
+            Column::Password
+        }
         "totp" | "otp" | "otpauth" | "otpsecret" | "otpurl" | "logintotp" | "2fa" | "twofactor"
         | "authenticator" => Column::Totp,
         "notes" | "note" | "comments" | "comment" | "extra" | "memo" | "remarks" => Column::Notes,
@@ -165,6 +167,13 @@ fn guess(header: &str) -> Column {
         "modifytime" | "lastmodified" | "timepasswordchanged" | "updated" => Column::Updated,
         "pin" | "cvv" | "cvc" | "secret" | "securitycode" | "answer" | "key" | "privatekey"
         | "cardnumber" | "recoverycode" | "recoverycodes" => Column::HiddenField,
+        other
+            if ["pass", "secret", "token", "apikey"]
+                .iter()
+                .any(|word| other.contains(word)) =>
+        {
+            Column::HiddenField
+        }
         _ => Column::Field,
     }
 }
@@ -693,6 +702,21 @@ mod tests {
 
         let (_, proton) = read("type,name,url,email,username,password,note,totp,createTime,modifyTime\nlogin,A,,jo@example.com,,pw,,,1,1\n");
         assert_eq!(login(&proton.data.items[0]).username, "jo@example.com");
+    }
+
+    #[test]
+    fn a_column_that_sounds_secret_is_never_shown_as_a_plain_field() {
+        for (header, column) in [
+            ("Pass phrase", Column::Password),
+            ("Passcode", Column::Password),
+            ("Old password", Column::HiddenField),
+            ("Client secret", Column::HiddenField),
+            ("API key", Column::HiddenField),
+            ("Access Token", Column::HiddenField),
+            ("Department", Column::Field),
+        ] {
+            assert_eq!(guess(header), column, "{header}");
+        }
     }
 
     #[test]

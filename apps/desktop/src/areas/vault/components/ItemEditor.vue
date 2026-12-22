@@ -228,7 +228,7 @@ const title = computed(() => (props.id === null ? `New ${KINDS[data.value.kind].
       <div :class="PANE_BODY">
         <AsyncState :loading="loading" :error="problem" @retry="load">
           <div class="space-y-5">
-            <div v-if="id === null" class="grid grid-cols-3 border-l border-t" role="radiogroup" aria-label="Kind">
+            <div v-if="id === null" class="grid grid-cols-2 border-l border-t lg:grid-cols-3" role="radiogroup" aria-label="Kind">
               <button
                 v-for="kind in KIND_ORDER"
                 :key="kind"

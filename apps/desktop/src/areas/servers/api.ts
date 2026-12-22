@@ -194,6 +194,9 @@ export interface ServerApi {
   delete<T = Record<string, unknown>>(path: string, options?: CallOptions & { body?: unknown }): Promise<Reply<T>>;
 }
 
+/** What a change was answered with, in its `data` or as it is. */
+export const answerOf = <T>(reply: Reply<unknown>): T => (reply.data ?? reply) as T;
+
 /** The API of one server. Paths are under its `/api`, e.g. `/apps/shop`. */
 export function serverApi(server: string): ServerApi {
   const change =

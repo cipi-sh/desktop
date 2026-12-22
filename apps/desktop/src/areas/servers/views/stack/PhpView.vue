@@ -22,7 +22,10 @@ const { run, isBusy } = useActions();
 const legacy = computed(() => (php.data.value ? legacyVersions(php.data.value) : []));
 const missing = computed(() => (php.data.value ? missingVersions(php.data.value) : []));
 const chosen = ref("");
-const version = computed(() => (missing.value.includes(chosen.value) ? chosen.value : (missing.value[0] ?? "")));
+const version = computed({
+  get: () => (missing.value.includes(chosen.value) ? chosen.value : (missing.value[0] ?? "")),
+  set: (v) => (chosen.value = v),
+});
 
 function install(): void {
   void run("php/install", (api) => api.post("/php/install", { version: version.value }), {
@@ -38,7 +41,7 @@ function install(): void {
     <Remote v-slot="{ data }" :from="php" what="PHP" height="180px">
       <Section title="Versions" description="Several live side by side. Each app picks its own on its page." flush>
         <template v-if="missing.length" #actions>
-          <Select v-model="chosen" :options="missing.map((v) => ({ value: v, label: `PHP ${v}` }))" aria-label="Version to install" />
+          <Select v-model="version" :options="missing.map((v) => ({ value: v, label: `PHP ${v}` }))" aria-label="Version to install" />
           <Button variant="outline" size="sm" :disabled="isBusy('php/install')" @click="install"><Download /> Install PHP {{ version }}</Button>
         </template>
         <DataTable

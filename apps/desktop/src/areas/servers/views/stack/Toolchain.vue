@@ -38,7 +38,8 @@ const language = props.kind === "rust" ? "Rust" : "Go";
 const chain = useServerData(props.kind, (api) => api.get<Chain>(`/${props.kind}`));
 const { run, isBusy } = useActions();
 const busy = computed(() => isBusy(props.kind));
-const unused = computed(() => (chain.data.value?.toolchains ?? []).filter((t) => !(t.apps ?? []).length));
+/** Cipi removes the unused toolchains of Rust; those of Go go with their app. */
+const unused = computed(() => (props.kind === "rust" ? (chain.data.value?.toolchains ?? []).filter((t) => !(t.apps ?? []).length) : []));
 const beside = (app: Compiled): string =>
   [app.queue && "Queue worker", app.scheduler && "Scheduler", app.ssr && "Inertia SSR", app.reverb && "Reverb"].filter(Boolean).join(", ") || "Nothing";
 

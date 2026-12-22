@@ -32,7 +32,10 @@ const { run, isBusy } = useActions();
 const runtimes = computed(() => (node.data.value ?? []).map((r) => ({ ...r, major: str(r.major), apps: r.apps ?? [] })));
 const missing = computed(() => OFFERED.filter((m) => !runtimes.value.some((r) => r.major === m)));
 const chosen = ref("");
-const major = computed(() => (missing.value.includes(chosen.value) ? chosen.value : (missing.value[0] ?? "")));
+const major = computed({
+  get: () => (missing.value.includes(chosen.value) ? chosen.value : (missing.value[0] ?? "")),
+  set: (v) => (chosen.value = v),
+});
 const restart = ref(false);
 const named = (r: Runtime): string => (r.major === "system" ? "the system's Node" : `Node ${r.major}`);
 
@@ -78,7 +81,7 @@ const remove = (runtime: Runtime): void =>
       <Section title="Node" description="Official builds, side by side. The default builds the assets of Laravel apps; a Node app keeps the version it was given." flush>
         <template #actions>
           <template v-if="missing.length">
-            <Select v-model="chosen" :options="missing.map((m) => ({ value: m, label: `Node ${m}` }))" aria-label="Version to install" />
+            <Select v-model="major" :options="missing.map((m) => ({ value: m, label: `Node ${m}` }))" aria-label="Version to install" />
             <Button variant="outline" size="sm" :disabled="isBusy('node')" @click="install"><Download /> Install Node {{ major }}</Button>
           </template>
           <Button v-if="runtimes.some((r) => r.major !== 'system')" variant="outline" size="sm" :disabled="isBusy('node')" @click="upgrade()"><ArrowUpCircle /> Upgrade all</Button>

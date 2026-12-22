@@ -231,7 +231,7 @@ function cancelConfirm(): void {
 }
 
 const NEW_BUCKET =
-  "ml-auto inline-flex h-[30px] items-center gap-1.5 rounded-md border border-brand/30 bg-brand/15 px-3 text-[13px] font-medium text-brand transition-colors hover:bg-brand/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+  "ml-auto inline-flex h-[30px] items-center gap-1.5 rounded-md border border-brand/30 bg-selected px-3 text-[13px] font-medium text-brand transition-colors hover:bg-live/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const STATE_ICON = "flex size-10 items-center justify-center rounded-lg border bg-background text-muted-foreground";
 const COLS = "grid grid-cols-[minmax(0,1fr)_auto_64px_24px] items-center gap-2.5";
 </script>
@@ -400,7 +400,7 @@ const COLS = "grid grid-cols-[minmax(0,1fr)_auto_64px_24px] items-center gap-2.5
             </div>
             <div
               v-else
-              :class="cn(ROW, COLS, 'mx-1.5 rounded-md pl-2.5', name === connectBucket && 'bg-brand/[0.08]')"
+              :class="cn(ROW, COLS, 'mx-1.5 rounded-md pl-2.5', name === connectBucket && 'bg-selected/50')"
             >
               <span class="min-w-0 truncate font-mono text-[13px]">{{ name }}</span>
               <span

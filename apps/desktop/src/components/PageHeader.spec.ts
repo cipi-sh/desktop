@@ -98,7 +98,7 @@ describe("PageHeader toolbar", () => {
   it("opens the docs page in the browser", async () => {
     const w = mountHeader();
 
-    const docs = w.findAll("button").find((b) => b.text().includes("Docs"));
+    const docs = w.findAll("button").find((b) => b.attributes("aria-label") === "Read the documentation");
     await docs?.trigger("click");
 
     expect(mocks.openInBrowser).toHaveBeenCalledWith("https://github.com/cipi-sh/desktop/blob/main/docs/guide/x.md");
@@ -122,7 +122,7 @@ describe("PageHeader toolbar", () => {
     await flush();
     expect(mocks.toggleWindowZoom).toHaveBeenCalledTimes(2);
 
-    const docs = w.findAll("button").find((b) => b.text().includes("Docs"));
+    const docs = w.findAll("button").find((b) => b.attributes("aria-label") === "Read the documentation");
     await docs?.trigger("dblclick");
     await w.get('button[aria-label="Search or run a command"]').trigger("dblclick");
     await flush();

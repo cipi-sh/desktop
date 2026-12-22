@@ -359,8 +359,10 @@ mod unix_impl {
     /// refuse before anything is deleted.
     fn system_job_refusal(root: bool, system_job: bool) -> Option<String> {
         (system_job && !root).then(|| {
-            let cipi = std::env::current_exe()
-                .map_or_else(|_| PathBuf::from("cipi"), |exe| exe.with_file_name("cipi"));
+            let cipi = std::env::current_exe().map_or_else(
+                |_| PathBuf::from("cipi-local"),
+                |exe| exe.with_file_name("cipi-local"),
+            );
             system_job_refusal_message(&cipi)
         })
     }
@@ -790,7 +792,7 @@ mod unix_impl {
         "cipi-helper",
         "cipi-forward",
         cipi_platform::pure::install_receipt::RECEIPT_FILE,
-        "cipi",
+        "cipi-local",
     ];
 
     /// The user dirs to delete, de-duplicated. On macOS config/data/state all
@@ -860,7 +862,7 @@ mod unix_impl {
         if std::io::stdin().read_line(&mut line).is_err() {
             return false;
         }
-        crate::i18n::is_affirmative(crate::i18n::lang(), &line)
+        crate::i18n::is_affirmative(&line)
     }
 
     fn print_header(actor: &Actor, dirs: &PlatformDirs, root: bool) {
@@ -999,7 +1001,7 @@ mod unix_impl {
                     owned(&["test", "cipi", "test", "dev"]),
                     owned(&["cipi", "dev", "test"]),
                 ),
-                (None, owned(&["cipi", "test"]), owned(&["test", "cipi"])),
+                (None, owned(&["test", "cipi"]), owned(&["cipi", "test"])),
                 (Some("test"), owned(&["test"]), owned(&["test"])),
             ];
             for (configured, found, expected) in cases {
@@ -1008,12 +1010,12 @@ mod unix_impl {
         }
 
         #[test]
-        fn installed_files_include_the_receipt_and_end_with_cipi() {
+        fn installed_files_include_the_receipt_and_end_with_the_cli() {
             assert!(INSTALLED_FILES.contains(&"cipi-install-receipt"));
             for bin in ["cipid", "cipi-helper", "cipi-forward"] {
                 assert!(INSTALLED_FILES.contains(&bin), "{bin}");
             }
-            assert_eq!(INSTALLED_FILES.last(), Some(&"cipi"));
+            assert_eq!(INSTALLED_FILES.last(), Some(&"cipi-local"));
         }
 
         #[test]

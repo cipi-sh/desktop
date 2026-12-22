@@ -4,10 +4,19 @@ import { AREAS } from "@/areas";
 
 // Hash history: the webview loads from a file/asset origin, so hash routing
 // avoids server-rewrite assumptions.
+const LAST_AREA_KEY = "cipi.area";
+
+/** Opens the app in the area it was last used in, for those who live in
+ *  Servers or in the vault. */
+function startPath(): string {
+  const last = localStorage.getItem(LAST_AREA_KEY);
+  return AREAS.find((area) => area.id === last)?.home ?? "/overview";
+}
+
 export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
-    { path: "/", redirect: "/overview" },
+    { path: "/", redirect: startPath },
     {
       // The home/dashboard: a glance at the running system. Owns the daemon-down
       // hero, so it stays reachable when the socket is unreachable.
@@ -120,4 +129,9 @@ export const router = createRouter({
     { path: "/about", redirect: "/general" },
     ...AREAS.flatMap((area) => area.routes),
   ],
+});
+
+router.afterEach((to) => {
+  if (to.meta.standalone || to.meta.area === "settings") return;
+  localStorage.setItem(LAST_AREA_KEY, to.meta.area ?? "local");
 });

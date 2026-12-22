@@ -16,9 +16,9 @@
       {
         "label": "main",
         "title": "Cipi",
-        "width": 1312,
-        "height": 860,
-        "minWidth": 900,
+        "width": 1400,
+        "height": 880,
+        "minWidth": 980,
         "minHeight": 745,
         "resizable": true,
         "fullscreen": false,
@@ -64,6 +64,10 @@
     "macOS": {
       "minimumSystemVersion": "13.0",
       "entitlements": "entitlements.plist"
+    },
+    "resources": {
+      "../../../LICENSE": "LICENSE",
+      "../../../THIRD-PARTY-NOTICES.md": "THIRD-PARTY-NOTICES.md"
     },
     "icon": [
       "icons/32x32.png",

@@ -122,9 +122,9 @@ function openNotes(): void {
         </span>
         <span
           v-if="isInstalled(selected) || !selected"
-          class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-semibold text-success"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-selected px-2 py-0.5 text-[11px] font-semibold text-success"
         >
-          <span class="size-1.5 rounded-full bg-success" aria-hidden="true" /> {{ $t("overview.releases.installed") }}
+          <span class="size-1.5 rounded-full bg-live" aria-hidden="true" /> {{ $t("overview.releases.installed") }}
         </span>
         <span
           v-if="selected?.prerelease"
@@ -233,7 +233,7 @@ function openNotes(): void {
               <span class="truncate font-mono text-[13px] font-semibold">{{ rel.tag }}</span>
               <span
                 v-if="isInstalled(rel)"
-                class="size-1.5 shrink-0 rounded-full bg-success"
+                class="size-1.5 shrink-0 rounded-full bg-live"
                 :aria-label="$t('overview.releases.installed')"
               />
               <span class="ml-auto shrink-0 text-[11px] text-faint">{{ shortDate(rel.published_at) }}</span>

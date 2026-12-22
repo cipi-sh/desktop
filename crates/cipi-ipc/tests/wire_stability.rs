@@ -3273,16 +3273,6 @@ fn response_network_byte_shapes() {
 }
 
 #[test]
-fn request_set_language_byte_shape() {
-    let r = Request::SetLanguage {
-        language: cipi_core::Language::Fr,
-    };
-    let s = serde_json::to_string(&r).unwrap();
-    assert_eq!(s, r#"{"type":"set_language","language":"fr"}"#);
-    assert_eq!(serde_json::from_str::<Request>(&s).unwrap(), r);
-}
-
-#[test]
 fn request_set_site_lan_byte_shape() {
     let r = Request::SetSiteLan {
         site: "shop".into(),
@@ -3404,9 +3394,9 @@ fn site_entry_lan_port_is_omitted_when_none() {
 #[test]
 fn status_without_language_decodes_as_none() {
     let mut report = sample_status_report();
-    report.language = Some(cipi_core::Language::Es);
+    report.language = Some(cipi_core::Language::En);
     let mut value = serde_json::to_value(&report).unwrap();
-    assert_eq!(value["language"], "es");
+    assert_eq!(value["language"], "en");
     value.as_object_mut().unwrap().remove("language");
     let back: StatusReport = serde_json::from_value(value).unwrap();
     assert_eq!(back.language, None);

@@ -331,7 +331,7 @@ describe("phpRows", () => {
   });
 
   it.each([
-    ["running", "running", true, "bg-success"],
+    ["running", "running", true, "bg-live"],
     ["failed", "failed", true, "bg-destructive"],
     ["idle", "stopped", false, "bg-faint"],
   ] as const)("restart gate for a %s pool", (_name, state, restartable, dot) => {
@@ -442,12 +442,12 @@ describe("mailRow", () => {
     [
       "listening without unread",
       { enabled: true, port: 2525, listening: true, count: 3, unread: 0 },
-      { version: "SMTP", state: ":2525", dot: "bg-success", listening: true },
+      { version: "SMTP", state: ":2525", dot: "bg-live", listening: true },
     ],
     [
       "listening with unread",
       { enabled: true, port: 2525, listening: true, count: 3, unread: 2 },
-      { version: "SMTP", state: ":2525 · 2 unread", dot: "bg-success", listening: true },
+      { version: "SMTP", state: ":2525 · 2 unread", dot: "bg-live", listening: true },
     ],
     [
       "enabled but not listening",

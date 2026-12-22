@@ -1,11 +1,8 @@
-<svg width="44" height="44" viewBox="45 49 166 166" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cipi">
+<svg width="44" height="44" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cipi">
   <title>Cipi</title>
-  <!-- macOS menu-bar template icon: the bare Y mark in solid black on a
-       transparent ground. macOS template images use only the alpha channel and
-       auto-tint for light/dark, so the colour here is irrelevant - what matters
-       is the shape and its inset. The viewBox tightly frames the glyph (the same
-       path as logo-mark.svg) so it fills ~85% of the canvas, matching the weight
-       of system menu-bar glyphs once tray-icon scales the image to 18pt tall. -->
-  <path d="M82 76 L128 140 L174 76 M128 140 L128 188"
-        stroke="#000000" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- The menu-bar template icon: Cipi's four cells, the prompt cut out of the
+       top right one. macOS uses only the alpha channel and tints it. -->
+  <defs><mask id="prompt"><path fill="#fff" d="M0 0h44v44H0z"/><path d="M26 9l5 4.5-5 4.5" fill="none" stroke="#000" stroke-width="2.6"/><path fill="#000" d="M32 16.6h5V19h-5z"/></mask></defs>
+  <path d="M4 4h17v17H4zM4 23h17v17H4zM23 23h17v17H23z"/>
+  <path d="M23 4h17v17H23z" mask="url(#prompt)"/>
 </svg>

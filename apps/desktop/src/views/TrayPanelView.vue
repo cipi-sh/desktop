@@ -62,7 +62,7 @@ const flat = computed(() => flatJumpList(groups.value));
 const strip = computed(() => healthStrip(daemonDown.value ? null : report.value));
 
 const DOT_TONES: Record<HealthStrip["tone"], string> = {
-  ok: "bg-success",
+  ok: "bg-live",
   warn: "bg-warning",
   bad: "bg-destructive",
   down: "bg-muted-foreground",

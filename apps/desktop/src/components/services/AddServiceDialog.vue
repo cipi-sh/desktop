@@ -205,7 +205,7 @@ const LABEL = "mb-1.5 block text-xs font-medium";
             cn(
               'flex h-16 min-w-0 flex-col justify-center gap-1 rounded-lg border px-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed',
               form.typeId === entry.type_id
-                ? 'border-brand/50 bg-brand/[0.14]'
+                ? 'border-brand/50 bg-selected'
                 : 'bg-background hover:bg-accent/60 disabled:hover:bg-background',
               entry.already_installed && 'opacity-70',
             )

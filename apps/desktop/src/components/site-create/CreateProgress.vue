@@ -54,7 +54,7 @@ async function copyUrl(): Promise<void> {
 <template>
   <div v-if="state === 'succeeded'" class="flex flex-col items-center py-4 text-center" data-testid="ns-done">
     <span
-      class="flex size-12 items-center justify-center rounded-full border border-success/40 bg-success/10 text-success"
+      class="flex size-12 items-center justify-center rounded-full border border-success/40 bg-selected text-success"
     >
       <Check class="size-5" aria-hidden="true" />
     </span>
@@ -85,7 +85,7 @@ async function copyUrl(): Promise<void> {
         :class="
           cn(
             'flex min-h-11 items-center gap-3 px-3.5 py-2.5',
-            phaseStatus(phases, phase, state, p) === 'active' && 'bg-brand/10',
+            phaseStatus(phases, phase, state, p) === 'active' && 'bg-selected',
           )
         "
         :data-phase="p"

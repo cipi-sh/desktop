@@ -1,7 +1,7 @@
 # DMG installer background
 
 `background.html` is the source for the macOS `.dmg` installer window art (the
-dark surface, wordmark, drag arrow, caption, and the Forjed credit). The
+dark surface, logo, drag arrow and caption). The
 `Cipi.app` and `Applications` icons are placed on top by `appdmg` - headless,
 no Finder/AppleScript involved (see `../scripts/build-macos-dmg.sh`) - at the
 positions configured in `appdmg.json` (`contents[].x`/`y`), so the arrow in
@@ -13,10 +13,11 @@ is no single technical source of truth for this geometry across the two
 files, just this note. If you change one, change the other and regenerate the
 PNGs below.
 
-The wordmarks ("CIPI" / "FORJED") use Forjed's "Outage Cut" brand display
-face (loaded from `../../src/assets/fonts/OutageCut.ttf`), so the art is
-rendered with a real browser rather than `rsvg-convert` - `librsvg` can't
-resolve a font that isn't installed system-wide.
+The logo is `../../src/assets/cipi-logo-dark.svg` and the text uses the GUI's
+Schibsted Grotesk (loaded from `../../node_modules`, so run `npm ci` in
+`apps/desktop` first). The art is rendered with a real browser rather than
+`rsvg-convert` - `librsvg` can't resolve a font that isn't installed
+system-wide.
 
 The committed PNGs are what the release build consumes; regenerate them after
 editing the HTML by taking two screenshots of the `.canvas` element with a

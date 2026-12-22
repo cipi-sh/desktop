@@ -138,7 +138,7 @@ const TABLE_COLS = "grid grid-cols-[64px_minmax(0,1fr)_64px_84px_72px_72px_84px]
           :key="r.id"
           type="button"
           :data-id="r.id"
-          :class="cn(TABLE_COLS, 'w-full border-t px-5 py-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-brand/20 focus-visible:outline-none')"
+          :class="cn(TABLE_COLS, 'w-full border-t px-5 py-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-live/20 focus-visible:outline-none')"
           @click="emit('select', r)"
         >
           <span :class="cn(TAG, CHIP_TONE[methodTone(r.method)], 'w-fit')">{{ r.method }}</span>

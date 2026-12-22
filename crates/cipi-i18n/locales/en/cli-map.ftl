@@ -1,10 +1,10 @@
-### cipi CLI response rendering in map.rs (keys: cli-map-*).
+### Cipi CLI response rendering in map.rs (keys: cli-map-*).
 
 ## Usage errors
 
 cli-map-php-legacy-not-default = PHP { $version } is an out-of-support legacy version and cannot be the global default (`cipi-local use`). It can still serve individual sites (`cipi-local use <site> { $version }`) and run via `php{ $version }`.
 cli-map-use-default-needs-site = `--default` clears one site's PHP pin: `cipi-local use <site> --default`. To set the global default to PHP { $version }, run `cipi-local use { $version }`.
-cli-map-php-legacy-needs-flag = PHP { $version } is an out-of-support legacy version. It may contain unpatched security vulnerabilities, has no code coverage (phpcover) and no yerd-dumps, and cannot be set as the default. Re-run with `--legacy` to install it anyway: `cipi-local install php { $version } --legacy`.
+cli-map-php-legacy-needs-flag = PHP { $version } is an out-of-support legacy version. It may contain unpatched security vulnerabilities, has no code coverage (phpcover) and no dumps, and cannot be set as the default. Re-run with `--legacy` to install it anyway: `cipi-local install php { $version } --legacy`.
 cli-map-tool-version-node-only = only Node supports a tool version selector
 cli-map-node-exact-version = expected an exact installed Node version such as 22.12.0, got { $version }
 cli-map-update-php-no-flags = --yes/--edge/--stable/--force apply to `cipi-local update` (no subcommand); `cipi-local update php` takes none of them

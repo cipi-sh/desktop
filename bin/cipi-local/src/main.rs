@@ -3,7 +3,7 @@
 
 use std::process::ExitCode;
 
-use clap::{CommandFactory, FromArgMatches};
+use clap::Parser;
 
 use cipi_local::cli::Cli;
 
@@ -40,7 +40,6 @@ fn main() -> ExitCode {
     if let Some(code) = cipi_local::service_client_shim::dispatch() {
         return code;
     }
-    cipi_local::i18n::ensure_init();
     if let Some(code) = cipi_local::apply::run_from_env() {
         return code;
     }
@@ -54,16 +53,7 @@ fn main() -> ExitCode {
         return code;
     }
 
-    let args: Vec<std::ffi::OsString> = std::env::args_os().collect();
-    let mut command =
-        cipi_local::i18n::localize_command(Cli::command(), cipi_local::i18n::help_language(&args));
-    let matches = command
-        .try_get_matches_from_mut(args)
-        .unwrap_or_else(|e| e.exit());
-    let cli = match Cli::from_arg_matches(&matches) {
-        Ok(cli) => cli,
-        Err(e) => e.format(&mut command).exit(),
-    };
+    let cli = Cli::parse();
     let runtime = match tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()

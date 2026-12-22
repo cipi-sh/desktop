@@ -105,7 +105,7 @@ fn trusted_cipi() -> Result<PathBuf, GuiError> {
         Ok(cand)
     } else {
         Err(GuiError::internal(format!(
-            "the cipi CLI was not found beside the app at {}",
+            "the Cipi CLI was not found beside the app at {}",
             cand.display()
         )))
     }

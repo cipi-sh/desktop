@@ -100,7 +100,7 @@ async function onPark(): Promise<void> {
           cn(
             'flex items-center gap-3 px-3.5 py-3',
             i > 0 && 'border-t',
-            step.key === next && 'bg-brand/5',
+            step.key === next && 'bg-selected/50',
           )
         "
       >

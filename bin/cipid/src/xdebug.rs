@@ -589,7 +589,7 @@ pub(crate) fn registered_xdebug(cfg: &cipi_config::Config, v: PhpVersion) -> Opt
 /// failure is logged; the next `SetXdebug` for such a version reports it.
 pub fn ensure_output_dir(cfg: &cipi_config::Config, dirs: &PlatformDirs) {
     if needs_output_dir(cfg) {
-        if let Err(resp) = create_output_dir(cfg.language.unwrap_or_default(), dirs) {
+        if let Err(resp) = create_output_dir(Language::En, dirs) {
             tracing::warn!(response = ?resp, "failed to create the Xdebug output dir");
         }
     }

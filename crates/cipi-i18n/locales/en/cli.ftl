@@ -1,7 +1,4 @@
-### cipi CLI output (keys: cli-*).
-
-cli-language-current = Language: { $name } ({ $code })
-cli-language-set = Language set to { $name } ({ $code }).
+### Cipi CLI output (keys: cli-*).
 
 cli-prompt-hint-default-yes = Y/n
 cli-prompt-hint-default-no = y/N
@@ -101,7 +98,7 @@ cli-lib-cwd-unresolvable = cannot resolve current directory: { $cause }
 cli-lib-creating-app = Creating { $name } in { $path }
 cli-lib-link-no-name = cannot derive a site name from '{ $path }'; run `cipi-local link <name> { $path }` to set one explicitly
 cli-lib-doctor-daemon-down-title = Daemon not running
-cli-lib-doctor-daemon-down-detail = Could not reach the cipi-local daemon over its IPC socket.
+cli-lib-doctor-daemon-down-detail = Could not reach the Cipi daemon over its IPC socket.
 cli-lib-doctor-daemon-down-remedy = start the daemon: cipid
 cli-lib-php-path-hint = → ensure { $path } is on your PATH for the `php` command
 cli-lib-php-path-provides = {"  "}(also provides `php<ver>` and `phpcover`/`php<ver>cover` for pcov coverage)
@@ -109,6 +106,6 @@ cli-lib-php-path-shadowed = {"  "}note: `php` currently resolves to { $existing 
 
 ## Site scoping and secrets (site_scope.rs, secret.rs)
 
-cli-scope-daemon-unavailable = could not reach the cipi-local daemon to check for a site-pinned PHP version — using the global default
+cli-scope-daemon-unavailable = could not reach the Cipi daemon to check for a site-pinned PHP version — using the global default
 cli-secret-stdin-unreadable = could not read the token from stdin: { $cause }
 cli-secret-missing = no token given - pass it as an argument or on stdin

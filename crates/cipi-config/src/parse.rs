@@ -97,11 +97,11 @@ struct Wire {
     // v18: bootstrap endpoint port. `default` is mandatory for the same reason.
     #[serde(default = "default_lan_setup_port")]
     lan_setup_port: u16,
-    // v39: the UI language. Stays absent until the daemon seeds a supported
-    // OS locale, or in a hand-edited file (migration pins pre-v39 files to
-    // `en`), so it defaults to `None`.
-    #[serde(default)]
-    language: Option<cipi_core::Language>,
+    // v39: a UI language, from when there were several. Accepted with any value
+    // and ignored, because Wire is `deny_unknown_fields` and an existing file
+    // may still carry the key.
+    #[serde(default, rename = "language")]
+    _language: Option<serde::de::IgnoredAny>,
     // v40: the global snapshot keep-count. Absent means the default.
     #[serde(default)]
     db_snapshot_keep: Option<u32>,
@@ -981,7 +981,6 @@ impl TryFrom<Wire> for Config {
             mcp_enabled: w.mcp_enabled,
             lan_enabled: w.lan_enabled,
             lan_setup_port: w.lan_setup_port,
-            language: w.language,
             db_snapshot_keep: w.db_snapshot_keep,
             ports,
             php,
@@ -2565,7 +2564,6 @@ mod tests {
                 primary: None,
             },
         );
-        c.language = Some(cipi_core::Language::En);
         let current = c.to_toml().unwrap();
         let v22 = current.replacen(
             &format!("version = {}\n", crate::CURRENT_VERSION),
@@ -2587,7 +2585,6 @@ mod tests {
         c.php
             .settings
             .insert("ffi.enable".to_owned(), "On".to_owned());
-        c.language = Some(cipi_core::Language::En);
         let current = c.to_toml().unwrap();
         let v25 = current.replacen(
             &format!("version = {}\n", crate::CURRENT_VERSION),

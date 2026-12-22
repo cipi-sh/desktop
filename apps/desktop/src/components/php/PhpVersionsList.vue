@@ -101,7 +101,7 @@ const TABLE_COLS =
             layout === 'list' && selected === 'shared'
               ? 'border-brand/50 bg-card'
               : 'border-transparent hover:bg-accent/60',
-            layout === 'table' ? 'focus-visible:bg-brand/25' : 'focus-visible:ring-1 focus-visible:ring-ring',
+            layout === 'table' ? 'focus-visible:bg-live/25' : 'focus-visible:ring-1 focus-visible:ring-ring',
           )
         "
         @click="emit('select', 'shared')"
@@ -205,7 +205,7 @@ const TABLE_COLS =
           :class="
             cn(
               TABLE_COLS,
-              'h-12 w-full rounded-lg px-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-brand/25 focus-visible:outline-none',
+              'h-12 w-full rounded-lg px-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-live/25 focus-visible:outline-none',
             )
           "
           @click="emit('select', v)"
@@ -238,7 +238,7 @@ const TABLE_COLS =
             <span class="text-xs" data-testid="cell-xdebug">
               <span
                 v-if="xdebugCell(v, data) === 'on'"
-                class="inline-flex h-5 items-center rounded bg-success/15 px-1.5 text-[11px] font-medium text-success"
+                class="inline-flex h-5 items-center rounded bg-selected px-1.5 text-[11px] font-medium text-success"
               >
                 {{ $t("php.list.xdebugOn") }}
               </span>

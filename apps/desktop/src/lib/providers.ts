@@ -28,7 +28,7 @@ export function readinessLabel(readiness: ProviderReadiness): string {
 
 /** The status dot's colour class: green ready, amber otherwise. */
 export function readinessDot(readiness: ProviderReadiness): string {
-  return readiness === "ready" ? "bg-success" : "bg-warning";
+  return readiness === "ready" ? "bg-live" : "bg-warning";
 }
 
 /** The binary headline: `ngrok 3.18.4`, or just the name when the version is unknown. */

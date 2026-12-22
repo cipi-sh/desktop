@@ -1447,13 +1447,6 @@ pub enum Request {
         /// Site name.
         site: String,
     },
-    /// Set the user-interface language the daemon, CLI and GUI render in.
-    /// Persisted to config and reported back through
-    /// [`crate::StatusReport::language`]; replies [`crate::Response::Ok`].
-    SetLanguage {
-        /// The new language.
-        language: cipi_core::Language,
-    },
     /// Mint a one-click Adminer login for a running SQL service, optionally
     /// landing in `database`. Additive. Replies
     /// [`crate::Response::AdminerUrl`].
@@ -1763,7 +1756,6 @@ mod variant_name_pinning {
             Request::LaravelRustStatus { .. } => {}
             Request::SetLaravelGoServer { .. } => {}
             Request::LaravelGoStatus { .. } => {}
-            Request::SetLanguage { .. } => {}
             Request::OpenAdminer { .. } => {}
             Request::SetWebToolDomain { .. } => {}
             Request::SetSiteLan { .. } => {}
@@ -2328,9 +2320,6 @@ mod variant_name_pinning {
             enabled: true,
         });
         pin(Request::LaravelGoStatus { site: "app".into() });
-        pin(Request::SetLanguage {
-            language: cipi_core::Language::Fr,
-        });
         pin(Request::OpenAdminer {
             service: "mysql".into(),
             database: Some("app".into()),

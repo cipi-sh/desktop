@@ -90,7 +90,7 @@ const TABLE_COLS =
                 cn(
                   'flex h-[58px] w-full items-center gap-3 rounded-lg border px-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
                   selected === s.service
-                    ? 'border-brand/45 bg-brand/[0.14]'
+                    ? 'border-brand/45 bg-selected'
                     : 'border-transparent hover:bg-accent/60',
                 )
               "
@@ -100,7 +100,7 @@ const TABLE_COLS =
                 :class="
                   cn(
                     'flex size-8 shrink-0 items-center justify-center rounded-md border',
-                    selected === s.service ? 'border-brand/30 bg-brand/15 text-brand' : 'bg-card text-muted-foreground',
+                    selected === s.service ? 'border-brand/30 bg-selected text-brand' : 'bg-card text-muted-foreground',
                   )
                 "
               >
@@ -144,7 +144,7 @@ const TABLE_COLS =
             :class="
               cn(
                 TABLE_COLS,
-                'h-12 w-full rounded-lg px-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-brand/25 focus-visible:outline-none',
+                'h-12 w-full rounded-lg px-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-live/25 focus-visible:outline-none',
               )
             "
             @click="emit('select', s.service)"

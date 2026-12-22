@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronRight, FolderPlus, FolderOpen, Globe, Link2, Sparkles } from "lucide-vue-next";
 
+import PreviousSites from "@/components/onboarding/PreviousSites.vue";
 import Button from "@/components/ui/Button.vue";
 
 /**
@@ -9,12 +10,12 @@ import Button from "@/components/ui/Button.vue";
  */
 defineProps<{ tld: string; parking?: boolean }>();
 
-const emit = defineEmits<{ park: []; create: []; link: [] }>();
+const emit = defineEmits<{ park: []; create: []; link: []; brought: [] }>();
 </script>
 
 <template>
   <div class="flex h-full flex-col items-center justify-center px-6 py-12 text-center" data-testid="sites-empty">
-    <span class="flex size-14 items-center justify-center rounded-2xl border border-brand/40 bg-brand/10 text-brand">
+    <span class="flex size-14 items-center justify-center rounded-2xl border border-brand/40 bg-selected text-brand">
       <Globe class="size-6" aria-hidden="true" />
     </span>
     <h2 class="mt-5 text-[22px] font-semibold tracking-[-0.2px]">{{ $t("sites.empty.title") }}</h2>
@@ -22,9 +23,11 @@ const emit = defineEmits<{ park: []; create: []; link: [] }>();
       {{ $t("sites.empty.subtitle", { tld }) }}
     </p>
 
+    <PreviousSites class="mt-7 w-full max-w-[760px] text-left" @brought="emit('brought')" />
+
     <div class="mt-9 grid w-full max-w-[760px] gap-4 text-left sm:grid-cols-[1fr_1.05fr]">
       <div
-        class="flex flex-col items-center justify-center rounded-xl border border-dashed border-brand/60 bg-brand/5 px-6 py-7 text-center"
+        class="flex flex-col items-center justify-center rounded-xl border border-dashed border-brand/60 bg-selected/50 px-6 py-7 text-center"
       >
         <FolderPlus class="size-5 text-brand" aria-hidden="true" />
         <p class="mt-3 text-[15px] font-semibold">{{ $t("sites.empty.chooseFolderTitle") }}</p>

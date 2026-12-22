@@ -258,7 +258,7 @@
   "pageHeader": {
     "searchLabel": "Search or run a command",
     "searchPlaceholder": "Search or run a command…",
-    "docs": "Docs"
+    "docs": "Read the documentation"
   },
   "titleBar": {
     "close": "Close",
@@ -390,6 +390,11 @@
       "daemonLog": "Daemon log - {path}",
       "repairLog": "Daemon re-registration log",
       "unavailable": "The daemon didn't come up, and diagnostics couldn't be gathered."
+    },
+    "setup": {
+      "title": "Local development is not set up yet",
+      "body": "Cipi can run your PHP projects on this computer too: any PHP version, databases and mail, each project at its own .{tld} address. It takes a couple of minutes.",
+      "action": "Set it up"
     }
   },
   "updates": {
@@ -530,67 +535,6 @@
   },
   "dialogs": {
     "phpExtensionFilter": "PHP extension"
-  },
-  "welcome": {
-    "title": "Welcome to Cipi",
-    "intro": "A few quick steps to get your local PHP environment running.",
-    "skipForNow": "Skip for now",
-    "getStarted": "Get started",
-    "restarting": "Restarting…",
-    "daemon": {
-      "title": "Install the Cipi daemon",
-      "body": "{daemon} is a small background service that supervises PHP-FPM, serves your {tld} sites over HTTP/HTTPS, answers DNS, and runs databases. It runs unprivileged - this app is just a client and never runs as root.",
-      "oneMoreStep": "One more step",
-      "approvalBody": "macOS needs you to allow Cipi in the background. Enable it under Login Items, then it'll connect automatically.",
-      "install": "Install & start daemon"
-    },
-    "ports": {
-      "notReady": "Cipi started, but isn't fully ready yet",
-      "webUnbound": "It couldn't bind its web ports - they're in use by another program. Pick free ports ({min} or higher, so they don't need elevation) and Cipi will serve on those.",
-      "dnsUnbound": "It couldn't bind its DNS port {port} - it's in use by another program, so {tld} names won't resolve. Pick a free DNS port and restart.",
-      "saveValidate": "Save & validate",
-      "ready": "Cipi is ready",
-      "readyBody": "It restarted with the new ports.",
-      "stillDegraded": "The daemon is still degraded."
-    },
-    "php": {
-      "title": "Install a PHP version",
-      "body": "Pick a version to install - the latest is selected for you. The first version becomes your default. You can add more later. Downloads a prebuilt build; this can take a few minutes.",
-      "installedInline": "PHP {version} installed.",
-      "selectAria": "PHP version to install",
-      "install": "Install PHP {version}",
-      "none": "No installable versions were found. You can add one later from the PHP page.",
-      "loadFailed": "Couldn't load PHP versions",
-      "installed": "Installed PHP {version}",
-      "installedBody": "It's set as your default.",
-      "installFailed": "Install of PHP {version} failed"
-    },
-    "cli": {
-      "title": "Add {cipi} to your PATH",
-      "recommended": "(recommended)",
-      "installedHint": "Installed - run `cipi-local` in a new terminal window.",
-      "hint": "Lets you run `cipi-local`, `php`, and installed tools directly in your terminal.",
-      "installedBadge": "Installed",
-      "installed": "cipi is on your PATH",
-      "installedBody": "Run `cipi-local` in a new terminal window.",
-      "installFailed": "Couldn't install the cipi CLI"
-    },
-    "park": {
-      "title": "Park a projects folder",
-      "body": "Point Cipi at a folder of projects. Each subfolder is served at {domain} automatically.",
-      "parkedInline": "Parked",
-      "choose": "Choose a folder…",
-      "parked": "Parked directory",
-      "failed": "Park failed"
-    },
-    "trust": {
-      "title": "Trust & system access",
-      "body": "For HTTPS on {tld} and serving on ports 80/443, Cipi needs to trust its local certificate authority, install a {tld} resolver, and bind privileged ports. You'll be asked for your password. This is optional - you can do it later from Doctor."
-    },
-    "done": {
-      "title": "You're all set",
-      "body": "Cipi is ready. Manage PHP, sites, and services from the dashboard."
-    }
   },
   "integrations": {
     "providers": "Providers",
@@ -1096,7 +1040,7 @@
       "shareRetrying": "Retrying - see Share for status",
       "shareConnecting": "Connecting - see Share for the URL",
       "shareCheck": "Check {site} while it's shared",
-      "parkFolder": "Park folder",
+      "parkFolder": "Park a folder",
       "newGroup": "New group",
       "newSite": "New site",
       "nothingMatches": "Nothing matches “{query}”",
@@ -1111,7 +1055,13 @@
       "create": "Create",
       "deleteGroup": "Delete group",
       "editGroup": "Edit group",
-      "deleteGroupBody": "Delete {group}? Its sites aren't removed - they go back to their folder's section."
+      "deleteGroupBody": "Delete {group}? Its sites aren't removed - they go back to their folder's section.",
+      "addExisting": "Add existing",
+      "parkFolderHint": "Every project inside it becomes a site",
+      "linkProject": "Link a project",
+      "linkProjectHint": "One folder, wherever it is",
+      "importHint": "From Herd, Valet and others",
+      "newGroupHint": "Keep related sites together"
     },
     "lib": {
       "chipAll": "All",
@@ -1536,7 +1486,7 @@
       "parkBulkDetail": "Import… brings in every site {tool} knows on this machine. To import one project only, use Import settings in its ··· menu.",
       "parkEachDetail": "Use Import settings in a site's ··· menu to import it.",
       "importAction": "Import…",
-      "toolbar": "Import from…",
+      "toolbar": "Import from another tool",
       "bulk": {
         "title": "Import from another tool",
         "intro": "Cipi parks the folders, links the sites, writes each project's settings to a new {file} and recreates proxies. The other tool's files are only read, never changed.",

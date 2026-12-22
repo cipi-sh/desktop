@@ -16,6 +16,12 @@ import { IpcError, markOnboarded, setupState, status } from "@/ipc/client";
 const probing = ref(true);
 /** True when the first-run journey should replace the normal app shell. */
 const needsOnboarding = ref(false);
+/** True when the journey was asked for from the Local area: it then skips the
+ *  question of where to begin. */
+const startAtLocal = ref(false);
+/** False on a computer that skipped the local environment, to connect a server
+ *  or use the vault: Local then offers to set it up, and nothing starts it. */
+const localReady = ref(true);
 let probed = false;
 // The actual reachability from the one probe, so cached calls report the truth
 // (not `!needsOnboarding`, which is false even when the daemon is down but the
@@ -50,6 +56,7 @@ export function useOnboarding() {
       try {
         const s = await setupState();
         needsOnboarding.value = !s.onboarded && !s.isSetUp;
+        localReady.value = s.isSetUp;
       } catch {
         // Can't determine setup state → don't trap the user in the journey.
         needsOnboarding.value = false;
@@ -67,11 +74,13 @@ export function useOnboarding() {
    * fine: step 1 reads "Running" and `finish()` → `markOnboarded()` is idempotent.
    */
   function relaunch(): void {
+    startAtLocal.value = true;
     needsOnboarding.value = true;
   }
 
   /** Persist completion and leave the journey. Best-effort on the persist. */
   async function finish(): Promise<void> {
+    localReady.value = await setupState().then((s) => s.isSetUp, () => true);
     try {
       await markOnboarded();
     } catch {
@@ -79,7 +88,8 @@ export function useOnboarding() {
       // not reappear next launch even if the flag write failed.
     }
     needsOnboarding.value = false;
+    startAtLocal.value = false;
   }
 
-  return { probing, needsOnboarding, probe, relaunch, finish };
+  return { probing, needsOnboarding, startAtLocal, localReady, probe, relaunch, finish };
 }

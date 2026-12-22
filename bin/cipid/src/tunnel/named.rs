@@ -1139,31 +1139,6 @@ mod tests {
         }
     }
 
-    /// Precondition replies render in the requested language.
-    #[test]
-    fn named_blocker_replies_in_the_requested_language() {
-        let facts = NamedFacts {
-            site_count: 0,
-            ..ALL
-        };
-        match named_blocker(Language::Fr, facts) {
-            Some(Response::Error { message, .. }) => assert_eq!(
-                message,
-                "aucun site activé - définissez d'abord un nom d'hôte pour un site"
-            ),
-            other => panic!("expected an error, got {other:?}"),
-        }
-        match named_blocker(Language::Es, facts) {
-            Some(Response::Error { message, .. }) => {
-                assert!(
-                    message.starts_with("no hay sitios habilitados"),
-                    "{message}"
-                );
-            }
-            other => panic!("expected an error, got {other:?}"),
-        }
-    }
-
     #[test]
     fn named_blocker_names_the_first_missing_precondition() {
         let message = |facts: NamedFacts| match named_blocker(Language::En, facts) {

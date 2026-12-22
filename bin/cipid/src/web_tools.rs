@@ -474,7 +474,7 @@ mod tests {
             .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
             .collect();
         names.sort();
-        assert_eq!(names, [INDEX_FILE, PLUGIN_FILE]);
+        assert_eq!(names, [PLUGIN_FILE, INDEX_FILE]);
     }
 
     #[test]

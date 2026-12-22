@@ -1,11 +1,11 @@
-### cipi CLI daemon, init and processes commands (keys: cli-commands-*).
+### Cipi CLI daemon, init and processes commands (keys: cli-commands-*).
 
 ## cipi-local daemon
 
 cli-commands-daemon-unsupported-os = `cipi-local daemon` is only supported on macOS and Linux
 cli-commands-daemon-install-unsupported-os = `cipi-local daemon install` is only supported on macOS and Linux
 cli-commands-daemon-start-unsupported-os = `cipi-local daemon start` is only supported on macOS and Linux
-cli-commands-daemon-package-install = this cipi belongs to the desktop app, which manages the daemon itself; `cipi-local daemon install` is for headless installs
+cli-commands-daemon-package-install = this cipi-local belongs to the desktop app, which manages the daemon itself; `cipi-local daemon install` is for headless installs
 cli-commands-daemon-linux-install-as-root = run `cipi-local daemon install` as your own user, not with sudo: it registers a systemd user service
 cli-commands-daemon-systemd-unsafe-path = { $path } contains whitespace or one of % $ " ' \, which systemd's ExecStart= would rewrite; reinstall to a plain path (set CIPI_INSTALL_DIR for the install script) and retry
 cli-commands-daemon-linux-desktop-installed = the desktop app is installed ({ $path }) and manages the daemon; uninstall one of the two installs first
@@ -21,8 +21,8 @@ cli-commands-daemon-macos-desktop-installed = the desktop app is installed (Cipi
 cli-commands-daemon-macos-desktop-agent = the desktop app's daemon is registered with launchd for this user; uninstall the desktop app first
 cli-commands-daemon-job-other-account = the daemon job is registered for another account ({ $user }, running { $cipid }); uninstall that install first
 cli-commands-daemon-hand-started-running = a daemon you started by hand is running; run `cipi-local daemon stop` (as yourself, without sudo) first
-cli-commands-daemon-job-other-install = the registered daemon job runs { $cipid } as { $user }, not this install; start it with that install's cipi, or re-register with `sudo <this cipi> daemon install`
-cli-commands-daemon-job-unreadable = the registered daemon job's plist can't be read as one Cipi wrote; re-register with `sudo <this cipi> daemon install`
+cli-commands-daemon-job-other-install = the registered daemon job runs { $cipid } as { $user }, not this install; start it with that install's cipi-local, or re-register with `sudo <this cipi-local> daemon install`
+cli-commands-daemon-job-unreadable = the registered daemon job's plist can't be read as one Cipi wrote; re-register with `sudo <this cipi-local> daemon install`
 cli-commands-daemon-job-not-registered = no headless daemon job is registered; run `sudo { $cipi } daemon install` first
 cli-commands-daemon-start-needs-sudo-uid = run `cipi-local daemon start` through sudo from the account the daemon runs as
 cli-commands-daemon-run-as-user = run `cipi-local daemon { $verb }` as yourself, without sudo: the daemon runs as your user

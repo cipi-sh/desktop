@@ -83,10 +83,10 @@ async fn fetch_facts() -> Result<(PathBuf, CaFingerprint), GuiError> {
             Ok((ca_path, fp))
         }
         Response::Error { message, .. } => Err(GuiError::unreachable(format!(
-            "the cipi-local daemon could not provide CA info: {message}"
+            "the Cipi daemon could not provide CA info: {message}"
         ))),
         _ => Err(GuiError::unreachable(
-            "the cipi-local daemon did not return CA info; is it running?",
+            "the Cipi daemon did not return CA info; is it running?",
         )),
     }
 }

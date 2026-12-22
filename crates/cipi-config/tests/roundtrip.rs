@@ -58,11 +58,9 @@ name = "X-Frame-Options"
 value = "DENY"
 "#;
 
-/// `POPULATED` is a pre-v39 file, so it migrates with `language = "en"`.
 fn populated_expected() -> Config {
     let mut c = Config::default();
     c.tld = Tld::new("test").unwrap();
-    c.language = Some(cipi_core::Language::En);
     c.ports = Ports {
         http: 8080,
         https: 8443,
@@ -345,15 +343,12 @@ fn v37_config_migrates_to_v38_unchanged_otherwise() {
 }
 
 #[test]
-fn v38_config_migrates_to_v39_pinned_to_english() {
+fn v38_config_migrates_to_v39_unchanged_otherwise() {
     let v38 = "version = 38\ntld = \"test\"\n\n[ports]\nhttp = 8080\nhttps = 8443\n";
-    let v39 = v38.replace("version = 38\n", "version = 39\nlanguage = \"en\"\n");
+    let v39 = v38.replace("version = 38", "version = 39");
     let migrated = Config::from_toml(v38).unwrap();
     assert_eq!(migrated, Config::from_toml(&v39).unwrap());
-    assert_eq!(migrated.language, Some(cipi_core::Language::En));
-    let s = migrated.to_toml().unwrap();
-    assert!(s.starts_with("version = 43\n"));
-    assert!(s.contains("language = \"en\"\n"), "got: {s}");
+    assert!(migrated.to_toml().unwrap().starts_with("version = 43\n"));
 }
 
 #[test]
@@ -567,23 +562,15 @@ fn zero_db_snapshot_keep_is_rejected() {
 }
 
 #[test]
-fn language_round_trips_for_every_value() {
-    for language in cipi_core::Language::ALL {
-        let mut c = Config::default();
-        c.language = Some(language);
-        let s = c.to_toml().unwrap();
-        assert!(
-            s.contains(&format!("language = \"{}\"\n", language.as_str())),
-            "got: {s}"
-        );
-        assert_eq!(Config::from_toml(&s).unwrap(), c);
+fn a_leftover_language_key_is_ignored_and_dropped_on_save() {
+    for version in [38, 39, 43] {
+        let plain = format!("version = {version}\ntld = \"test\"\n");
+        for value in ["\"en\"", "\"fr\"", "\"it\"", "7"] {
+            let c = Config::from_toml(&format!("{plain}language = {value}\n")).unwrap();
+            assert_eq!(c, Config::from_toml(&plain).unwrap(), "{version} {value}");
+            assert!(!c.to_toml().unwrap().contains("language"));
+        }
     }
-}
-
-#[test]
-fn unknown_language_value_is_a_parse_error() {
-    let text = "version = 39\nlanguage = \"it\"\n";
-    assert!(Config::from_toml(text).is_err());
 }
 
 const LARAVEL_GO: &str = r#"

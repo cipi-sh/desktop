@@ -2013,39 +2013,19 @@ mod tests {
         );
     }
 
-    /// A report whose language is French renders every finding in French,
-    /// while command remedies stay as typed.
+    /// A command remedy is the exact text to type, not a catalog message.
     #[test]
-    fn a_french_report_yields_french_findings() {
+    fn findings_carry_catalog_titles_and_literal_command_remedies() {
         let mut report = healthy();
-        report.language = Some(Language::Fr);
-        let ds = diagnose(&report, None, &[], None);
-        assert_eq!(
-            ds.first().unwrap().title,
-            "Toutes les vérifications ont réussi"
-        );
-
         report.php.clear();
         report.ca.trusted_system = Some(false);
         let ds = diagnose(&report, Some(true), &[], None);
         let titles: Vec<&str> = ds.iter().map(|d| d.title.as_str()).collect();
-        assert!(
-            titles.contains(&"Autorité de certification locale non approuvée"),
-            "{titles:?}"
-        );
-        assert!(
-            titles.contains(&"Aucune version de PHP installée"),
-            "{titles:?}"
-        );
+        assert!(titles.contains(&"Local CA not trusted"), "{titles:?}");
         let path = ds
             .iter()
             .find(|d| d.code == DiagnosisCode::BinDirNotOnPath)
             .unwrap();
         assert_eq!(path.remedy.as_deref(), Some("cipi-local path install"));
-
-        report.language = Some(Language::En);
-        let ds = diagnose(&report, None, &[], None);
-        let titles: Vec<&str> = ds.iter().map(|d| d.title.as_str()).collect();
-        assert!(titles.contains(&"Local CA not trusted"), "{titles:?}");
     }
 }

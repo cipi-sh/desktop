@@ -246,36 +246,35 @@ force HTTPS may not load.</p>\
     )
 }
 
-/// Inline Cipi logomark (the brand "Y" on the indigo gradient squircle). The
-/// gradient `id` is namespaced to avoid collisions if the page is ever embedded.
-const PICKER_LOGO: &str = "<svg viewBox=\"0 0 256 256\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Cipi\">\
-<defs><linearGradient id=\"cipi-pick-bg\" x1=\"0.125\" y1=\"0.0625\" x2=\"0.875\" y2=\"0.9375\">\
-<stop stop-color=\"#6366F1\"/><stop offset=\"1\" stop-color=\"#4338CA\"/>\
-</linearGradient></defs>\
-<rect width=\"256\" height=\"256\" rx=\"60\" fill=\"url(#cipi-pick-bg)\"/>\
-<path d=\"M82 76 L128 140 L174 76 M128 140 L128 188\" stroke=\"#fff\" stroke-width=\"30\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\
-</svg>";
+/// Inline Cipi app icon: the four-square mark on its dark tile.
+const PICKER_LOGO: &str = "<svg viewBox=\"0 0 512 512\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Cipi\">\
+<rect width=\"512\" height=\"512\" fill=\"#0D1310\"/>\
+<g transform=\"translate(112.64 112.64) scale(4.48)\">\
+<path d=\"M2 2h28v28H2zM2 34h28v28H2zM34 34h28v28H34z\" fill=\"#F2F4F1\"/>\
+<path d=\"M34 2h28v28H34z\" fill=\"#84CC16\"/>\
+<path d=\"M40 9 L47 16 L40 23\" fill=\"none\" stroke=\"#14201A\" stroke-width=\"4\" stroke-linecap=\"square\"/>\
+<path d=\"M49 20h8v4h-8z\" fill=\"#14201A\"/></g></svg>";
 
-/// Picker stylesheet. Tokens mirror the app's `style.css` (HSL) with a
+/// Picker stylesheet. Tokens mirror the app's `style.css`, with a
 /// `prefers-color-scheme: dark` override.
-const PICKER_CSS: &str = ":root{--bg:hsl(0 0% 100%);--fg:hsl(0 0% 9%);--card:hsl(0 0% 100%);--border:hsl(0 0% 90%);--muted:hsl(0 0% 40%);--brand:hsl(239 84% 67%)}\
-@media (prefers-color-scheme:dark){:root{--bg:hsl(0 0% 11%);--fg:hsl(0 0% 98%);--card:hsl(0 0% 14.5%);--border:hsl(0 0% 20%);--muted:hsl(0 0% 64%);--brand:hsl(239 84% 72%)}}\
+const PICKER_CSS: &str = ":root{--bg:#F2F4F1;--fg:#14201A;--card:#FFF;--border:#D3DAD2;--muted:#5B675F;--brand:#3F6212}\
+@media (prefers-color-scheme:dark){:root{--bg:#0F1512;--fg:#E6EDE7;--card:#18201B;--border:#2B352F;--muted:#9AA79E;--brand:#A3E635}}\
 *{box-sizing:border-box}\
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif}\
 .wrap{max-width:560px;margin:0 auto;padding:48px 20px}\
 .brand{display:flex;align-items:center;gap:12px}\
-.brand svg{width:40px;height:40px;border-radius:10px;display:block}\
+.brand svg{width:40px;height:40px;display:block}\
 .brand h1{font-size:20px;margin:0;font-weight:650;letter-spacing:-.01em}\
 .sub{color:var(--muted);margin:4px 0 24px}\
 .list{display:flex;flex-direction:column;gap:8px}\
-.site{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;transition:border-color .12s,transform .12s}\
-.site:hover,.site:focus-visible{border-color:var(--brand);transform:translateY(-1px);outline:none}\
+.site{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--border);background:var(--card);color:inherit;text-decoration:none;transition:border-color .12s}\
+.site:hover,.site:focus-visible{border-color:var(--brand);outline:none}\
 .site-name{font-weight:550}\
 .site-meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}\
-.badge{border:1px solid var(--border);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--brand)}\
-.empty{color:var(--muted);border:1px dashed var(--border);border-radius:12px;padding:24px;text-align:center}\
+.badge{border:1px solid var(--border);padding:1px 8px;font-size:11px;color:var(--brand)}\
+.empty{color:var(--muted);border:1px dashed var(--border);padding:24px;text-align:center}\
 .opening{color:var(--muted);font-size:13px;margin:20px 0 0}\
-.opening code,.note code{border:1px solid var(--border);padding:1px 6px;border-radius:6px}\
+.opening code,.note code{border:1px solid var(--border);padding:1px 6px}\
 .note{color:var(--muted);font-size:12px;margin:8px 0 0;line-height:1.4}";
 
 #[cfg(test)]

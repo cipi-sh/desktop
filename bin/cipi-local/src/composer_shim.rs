@@ -19,7 +19,8 @@ use cipi_platform::{ActivePaths, Paths};
 
 use cipi_i18n::tr;
 
-use crate::shim::{cli_phprc, fail, lang, resolve_default_php};
+use crate::i18n::lang;
+use crate::shim::{cli_phprc, fail, resolve_default_php};
 
 /// If `argv[0]` is `composer`, run the bundled phar under the default PHP and
 /// return its exit code (on success `exec` replaces the process and never

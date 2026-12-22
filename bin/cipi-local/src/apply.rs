@@ -87,7 +87,7 @@ pub const INSTALL_PACMAN_ARG: &str = "__cipi-install-pacman";
 /// [`INSTALL_DEB_ARG`] for the `.rpm` install path.
 pub const INSTALL_RPM_ARG: &str = "__cipi-install-rpm";
 
-/// If invoked as the elevated deb installer (`cipi __cipi-install-deb <path>`),
+/// If invoked as the elevated deb installer (`cipi-local __cipi-install-deb <path>`),
 /// run it and return the exit code; otherwise `None` (normal dispatch proceeds).
 /// Parsed from argv (not env) because `pkexec` sanitizes the environment.
 #[must_use]
@@ -103,7 +103,7 @@ pub fn run_install_deb_from_args() -> Option<ExitCode> {
     Some(install_deb_entry(Path::new(&path)))
 }
 
-/// If invoked as the elevated pacman installer (`cipi __cipi-install-pacman
+/// If invoked as the elevated pacman installer (`cipi-local __cipi-install-pacman
 /// <path>`), run it and return the exit code; otherwise `None`. The pacman
 /// counterpart of [`run_install_deb_from_args`].
 #[must_use]
@@ -119,7 +119,7 @@ pub fn run_install_pacman_from_args() -> Option<ExitCode> {
     Some(install_pacman_entry(Path::new(&path)))
 }
 
-/// If invoked as the elevated rpm installer (`cipi __cipi-install-rpm <path>`),
+/// If invoked as the elevated rpm installer (`cipi-local __cipi-install-rpm <path>`),
 /// run it and return the exit code; otherwise `None`. The rpm counterpart of
 /// [`run_install_deb_from_args`].
 #[must_use]
@@ -923,20 +923,20 @@ fn required_files(macos: bool) -> &'static [&'static str] {
             "cipi-helper",
             "cipi-forward",
             "cipid",
-            "cipi",
+            "cipi-local",
         ]
     } else {
         &[
             cipi_platform::pure::install_receipt::RECEIPT_FILE,
             "cipi-helper",
             "cipid",
-            "cipi",
+            "cipi-local",
         ]
     }
 }
 
 /// Swapped after everything else, in this order.
-const SWAPPED_LAST: [&str; 2] = ["cipid", "cipi"];
+const SWAPPED_LAST: [&str; 2] = ["cipid", "cipi-local"];
 
 /// Prefix every extra file in a headless tarball must carry; shared with
 /// `cipi-local uninstall`, which removes such files from a receipt-marked dir.
@@ -1735,10 +1735,10 @@ mod tests {
     fn is_package_location_accepts_only_package_layouts() {
         for (path, expected) in [
             ("/usr/bin/cipi-local", true),
-            ("/usr/lib/cipi/cipi", true),
-            ("/usr/lib/a/b/cipi", false),
-            ("/usr/lib/cipi", false),
-            ("/usr/bin/sub/cipi", false),
+            ("/usr/lib/cipi/cipi-local", true),
+            ("/usr/lib/a/b/cipi-local", false),
+            ("/usr/lib/cipi-local", false),
+            ("/usr/bin/sub/cipi-local", false),
             ("/usr/local/bin/cipi-local", false),
             ("/home/u/.cipi/bin/cipi-local", false),
         ] {
@@ -1762,7 +1762,7 @@ mod tests {
     }
 
     #[test]
-    fn validate_payload_swaps_extras_before_cipid_and_cipi() {
+    fn validate_payload_swaps_extras_before_cipid_and_the_cli() {
         let required = required_files(false);
         let mut entries = payload_entries(required);
         entries.push(("cipi/cipi-zz-tool".to_owned(), EntryKind::File));
@@ -1775,7 +1775,7 @@ mod tests {
                 "cipi-aa-notes.txt",
                 "cipi-zz-tool",
                 "cipid",
-                "cipi",
+                "cipi-local",
             ]
         );
     }
@@ -1839,8 +1839,8 @@ mod tests {
         extra_link.push(("cipi/cipi-tool".to_owned(), EntryKind::Other));
         let mut unprefixed = payload_entries(expected);
         unprefixed.push(("cipi/README.md".to_owned(), EntryKind::File));
-        let missing = payload_entries(&["cipi-install-receipt", "cipi-helper", "cipi"]);
-        let mut symlink = payload_entries(&["cipi-install-receipt", "cipi-helper", "cipi"]);
+        let missing = payload_entries(&["cipi-install-receipt", "cipi-helper", "cipi-local"]);
+        let mut symlink = payload_entries(&["cipi-install-receipt", "cipi-helper", "cipi-local"]);
         symlink.push(("cipi/cipid".to_owned(), EntryKind::Other));
         let no_top: Vec<(String, EntryKind)> = payload_entries(expected)
             .into_iter()
@@ -2080,7 +2080,7 @@ mod tests {
             let dir = install_dir(tmp.path());
             let payload = tmp.path().join("payload");
             std::fs::create_dir(&payload).unwrap();
-            for name in names().iter().filter(|n| **n != "cipi") {
+            for name in names().iter().filter(|n| **n != "cipi-local") {
                 std::fs::write(payload.join(name), format!("new {name}")).unwrap();
             }
 
@@ -2097,7 +2097,7 @@ mod tests {
             std::fs::write(dir.join("old-extra"), "old extra").unwrap();
             let payload = tmp.path().join("payload");
             std::fs::create_dir(&payload).unwrap();
-            for name in names().iter().filter(|n| **n != "cipi") {
+            for name in names().iter().filter(|n| **n != "cipi-local") {
                 std::fs::write(payload.join(name), format!("new {name}")).unwrap();
             }
             std::fs::write(payload.join("new-extra"), "new").unwrap();
@@ -2107,7 +2107,7 @@ mod tests {
                 .copied()
                 .filter(|n| !SWAPPED_LAST.contains(n))
                 .collect();
-            order.extend(["new-extra", "old-extra", "cipid", "cipi"]);
+            order.extend(["new-extra", "old-extra", "cipid", "cipi-local"]);
 
             let err = swap_files(&dir, &payload, &order, "t7").unwrap_err();
             assert!(err.contains("replacing"), "{err}");

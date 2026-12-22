@@ -38,7 +38,7 @@ else if (isMailsWindow) useShortcuts("mails");
 
 // Start the single shared daemon poller for the app's lifetime.
 const { start, stop } = useDaemon();
-const { probing, needsOnboarding, probe } = useOnboarding();
+const { probing, needsOnboarding, probe, localReady } = useOnboarding();
 const router = useRouter();
 const route = useRoute();
 let unlistenNav: UnlistenFn | undefined;
@@ -111,7 +111,7 @@ onMounted(async () => {
   start(4000);
   await registerTrayNav();
   const { reachable } = await probe();
-  if (needsOnboarding.value) return;
+  if (needsOnboarding.value || !localReady.value) return;
   const startWithApp = reachable ? null : await readStartWithApp();
   if (shouldAutoStartDaemon(reachable, startWithApp)) await autoStart();
 });

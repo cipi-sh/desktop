@@ -74,7 +74,7 @@ const TABLE_COLS = "grid grid-cols-[minmax(0,1fr)_120px_200px_100px] items-cente
       <h3 class="text-[15px] font-semibold">{{ $t("mail.inbox.title") }}</h3>
       <span
         v-if="unread > 0"
-        class="rounded-full bg-brand/[0.14] px-2 py-0.5 text-[11px] font-medium text-brand"
+        class="rounded-full bg-selected px-2 py-0.5 text-[11px] font-medium text-brand"
         data-testid="unread-chip"
       >
         {{ $t("mail.inbox.unread", { count: unread }) }}
@@ -96,7 +96,7 @@ const TABLE_COLS = "grid grid-cols-[minmax(0,1fr)_120px_200px_100px] items-cente
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" class="w-[220px]">
             <DropdownMenuItem
-              :class="cn(app === '' && 'bg-brand/[0.14]')"
+              :class="cn(app === '' && 'bg-selected')"
               data-app=""
               @select="app = ''"
             >
@@ -107,7 +107,7 @@ const TABLE_COLS = "grid grid-cols-[minmax(0,1fr)_120px_200px_100px] items-cente
             <DropdownMenuItem
               v-for="o in apps"
               :key="o.value"
-              :class="cn(app === o.value && 'bg-brand/[0.14]')"
+              :class="cn(app === o.value && 'bg-selected')"
               :data-app="o.value"
               @select="app = o.value"
             >
@@ -195,7 +195,7 @@ const TABLE_COLS = "grid grid-cols-[minmax(0,1fr)_120px_200px_100px] items-cente
           :class="
             cn(
               'flex h-[74px] w-full shrink-0 gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-              selected === m.id ? 'border-brand/45 bg-brand/[0.14]' : 'border-transparent hover:bg-accent/60',
+              selected === m.id ? 'border-brand/45 bg-selected' : 'border-transparent hover:bg-accent/60',
             )
           "
           @click="emit('select', m.id)"
@@ -245,7 +245,7 @@ const TABLE_COLS = "grid grid-cols-[minmax(0,1fr)_120px_200px_100px] items-cente
           :class="
             cn(
               TABLE_COLS,
-              'h-11 w-full rounded-lg px-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-brand/25 focus-visible:outline-none',
+              'h-11 w-full rounded-lg px-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-live/25 focus-visible:outline-none',
             )
           "
           @click="emit('select', m.id)"

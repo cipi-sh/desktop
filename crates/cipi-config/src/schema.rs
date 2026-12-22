@@ -12,8 +12,7 @@ use cipi_core::network::{OutboundProxyMode, ProxyUrl};
 use cipi_core::site_process::{SiteProcessDefaults, SiteProcessSet};
 use cipi_core::tunnel_provider::TunnelProvider;
 use cipi_core::{
-    Domain, Language, PhpVersion, ProxyRule, ProxySite, ResponseHeader, RouteRule, Site, SiteKind,
-    Tld,
+    Domain, PhpVersion, ProxyRule, ProxySite, ResponseHeader, RouteRule, Site, SiteKind, Tld,
 };
 
 /// Top-level on-disk config.
@@ -63,11 +62,6 @@ pub struct Config {
     /// and the device installer script; see `cipi-local remote-setup`). Config-derived
     /// so isolated dev instances don't collide. Default: [`DEFAULT_LAN_SETUP_PORT`].
     pub lan_setup_port: u16,
-    /// The user-interface language the daemon, CLI and GUI render in.
-    /// `None` until the daemon seeds it from the OS locale on a fresh
-    /// install's first start; a migrated pre-v39 config is `en`. Readers
-    /// treat `None` as English.
-    pub language: Option<Language>,
     /// How many unnamed snapshots to keep per database; older ones are pruned
     /// after each new snapshot. Named snapshots are never pruned. `None` means
     /// [`DEFAULT_DB_SNAPSHOT_KEEP`]; `Some(0)` is rejected by validation.
@@ -163,7 +157,6 @@ impl Default for Config {
             mcp_enabled: DEFAULT_MCP_ENABLED,
             lan_enabled: DEFAULT_LAN_ENABLED,
             lan_setup_port: DEFAULT_LAN_SETUP_PORT,
-            language: None,
             db_snapshot_keep: None,
             ports: Ports::default(),
             php: PhpSection::default(),

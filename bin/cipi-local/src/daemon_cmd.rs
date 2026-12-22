@@ -500,7 +500,7 @@ mod unix_impl {
         use cipi_platform::pure::launchd_daemon::{DAEMON_LABEL, DAEMON_PLIST, GUI_AGENT_RELPATH};
 
         super::check_receipt(install_mode::detect())?;
-        let cipi = own_dir()?.join("cipi");
+        let cipi = own_dir()?.join("cipi-local");
         let sudo_uid = elevate::sudo_uid();
         let home = sudo_uid.and_then(os::home_of);
         let system_plist = std::path::Path::new(DAEMON_PLIST).exists();
@@ -539,7 +539,7 @@ mod unix_impl {
         use cipi_platform::pure::launchd_daemon::DAEMON_PLIST;
 
         let dir = own_dir()?;
-        let cipi = dir.join("cipi");
+        let cipi = dir.join("cipi-local");
         let plan = super::macos_start_plan(
             elevate::is_root(),
             elevate::sudo_uid(),

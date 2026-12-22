@@ -143,7 +143,7 @@ const TABLE_COLS =
             cn(
               'flex h-[50px] cursor-pointer items-center gap-3 rounded-lg border px-2 transition-colors',
               item.key === selected
-                ? 'border-brand/45 bg-brand/[0.14]'
+                ? 'border-brand/45 bg-selected'
                 : 'border-transparent hover:bg-accent/60',
             )
           "
@@ -181,7 +181,7 @@ const TABLE_COLS =
             cn(
               TABLE_COLS,
               'h-[46px] cursor-pointer rounded-lg px-2 transition-colors hover:bg-accent/60',
-              item.key === selected && 'group-focus-visible/list:bg-brand/25',
+              item.key === selected && 'group-focus-visible/list:bg-live/25',
             )
           "
           @click="select(item.key)"
@@ -218,7 +218,7 @@ const TABLE_COLS =
           </span>
           <span class="flex items-center gap-1.5 text-xs">
             <span
-              :class="cn('size-1.5 rounded-full', secure(item) ? 'bg-success' : 'bg-faint')"
+              :class="cn('size-1.5 rounded-full', secure(item) ? 'bg-live' : 'bg-faint')"
               aria-hidden="true"
             />
             <span :class="secure(item) ? 'text-foreground' : 'text-faint'">

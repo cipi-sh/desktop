@@ -176,7 +176,7 @@ pub async fn install_cli_to_path() -> Result<(), GuiError> {
             ));
         }
         let cipi = resolve_binary("cipi-local")
-            .ok_or_else(|| GuiError::internal("the bundled cipi CLI was not found in the app"))?;
+            .ok_or_else(|| GuiError::internal("the bundled Cipi CLI was not found in the app"))?;
         let link = cli_symlink_path()?;
         tokio::task::spawn_blocking(move || {
             if let Some(parent) = link.parent() {
@@ -526,7 +526,7 @@ fn build_diagnostics(
         .unwrap_or_default();
 
     let hints = compute_hints(
-        crate::language::get(),
+        Language::En,
         pending_approval,
         translocated,
         cipid_path.is_none(),
@@ -722,40 +722,18 @@ mod tests {
     }
 
     #[test]
-    fn hints_render_in_the_app_language() {
-        let cases = [
-            (Language::En, "older version of Cipi", "Start error: boom"),
-            (
-                Language::Fr,
-                "ancienne version de Cipi",
-                "Erreur de démarrage : boom",
-            ),
-            (
-                Language::Es,
-                "versión anterior de Cipi",
-                "Error al iniciar: boom",
-            ),
-            (Language::Nl, "oudere versie van Cipi", "Startfout: boom"),
-            (Language::De, "älteren Cipi-Version", "Startfehler: boom"),
-            (Language::Zh, "旧版 Cipi", "启动出错：boom"),
-        ];
-        for (lang, skew, start) in cases {
-            let hints = compute_hints(
-                lang,
-                true,
-                true,
-                true,
-                Some("boom"),
-                "detached spawn",
-                &skew_log(),
-                &[],
-            );
-            assert_eq!(hints.len(), 6, "{lang:?}: {hints:?}");
-            assert!(
-                hints.iter().any(|h| h.contains(skew)),
-                "{lang:?}: {hints:?}"
-            );
-            assert_eq!(hints.last().map(String::as_str), Some(start), "{lang:?}");
-        }
+    fn every_signal_yields_one_hint_and_the_start_error_comes_last() {
+        let hints = compute_hints(
+            Language::En,
+            true,
+            true,
+            true,
+            Some("boom"),
+            "detached spawn",
+            &skew_log(),
+            &[],
+        );
+        assert_eq!(hints.len(), 6, "{hints:?}");
+        assert_eq!(hints.last().map(String::as_str), Some("Start error: boom"));
     }
 }

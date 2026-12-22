@@ -485,7 +485,7 @@ async function doImport(): Promise<void> {
       </button>
       <button
         type="button"
-        class="inline-flex h-[30px] shrink-0 items-center whitespace-nowrap gap-1.5 rounded-md border border-brand/30 bg-brand/15 px-3 text-[13px] font-medium text-brand transition-colors hover:bg-brand/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+        class="inline-flex h-[30px] shrink-0 items-center whitespace-nowrap gap-1.5 rounded-md border border-brand/30 bg-selected px-3 text-[13px] font-medium text-brand transition-colors hover:bg-live/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
         :disabled="!running || locked"
         @click="openCreate"
       >
@@ -660,7 +660,7 @@ async function doImport(): Promise<void> {
           </div>
           <div
             v-else
-            :class="cn(ROW, 'mx-1.5 rounded-md', row.name === connectDb && 'bg-brand/[0.08]')"
+            :class="cn(ROW, 'mx-1.5 rounded-md', row.name === connectDb && 'bg-selected/50')"
           >
             <span class="min-w-0 flex-1 truncate font-mono text-[13px]">{{ row.name }}</span>
             <span

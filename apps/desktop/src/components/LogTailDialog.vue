@@ -118,10 +118,10 @@ async function copy(): Promise<void> {
       <span class="truncate">{{ title }}</span>
       <span
         v-if="live"
-        class="inline-flex h-5 shrink-0 items-center gap-1.5 rounded bg-success/15 px-2 text-[11px] font-medium text-success"
+        class="inline-flex h-5 shrink-0 items-center gap-1.5 rounded bg-selected px-2 text-[11px] font-medium text-success"
         data-testid="logs-live"
       >
-        <span class="size-1.5 rounded-full bg-success" aria-hidden="true" />
+        <span class="size-1.5 rounded-full bg-live" aria-hidden="true" />
         {{ $t("services.logs.live") }}
       </span>
     </template>

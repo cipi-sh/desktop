@@ -187,7 +187,7 @@ mod tests {
         );
         let cfg_path = dirs.config.join("cipi.toml");
 
-        let daemon = cipid::startup::bring_up_with_dirs(dirs.clone(), cfg, cfg_path, None)
+        let daemon = cipid::startup::bring_up_with_dirs(dirs.clone(), cfg, cfg_path)
             .await
             .expect("bring_up_with_dirs");
         let sock = dirs.runtime.join("cipi.sock");

@@ -68,7 +68,7 @@ const ROW = "flex min-h-[52px] items-center justify-between gap-4 px-3.5 py-2";
             'flex h-12 min-w-0 flex-col justify-center border px-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
             k.value === 'community' && starter.kitChoice !== k.value && 'border-dashed',
             starter.kitChoice === k.value
-              ? 'border-brand bg-brand/10 ring-1 ring-brand'
+              ? 'border-brand bg-selected ring-1 ring-brand'
               : 'bg-background hover:border-brand/40',
           )
         "

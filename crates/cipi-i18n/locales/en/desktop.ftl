@@ -1,4 +1,4 @@
-### Desktop app tray, native menus and window titles (keys: desktop-*).
+### Desktop app tray, native menus and dumps window title (keys: desktop-*).
 
 desktop-tray-open = Open Cipi
 desktop-tray-update-cipi = Update Cipi
@@ -48,7 +48,6 @@ desktop-menu-select-all = Select All
 desktop-menu-fullscreen = Toggle Full Screen
 
 desktop-window-dumps = Cipi Dumps
-desktop-window-mails = Mails
 
 ## Daemon start diagnostics hints (one actionable line each).
 

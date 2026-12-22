@@ -111,7 +111,7 @@ describe("MailInbox table", () => {
     expect(w.text()).toContain("Received");
     expect(row(w, "c").get('[data-testid="app-chip"]').text()).toBe("Imagetome");
     expect(row(w, "a").attributes("aria-current")).toBeUndefined();
-    expect(row(w, "a").classes()).not.toContain("bg-brand/[0.14]");
+    expect(row(w, "a").classes()).not.toContain("bg-selected");
   });
 });
 

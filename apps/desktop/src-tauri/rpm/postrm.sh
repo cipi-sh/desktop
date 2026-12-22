@@ -17,7 +17,7 @@
 set -e
 
 if [ "$1" = 0 ]; then
-  for b in cipi cipid cipi-helper; do
+  for b in cipi-local cipid cipi-helper; do
     [ -L "/usr/bin/$b" ] || continue
     case "$(readlink "/usr/bin/$b")" in
       /usr/lib/*/"$b") rm -f "/usr/bin/$b" ;;

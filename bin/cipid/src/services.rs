@@ -2762,23 +2762,22 @@ mod tests {
         assert_eq!(code, ErrorCode::UnknownServiceType);
     }
 
-    /// Errors render in the state's configured language: an unknown type and a
-    /// version-less install both come back in French when the cell is `Fr`.
+    /// An unknown type and a start without an installed version both name what
+    /// to run next.
     #[tokio::test]
-    async fn errors_render_in_the_configured_language() {
+    async fn errors_name_the_type_and_the_install_command() {
         let tmp = tempfile::tempdir().unwrap();
         let state = state_in(tmp.path());
-        state.language.set(Language::Fr);
         let dl = FakeDownloader { body: None };
         let (code, message) =
             err_parts(add_service("nope", None, None, None, Some(true), &state, &dl).await);
         assert_eq!(code, ErrorCode::UnknownServiceType);
-        assert_eq!(message, "type de service inconnu \"nope\"");
+        assert_eq!(message, "unknown service type \"nope\"");
         let (_, message) = err_parts(start_service("redis", &state).await);
-        assert!(message.starts_with("aucune version de "), "{message}");
+        assert!(message.starts_with("no "), "{message}");
         assert!(
             message.ends_with(
-                "exécutez `cipi-local service install redis <version>` (voir `cipi-local service available`)"
+                "run `cipi-local service install redis <version>` (see `cipi-local service available`)"
             ),
             "{message}"
         );

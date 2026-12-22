@@ -20,7 +20,6 @@ use crate::cli::{
     TunnelAction, TunnelProviderArg, ZrokAction,
 };
 use crate::error::ClientError;
-use crate::i18n::{column_width, padded_cell};
 
 /// Map a parsed [`Command`] to the wire [`Request`], validating site names and
 /// PHP versions client-side.
@@ -253,9 +252,6 @@ pub fn to_request(cmd: &Command) -> Result<Request, ClientError> {
             open: false,
         },
         Command::RemoteSetup => Request::MintRemoteSetupCode,
-        Command::Language { language } => language_request(*language).ok_or_else(|| {
-            ClientError::Usage("language without an argument is handled locally".to_owned())
-        })?,
         Command::Network {
             action: crate::cli::NetworkAction::Proxy { action },
         } => network_proxy_request(action),
@@ -435,15 +431,6 @@ pub fn adminer_request(action: &crate::cli::AdminerAction) -> Request {
         },
         AdminerAction::Domain { domain: None } => Request::ListTools,
     }
-}
-
-/// The request `cipi-local language [<lang>]` sends: `SetLanguage` with an argument,
-/// none without one (the current language is read locally).
-#[must_use]
-pub fn language_request(arg: Option<crate::cli::LanguageArg>) -> Option<Request> {
-    arg.map(|l| Request::SetLanguage {
-        language: l.language(),
-    })
 }
 
 /// Map a `cipi-local laravel-go <action>` to its wire request.
@@ -1911,12 +1898,12 @@ fn format_update_status(
 fn aligned_rows(rows: &[(String, String)], gap: usize) -> String {
     let width = rows
         .iter()
-        .map(|(label, _)| column_width(label))
+        .map(|(label, _)| label.chars().count())
         .max()
         .unwrap_or(0)
         + gap;
     rows.iter()
-        .map(|(label, value)| format!("{}{value}", padded_cell(label, width)))
+        .map(|(label, value)| format!("{label:<width$}{value}"))
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -2298,7 +2285,7 @@ pub fn render_xdebug_status(resp: &Response, json: bool) -> Rendered {
             }
         })
         .collect();
-    let width = labels.iter().map(|l| column_width(l)).max().unwrap_or(0);
+    let width = labels.iter().map(|l| l.chars().count()).max().unwrap_or(0);
     let mut out = String::new();
     for (v, label) in installed.iter().zip(&labels) {
         let available = xdebug_versions.contains(v);
@@ -2312,7 +2299,7 @@ pub fn render_xdebug_status(resp: &Response, json: bool) -> Rendered {
             _ if available => crate::t!("cli-map-xdebug-off"),
             _ => crate::t!("cli-map-xdebug-not-available"),
         };
-        let _ = writeln!(out, "PHP {}  {state}", padded_cell(label, width));
+        let _ = writeln!(out, "PHP {label:<width$}  {state}");
     }
     let _ = write!(
         out,
@@ -2514,15 +2501,6 @@ pub fn doctor_exit_code(resp: &Response) -> u8 {
     }
 }
 
-/// A cell of a tab-separated table. Column headers and status values stay
-/// English in every language so scripts can match on them; free text in a
-/// table still follows the user's language.
-macro_rules! en {
-    ($id:literal $(, $k:ident = $v:expr)* $(,)?) => {
-        cipi_i18n::tr!(cipi_core::Language::En, $id $(, $k = $v)*)
-    };
-}
-
 /// Renders `cipi-local db snapshot list`: an English tab-separated table (scripts can
 /// match it) with CREATED in UTC, then a translated keep-count footer.
 fn format_db_snapshots(snapshots: &[cipi_ipc::DbSnapshotSummary], keep: u32) -> String {
@@ -2530,10 +2508,10 @@ fn format_db_snapshots(snapshots: &[cipi_ipc::DbSnapshotSummary], keep: u32) -> 
         return crate::t!("cli-map-no-snapshots");
     }
     let mut out = [
-        en!("cli-map-col-id"),
-        en!("cli-map-col-name"),
-        en!("cli-map-col-created"),
-        en!("cli-map-col-size"),
+        crate::t!("cli-map-col-id"),
+        crate::t!("cli-map-col-name"),
+        crate::t!("cli-map-col-created"),
+        crate::t!("cli-map-col-size"),
     ]
     .join("\t");
     for snap in snapshots {
@@ -2565,19 +2543,19 @@ fn format_sites(sites: &[SiteEntry]) -> String {
         .iter()
         .any(|e| e.primary_domain.is_some() || e.apex_shadowed_by.is_some());
     let mut columns = vec![
-        en!("cli-map-col-name"),
-        en!("cli-map-col-kind"),
-        en!("cli-map-col-php"),
-        en!("cli-map-col-secure"),
-        en!("cli-map-col-served"),
-        en!("cli-map-col-docroot"),
-        en!("cli-map-col-front-ctrl"),
+        crate::t!("cli-map-col-name"),
+        crate::t!("cli-map-col-kind"),
+        crate::t!("cli-map-col-php"),
+        crate::t!("cli-map-col-secure"),
+        crate::t!("cli-map-col-served"),
+        crate::t!("cli-map-col-docroot"),
+        crate::t!("cli-map-col-front-ctrl"),
     ];
     if show_domain {
-        columns.push(en!("cli-map-col-domain"));
+        columns.push(crate::t!("cli-map-col-domain"));
     }
     if show_wordpress {
-        columns.push(en!("cli-map-col-wordpress"));
+        columns.push(crate::t!("cli-map-col-wordpress"));
     }
     let mut out = columns.join("\t");
     for entry in sites {
@@ -2589,8 +2567,8 @@ fn format_sites(sites: &[SiteEntry]) -> String {
 fn write_site_row(out: &mut String, entry: &SiteEntry, show_domain: bool, show_wordpress: bool) {
     let s = &entry.site;
     let kind = match s.kind() {
-        SiteKind::Parked => en!("cli-map-site-parked"),
-        SiteKind::Linked => en!("cli-map-site-linked"),
+        SiteKind::Parked => crate::t!("cli-map-site-parked"),
+        SiteKind::Linked => crate::t!("cli-map-site-linked"),
     };
     let app = entry
         .framework
@@ -2598,7 +2576,7 @@ fn write_site_row(out: &mut String, entry: &SiteEntry, show_domain: bool, show_w
     let php = match app {
         Some(framework) => framework.server_process_name().to_owned(),
         None if entry.php_pinned => s.php().to_string(),
-        None => en!("cli-map-default-suffix", value = s.php().to_string()),
+        None => crate::t!("cli-map-default-suffix", value = s.php().to_string()),
     };
     let _ = write!(
         out,
@@ -2616,7 +2594,7 @@ fn write_site_row(out: &mut String, entry: &SiteEntry, show_domain: bool, show_w
     }
     if show_wordpress {
         let wp = if entry.is_wordpress {
-            en!("cli-map-yes")
+            crate::t!("cli-map-yes")
         } else {
             "-".to_owned()
         };
@@ -2641,7 +2619,7 @@ fn site_front_column(entry: &SiteEntry, is_app: bool) -> String {
     } else if entry.uses_front_controller {
         "index.php".to_owned()
     } else {
-        en!("cli-map-site-direct")
+        crate::t!("cli-map-site-direct")
     }
 }
 
@@ -2771,10 +2749,10 @@ fn format_remote_setup(url: &str, script_sha256: &str, expires_in_secs: u64) -> 
 
 fn format_service_state(s: ServiceRunState) -> String {
     match s {
-        ServiceRunState::Running => en!("cli-map-state-running"),
-        ServiceRunState::Stopped => en!("cli-map-state-stopped"),
-        ServiceRunState::Failed => en!("cli-map-state-failed"),
-        _ => en!("cli-map-unknown"),
+        ServiceRunState::Running => crate::t!("cli-map-state-running"),
+        ServiceRunState::Stopped => crate::t!("cli-map-state-stopped"),
+        ServiceRunState::Failed => crate::t!("cli-map-state-failed"),
+        _ => crate::t!("cli-map-unknown"),
     }
 }
 
@@ -2791,9 +2769,9 @@ fn format_mails(mails: &[cipi_ipc::MailSummary]) -> String {
         return crate::t!("cli-map-mails-none");
     }
     let mut out = [
-        en!("cli-map-col-id"),
-        en!("cli-map-col-from"),
-        en!("cli-map-col-subject"),
+        crate::t!("cli-map-col-id"),
+        crate::t!("cli-map-col-from"),
+        crate::t!("cli-map-col-subject"),
     ]
     .join("\t");
     for m in mails {
@@ -2832,12 +2810,12 @@ fn format_services(services: &[ServiceStatus]) -> String {
         return crate::t!("cli-map-services-none");
     }
     let mut out = [
-        en!("cli-map-col-service"),
-        en!("cli-map-col-state"),
-        en!("cli-map-col-port"),
-        en!("cli-map-col-version"),
-        en!("cli-map-col-enabled"),
-        en!("cli-map-col-installed"),
+        crate::t!("cli-map-col-service"),
+        crate::t!("cli-map-col-state"),
+        crate::t!("cli-map-col-port"),
+        crate::t!("cli-map-col-version"),
+        crate::t!("cli-map-col-enabled"),
+        crate::t!("cli-map-col-installed"),
     ]
     .join("\t");
     for s in services {
@@ -2846,7 +2824,7 @@ fn format_services(services: &[ServiceStatus]) -> String {
                 out,
                 "\n{}\t{}\t-\t-\t{}\t-",
                 s.service,
-                en!("cli-map-not-installed"),
+                crate::t!("cli-map-not-installed"),
                 s.enabled
             );
             continue;
@@ -2882,10 +2860,10 @@ fn format_tools(tools: &[ToolStatus]) -> String {
         return crate::t!("cli-map-tools-none");
     }
     let mut out = [
-        en!("cli-map-col-tool"),
-        en!("cli-map-col-status"),
-        en!("cli-map-col-commands"),
-        en!("cli-map-col-location"),
+        crate::t!("cli-map-col-tool"),
+        crate::t!("cli-map-col-status"),
+        crate::t!("cli-map-col-commands"),
+        crate::t!("cli-map-col-location"),
     ]
     .join("\t");
     for t in tools {
@@ -2953,28 +2931,28 @@ fn tool_base_status(t: &ToolStatus) -> String {
         return t
             .version
             .clone()
-            .unwrap_or_else(|| en!("cli-map-tool-installed"));
+            .unwrap_or_else(|| crate::t!("cli-map-tool-installed"));
     }
     if t.external {
         return t.external_version.as_deref().map_or_else(
-            || en!("cli-map-tool-external"),
-            |v| en!("cli-map-tool-external-version", version = v),
+            || crate::t!("cli-map-tool-external"),
+            |v| crate::t!("cli-map-tool-external-version", version = v),
         );
     }
     if t.external_path.is_none() {
-        return en!("cli-map-not-installed");
+        return crate::t!("cli-map-not-installed");
     }
     let found = t.external_version.as_deref().map_or_else(
-        || en!("cli-map-tool-found"),
-        |v| en!("cli-map-tool-found-version", version = v),
+        || crate::t!("cli-map-tool-found"),
+        |v| crate::t!("cli-map-tool-found-version", version = v),
     );
     match tool_min_version(&t.id) {
-        Some(min) => en!(
+        Some(min) => crate::t!(
             "cli-map-tool-not-installed-found-needs",
             found = found,
             min = min
         ),
-        None => en!("cli-map-tool-not-installed-found", found = found),
+        None => crate::t!("cli-map-tool-not-installed-found", found = found),
     }
 }
 
@@ -2996,22 +2974,22 @@ fn format_tunnels(tunnels: &[TunnelInfo], cloudflared: &CloudflaredStatus) -> St
     let mut out = format!(
         "{cf}\n\n{}",
         [
-            en!("cli-map-col-site"),
-            en!("cli-map-col-provider"),
-            en!("cli-map-col-state"),
-            en!("cli-map-col-url"),
+            crate::t!("cli-map-col-site"),
+            crate::t!("cli-map-col-provider"),
+            crate::t!("cli-map-col-state"),
+            crate::t!("cli-map-col-url"),
         ]
         .join("\t")
     );
     for t in tunnels {
         let target = t.url.as_deref().or(t.hostname.as_deref()).unwrap_or("-");
         let protected = if t.protected {
-            format!("\t{}", en!("cli-map-tunnel-password"))
+            format!("\t{}", crate::t!("cli-map-tunnel-password"))
         } else {
             String::new()
         };
         let static_domain = if t.static_domain {
-            format!(" {}", en!("cli-map-tunnel-static-domain"))
+            format!(" {}", crate::t!("cli-map-tunnel-static-domain"))
         } else {
             String::new()
         };
@@ -3041,17 +3019,17 @@ fn format_tunnel_providers(
 ) -> String {
     use cipi_core::tunnel_provider::ProviderReadiness;
     let mut out = [
-        en!("cli-map-col-provider"),
-        en!("cli-map-col-status"),
-        en!("cli-map-col-binary"),
-        en!("cli-map-col-settings"),
+        crate::t!("cli-map-col-provider"),
+        crate::t!("cli-map-col-status"),
+        crate::t!("cli-map-col-binary"),
+        crate::t!("cli-map-col-settings"),
     ]
     .join("\t");
     for p in providers {
         let status = match p.readiness {
-            ProviderReadiness::Ready => en!("cli-map-provider-ready"),
-            ProviderReadiness::NeedsSetup => en!("cli-map-provider-needs-setup"),
-            ProviderReadiness::NotInstalled => en!("cli-map-not-installed"),
+            ProviderReadiness::Ready => crate::t!("cli-map-provider-ready"),
+            ProviderReadiness::NeedsSetup => crate::t!("cli-map-provider-needs-setup"),
+            ProviderReadiness::NotInstalled => crate::t!("cli-map-not-installed"),
         };
         let binary = provider_binary(p);
         let settings = provider_settings(p);
@@ -3135,11 +3113,11 @@ fn provider_settings(p: &cipi_ipc::TunnelProviderStatus) -> String {
 /// failed tunnel of either kind reads as retrying.
 fn tunnel_state_label(t: &TunnelInfo) -> String {
     match t.state {
-        TunnelRunState::Running => en!("cli-map-tunnel-online"),
-        TunnelRunState::Failed => en!("cli-map-tunnel-retrying"),
-        TunnelRunState::Connecting => en!("cli-map-tunnel-connecting"),
-        TunnelRunState::Reconnecting => en!("cli-map-tunnel-reconnecting"),
-        _ => en!("cli-map-unknown"),
+        TunnelRunState::Running => crate::t!("cli-map-tunnel-online"),
+        TunnelRunState::Failed => crate::t!("cli-map-tunnel-retrying"),
+        TunnelRunState::Connecting => crate::t!("cli-map-tunnel-connecting"),
+        TunnelRunState::Reconnecting => crate::t!("cli-map-tunnel-reconnecting"),
+        _ => crate::t!("cli-map-unknown"),
     }
 }
 
@@ -3151,7 +3129,7 @@ fn format_named_tunnels(
     let mut out = if tunnels.is_empty() {
         crate::t!("cli-map-named-tunnels-none")
     } else {
-        let mut s = [en!("cli-map-col-name"), "UUID".to_owned()].join("\t");
+        let mut s = [crate::t!("cli-map-col-name"), "UUID".to_owned()].join("\t");
         for t in tunnels {
             let _ = write!(s, "\n{}\t{}", t.name, t.uuid);
         }
@@ -3168,12 +3146,12 @@ fn format_named_tunnels(
         let _ = write!(
             out,
             "\n\n{}\t{}",
-            en!("cli-map-col-exposed-site"),
-            en!("cli-map-col-hostname")
+            crate::t!("cli-map-col-exposed-site"),
+            crate::t!("cli-map-col-hostname")
         );
         for s in sites {
             let protected = if s.protected {
-                format!("\t{}", en!("cli-map-tunnel-password"))
+                format!("\t{}", crate::t!("cli-map-tunnel-password"))
             } else {
                 String::new()
             };
@@ -3188,9 +3166,9 @@ fn format_available_services(services: &[ServiceAvailability]) -> String {
         return crate::t!("cli-map-services-none-available");
     }
     let mut out = [
-        en!("cli-map-col-service"),
-        en!("cli-map-col-available"),
-        en!("cli-map-col-installed"),
+        crate::t!("cli-map-col-service"),
+        crate::t!("cli-map-col-available"),
+        crate::t!("cli-map-col-installed"),
     ]
     .join("\t");
     for s in services {
@@ -3408,11 +3386,11 @@ fn format_status(r: &StatusReport) -> String {
         &php,
     ]
     .iter()
-    .map(|l| column_width(l))
+    .map(|l| l.chars().count())
     .max()
     .unwrap_or(0)
         + 2;
-    let row = |label: &str, value: &str| format!("{}{value}", padded_cell(label, width));
+    let row = |label: &str, value: &str| format!("{label:<width$}{value}");
     let mut s = String::new();
     let rss = r
         .daemon_rss_bytes
@@ -4589,34 +4567,6 @@ mod tests {
             to_request(&Command::RemoteSetup).unwrap(),
             Request::MintRemoteSetupCode
         );
-    }
-
-    #[test]
-    fn language_maps_to_set_language_only_with_an_argument() {
-        use crate::cli::LanguageArg;
-        for (arg, expected) in [
-            (LanguageArg::En, cipi_core::Language::En),
-            (LanguageArg::Fr, cipi_core::Language::Fr),
-            (LanguageArg::Es, cipi_core::Language::Es),
-            (LanguageArg::Nl, cipi_core::Language::Nl),
-            (LanguageArg::De, cipi_core::Language::De),
-            (LanguageArg::Zh, cipi_core::Language::Zh),
-        ] {
-            let want = Request::SetLanguage { language: expected };
-            assert_eq!(language_request(Some(arg)), Some(want.clone()));
-            assert_eq!(
-                to_request(&Command::Language {
-                    language: Some(arg)
-                })
-                .unwrap(),
-                want
-            );
-        }
-        assert_eq!(language_request(None), None);
-        assert!(matches!(
-            to_request(&Command::Language { language: None }),
-            Err(ClientError::Usage(_))
-        ));
     }
 
     #[test]

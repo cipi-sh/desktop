@@ -230,7 +230,6 @@ async fn run_local_or_streamed(cli: &Cli) -> Option<ExitCode> {
         Command::Lan {
             action: crate::cli::LanAction::Close { site },
         } => lan_cmd::run_set(site, false, cli.json).await,
-        Command::Language { language } => run_language(*language, cli.json).await,
         _ => return None,
     };
     Some(code)
@@ -455,9 +454,7 @@ fn confirm(confirmation: &map::Confirmation<'_>, json_failure: bool) -> Result<(
     eprint!("{} ", confirmation.prompt());
     let _ = std::io::stderr().flush();
     let mut line = String::new();
-    if std::io::stdin().read_line(&mut line).is_ok()
-        && crate::i18n::is_affirmative(crate::i18n::lang(), &line)
-    {
+    if std::io::stdin().read_line(&mut line).is_ok() && crate::i18n::is_affirmative(&line) {
         return Ok(());
     }
     Err(ExitCode::from(1))
@@ -474,76 +471,6 @@ fn render_for(command: &Command, resp: &cipi_ipc::Response, json: bool) -> map::
         } => map::render_tunnels_with_qr(resp, json),
         _ => map::render(resp, json),
     }
-}
-
-/// `cipi-local language [<lang>]`: without an argument, print the current language
-/// (read locally, so it works with the daemon down); with one, set it through
-/// the daemon and confirm in the new language.
-async fn run_language(arg: Option<crate::cli::LanguageArg>, json: bool) -> ExitCode {
-    use cipi_ipc::Response;
-
-    let Some(arg) = arg else {
-        let current = i18n::lang();
-        if json {
-            println!("{{\"language\":\"{}\"}}", current.as_str());
-        } else {
-            println!("{}", language_current_message());
-        }
-        return ExitCode::SUCCESS;
-    };
-    let language = arg.language();
-    let req = cipi_ipc::Request::SetLanguage { language };
-    match transport::exchange(&req).await {
-        Ok(Response::Ok) => {
-            i18n::init(language);
-            if json {
-                println!("{{\"language\":\"{}\"}}", language.as_str());
-            } else {
-                println!("{}", language_set_message(language));
-            }
-            ExitCode::SUCCESS
-        }
-        Ok(resp) => {
-            let r = map::render(&resp, json);
-            if !r.stdout.is_empty() {
-                println!("{}", r.stdout);
-            }
-            if !r.stderr.is_empty() {
-                eprintln!("{}", r.stderr);
-            }
-            ExitCode::from(r.code.max(1))
-        }
-        Err(e) if e.is_daemon_down() => {
-            eprintln!("cipi: {}", e.user_message());
-            ExitCode::from(69)
-        }
-        Err(e) => {
-            eprintln!("cipi: {}", e.user_message());
-            ExitCode::from(74)
-        }
-    }
-}
-
-/// The `cipi-local language` report of the current language, in that language.
-#[must_use]
-pub fn language_current_message() -> String {
-    let current = i18n::lang();
-    crate::t!(
-        "cli-language-current",
-        name = current.native_name(),
-        code = current.as_str()
-    )
-}
-
-/// The `cipi-local language <lang>` confirmation, rendered in the new language.
-#[must_use]
-pub fn language_set_message(language: cipi_core::Language) -> String {
-    cipi_i18n::tr!(
-        language,
-        "cli-language-set",
-        name = language.native_name(),
-        code = language.as_str()
-    )
 }
 
 /// `cipi-local lan enable|disable`: a two-request flow that persists the flag then

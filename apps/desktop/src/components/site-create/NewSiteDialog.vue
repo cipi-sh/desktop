@@ -305,7 +305,7 @@ const currentStepNumber = computed(() => (step.value === "options" ? 2 : 1));
               cn(
                 'flex h-6 items-center gap-1.5 rounded-full px-2 text-xs',
                 s.id === currentStepNumber
-                  ? 'border border-brand/40 bg-brand/15 font-semibold text-foreground'
+                  ? 'border border-brand/40 bg-selected font-semibold text-foreground'
                   : 'text-muted-foreground',
               )
             "

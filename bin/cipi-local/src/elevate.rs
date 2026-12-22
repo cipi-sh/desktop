@@ -1793,7 +1793,7 @@ mod unix_impl {
                 vec![
                     "check",
                     "prepare",
-                    "install-resolver --tld cipi-local --addr 127.0.0.1:1053",
+                    "install-resolver --tld cipi --addr 127.0.0.1:1053",
                     "uninstall-resolver --tld test",
                     "commit",
                 ]

@@ -22,8 +22,8 @@ export type ChipTone = "neutral" | "brand" | "success" | "warning" | "danger";
 /** Tailwind background and text classes per chip tone. */
 export const CHIP_TONE: Record<ChipTone, string> = {
   neutral: "bg-muted text-muted-foreground",
-  brand: "bg-brand/15 text-brand",
-  success: "bg-success/15 text-success",
+  brand: "bg-selected text-brand",
+  success: "bg-selected text-success",
   warning: "bg-warning/15 text-warning",
   danger: "bg-destructive/15 text-destructive",
 };
@@ -31,7 +31,7 @@ export const CHIP_TONE: Record<ChipTone, string> = {
 /** The status dot's colour for an FPM pool or a service: green running, red
  *  failed, faint otherwise (stopped or not yet reported). */
 export function runStateDotClass(state: PoolRunState | ServiceRunState | null | undefined): string {
-  if (state === "running") return "bg-success";
+  if (state === "running") return "bg-live";
   if (state === "failed") return "bg-destructive";
   return "bg-faint";
 }

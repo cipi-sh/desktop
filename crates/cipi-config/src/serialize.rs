@@ -38,10 +38,6 @@ struct WireSer<'a> {
     // emitted so the LAN toggle and its port are visible/editable in the file.
     lan_enabled: bool,
     lan_setup_port: u16,
-    // v39 scalar - must stay in the scalar region above the sub-tables. Omitted
-    // until the daemon seeds it, so an unseeded file stays byte-identical.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    language: Option<cipi_core::Language>,
     // v40 scalar - must stay in the scalar region above the sub-tables. Omitted
     // when unset, so a default file stays byte-identical.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -633,7 +629,6 @@ pub(crate) fn to_toml(c: &Config) -> Result<String, ConfigError> {
         mcp_enabled: c.mcp_enabled,
         lan_enabled: c.lan_enabled,
         lan_setup_port: c.lan_setup_port,
-        language: c.language,
         db_snapshot_keep: c.db_snapshot_keep,
         ports: PortsSer {
             http: &c.ports.http,

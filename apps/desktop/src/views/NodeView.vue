@@ -224,7 +224,7 @@ onUnmounted(
 
     <div class="flex-1 space-y-4 overflow-y-auto p-6">
       <div
-        class="flex items-start gap-2.5 border border-brand/30 bg-brand/10 px-3.5 py-3 text-[13px] leading-relaxed text-muted-foreground"
+        class="flex items-start gap-2.5 border border-brand/30 bg-selected px-3.5 py-3 text-[13px] leading-relaxed text-muted-foreground"
         data-testid="node-shim-note"
       >
         <Info class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
@@ -278,7 +278,7 @@ onUnmounted(
                     <span class="font-mono text-[13px] font-semibold">Node {{ r.version }}</span>
                     <span
                       v-if="r.default"
-                      :class="[CHIP, 'bg-brand/15 text-brand']"
+                      :class="[CHIP, 'bg-selected text-brand']"
                       data-testid="node-default-badge"
                     >
                       <Star class="size-3" aria-hidden="true" /> {{ $t("node.source.default") }}

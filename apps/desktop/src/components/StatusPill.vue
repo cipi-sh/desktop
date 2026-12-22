@@ -10,7 +10,7 @@ const props = defineProps<{ tone: Tone; label: string; pulse?: boolean }>();
 const dot = computed(
   () =>
     ({
-      ok: "bg-success",
+      ok: "bg-live",
       warn: "bg-warning",
       bad: "bg-destructive",
       unknown: "bg-muted-foreground",

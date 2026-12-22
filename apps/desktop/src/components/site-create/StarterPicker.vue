@@ -51,7 +51,7 @@ function onPick(value: unknown): void {
         :class="
           cn(
             'flex h-11 w-full items-center gap-2.5 border px-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-            picked ? 'border-brand bg-brand/10' : 'bg-background hover:border-brand/40',
+            picked ? 'border-brand bg-selected' : 'bg-background hover:border-brand/40',
           )
         "
       >
@@ -97,7 +97,7 @@ function onPick(value: unknown): void {
               :key="id"
               :value="id"
               :text-value="FRAMEWORKS[id].label"
-              class="flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-2 text-[13px] outline-none data-[highlighted]:bg-brand/15"
+              class="flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-2 text-[13px] outline-none data-[highlighted]:bg-selected"
             >
               <Check :class="cn('size-3.5 shrink-0 text-brand', picked === id ? '' : 'opacity-0')" />
               <span class="font-medium">{{ FRAMEWORKS[id].label }}</span>

@@ -4,7 +4,7 @@ import { computed, reactive, ref } from "vue";
 
 import Button from "@/components/ui/Button.vue";
 
-import { segment } from "../../api";
+import { answerOf, segment } from "../../api";
 import { channelEvents, channelTarget, channelType, URGENT, type Channel } from "../../lib/channels";
 import { str } from "../../lib/format";
 import DataTable from "../../ui/DataTable.vue";
@@ -45,9 +45,9 @@ const test = (id: string): void =>
   void run(`channel/${id}`, (api) => api.post(`/notifications/channels/${segment(id)}/test`), {
     label: id === "all" ? "Test every channel" : `Test ${id}`,
     accepted: (reply) => {
-      const each = (reply as { channels?: Record<string, Outcome> }).channels;
+      const each = answerOf<{ channels?: Record<string, Outcome> }>(reply).channels;
       if (each && typeof each === "object") for (const [key, outcome] of Object.entries(each)) tested(key, outcome);
-      else for (const c of id === "all" ? channels.value.filter((c) => c.enabled !== false) : [{ id }]) tested(c.id, reply as Outcome);
+      else for (const c of id === "all" ? channels.value.filter((c) => c.enabled !== false) : [{ id }]) tested(c.id, answerOf<Outcome>(reply));
     },
   });
 const toggle = (c: Channel): void =>

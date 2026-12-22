@@ -32,7 +32,6 @@ pub mod import_fs;
 pub mod install_mode;
 pub mod lan_ip;
 pub mod libvips;
-pub mod locale;
 pub mod metrics;
 pub mod node;
 pub mod nss_exec;
@@ -60,7 +59,6 @@ pub use ide::{DetectedIde, FakeIdeLauncher, IdeLauncher, LaunchTarget};
 pub use import_fs::{DirEntryInfo, EntryKind, FakeImportFs, FsImportFs, ImportFs, ReadOutcome};
 pub use lan_ip::{ActiveLanIpProvider, FakeLanIpProvider, LanIpProvider};
 pub use libvips::{FakeLibvipsProbe, LibvipsProbe};
-pub use locale::{FakeLocaleSource, LocaleSource};
 pub use metrics::SystemMetrics;
 pub use opener::{FakeSystemOpener, SystemOpener};
 pub use paths::{Paths, PlatformDirs};
@@ -76,7 +74,7 @@ pub use trust_store::{
 };
 
 pub use os::active::{
-    ActiveIdeLauncher, ActiveLibvipsProbe, ActiveLocaleSource, ActivePaths, ActivePortBinder,
-    ActivePortRedirector, ActiveProcessTable, ActiveResolverInstaller, ActiveSystemMetrics,
-    ActiveSystemOpener, ActiveSystemProxySource, ActiveTerminalLauncher, ActiveTrustStore,
+    ActiveIdeLauncher, ActiveLibvipsProbe, ActivePaths, ActivePortBinder, ActivePortRedirector,
+    ActiveProcessTable, ActiveResolverInstaller, ActiveSystemMetrics, ActiveSystemOpener,
+    ActiveSystemProxySource, ActiveTerminalLauncher, ActiveTrustStore,
 };

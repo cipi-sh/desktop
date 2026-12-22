@@ -30,7 +30,7 @@ const title = computed(() => (state.value === "stopped" ? t("dumps.pill.busyTitl
     :class="
       cn(
         'inline-flex h-7 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-semibold',
-        state === 'live' && 'bg-success/15 text-success',
+        state === 'live' && 'bg-selected text-success',
         state === 'paused' && 'border text-muted-foreground',
         state === 'stopped' && 'border border-destructive/40 text-destructive',
       )
@@ -42,7 +42,7 @@ const title = computed(() => (state.value === "stopped" ? t("dumps.pill.busyTitl
     <Pause v-if="state === 'paused'" class="size-3.5" aria-hidden="true" />
     <span
       v-else
-      :class="cn('size-[7px] rounded-full', state === 'live' ? 'bg-success' : 'bg-destructive')"
+      :class="cn('size-[7px] rounded-full', state === 'live' ? 'bg-live' : 'bg-destructive')"
       aria-hidden="true"
     />
     {{ label }}

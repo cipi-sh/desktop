@@ -2247,47 +2247,6 @@ mod tests {
         assert!(state.router.read().await.get("old").is_some());
     }
 
-    /// A French daemon still starts each job-log line with the untranslated
-    /// `warning:`/`failed:` wire prefixes; only the text after them is French.
-    #[tokio::test]
-    async fn apply_in_french_keeps_the_wire_prefixes() {
-        let tmp = tempfile::tempdir().unwrap();
-        let state = Arc::new(state_in(tmp.path()));
-        state.language.set(cipi_core::Language::Fr);
-        let other = project(tmp.path(), "blog", None);
-        link_site(&state, "blog", &other).await;
-        ok(handle_mutation(
-            Request::AddDomain {
-                name: "blog".into(),
-                domain: "shared.test".into(),
-            },
-            &state,
-        )
-        .await);
-        let dir = project(
-            tmp.path(),
-            "acme",
-            Some("php = \"7.4\"\ndomains = [\"shared\"]\n"),
-        );
-        let (job, log, error) = apply(&state, &dir).await;
-        assert_eq!(job, JobState::Failed, "{log:?}");
-        assert_eq!(error.as_deref(), Some("1 élément n'a pas pu être appliqué"));
-        assert!(
-            log.iter()
-                .any(|l| l.strip_prefix(WARNING_PREFIX).is_some_and(|rest| rest
-                    .contains("domaine shared.test")
-                    && rest.ends_with("; ignoré"))),
-            "{log:?}"
-        );
-        assert!(
-            log.iter().any(|l| l
-                .strip_prefix(FAILED_PREFIX)
-                .is_some_and(|rest| rest.contains("est une version ancienne"))),
-            "{log:?}"
-        );
-        assert!(log.iter().any(|l| l.starts_with("terminé : ")), "{log:?}");
-    }
-
     #[tokio::test]
     async fn apply_services_warn_on_mismatch_and_fail_offline() {
         let tmp = tempfile::tempdir().unwrap();

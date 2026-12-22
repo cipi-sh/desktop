@@ -206,9 +206,8 @@ pub struct StatusReport {
     /// since the daemon started.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tools_checked_at: Option<u64>,
-    /// The user-interface language the daemon renders in, which clients
-    /// follow. The daemon always sends it; `None` only comes from an older
-    /// daemon that lacks the key, and clients then keep their own language.
+    /// The language the daemon's messages render in, always English. `None`
+    /// only comes from an older daemon that lacks the key.
     /// `#[serde(default, skip_serializing_if)]` keeps the wire additive.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub language: Option<cipi_core::Language>,
@@ -234,7 +233,7 @@ pub struct PortRedirectTargets {
     pub https: u16,
 }
 
-/// One shadow relationship, surfaced in [`StatusReport::shadows`] and by `cipi
+/// One shadow relationship, surfaced in [`StatusReport::shadows`] and by `cipi-local
 /// doctor`: a domain `site` wanted is instead routed to `shadowed_by`. The
 /// common case is a shadowed apex; a hand-edited config can also collide two
 /// sites on an explicit domain.
@@ -818,7 +817,7 @@ pub enum DiagnosisCode {
     LanRedirectStale,
     /// macOS: ports 80/443 still go through the pf redirect an older Cipi
     /// installed, which other pf users can break and which keeps iCloud Private
-    /// Relay from working. Remedy: `sudo cipi-local elevate ports` (and `sudo cipi
+    /// Relay from working. Remedy: `sudo cipi-local elevate ports` (and `sudo cipi-local
     /// elevate lan` when LAN mode is on) to switch to the launchd port
     /// forwarder. See [`StatusReport::legacy_pf_redirect`].
     LegacyPortRedirect,

@@ -223,7 +223,7 @@ const OPTION_BTN =
             :aria-checked="provider === p"
             :data-provider="p"
             :disabled="busy"
-            :class="cn(CARD_BTN, 'min-h-0', provider === p ? 'border-brand bg-brand/[0.14]' : 'bg-background hover:bg-accent/60')"
+            :class="cn(CARD_BTN, 'min-h-0', provider === p ? 'border-brand bg-selected' : 'bg-background hover:bg-accent/60')"
             @click="provider = p"
           >
             <ProviderTile :provider="p" />
@@ -277,7 +277,7 @@ const OPTION_BTN =
             :aria-checked="kind === 'quick'"
             data-kind="quick"
             :disabled="busy"
-            :class="cn(CARD_BTN, kind === 'quick' ? 'border-brand bg-brand/[0.14]' : 'bg-background hover:bg-accent/60')"
+            :class="cn(CARD_BTN, kind === 'quick' ? 'border-brand bg-selected' : 'bg-background hover:bg-accent/60')"
             @click="pick('quick')"
           >
             <span class="flex items-center gap-2 text-[13px] font-semibold">
@@ -291,7 +291,7 @@ const OPTION_BTN =
             :aria-checked="kind === 'domain'"
             data-kind="domain"
             :disabled="busy || !domainReady"
-            :class="cn(CARD_BTN, kind === 'domain' ? 'border-brand bg-brand/[0.14]' : 'bg-background hover:bg-accent/60 disabled:hover:bg-background')"
+            :class="cn(CARD_BTN, kind === 'domain' ? 'border-brand bg-selected' : 'bg-background hover:bg-accent/60 disabled:hover:bg-background')"
             @click="pick('domain')"
           >
             <span class="flex items-center gap-2 text-[13px] font-semibold">
@@ -316,7 +316,7 @@ const OPTION_BTN =
             :aria-checked="urlChoice === 'static'"
             data-url="static"
             :disabled="busy || !staticFree"
-            :class="cn(OPTION_BTN, urlChoice === 'static' ? 'border-brand bg-brand/[0.14]' : 'bg-background hover:bg-accent/60 disabled:hover:bg-background')"
+            :class="cn(OPTION_BTN, urlChoice === 'static' ? 'border-brand bg-selected' : 'bg-background hover:bg-accent/60 disabled:hover:bg-background')"
             @click="pickUrl('static')"
           >
             <span class="min-w-0">
@@ -333,7 +333,7 @@ const OPTION_BTN =
             :aria-checked="urlChoice === 'random'"
             data-url="random"
             :disabled="busy"
-            :class="cn(OPTION_BTN, urlChoice === 'random' ? 'border-brand bg-brand/[0.14]' : 'bg-background hover:bg-accent/60')"
+            :class="cn(OPTION_BTN, urlChoice === 'random' ? 'border-brand bg-selected' : 'bg-background hover:bg-accent/60')"
             @click="pickUrl('random')"
           >
             <span class="min-w-0">

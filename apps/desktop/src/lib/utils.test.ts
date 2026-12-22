@@ -65,7 +65,7 @@ describe("formatLoadAvg", () => {
 
 describe("runStateDotClass", () => {
   const cases = [
-    { state: "running", dot: "bg-success" },
+    { state: "running", dot: "bg-live" },
     { state: "failed", dot: "bg-destructive" },
     { state: "stopped", dot: "bg-faint" },
     { state: undefined, dot: "bg-faint" },

@@ -378,7 +378,7 @@ pub trait ServiceDefinition: Send + Sync + 'static {
 
     /// The message id of a one-line licence notice to show whenever this type
     /// is installed, or `None` when there is nothing to show. Callers render it
-    /// through `cipi-i18n` in the user's language.
+    /// through `cipi-i18n`.
     fn license_notice_id(&self) -> Option<&'static str> {
         None
     }

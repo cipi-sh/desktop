@@ -1007,7 +1007,7 @@ function discard(): void {
                   cn(
                     'inline-flex h-[26px] items-center gap-1.5 rounded-md border px-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed',
                     modeOn(m.value)
-                      ? 'border-brand/60 bg-brand/15 font-medium text-foreground'
+                      ? 'border-brand/60 bg-selected font-medium text-foreground'
                       : 'bg-background text-muted-foreground hover:text-foreground',
                     (!xdebugAvailable || (isBusy && !modeLocked(m.value))) && 'opacity-50',
                   )

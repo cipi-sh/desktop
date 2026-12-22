@@ -644,7 +644,6 @@ async fn dispatch(req: Request, state: &DaemonState) -> Response {
         Request::SetMailEnabled { enabled } => set_mail_enabled(enabled, state).await,
         Request::SetSymlinkProtection { enabled } => set_symlink_protection(enabled, state).await,
         Request::SetMcpEnabled { enabled } => set_mcp_enabled(enabled, state).await,
-        Request::SetLanguage { language } => set_language(language, state).await,
         Request::OpenAdminer { service, database } => {
             crate::web_tools::open_adminer(&service, database.as_deref(), state).await
         }
@@ -2987,26 +2986,6 @@ async fn set_symlink_protection(enabled: bool, state: &DaemonState) -> Response 
     Response::Ok
 }
 
-/// Set the user-interface language. Persisted to config and mirrored into the
-/// state's live cell, so the next message the daemon renders uses it.
-async fn set_language(language: cipi_core::Language, state: &DaemonState) -> Response {
-    let mut cfg_guard = state.config.lock().await;
-    let mut new = cfg_guard.clone();
-    new.language = Some(language);
-    if let Err(e) = new.save(&state.config_path) {
-        return internal(tr!(
-            state.lang(),
-            "daemon-ipc-config-save-failed",
-            error = e.to_string()
-        ));
-    }
-    *cfg_guard = new;
-    state.language.set(language);
-    state.site_processes.set_language(language);
-    tracing::info!(language = language.as_str(), "set language");
-    Response::Ok
-}
-
 /// Enable or disable the MCP server gate. Persist-only: the daemon runs no MCP
 /// server, so there is nothing live to update. Each `cipi-local mcp` session reads the
 /// flag back from [`Request::Status`], so enabling reaches running agent
@@ -3650,7 +3629,7 @@ fn managed_xdebug_conflict(
     Some(Response::Error {
         code: ErrorCode::AlreadyExists,
         message: tr!(
-            cfg.language.unwrap_or_default(),
+            cipi_core::Language::En,
             "daemon-ipc-xdebug-managed",
             version = version.to_string()
         ),
@@ -4372,7 +4351,7 @@ fn resolve_web_root_mutation(
     path: Option<&str>,
 ) -> Result<mutate::Applied, Response> {
     let name_lc = name.to_ascii_lowercase();
-    let lang = new.language.unwrap_or_default();
+    let lang = cipi_core::Language::En;
 
     if let Some(site) = new.linked.iter_mut().find(|s| s.name() == name_lc) {
         let doc_root = site.document_root().to_path_buf();
@@ -4495,8 +4474,8 @@ fn cannot_resolve(lang: cipi_core::Language, path: &Path, e: &std::io::Error) ->
     )
 }
 
-/// Re-renders the job registry's unknown-job error in the state's language;
-/// the registry itself has no language. Every other response passes through.
+/// Re-renders the job registry's unknown-job error from the message catalog,
+/// which the registry itself does not use. Every other response passes through.
 fn localize_unknown_job(resp: Response, job_id: &str, state: &DaemonState) -> Response {
     match resp {
         Response::Error {
@@ -9532,62 +9511,24 @@ Subject: Captured\r\n\r\nhi\r\n";
         );
     }
 
+    /// Error replies carry the catalog text, with their arguments filled in.
     #[tokio::test]
-    async fn set_language_persists_config_updates_cell_and_status() {
-        use cipi_core::Language;
-        let tmp = tempfile::tempdir().unwrap();
-        let state = state_in(tmp.path());
-        assert_eq!(state.lang(), Language::En);
-        assert_eq!(
-            build_status_report(&state).await.language,
-            Some(Language::En)
-        );
-
-        for language in [
-            Language::Fr,
-            Language::Es,
-            Language::Nl,
-            Language::De,
-            Language::Zh,
-            Language::En,
-        ] {
-            assert_eq!(
-                dispatch(Request::SetLanguage { language }, &state).await,
-                Response::Ok
-            );
-            assert_eq!(state.config.lock().await.language, Some(language));
-            assert_eq!(state.lang(), language);
-            let reloaded = cipi_config::Config::load(&state.config_path).unwrap();
-            assert_eq!(reloaded.language, Some(language));
-            assert_eq!(build_status_report(&state).await.language, Some(language));
-        }
-    }
-
-    /// A failing request on a state whose language cell is French renders its
-    /// error in French, and the same request on an English state stays English.
-    #[tokio::test]
-    async fn error_messages_follow_the_state_language() {
+    async fn error_messages_come_from_the_catalog() {
         let tmp = tempfile::tempdir().unwrap();
         let state = Arc::new(state_in(tmp.path()));
-        let req = || Request::GetMail {
-            id: "nope".to_owned(),
-        };
         assert_eq!(
-            dispatch(req(), &state).await,
+            dispatch(
+                Request::GetMail {
+                    id: "nope".to_owned(),
+                },
+                &state
+            )
+            .await,
             Response::Error {
                 code: ErrorCode::NotFound,
                 message: "no captured mail with id nope".to_owned(),
             }
         );
-        state.language.set(cipi_core::Language::Fr);
-        assert_eq!(
-            dispatch(req(), &state).await,
-            Response::Error {
-                code: ErrorCode::NotFound,
-                message: "aucun e-mail capturé avec l'id nope".to_owned(),
-            }
-        );
-        state.language.set(cipi_core::Language::Es);
         let Response::Error { message, .. } = respond(
             Request::JobStatus {
                 job_id: "job-999".to_owned(),
@@ -9599,7 +9540,7 @@ Subject: Captured\r\n\r\nhi\r\n";
         else {
             panic!("expected an error");
         };
-        assert_eq!(message, "tarea desconocida job-999");
+        assert_eq!(message, "unknown job job-999");
     }
 
     #[tokio::test]

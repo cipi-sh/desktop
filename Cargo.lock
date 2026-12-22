@@ -832,7 +832,6 @@ name = "cipi-desktop"
 version = "3.0.0"
 dependencies = [
  "block2 0.6.2",
- "cipi-config",
  "cipi-core",
  "cipi-i18n",
  "cipi-ipc",

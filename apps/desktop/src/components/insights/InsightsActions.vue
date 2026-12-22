@@ -47,7 +47,7 @@ function onRange(v: string): void {
     <Button
       variant="outline"
       size="icon"
-      :class="cn('size-8', paused && 'border-brand/45 bg-brand/[0.14] text-brand')"
+      :class="cn('size-8', paused && 'border-brand/45 bg-selected text-brand')"
       :aria-pressed="paused"
       :aria-label="paused ? $t('insights.actions.resume') : $t('insights.actions.pause')"
       :title="paused ? $t('insights.actions.resumeTitle') : $t('insights.actions.pauseTitle')"

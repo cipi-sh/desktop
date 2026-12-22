@@ -4,7 +4,7 @@
 <dict>
 	<!--
 	  Empty entitlements = Hardened Runtime with NO exceptions, for BOTH the GUI
-	  app and the embedded cipi/cipid/cipi-helper sidecars (Tauri signs them with
+	  app and the embedded cipi-local/cipid/cipi-helper sidecars (Tauri signs them with
 	  this same file). Tauri v2's WKWebView runs JavaScript out of process, so the
 	  host app does not need allow-jit or allow-unsigned-executable-memory (the GUI
 	  does no in-process eval / WASM), and the sidecars must stay free of those

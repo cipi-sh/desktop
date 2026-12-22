@@ -242,7 +242,7 @@ const ICON_BTN =
           </button>
         </header>
 
-        <p v-if="summary.cold" class="rounded-md bg-brand/10 px-3 py-2 text-[13px] text-brand">
+        <p v-if="summary.cold" class="rounded-md bg-selected px-3 py-2 text-[13px] text-brand">
           {{ $t("insights.detail.cold") }}
         </p>
 

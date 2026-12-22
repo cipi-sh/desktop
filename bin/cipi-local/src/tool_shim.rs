@@ -17,7 +17,8 @@ use cipi_platform::{ActivePaths, Paths, PlatformDirs};
 
 use cipi_i18n::tr;
 
-use crate::shim::{fail, lang};
+use crate::i18n::lang;
+use crate::shim::fail;
 
 /// Which managed tool a shim name belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -192,7 +193,7 @@ mod tests {
             ),
             (
                 Some(&newer),
-                "written by a newer Cipi (config schema v36, this cipi reads v35)",
+                "written by a newer Cipi (config schema v36, this cipi-local reads v35)",
             ),
         ];
         for (error, want) in cases {

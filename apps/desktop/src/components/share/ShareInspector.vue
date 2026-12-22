@@ -131,7 +131,7 @@ const CELL_LABEL = "text-[11px] font-medium uppercase tracking-[0.6px] text-fain
           <h2 class="flex items-center gap-2.5">
             <span class="truncate text-[22px] font-semibold leading-tight tracking-[-0.2px]">{{ item.site }}</span>
             <span
-              class="shrink-0 rounded bg-brand/15 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.4px] text-brand"
+              class="shrink-0 rounded bg-selected px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.4px] text-brand"
               data-testid="share-chip"
             >
               {{ providerName(item.provider).toUpperCase() }}

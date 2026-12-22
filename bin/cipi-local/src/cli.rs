@@ -4,7 +4,11 @@ use std::path::PathBuf;
 
 /// Top-level parser. `cipi-local` is a thin `cipi-ipc` client of the `cipid` daemon.
 #[derive(clap::Parser, Debug)]
-#[command(name = "cipi", version, about = "Cipi CLI - talks to the cipid daemon")]
+#[command(
+    name = "cipi-local",
+    version,
+    about = "Cipi CLI - talks to the cipid daemon"
+)]
 pub struct Cli {
     /// Emit machine-readable JSON instead of human-readable text.
     #[arg(long, global = true)]
@@ -93,15 +97,15 @@ pub enum Command {
         #[command(subcommand)]
         target: RestartTarget,
     },
-    /// Uninstall a component, or cipi itself.
+    /// Uninstall a component, or Cipi itself.
     ///
     /// With a subcommand (`php`/`tool`) removes that component via the daemon.
-    /// With no subcommand, fully uninstalls cipi from this machine: config,
+    /// With no subcommand, fully uninstalls Cipi from this machine: config,
     /// data, downloads, the PATH entry, the daemon service, and - when run with
     /// `sudo` - the system-level trust/resolver/port changes from `elevate`.
     /// Prompts for confirmation first unless `--yes` is given.
     Uninstall {
-        /// What to uninstall; omit to uninstall cipi entirely.
+        /// What to uninstall; omit to uninstall Cipi entirely.
         #[command(subcommand)]
         target: Option<UninstallTarget>,
         /// Skip the confirmation prompt (only affects the full uninstall).
@@ -267,7 +271,7 @@ pub enum Command {
         #[command(subcommand)]
         action: ProcessesAction,
     },
-    /// Grant cipi OS-level privileges (run via `sudo`). No subcommand = all.
+    /// Grant Cipi OS-level privileges (run via `sudo`). No subcommand = all.
     Elevate {
         /// Which privilege to grant; omit to grant all.
         #[command(subcommand)]
@@ -285,7 +289,7 @@ pub enum Command {
         #[command(subcommand)]
         action: TldAction,
     },
-    /// Add or remove cipi's shim directory (`php`, `composer`, …) from your
+    /// Add or remove Cipi's shim directory (`php`, `composer`, …) from your
     /// shell's PATH. Local - does not talk to the daemon.
     Path {
         /// What to do.
@@ -322,7 +326,7 @@ pub enum Command {
     /// Everything after the tool is passed through, so Cipi flags must come
     /// before it (e.g. `cipi-local exec --site blog npm install`). Bare managed
     /// commands still use the global default. -h/--help go to the tool; use
-    /// `cipi help exec` for this command's own help. (Unix only.)
+    /// `cipi-local help exec` for this command's own help. (Unix only.)
     // `disable_help_flag` because clap otherwise matches `-h`/`--help` before
     // `trailing_var_arg` starts collecting, so `cipi-local exec composer --help`
     // would print cipi's help instead of Composer's.
@@ -398,13 +402,6 @@ pub enum Command {
         /// What to do.
         #[command(subcommand)]
         action: LanAction,
-    },
-    /// Show or set the interface language of the CLI and the desktop app.
-    /// Without an argument, prints the current language.
-    Language {
-        /// The language to switch to.
-        #[arg(value_enum)]
-        language: Option<LanguageArg>,
     },
     /// Mint a one-time bootstrap command to provision another device (installs
     /// Cipi's CA and points its `.test` resolver here). Requires LAN mode on.
@@ -654,38 +651,6 @@ pub enum LanAction {
     },
 }
 
-/// A language `cipi-local language` can switch to.
-#[derive(clap::ValueEnum, Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LanguageArg {
-    /// English.
-    En,
-    /// French.
-    Fr,
-    /// Spanish.
-    Es,
-    /// Dutch.
-    Nl,
-    /// German.
-    De,
-    /// Simplified Chinese.
-    Zh,
-}
-
-impl LanguageArg {
-    /// The domain language this argument names.
-    #[must_use]
-    pub fn language(self) -> cipi_core::Language {
-        match self {
-            Self::En => cipi_core::Language::En,
-            Self::Fr => cipi_core::Language::Fr,
-            Self::Es => cipi_core::Language::Es,
-            Self::Nl => cipi_core::Language::Nl,
-            Self::De => cipi_core::Language::De,
-            Self::Zh => cipi_core::Language::Zh,
-        }
-    }
-}
-
 /// A tool `cipi-local exec` can run under a project's selected PHP or Node version.
 #[derive(clap::ValueEnum, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExecTool {
@@ -736,9 +701,9 @@ impl OnOff {
 /// Action of `cipi-local path`.
 #[derive(clap::Subcommand, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PathAction {
-    /// Add cipi's bin dir to your shell startup file (idempotent).
+    /// Add Cipi's bin dir to your shell startup file (idempotent).
     Install,
-    /// Remove the cipi PATH block from your shell startup file.
+    /// Remove the Cipi PATH block from your shell startup file.
     Uninstall,
     /// Print the shell snippet without modifying any file (for manual `eval`).
     Print,
@@ -1819,7 +1784,7 @@ pub enum InstallTarget {
         version: String,
         /// Confirm you want an out-of-support legacy version (7.4 / 8.0 / 8.1).
         /// Required for legacy minors: they get no security support, no code
-        /// coverage (phpcover), and no yerd-dumps, and cannot be the default.
+        /// coverage (phpcover), and no dumps, and cannot be the default.
         #[arg(long)]
         legacy: bool,
     },
@@ -1876,7 +1841,7 @@ pub enum UpdateTarget {
 pub enum ElevateTarget {
     /// Trust the local CA in the OS system store.
     Trust,
-    /// Route `*.<tld>` queries to cipi's DNS responder.
+    /// Route `*.<tld>` queries to Cipi's DNS responder.
     Resolver,
     /// Serve privileged ports 80/443: setcap on Linux, the launchd port
     /// forwarder on macOS.

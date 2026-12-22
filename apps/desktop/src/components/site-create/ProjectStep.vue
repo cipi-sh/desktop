@@ -160,7 +160,7 @@ async function changeLocation(value: string): Promise<void> {
         :class="
           cn(
             'flex min-w-0 flex-col items-start gap-2 border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-            pressed(tile.id) ? 'border-brand bg-brand/10 ring-1 ring-brand' : 'bg-background hover:border-brand/40',
+            pressed(tile.id) ? 'border-brand bg-selected ring-1 ring-brand' : 'bg-background hover:border-brand/40',
           )
         "
         @click="pick(tile.id)"

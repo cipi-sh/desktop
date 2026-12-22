@@ -51,7 +51,7 @@ const emit = defineEmits<{
     :class="[
       'flex flex-col border p-3.5',
       state === 'installing'
-        ? 'border-brand/40 bg-brand/5'
+        ? 'border-brand/40 bg-selected/50'
         : state === 'failed'
           ? 'border-destructive/40 bg-destructive/5'
           : 'bg-card',

@@ -67,7 +67,7 @@ const version = computed(() => {
       <div class="min-w-0 flex-1">
         <div class="truncate text-sm font-semibold" :title="name">{{ name }}</div>
         <div class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 font-mono text-[11px]">
-          <span class="size-1.5 shrink-0 rounded-full bg-success" aria-hidden="true" />
+          <span class="size-1.5 shrink-0 rounded-full bg-live" aria-hidden="true" />
           <span class="break-all text-success" :data-testid="`tool-version-${tool.id}`">
             {{ version ?? $t("tooling.view.installedChip") }}
           </span>

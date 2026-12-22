@@ -290,8 +290,8 @@ describe("ProxiesView layouts", () => {
     const w = await mountView();
     await openRow(w, "proxy:reverb");
     const classes = row(w, "proxy:reverb").classes();
-    expect(classes).toContain("group-focus-visible/list:bg-brand/25");
-    expect(classes).not.toContain("bg-brand/[0.14]");
+    expect(classes).toContain("group-focus-visible/list:bg-live/25");
+    expect(classes).not.toContain("bg-selected");
   });
 });
 

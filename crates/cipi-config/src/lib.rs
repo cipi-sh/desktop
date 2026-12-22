@@ -165,10 +165,9 @@ pub use schema::{
 /// per-site loopback ports for Laravel Go sites. It defaults to empty when
 /// absent, so v37→v38 is a bare bump.
 ///
-/// v39 added the optional top-level `language` scalar ([`Config::language`]),
-/// the user-interface language. A fresh install has no file and the daemon
-/// seeds it from the OS locale, but a pre-v39 file predates translations, so
-/// v38→v39 inserts `language = "en"` when absent to keep upgraders in English.
+/// v39 added an optional top-level `language` scalar. Cipi ships in English
+/// only, so the key is accepted, ignored and dropped on the next save, and
+/// v38→v39 is a bare bump.
 ///
 /// v40 added the optional top-level `db_snapshot_keep` scalar
 /// ([`Config::db_snapshot_keep`]), the global keep-count for unnamed database

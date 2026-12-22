@@ -3030,17 +3030,6 @@ mod tests {
     }
 
     #[test]
-    fn map_stderr_default_message_follows_the_language() {
-        let (_, msg) = err_parts(map_stderr(Language::Fr, b""));
-        assert_eq!(
-            msg,
-            "le client de base de données s'est terminé avec une erreur"
-        );
-        let (_, msg) = err_parts(map_stderr(Language::Es, b""));
-        assert_eq!(msg, "el cliente de base de datos terminó con un error");
-    }
-
-    #[test]
     fn map_stderr_lossy_decodes_invalid_utf8() {
         let (_code, msg) = err_parts(map_stderr(Language::En, &[0xff, 0xfe, b'\n']));
         assert!(!msg.is_empty());

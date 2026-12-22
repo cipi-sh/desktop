@@ -126,7 +126,7 @@ function onSelect(id: string): void {
           <TriangleAlert v-if="capture.tone === 'warn'" class="size-3.5" aria-hidden="true" />
           <span
             v-else
-            :class="cn('size-[7px] rounded-full', capture.tone === 'ok' ? 'bg-success' : 'bg-faint')"
+            :class="cn('size-[7px] rounded-full', capture.tone === 'ok' ? 'bg-live' : 'bg-faint')"
             aria-hidden="true"
           />
           {{ capture.label }}

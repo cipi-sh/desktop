@@ -138,7 +138,7 @@ const groups = computed(() =>
               :class="
                 cn(
                   'flex h-[51px] w-full items-center gap-3 px-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring',
-                  c.version === selected ? 'bg-brand/[0.14]' : 'hover:bg-accent/60',
+                  c.version === selected ? 'bg-selected' : 'hover:bg-accent/60',
                   c.installed && 'cursor-not-allowed opacity-50',
                 )
               "

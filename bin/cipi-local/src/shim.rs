@@ -7,19 +7,8 @@ use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use cipi_core::{Language, PhpVersion};
+use cipi_core::PhpVersion;
 use cipi_platform::PlatformDirs;
-
-/// The language a shim's messages render in. Shims dispatch before `main`
-/// resolves the CLI language, so this resolves it lazily on first use, which
-/// keeps a shim's happy path from ever reading `cipi.toml`. Unit tests skip the
-/// disk read so they stay English.
-pub(crate) fn lang() -> Language {
-    if cfg!(not(test)) {
-        crate::i18n::ensure_init();
-    }
-    crate::i18n::lang()
-}
 
 /// Whether a `"major.minor"` minor string names a legacy version (< 8.2). A
 /// minor that doesn't parse is treated as non-legacy (it will fail elsewhere).
@@ -88,7 +77,7 @@ pub(crate) fn composer_phar(dirs: &PlatformDirs) -> PathBuf {
 /// shim and `cipi-local exec composer` fail identically.
 #[must_use]
 pub(crate) fn composer_missing_message() -> String {
-    cipi_i18n::tr!(lang(), "cli-shims-composer-missing")
+    crate::t!("cli-shims-composer-missing")
 }
 
 /// Path to a version's generated CLI ini (`{data}/php-cli-<minor>.ini`).
@@ -152,9 +141,9 @@ pub(crate) fn any_installed(dirs: &PlatformDirs) -> bool {
 #[must_use]
 pub(crate) fn no_default_php_message(dirs: &PlatformDirs) -> String {
     if any_installed(dirs) {
-        cipi_i18n::tr!(lang(), "cli-shims-no-supported-default-php")
+        crate::t!("cli-shims-no-supported-default-php")
     } else {
-        cipi_i18n::tr!(lang(), "cli-shims-no-php-installed")
+        crate::t!("cli-shims-no-php-installed")
     }
 }
 

@@ -87,7 +87,7 @@ const TABLE_COLS = "grid grid-cols-[70px_64px_minmax(0,1fr)_140px_70px_80px_80px
           :class="
             cn(
               'inline-flex h-[30px] items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
-              persist ? 'border-brand/45 bg-brand/[0.14] text-foreground hover:bg-brand/20' : 'bg-background text-muted-foreground hover:bg-accent hover:text-foreground',
+              persist ? 'border-brand/45 bg-selected text-foreground hover:bg-live/20' : 'bg-background text-muted-foreground hover:bg-accent hover:text-foreground',
             )
           "
           :disabled="!status || busy === 'persist'"
@@ -168,7 +168,7 @@ const TABLE_COLS = "grid grid-cols-[70px_64px_minmax(0,1fr)_140px_70px_80px_80px
           :class="
             cn(
               'flex h-[62px] w-full shrink-0 flex-col justify-center gap-1 rounded-lg border px-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-              selected === r.key ? 'border-brand/45 bg-brand/[0.14]' : 'border-transparent hover:bg-accent/60',
+              selected === r.key ? 'border-brand/45 bg-selected' : 'border-transparent hover:bg-accent/60',
             )
           "
           @click="emit('select', r.key)"
@@ -205,7 +205,7 @@ const TABLE_COLS = "grid grid-cols-[70px_64px_minmax(0,1fr)_140px_70px_80px_80px
           :class="
             cn(
               TABLE_COLS,
-              'h-11 w-full rounded-lg px-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-brand/25 focus-visible:outline-none',
+              'h-11 w-full rounded-lg px-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-live/25 focus-visible:outline-none',
             )
           "
           @click="emit('select', r.key)"

@@ -18,9 +18,9 @@ pub(crate) mod active {
     #[cfg(target_os = "linux")]
     pub use super::linux::{
         LinuxIdeLauncher as ActiveIdeLauncher, LinuxLibvipsProbe as ActiveLibvipsProbe,
-        LinuxLocaleSource as ActiveLocaleSource, LinuxPaths as ActivePaths,
-        LinuxPortBinder as ActivePortBinder, LinuxPortRedirector as ActivePortRedirector,
-        LinuxProcessTable as ActiveProcessTable, LinuxResolverInstaller as ActiveResolverInstaller,
+        LinuxPaths as ActivePaths, LinuxPortBinder as ActivePortBinder,
+        LinuxPortRedirector as ActivePortRedirector, LinuxProcessTable as ActiveProcessTable,
+        LinuxResolverInstaller as ActiveResolverInstaller,
         LinuxSystemMetrics as ActiveSystemMetrics, LinuxSystemOpener as ActiveSystemOpener,
         LinuxSystemProxySource as ActiveSystemProxySource,
         LinuxTerminalLauncher as ActiveTerminalLauncher, LinuxTrustStore as ActiveTrustStore,
@@ -29,9 +29,9 @@ pub(crate) mod active {
     #[cfg(target_os = "macos")]
     pub use super::macos::{
         MacosIdeLauncher as ActiveIdeLauncher, MacosLibvipsProbe as ActiveLibvipsProbe,
-        MacosLocaleSource as ActiveLocaleSource, MacosPaths as ActivePaths,
-        MacosPortBinder as ActivePortBinder, MacosPortRedirector as ActivePortRedirector,
-        MacosProcessTable as ActiveProcessTable, MacosResolverInstaller as ActiveResolverInstaller,
+        MacosPaths as ActivePaths, MacosPortBinder as ActivePortBinder,
+        MacosPortRedirector as ActivePortRedirector, MacosProcessTable as ActiveProcessTable,
+        MacosResolverInstaller as ActiveResolverInstaller,
         MacosSystemMetrics as ActiveSystemMetrics, MacosSystemOpener as ActiveSystemOpener,
         MacosSystemProxySource as ActiveSystemProxySource,
         MacosTerminalLauncher as ActiveTerminalLauncher, MacosTrustStore as ActiveTrustStore,
@@ -40,8 +40,7 @@ pub(crate) mod active {
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     pub use super::unsupported::{
         UnsupportedIdeLauncher as ActiveIdeLauncher, UnsupportedLibvipsProbe as ActiveLibvipsProbe,
-        UnsupportedLocaleSource as ActiveLocaleSource, UnsupportedPaths as ActivePaths,
-        UnsupportedPortBinder as ActivePortBinder,
+        UnsupportedPaths as ActivePaths, UnsupportedPortBinder as ActivePortBinder,
         UnsupportedPortRedirector as ActivePortRedirector,
         UnsupportedProcessTable as ActiveProcessTable,
         UnsupportedResolverInstaller as ActiveResolverInstaller,

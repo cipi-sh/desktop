@@ -122,38 +122,7 @@ pub async fn bring_up(args: &ServeArgs) -> Result<Daemon, DaemonError> {
         .clone()
         .unwrap_or_else(|| dirs.config.join("cipi.toml"));
     let config = load_or_default_config(&cfg_path)?;
-    let locale = Arc::new(cipi_platform::ActiveLocaleSource::new());
-    bring_up_with_dirs(dirs, config, cfg_path, Some(locale)).await
-}
-
-/// Seeds `cfg.language` from the OS locale `tag` when it has never been set.
-/// Returns whether it changed, so the caller knows to persist the config.
-///
-/// `existing_install` marks an install that predates translations but never
-/// saved a `cipi.toml` (so no migration could pin it): it is pinned to English
-/// instead of switching to the OS language.
-///
-/// Only a locale naming a shipped language is saved. No tag, the neutral
-/// `C`/`POSIX` locale, or a language Cipi doesn't ship (such as `pt_BR`)
-/// leaves it unset, so a later start can still seed it once the OS language
-/// changes or that language ships; the daemon renders English meanwhile.
-pub(crate) fn seed_language(
-    cfg: &mut cipi_config::Config,
-    tag: Option<&str>,
-    existing_install: bool,
-) -> bool {
-    if cfg.language.is_some() {
-        return false;
-    }
-    if existing_install {
-        cfg.language = Some(cipi_core::Language::En);
-        return true;
-    }
-    let Some(language) = tag.and_then(cipi_core::Language::matching_locale_tag) else {
-        return false;
-    };
-    cfg.language = Some(language);
-    true
+    bring_up_with_dirs(dirs, config, cfg_path).await
 }
 
 /// Saves `config` during startup, logging a failure for the watcher to retry.
@@ -168,38 +137,20 @@ fn save_at_startup(config: &cipi_config::Config, config_path: &Path) -> bool {
     )
 }
 
-/// Reads the OS locale off the runtime (the macOS source may run
-/// `defaults` with a timeout), but only when `cfg` has no language to keep.
-async fn os_locale_for_seed(
-    cfg: &cipi_config::Config,
-    locale: Option<Arc<dyn cipi_platform::LocaleSource + Send + Sync>>,
-) -> Option<String> {
-    let src = locale.filter(|_| cfg.language.is_none())?;
-    tokio::task::spawn_blocking(move || src.preferred_locale())
-        .await
-        .ok()
-        .flatten()
-}
-
 /// Integration-test entry point.
 ///
 /// Skips `ActivePaths::resolve` so the test can hand the daemon a
 /// `tempfile`-rooted `PlatformDirs`. The body is identical to `bring_up`
-/// from step 2 onwards. `locale` seeds an unset `language` once the instance
-/// lock is held. When `config_path` is missing but the CA files already exist,
-/// the install predates translations and never saved a `cipi.toml`, so the
-/// language is pinned to English instead of read from `locale`. A start with
-/// no `cipi.toml` on disk always saves one, so a later start can tell a fresh
-/// install from such an old one.
+/// from step 2 onwards. A start with no `cipi.toml` on disk always saves one,
+/// so the settings in use are visible and editable from the first run.
 #[doc(hidden)]
 pub async fn bring_up_with_dirs(
     dirs: PlatformDirs,
     config: cipi_config::Config,
     config_path: PathBuf,
-    locale: Option<Arc<dyn cipi_platform::LocaleSource + Send + Sync>>,
 ) -> Result<Daemon, DaemonError> {
     let import_fs: Arc<dyn cipi_platform::ImportFs> = Arc::new(cipi_platform::FsImportFs::new());
-    bring_up_with_import_fs(dirs, config, config_path, locale, import_fs).await
+    bring_up_with_import_fs(dirs, config, config_path, import_fs).await
 }
 
 /// [`bring_up_with_dirs`] with an injected [`cipi_platform::ImportFs`], so a
@@ -210,19 +161,10 @@ pub async fn bring_up_with_import_fs(
     dirs: PlatformDirs,
     mut config: cipi_config::Config,
     config_path: PathBuf,
-    locale: Option<Arc<dyn cipi_platform::LocaleSource + Send + Sync>>,
     import_fs: Arc<dyn cipi_platform::ImportFs>,
 ) -> Result<Daemon, DaemonError> {
     let lock = InstanceLock::acquire(&dirs)?;
-    let config_was_absent = !config_path.exists();
-    let existing_install = cipi_i18n::is_pre_translation_install(
-        !config_was_absent,
-        dirs.data.join("ca.cert.pem").exists(),
-        dirs.data.join("ca.key.pem").exists(),
-    );
-    let os_locale = os_locale_for_seed(&config, locale.filter(|_| !existing_install)).await;
-    let seeded = seed_language(&mut config, os_locale.as_deref(), existing_install);
-    let early_save_failed = config_was_absent && !save_at_startup(&config, &config_path);
+    let early_save_failed = !config_path.exists() && !save_at_startup(&config, &config_path);
     crate::db_admin::sweep_part_files(&dirs.data);
     crate::db_admin::sweep_empty_snapshot_dirs(&dirs.data);
     crate::download::sweep_part_files(&dirs);
@@ -282,13 +224,9 @@ pub async fn bring_up_with_import_fs(
         &framework_sites,
         crate::laravel_app::port_is_free,
     );
-    let startup_save_failed = (early_save_failed
-        || migrated
-        || claimed
-        || stamped
-        || (seeded && !config_was_absent)
-        || !new_app_sites.is_empty())
-        && !save_at_startup(&config, &config_path);
+    let startup_save_failed =
+        (early_save_failed || migrated || claimed || stamped || !new_app_sites.is_empty())
+            && !save_at_startup(&config, &config_path);
     let renamed_sites = pending_url_syncs(&config);
     if router.is_empty() {
         tracing::info!("no sites configured - every request will 404 until a site is added");
@@ -410,7 +348,6 @@ pub async fn bring_up_with_import_fs(
     let mail_listener = bind_mail(mail_enabled, mail_port).await;
     let mail_listening = mail_listener.is_some();
     let symlink_protection_on = config.symlink_protection;
-    let language = config.language.unwrap_or_default();
 
     let tunnel_listener = bind_tunnel_origin().await;
     let tunnel_origin_port = tunnel_listener
@@ -471,7 +408,6 @@ pub async fn bring_up_with_import_fs(
         },
         redirect_https_port: Arc::new(std::sync::atomic::AtomicU16::new(bound_https)),
         symlink_protection: Arc::new(std::sync::atomic::AtomicBool::new(symlink_protection_on)),
-        language: cipi_i18n::LanguageCell::new(language),
         web_unbound,
         dns_unbound,
         boot_id: rand_boot_id(),
@@ -1871,86 +1807,6 @@ mod tests {
             cache: tmp.join("ca"),
             runtime: tmp.join("r"),
         }
-    }
-
-    #[test]
-    fn seed_language_only_fills_an_unset_language() {
-        use cipi_core::Language;
-        for (existing, locale, existing_install, expected, changed) in [
-            (None, Some("fr_FR.UTF-8"), false, Some(Language::Fr), true),
-            (None, Some("es_419"), false, Some(Language::Es), true),
-            (None, Some("nl_NL.UTF-8"), false, Some(Language::Nl), true),
-            (None, Some("de_DE"), false, Some(Language::De), true),
-            (None, Some("zh_CN.UTF-8"), false, Some(Language::Zh), true),
-            (None, Some("zh-Hans-TW"), false, Some(Language::Zh), true),
-            (None, Some("zh_TW.UTF-8"), false, None, false),
-            (None, Some("zh-Hant-HK"), false, None, false),
-            (
-                Some(Language::Zh),
-                Some("zh-Hant"),
-                false,
-                Some(Language::Zh),
-                false,
-            ),
-            (None, Some("pt_BR"), false, None, false),
-            (None, Some("en_US.UTF-8"), false, Some(Language::En), true),
-            (None, None, false, None, false),
-            (None, Some("C"), false, None, false),
-            (None, Some("C.UTF-8"), false, None, false),
-            (None, Some("POSIX"), false, None, false),
-            (
-                Some(Language::Es),
-                Some("fr_FR"),
-                false,
-                Some(Language::Es),
-                false,
-            ),
-            (
-                Some(Language::En),
-                Some("fr_FR"),
-                false,
-                Some(Language::En),
-                false,
-            ),
-            (Some(Language::Fr), None, false, Some(Language::Fr), false),
-            (None, Some("fr_FR.UTF-8"), true, Some(Language::En), true),
-            (None, None, true, Some(Language::En), true),
-            (
-                Some(Language::Fr),
-                Some("de_DE"),
-                true,
-                Some(Language::Fr),
-                false,
-            ),
-        ] {
-            let mut cfg = cipi_config::Config::default();
-            cfg.language = existing;
-            assert_eq!(
-                seed_language(&mut cfg, locale, existing_install),
-                changed,
-                "{existing:?} {locale:?} {existing_install}"
-            );
-            assert_eq!(
-                cfg.language, expected,
-                "{existing:?} {locale:?} {existing_install}"
-            );
-        }
-    }
-
-    #[tokio::test]
-    async fn os_locale_is_only_read_for_an_unset_language() {
-        use cipi_platform::FakeLocaleSource;
-        let src = || -> Option<Arc<dyn cipi_platform::LocaleSource + Send + Sync>> {
-            Some(Arc::new(FakeLocaleSource::with("fr_FR")))
-        };
-        let mut cfg = cipi_config::Config::default();
-        assert_eq!(
-            os_locale_for_seed(&cfg, src()).await.as_deref(),
-            Some("fr_FR")
-        );
-        assert_eq!(os_locale_for_seed(&cfg, None).await, None);
-        cfg.language = Some(cipi_core::Language::Es);
-        assert_eq!(os_locale_for_seed(&cfg, src()).await, None);
     }
 
     #[test]

@@ -36,7 +36,7 @@
       { version: "8.4", installed_patch: "8.4.15", state: "running", pid: 2, listen: "x", rss_bytes: 1, update_available: null },
       { version: "8.5", installed_patch: "8.5.0", state: "running", pid: 3, listen: "x", rss_bytes: 1, update_available: null },
     ],
-    sites: { parked: 0, linked: 12, secured: 12 }, load_avg: [100, 100, 100], daemon_version: "2.1.1",
+    sites: { parked: 0, linked: 12, secured: 12 }, load_avg: [100, 100, 100], daemon_version: "3.0.0",
     services: [],
     mail: { enabled: true, port: 1025, listening: true, count: 5, unread: 2 },
     shared_sites: 1,
@@ -365,14 +365,14 @@
     zone: "acme-dev.com",
   };
   const guiLog = [
-    "2026-11-27T05:49:00Z  INFO cipi_desktop: Cipi 2.1.1 starting (macOS 15.6, aarch64)",
+    "2026-11-27T05:49:00Z  INFO cipi_desktop: Cipi 3.0.0 starting (macOS 15.6, aarch64)",
     "2026-11-27T05:49:00Z  INFO cipi_desktop::tray: tray icon ready (variant auto)",
     "2026-11-27T05:49:00Z  INFO cipi_desktop::autostart: daemon login item enabled (approved)",
-    "2026-11-27T05:49:00Z  INFO cipi_desktop::ipc: connected to cipid 2.1.1 (protocol 1)",
+    "2026-11-27T05:49:00Z  INFO cipi_desktop::ipc: connected to cipid 3.0.0 (protocol 1)",
     "2026-11-27T05:49:00Z  INFO cipi_desktop::forward: port forwarder healthy (80 -> 8080, 443 -> 8443)",
     "2026-11-27T06:58:00Z  INFO cipi_desktop::commands: open_in_browser https://acme-shop.test",
     "2026-11-27T08:02:00Z  INFO cipi_desktop::commands: open_site_in_editor acme-shop (phpstorm)",
-    "2026-11-27T08:54:00Z  INFO cipi_desktop::update: checked stable channel: up to date (2.1.1)",
+    "2026-11-27T08:54:00Z  INFO cipi_desktop::update: checked stable channel: up to date (3.0.0)",
     "2026-11-27T09:02:00Z  INFO cipi_desktop::commands: secure_site docs",
     "2026-11-27T09:03:00Z  INFO cipi_desktop::commands: open_in_browser https://docs.test",
     "2026-11-27T09:27:00Z  INFO cipi_desktop::commands: create_database acme_shop_testing (mysql)",
@@ -381,13 +381,13 @@
     "2026-11-27T10:03:00Z  INFO cipi_desktop::commands: set_site_php legacy-app 7.4",
     "2026-11-27T10:04:00Z  INFO cipi_desktop::commands: start_php_pool 7.4",
     "2026-11-27T10:18:00Z  INFO cipi_desktop::commands: restart_service redis",
-    "2026-11-27T10:25:00Z  INFO cipi_desktop::update: checked stable channel: up to date (2.1.1)",
+    "2026-11-27T10:25:00Z  INFO cipi_desktop::update: checked stable channel: up to date (3.0.0)",
     "2026-11-27T10:27:00Z  INFO cipi_desktop::commands: get_gui_logs",
   ];
   const diagnosticsJson = JSON.stringify({
-    schema: 1, generatedAtUnix: 1795516202, appVersion: "2.1.1", hostOs: "macos", arch: "aarch64",
+    schema: 1, generatedAtUnix: 1795516202, appVersion: "3.0.0", hostOs: "macos", arch: "aarch64",
     daemonReachable: true, serviceManager: "launchd (SMAppService)", serviceStatus: "state = running, pid = 3557",
-    pendingApproval: false, translocated: false, daemonRegisteredVersion: "2.1.1", daemonVersionConflict: null,
+    pendingApproval: false, translocated: false, daemonRegisteredVersion: "3.0.0", daemonVersionConflict: null,
     paths: {
       config: "/Users/alex/.cipi/config", data: "/Users/alex/.cipi", state: "/Users/alex/.cipi/state",
       cache: "/Users/alex/Library/Caches/cipi", runtime: "/Users/alex/.cipi/run", socket: "/Users/alex/.cipi/run/cipid.sock",
@@ -538,7 +538,7 @@
   const releaseNotes = {
     type: "release_notes",
     current: {
-      version: "2.1.1", tag: "v2.1.1", published_at: "2026-11-26T10:00:00Z", prerelease: false,
+      version: "3.0.0", tag: "v3.0.0", published_at: "2026-11-26T10:00:00Z", prerelease: false,
       summary: "Insights, on-demand processes, Laravel Rust and Go",
       features: [
         ["Insights: request performance and N+1 detection"], ["On-demand site processes"],
@@ -617,7 +617,7 @@
     if (cmd.includes("is_focused")) return true;
     if (cmd === "plugin:dialog|open") return shot.pickDir ?? null;
     if (cmd.startsWith("plugin:path")) return "/Users/dev";
-    if (cmd.startsWith("plugin:app|version")) return "2.1.1";
+    if (cmd.startsWith("plugin:app|version")) return "3.0.0";
     return null;
   };
   const availablePhp = () => {
@@ -789,7 +789,7 @@
       { major: 20, latest: "20.19.5", codename: "Iron", eol: false, update_available: false },
     ] }),
     install_tool_streamed: () => ({ type: "job_started", job_id: "job-tool" }),
-    cached_update_status: () => ({ type: "update_status", current: "2.1.1", latest_stable: "2.1.1", latest_edge: null, channel: "stable", available: false, target: null, ahead_of_stable: false, source: "cached", checked_at_epoch: Math.floor(NOW / 1000) - 3600 }),
+    cached_update_status: () => ({ type: "update_status", current: "3.0.0", latest_stable: "3.0.0", latest_edge: null, channel: "stable", available: false, target: null, ahead_of_stable: false, source: "cached", checked_at_epoch: Math.floor(NOW / 1000) - 3600 }),
     tunnel_status: () => ({ type: "tunnels", tunnels, cloudflared: cloudflaredStatus }),
     list_tunnel_providers: () => tunnelProviders,
     list_named_tunnels: () => namedTunnels,

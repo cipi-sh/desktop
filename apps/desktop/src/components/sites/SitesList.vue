@@ -372,7 +372,7 @@ function groupIndex(name: string): number {
                 cn(
                   'flex h-10 cursor-pointer items-center gap-2.5 rounded-lg border pl-1.5 pr-3 transition-colors',
                   s.name === selected
-                    ? 'border-brand/45 bg-brand/[0.14]'
+                    ? 'border-brand/45 bg-selected'
                     : 'border-transparent hover:bg-accent/60',
                 )
               "
@@ -443,7 +443,7 @@ function groupIndex(name: string): number {
                 cn(
                   TABLE_COLS,
                   'h-[42px] cursor-pointer rounded-lg px-2 transition-colors',
-                  s.name === selected ? 'hover:bg-accent/60 group-focus-visible/list:bg-brand/25' : 'hover:bg-accent/60',
+                  s.name === selected ? 'hover:bg-accent/60 group-focus-visible/list:bg-live/25' : 'hover:bg-accent/60',
                 )
               "
               @click="select(s.name)"
@@ -507,7 +507,7 @@ function groupIndex(name: string): number {
               <span class="truncate text-xs text-muted-foreground">{{ frameworkLabel(s) }}</span>
               <span class="flex items-center gap-1.5 text-xs">
                 <span
-                  :class="cn('size-1.5 rounded-full', s.secure ? 'bg-success' : 'bg-faint')"
+                  :class="cn('size-1.5 rounded-full', s.secure ? 'bg-live' : 'bg-faint')"
                   aria-hidden="true"
                 />
                 <span :class="s.secure ? 'text-foreground' : 'text-faint'">

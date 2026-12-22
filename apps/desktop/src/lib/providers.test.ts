@@ -28,7 +28,7 @@ describe("providers", () => {
   });
 
   it.each([
-    ["ready", "Ready", "bg-success"],
+    ["ready", "Ready", "bg-live"],
     ["needs_setup", "Needs setup", "bg-warning"],
     ["not_installed", "Not installed", "bg-warning"],
   ] as const)("labels %s", (readiness, label, dot) => {
@@ -61,10 +61,10 @@ describe("providers", () => {
   });
 
   it.each([
-    [status({ provider: "cloudflare", configured: true }), "Connected", "bg-success"],
-    [status({ provider: "cloudflare", configured: false }), "Ready", "bg-success"],
-    [status({ provider: "ngrok" }), "Token saved", "bg-success"],
-    [status({ provider: "zrok" }), "Enabled", "bg-success"],
+    [status({ provider: "cloudflare", configured: true }), "Connected", "bg-live"],
+    [status({ provider: "cloudflare", configured: false }), "Ready", "bg-live"],
+    [status({ provider: "ngrok" }), "Token saved", "bg-live"],
+    [status({ provider: "zrok" }), "Enabled", "bg-live"],
     [status({ provider: "zrok", readiness: "needs_setup", configured: false }), "Not set up", "bg-warning"],
     [status({ provider: "ngrok", readiness: "not_installed", configured: true }), "Not installed", "bg-warning"],
   ])("provider card status %#", (s, label, dot) => {

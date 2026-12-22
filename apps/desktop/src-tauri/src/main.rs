@@ -8,7 +8,6 @@ mod daemon;
 mod elevate;
 mod error;
 mod ipc;
-mod language;
 #[cfg(target_os = "macos")]
 mod launch_probe;
 #[cfg(target_os = "linux")]
@@ -19,6 +18,7 @@ mod mac_trust;
 #[cfg(target_os = "macos")]
 mod mac_zoom;
 mod mail_window;
+mod previous;
 #[cfg(target_os = "macos")]
 mod smappservice;
 mod tray;
@@ -207,9 +207,6 @@ fn main() {
             commands::set_mail_enabled,
             commands::set_symlink_protection,
             commands::set_mcp_enabled,
-            commands::client_language,
-            commands::set_language,
-            commands::choose_language,
             commands::get_network_settings,
             commands::set_network_settings,
             commands::test_network,
@@ -321,6 +318,7 @@ fn main() {
             logging::gui_log,
             logging::get_gui_logs,
             logging::get_diagnostics,
+            previous::previous_setup,
             areas::vault::vault_status,
             areas::vault::vault_unlock,
             areas::vault::vault_lock,
@@ -396,10 +394,8 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(areas::Areas::new(areas_dir(app)?));
     #[cfg(target_os = "linux")]
     disable_webview_zoom(app);
-    language::seed(app.handle());
-    language::apply_window_titles(app.handle(), language::get());
     #[cfg(target_os = "macos")]
-    app.set_menu(build_app_menu(app.handle(), language::get())?)?;
+    app.set_menu(build_app_menu(app.handle())?)?;
     tray::build_tray(app.handle())?;
     tray::spawn_tray_poller(app.handle().clone());
     tray::spawn_launch_update_check(app.handle().clone());
@@ -411,6 +407,7 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             use std::sync::atomic::Ordering;
             use tauri::Emitter;
 
+            previous::retire_agent(autostart::uid());
             autostart::migrate_gui_login_if_needed();
             autostart::DAEMON_SELF_REPAIR_BUSY.store(true, Ordering::SeqCst);
             let _ = app_handle.emit("daemon-self-repair", true);
@@ -437,15 +434,11 @@ fn areas_dir(app: &tauri::App) -> tauri::Result<std::path::PathBuf> {
 /// custom `close-window` item (Cmd+W). The predefined Close fires AppKit's
 /// `performClose:`, which our borderless transparent windows ignore (no closable
 /// style mask), so Cmd+W routes through `window.close()` in `on_menu_event`
-/// instead, giving the same close-to-tray gesture as the titlebar button. Every
-/// label is rendered in `lang`; `language::observe` rebuilds the menu when it
-/// changes.
+/// instead, giving the same close-to-tray gesture as the titlebar button.
 #[cfg(target_os = "macos")]
-fn build_app_menu(
-    app: &tauri::AppHandle,
-    lang: cipi_core::Language,
-) -> tauri::Result<Menu<tauri::Wry>> {
+fn build_app_menu(app: &tauri::AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     use cipi_i18n::tr;
+    let lang = cipi_core::Language::En;
     let pkg = app.package_info();
     let config = app.config();
     let about = AboutMetadata {
@@ -814,7 +807,10 @@ pub(crate) fn show_dumps(app: &tauri::AppHandle) -> tauri::Result<()> {
         "dumps",
         tauri::WebviewUrl::App("index.html#/dumps-window".into()),
     )
-    .title(language::dumps_title(language::get()))
+    .title(cipi_i18n::tr!(
+        cipi_core::Language::En,
+        "desktop-window-dumps"
+    ))
     .inner_size(900.0, 640.0)
     .min_inner_size(640.0, 420.0)
     .decorations(false)

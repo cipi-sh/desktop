@@ -67,12 +67,12 @@ const LINK_TONES = {
             :class="
               cn(
                 'absolute inline-flex h-full w-full rounded-full opacity-60 motion-safe:animate-ping',
-                bad ? 'bg-destructive' : 'bg-success',
+                bad ? 'bg-destructive' : 'bg-live',
               )
             "
           />
           <span
-            :class="cn('relative inline-flex size-2 rounded-full', bad ? 'bg-destructive' : 'bg-success')"
+            :class="cn('relative inline-flex size-2 rounded-full', bad ? 'bg-destructive' : 'bg-live')"
           />
         </span>
         <span

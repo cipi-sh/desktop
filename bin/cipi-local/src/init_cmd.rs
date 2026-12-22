@@ -79,16 +79,15 @@ impl Prompter for StdPrompter {
         } else {
             crate::t!("cli-prompt-hint-default-no")
         };
-        let lang = crate::i18n::lang();
         loop {
             let answer = Self::read_answer(&format!("{label} [{hint}]: "))?;
             if answer.is_empty() {
                 return Ok(default);
             }
-            if crate::i18n::is_affirmative(lang, &answer) {
+            if crate::i18n::is_affirmative(&answer) {
                 return Ok(true);
             }
-            if crate::i18n::is_negative(lang, &answer) {
+            if crate::i18n::is_negative(&answer) {
                 return Ok(false);
             }
             self.say(&format!(

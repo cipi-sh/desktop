@@ -1256,28 +1256,10 @@ mod tests {
         }
     }
 
-    /// French translates the framing and the prerequisite suffix but keeps
-    /// the technical detail as produced.
-    #[test]
-    fn localized_french_translates_the_frame() {
-        assert_eq!(
-            ToolError::Download("x: boom".into()).localized(Language::Fr),
-            "échec du téléchargement : x: boom"
-        );
-        assert_eq!(
-            ToolError::UnsupportedHost("Composer (requires an installed PHP)")
-                .localized(Language::Fr),
-            "Composer (nécessite une version de PHP installée) n'est pas disponible pour cette plateforme"
-        );
-        assert_eq!(
-            ToolError::UnsupportedHost("Bun").localized(Language::Es),
-            "Bun no está disponible para esta plataforma"
-        );
-    }
-
-    /// Progress lines from the install wrapper follow the requested language.
+    /// A failing install starts with the tool's phase line and ends with the
+    /// framed error.
     #[tokio::test]
-    async fn install_progress_lines_are_localised() {
+    async fn failed_install_progress_ends_with_the_error() {
         let tmp = tempfile::tempdir().unwrap();
         let dirs = crate::test_support::dirs_in(tmp.path());
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
@@ -1286,7 +1268,7 @@ mod tests {
             &dirs,
             &crate::test_support::UrlDl::default(),
             &cipi_core::network::ChildEnvPlan::default(),
-            Language::Fr,
+            Language::En,
             Some(&tx),
         )
         .await;
@@ -1298,10 +1280,10 @@ mod tests {
         assert!(result.is_err());
         assert_eq!(
             lines.first().map(String::as_str),
-            Some("Installation de Composer…")
+            Some("Installing Composer…")
         );
         assert!(
-            lines.last().is_some_and(|l| l.starts_with("Erreur : ")),
+            lines.last().is_some_and(|l| l.starts_with("Error: ")),
             "{lines:?}"
         );
     }

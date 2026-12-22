@@ -12,9 +12,12 @@ import { isMac } from "@/lib/shortcuts/platform";
 import { canLock, LOCK_CHORD, lockVault } from "./activity";
 import ProjectsNav from "./components/ProjectsNav.vue";
 import { KIND_ORDER, KINDS } from "./kinds";
+import { sessionPath } from "./ssh/open";
+import { condition, useSessions } from "./ssh/sessions";
 import { useVault } from "./useVault";
 
 const { status, open, items, trash } = useVault();
+const { sessions } = useSessions();
 
 const lockTitle = `Lock the vault (${formatChord(LOCK_CHORD, isMac())})`;
 const lockable = computed(() => status.value !== null && canLock());
@@ -30,6 +33,14 @@ const kinds = computed<NavItem[]>(() =>
     label: KINDS[kind].many,
     icon: KINDS[kind].icon,
     count: items.value.filter((i) => i.kind === kind).length,
+  })),
+);
+/** Servers open in tabs, at hand from every page of the vault. */
+const connected = computed<NavItem[]>(() =>
+  sessions.value.map((session) => ({
+    to: sessionPath(session.key),
+    label: session.name || session.address,
+    dot: { "bg-live": "ok" as const, "bg-destructive": "bad" as const }[condition(session).square] ?? "idle",
   })),
 );
 /** A vault protected by a key in a plain file is worth a look. */
@@ -63,6 +74,7 @@ const tools = computed<NavItem[]>(() => [
       /></Button>
     </template>
     <NavGroup :items="lists" />
+    <NavGroup v-if="connected.length" label="Open servers" :items="connected" />
     <NavGroup label="Kinds" :items="kinds" />
     <ProjectsNav v-if="open" />
     <NavGroup label="Tools" :items="tools" />

@@ -27,9 +27,10 @@ a database client. See [Coming from Cipi for Mac 2](https://github.com/cipi-sh/d
 - **Doctor** says what is wrong with the local environment and fixes it.
 - **`cipi-local`**, a command for everything the local environment does, and an MCP
   server for AI agents.
-- **Vault**: passwords, one-time codes, SSH connections and databases, in projects,
-  encrypted on this computer. Import from and export to a file.
-- **SSH**: a terminal in the app, files over SFTP, keys and tunnels.
+- **Vault**: passwords, each with one or more one-time codes (TOTP), tokens, notes,
+  SSH connections and databases, in projects, encrypted on this computer. Import
+  from other password managers, and export.
+- **SSH**: a terminal in the app, files over SFTP, keys, and jump hosts.
 - **Databases**: browse, edit, query, import and export MySQL, MariaDB, PostgreSQL,
   SQLite and Redis, here or on a server, through an SSH tunnel when it takes one.
 - **A command palette** (⌘K) over everything: pages, sites, servers, passwords.

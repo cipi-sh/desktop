@@ -1,0 +1,36 @@
+[package]
+name              = "cipi-ssh"
+version.workspace = true
+edition.workspace = true
+# russh 0.66 needs it.
+rust-version      = "1.89"
+license.workspace = true
+publish.workspace = true
+description       = "Cipi's SSH client: terminals, files, tunnels, host keys and keys, in pure Rust."
+
+[dependencies]
+# rustls and russh share `ring`; aws-lc-rs, russh's default, stays out.
+russh        = { version = "0.66.2", default-features = false, features = ["ring", "flate2", "cipher-aes-cbc", "cipher-aes-ctr", "cipher-aes-gcm", "kex-dh", "kex-ecdh", "kex-mlkem", "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1"] }
+russh-sftp   = "4"
+tokio        = { workspace = true, features = ["rt", "net", "sync", "time", "io-util", "macros", "fs"] }
+tokio-util   = "0.7"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+bytes        = { workspace = true }
+serde        = { workspace = true }
+thiserror    = { workspace = true }
+zeroize      = { workspace = true }
+tracing      = { workspace = true }
+base64       = { workspace = true }
+sha2         = { workspace = true }
+hex          = { workspace = true }
+rand         = { workspace = true }
+# The hashes of ~/.ssh/known_hosts, in the versions russh already brings.
+hmac         = "0.13"
+sha1         = "0.11"
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio    = { workspace = true, features = ["rt-multi-thread", "process"] }
+
+[lints]
+workspace = true

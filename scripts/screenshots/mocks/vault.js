@@ -44,7 +44,7 @@
     });
   };
   const login = (username, password, url, more = {}) => ({
-    kind: "login", username, password, urls: url ? [url] : [], totp: "", fields: [], history: [], ...more,
+    kind: "login", username, password, urls: url ? [url] : [], codes: [], fields: [], history: [], ...more,
   });
   const token = (secret, url = "", expires_on = "") => ({ kind: "token", secret, url, expires_on });
   const ssh = (username, host, more = {}) => ({
@@ -85,7 +85,7 @@
   add("localNotes", "studio", "Time tracking", database("sqlite", "", "", "", { path: "~/Documents/timesheet.sqlite" }), {});
 
   add("harbourAdmin", "harbour", "Shop admin", login("dev@studio.example", "vT9$kq2LpX7!wZ4m", "https://harbourbooks.example.com/admin", {
-    totp: TOTP,
+    codes: [{ label: "Staff account", secret: TOTP }, { label: "Owner account", secret: "KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU" }],
     fields: [
       { label: "Backup codes", value: "4821 9930 1175 6402 8857 2093", hidden: true },
       { label: "Support PIN", value: "7714", hidden: true },
@@ -96,14 +96,14 @@
       { password: "Harbour!2024", replaced_at: NOW - 480 * DAY },
     ],
   }), { favorite: true, tags: ["admin", "2fa"], last_used_at: NOW - 14 * MIN, notes: "The staff account is separate. Ask Maya before you change roles." });
-  add("harbourStripe", "harbour", "Payments dashboard", login("dev@studio.example", "marble-canyon-Drift-81-oboe", "https://dashboard.payments.example.com", { totp: TOTP }), { tags: ["billing", "2fa"], last_used_at: NOW - 7 * HOUR });
+  add("harbourStripe", "harbour", "Payments dashboard", login("dev@studio.example", "marble-canyon-Drift-81-oboe", "https://dashboard.payments.example.com", { codes: [{ label: "", secret: TOTP }] }), { tags: ["billing", "2fa"], last_used_at: NOW - 7 * HOUR });
   add("harbourMail", "harbour", "Newsletter", login("shop@harbourbooks.example", "Harbour!2025", "https://app.newsletter.example.com"), { tags: ["marketing"] });
   add("harbourCdn", "harbour", "CDN", login("dev@studio.example", "q8#Lw2!nRt5zPv", "https://dash.cdn.example.com"), { folder: "Servers" });
   add("harbourApiKey", "harbour", "Payments API key", token("pay_live_example_4f81c2d9", "https://dashboard.payments.example.com/apikeys", "2026-12-04"), { tags: ["billing"], last_used_at: NOW - 4 * DAY });
   add("harbourDeployToken", "harbour", "Deploy token", token("deploy-example-7c41", "https://git.example.com/harbour/shop/-/settings"), {});
   add("harbourRunbook", "harbour", "If checkout stops", { kind: "note" }, { tags: ["runbook"], favorite: true, notes: "1. Look at the queue worker first: supervisorctl status.\n2. The payments status page is status.payments.example.com.\n3. Put the shop in maintenance with php artisan down --render=errors::503.\n4. Call Maya before you roll back." });
 
-  add("meadowPortal", "meadow", "Patient portal", login("dev.access", "Gx4!pine-Quartz-70", "https://portal.meadowclinic.example.com/staff", { totp: TOTP }), { tags: ["2fa"], last_used_at: NOW - 2 * DAY });
+  add("meadowPortal", "meadow", "Patient portal", login("dev.access", "Gx4!pine-Quartz-70", "https://portal.meadowclinic.example.com/staff", { codes: [{ label: "", secret: TOTP }] }), { tags: ["2fa"], last_used_at: NOW - 2 * DAY });
   add("meadowSms", "meadow", "SMS gateway", login("meadow-clinic", "clinic2023", "https://console.sms.example.com"), {});
   add("meadowSmsKey", "meadow", "SMS API key", token("sms_example_9f2", "https://console.sms.example.com/keys", "2027-03-31"), {});
   add("meadowVpn", "meadow", "VPN settings", { kind: "note" }, { notes: "Server: vpn.meadowclinic.example.com\nGroup: contractors\nThe certificate is renewed every January by their IT." });
@@ -112,10 +112,10 @@
   add("atlasCms", "atlas", "Website admin", login("admin", "atlas123", "https://atlasrentals.example.com/wp-admin"), { tags: ["wordpress"] });
   add("atlasMaps", "atlas", "Maps API key", token("maps-example-key-19", "https://console.maps.example.com", "2026-11-20"), {});
 
-  add("studioRegistrar", "studio", "Domain registrar", login("dev@studio.example", "sorrel-Basin-48-kite-Umber", "https://my.registrar.example.com", { totp: TOTP }), { favorite: true, tags: ["domains", "2fa"], last_used_at: NOW - 5 * DAY });
-  add("studioGit", "studio", "Git hosting", login("devstudio", "h2K!mossy-Ferry-55", "https://git.example.com", { totp: TOTP }), { tags: ["2fa"], last_used_at: NOW - 3 * HOUR });
+  add("studioRegistrar", "studio", "Domain registrar", login("dev@studio.example", "sorrel-Basin-48-kite-Umber", "https://my.registrar.example.com", { codes: [{ label: "", secret: TOTP }] }), { favorite: true, tags: ["domains", "2fa"], last_used_at: NOW - 5 * DAY });
+  add("studioGit", "studio", "Git hosting", login("devstudio", "h2K!mossy-Ferry-55", "https://git.example.com", { codes: [{ label: "", secret: TOTP }] }), { tags: ["2fa"], last_used_at: NOW - 3 * HOUR });
   add("studioInvoices", "studio", "Invoicing", login("dev@studio.example", "lichen-Harp-29-Volt", "https://app.invoices.example.com"), { tags: ["billing"], last_used_at: NOW - 8 * DAY });
-  add("studioCloud", "studio", "Cloud account", login("dev@studio.example", "z6$Nfr9@TqLm3xEw", "https://console.cloud.example.com", { totp: TOTP }), { tags: ["2fa", "billing"] });
+  add("studioCloud", "studio", "Cloud account", login("dev@studio.example", "z6$Nfr9@TqLm3xEw", "https://console.cloud.example.com", { codes: [{ label: "", secret: TOTP }] }), { tags: ["2fa", "billing"] });
   add("studioCloudToken", "studio", "Cloud API token", token("cloud-example-4f9", "https://console.cloud.example.com/tokens", "2027-06-30"), {});
   add("studioLicence", "studio", "Font licence", { kind: "note" }, { notes: "Order 20418, five desktops and one web domain." });
 
@@ -156,13 +156,13 @@
     const { data, notes, ...rest } = item;
     return {
       ...rest, kind: data.kind, detail: detail(item), environment: data.environment ?? "none",
-      url: data.kind === "login" ? (data.urls[0] ?? null) : null, has_totp: Boolean(data.totp), engine: data.engine ?? null,
+      url: data.kind === "login" ? (data.urls[0] ?? null) : null, codes: (data.codes ?? []).map((c) => c.label), engine: data.engine ?? null,
       expires_on: data.expires_on || null, via: data.jump_id ?? data.ssh_id ?? null,
     };
   };
   const reference = (item) => ({ id: item.id, name: item.name, kind: item.data.kind });
   const needs = ({ data }) => [data.jump_id, data.ssh_id, data.auth?.key_id].filter(Boolean);
-  const SECRET = new Set(["password", "secret", "private_key", "passphrase", "totp"]);
+  const SECRET = new Set(["password", "secret", "private_key", "passphrase"]);
   const fields = ({ data }) => {
     const out = [];
     const put = (key, value, hidden = SECRET.has(key), label) => {
@@ -228,7 +228,7 @@
     return part === "key_path" ? data.auth.path : data[part];
   };
   const secretFor = (name) => (SECRET.has(name.split(":")[0]) || /^(custom|history)/.test(name) ? settings.clear_clipboard_seconds : null);
-  const code = () => ({ code: "482916", seconds_left: 19, period: 30 });
+  const code = (at = 0) => ({ code: ["482916", "073554", "915208"][at % 3], seconds_left: 19, period: 30 });
 
   const WORDS = ["harbor", "violet", "tundra", "copper", "lantern", "meadow", "orbit", "saffron"];
   const generated = ({ recipe }) => {
@@ -398,7 +398,7 @@
     vault_copy_code: () => settings.clear_clipboard_seconds,
     vault_reveal: ({ id: itemId, key: name }) => value(find(itemId), name),
     vault_touch: ({ id: itemId }) => { find(itemId).last_used_at = NOW; return null; },
-    vault_code: code,
+    vault_code: ({ at }) => code(at),
     vault_check_totp: ({ secret }) => (secret.length < 8 ? fail("invalid", "This is not a two-factor secret: it should be letters A to Z and digits 2 to 7, or an otpauth:// link.") : code()),
     vault_generate: generated,
     vault_strength: ({ password }) => rate(password),

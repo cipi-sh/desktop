@@ -36,12 +36,16 @@ describe("the vault in the palette", () => {
     expect(called("vault_reveal")).toHaveLength(0);
   });
 
-  it("connects to servers and databases", () => {
+  it("connects to servers and databases, each offered once", async () => {
     const went: string[] = [];
     const ctx = { push: (path: string) => went.push(path) } as never;
-    find(`vault-connect:${id("harbourWeb")}`)?.run(ctx);
     find(`vault-connect:${id("harbourDb")}`)?.run(ctx);
-    expect(went).toEqual([`/vault/ssh/${id("harbourWeb")}`, `/vault/databases/${id("harbourDb")}`]);
+    expect(went).toEqual([`/vault/databases/${id("harbourDb")}`]);
+
+    expect(find(`vault-connect:${id("harbourWeb")}`)).toBeUndefined();
+    vaultCommands();
+    await flushPromises();
+    expect(vaultCommands().map((c) => c.id)).toContain("ssh:/vault/ssh");
   });
 
   it("finds items by project, host and tag", () => {

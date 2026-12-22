@@ -31,9 +31,9 @@ pub use generate::{generate, Generated, Recipe};
 pub use guard::{Clipboard, Copies, Watch};
 pub use key_text::{key_facts, public_key_facts, KeyFacts};
 pub use model::{
-    new_id, CustomField, DatabaseConnection, Engine, Environment, Id, Item, ItemData, KnownHost,
-    Login, OldPassword, Project, SavedQuery, Secret, Settings, Snippet, SshAuth, SshConnection,
-    SshKey, TlsMode, Token, VaultData,
+    new_id, CodeKey, CustomField, DatabaseConnection, Engine, Environment, Id, Item, ItemData,
+    KnownHost, Login, OldPassword, Project, SavedQuery, Secret, Settings, Snippet, SshAuth,
+    SshConnection, SshKey, TlsMode, Token, VaultData,
 };
 pub use ops::{ItemDraft, ProjectDraft, ProjectRemoval};
 pub use storage::{save_private, FileStorage, MemoryStorage, Storage};

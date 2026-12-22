@@ -423,7 +423,7 @@ impl Table {
                 }
             }
             Column::Password => entry.password = text.into(),
-            Column::Totp => entry.totp = text.into(),
+            Column::Totp => entry.add_code("", text),
             Column::Notes if entry.notes.is_empty() => entry.notes = text.into(),
             Column::Notes => {
                 entry.notes = format!("{}\n{text}", entry.notes.expose()).into();
@@ -674,7 +674,8 @@ mod tests {
             assert_eq!(login.username, "jo", "{csv}");
             assert_eq!(login.password.expose(), "pw", "{csv}");
             assert_eq!(login.urls[0], "https://panel.example.com/", "{csv}");
-            assert_eq!(login.totp.expose(), totp, "{csv}");
+            let key = login.codes.first().map_or("", |code| code.secret.expose());
+            assert_eq!(key, totp, "{csv}");
         }
     }
 

@@ -7,7 +7,9 @@ import Button from "@/components/ui/Button.vue";
 
 import { copyCode, copyField, mainField } from "../actions";
 import type { ItemSummary } from "../api";
-import { connectPath, ENGINES } from "../kinds";
+import { codeName } from "../codes";
+import { canConnect, connectTo } from "../connect";
+import { ENGINES } from "../kinds";
 import { expiry, shortDetail } from "../lists";
 import EnvironmentMark from "./EnvironmentMark.vue";
 import KindTile from "./KindTile.vue";
@@ -17,7 +19,6 @@ const props = defineProps<{ item: ItemSummary; current: boolean; via?: string }>
 const emit = defineEmits<{ open: [] }>();
 
 const router = useRouter();
-const target = computed(() => connectPath(props.item));
 const main = computed(() => mainField(props.item.kind));
 const token = computed(() => (props.item.expires_on ? expiry(props.item.expires_on) : null));
 const under = computed(() =>
@@ -55,7 +56,7 @@ const under = computed(() =>
         >{{ token.text }}</span
       >
     </button>
-    <Button v-if="target" variant="outline" size="sm" :aria-label="`Connect to ${item.name}`" @click="router.push(target)"
+    <Button v-if="canConnect(item.kind)" variant="outline" size="sm" :aria-label="`Connect to ${item.name}`" @click="connectTo(item, router)"
       ><Plug /> Connect</Button
     >
     <template v-else>
@@ -70,13 +71,13 @@ const under = computed(() =>
         ><AtSign
       /></Button>
       <Button
-        v-if="item.has_totp"
+        v-if="item.codes.length"
         variant="ghost"
         size="icon"
         class="size-8 text-muted-foreground"
         :aria-label="`Copy the one-time code of ${item.name}`"
-        title="Copy the one-time code"
-        @click="copyCode(item.id)"
+        :title="item.codes.length > 1 ? `Copy the code ${codeName(item.codes, 0)}` : 'Copy the one-time code'"
+        @click="copyCode(item.id, 0, codeName(item.codes, 0))"
         ><Timer
       /></Button>
       <Button

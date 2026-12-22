@@ -41,7 +41,8 @@ export interface ItemSummary {
   last_used_at: number | null;
   trashed_at: number | null;
   url: string | null;
-  has_totp: boolean;
+  /** The one-time codes it makes, by label; a label can be empty. */
+  codes: string[];
   engine: Engine | null;
   /** The day a token expires, `YYYY-MM-DD`. */
   expires_on: string | null;
@@ -91,12 +92,18 @@ export interface CustomField {
   hidden: boolean;
 }
 
+/** What makes one-time codes: a setup key, or the link of a QR code. */
+export interface CodeKey {
+  label: string;
+  secret: string;
+}
+
 export interface LoginData {
   kind: "login";
   username: string;
   password: string;
   urls: string[];
-  totp: string;
+  codes: CodeKey[];
   fields: CustomField[];
   /** Kept by the vault: what a draft says here is ignored. */
   history: { password: string; replaced_at: number }[];
@@ -215,8 +222,8 @@ export interface OneTimeCode {
   period: number;
 }
 
-export const vaultCode = (id: string): Promise<OneTimeCode> => call("vault_code", { id });
-export const vaultCopyCode = (id: string): Promise<number | null> => call("vault_copy_code", { id });
+export const vaultCode = (id: string, at: number): Promise<OneTimeCode> => call("vault_code", { id, at });
+export const vaultCopyCode = (id: string, at: number): Promise<number | null> => call("vault_copy_code", { id, at });
 /** The code a secret being typed gives; fails with why it gives none. */
 export const vaultCheckTotp = (secret: string): Promise<OneTimeCode> => call("vault_check_totp", { secret });
 

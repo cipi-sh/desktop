@@ -23,7 +23,8 @@ import MoveDialog from "../components/MoveDialog.vue";
 import NewButton from "../components/NewButton.vue";
 import PurgeDialog from "../components/PurgeDialog.vue";
 import { useItemKeys } from "../itemKeys";
-import { connectPath, KINDS } from "../kinds";
+import { canConnect, connectTo } from "../connect";
+import { KINDS } from "../kinds";
 import { filterItems, hasFilters, NO_FILTERS, range, searchItems, sectionItems, sortItems, type ListFilters } from "../lists";
 import { listState, setSort } from "../listState";
 import { sectionOf } from "../sections";
@@ -134,9 +135,8 @@ function step(by: number): void {
 
 function mainAction(item: ItemSummary): void {
   if (trashed.value) return;
-  const target = connectPath(item);
   const field = mainField(item.kind);
-  if (target) void router.push(target);
+  if (canConnect(item.kind)) connectTo(item, router);
   else if (field) void copyField(item.id, field.key, field.label);
 }
 

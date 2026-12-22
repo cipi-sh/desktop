@@ -108,13 +108,24 @@ pub(crate) fn is_day(text: &str) -> bool {
     text.len() == 10 && (1..=days).contains(day)
 }
 
+/// Drops the lines left empty in the form, and the spaces around labels.
+fn tidy_codes(login: &mut Login) {
+    login
+        .codes
+        .retain(|code| !code.secret.expose().trim().is_empty());
+    for code in &mut login.codes {
+        code.label = code.label.trim().to_owned();
+    }
+}
+
 /// Refuses what would only be found wrong later: a two-factor secret that
 /// makes no codes, a day that does not exist.
 fn check_values(data: &ItemData) -> Result<(), VaultError> {
     match data {
-        ItemData::Login(login) if !login.totp.is_empty() => {
-            Totp::parse(login.totp.expose()).map(|_| ())
-        }
+        ItemData::Login(login) => login
+            .codes
+            .iter()
+            .try_for_each(|code| Totp::parse(code.secret.expose()).map(|_| ())),
         ItemData::Token(token) if !token.expires_on.is_empty() && !is_day(&token.expires_on) => {
             Err(VaultError::Invalid(
                 "Write the day it expires as year-month-day, e.g. 2027-01-31.".to_owned(),
@@ -193,6 +204,9 @@ impl VaultData {
             .transpose()?
             .cloned();
         let mut data = draft.data;
+        if let ItemData::Login(login) = &mut data {
+            tidy_codes(login);
+        }
         check_values(&data)?;
         self.check_references(&id, &data)?;
         if let ItemData::Login(login) = &mut data {
@@ -554,7 +568,7 @@ impl VaultData {
 #[allow(clippy::unwrap_used, clippy::indexing_slicing)]
 mod tests {
     use super::*;
-    use crate::model::{DatabaseConnection, SshConnection, SshKey};
+    use crate::model::{CodeKey, DatabaseConnection, SshConnection, SshKey};
 
     fn draft(id: Option<Id>, name: &str, data: ItemData) -> ItemDraft {
         ItemDraft {
@@ -757,17 +771,33 @@ mod tests {
     #[test]
     fn values_that_would_fail_later_are_refused_now() {
         let mut data = VaultData::default();
-        let with_totp = |totp: &str| {
+        let with_codes = |secrets: &[&str]| {
             ItemData::Login(Login {
-                totp: totp.into(),
+                codes: secrets
+                    .iter()
+                    .map(|secret| CodeKey {
+                        label: " Work ".into(),
+                        secret: (*secret).into(),
+                    })
+                    .collect(),
                 ..Login::default()
             })
         };
+        let key = "GEZDGNBVGY3TQOJQ";
         assert!(data
-            .save_item(draft(None, "a", with_totp("no")), 1)
+            .save_item(draft(None, "a", with_codes(&["no"])), 1)
             .is_err());
-        data.save_item(draft(None, "a", with_totp("GEZDGNBVGY3TQOJQ")), 1)
+        assert!(data
+            .save_item(draft(None, "a", with_codes(&[key, "no"])), 1)
+            .is_err());
+        let id = data
+            .save_item(draft(None, "a", with_codes(&[key, " ", key])), 1)
             .unwrap();
+        let ItemData::Login(saved) = &data.item(&id).unwrap().data else {
+            unreachable!()
+        };
+        assert_eq!(saved.codes.len(), 2, "an empty line is no code");
+        assert_eq!(saved.codes[0].label, "Work");
         for (day, fine) in [
             ("2027-01-31", true),
             ("2028-02-29", true),

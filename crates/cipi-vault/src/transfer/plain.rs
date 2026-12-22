@@ -4,6 +4,7 @@ use serde_json::json;
 
 use crate::error::VaultError;
 use crate::model::{DatabaseConnection, Engine, Item, ItemData, SshAuth, VaultData};
+use crate::totp::link_of;
 
 pub(super) const JSON_FORMAT: &str = "cipi-export";
 
@@ -68,6 +69,8 @@ struct Cells {
     username: String,
     password: String,
     url: String,
+    /// The key of its first one-time code, as every program reads it. The
+    /// others are fields, as links.
     totp: String,
     fields: Vec<(String, String)>,
 }
@@ -81,11 +84,23 @@ impl Cells {
                 username: login.username.clone(),
                 password: login.password.expose().to_owned(),
                 url: login.urls.join("\n"),
-                totp: login.totp.expose().to_owned(),
+                totp: login
+                    .codes
+                    .first()
+                    .map(|code| code.secret.expose().to_owned())
+                    .unwrap_or_default(),
                 fields: login
                     .fields
                     .iter()
                     .map(|f| field(&f.label, f.value.expose().to_owned()))
+                    .chain(login.codes.iter().skip(1).map(|code| {
+                        let label = if code.label.is_empty() {
+                            "One-time code"
+                        } else {
+                            &code.label
+                        };
+                        field(label, link_of(label, code.secret.expose()))
+                    }))
                     .collect(),
             },
             ItemData::Token(token) => Self {
@@ -205,7 +220,9 @@ mod tests {
     use super::super::table::Table;
     use super::super::Selection;
     use super::*;
-    use crate::model::{CustomField, Login, Project, Secret, SshConnection, SshKey, Token};
+    use crate::model::{
+        CodeKey, CustomField, Login, Project, Secret, SshConnection, SshKey, Token,
+    };
 
     fn item(name: &str, data: ItemData) -> Item {
         Item {
@@ -232,7 +249,16 @@ mod tests {
                 "https://a.example.com/?q=1,2".into(),
                 "https://b.example.com".into(),
             ],
-            totp: "GEZDGNBVGY3TQOJQ".into(),
+            codes: vec![
+                CodeKey {
+                    label: String::new(),
+                    secret: "GEZDGNBVGY3TQOJQ".into(),
+                },
+                CodeKey {
+                    label: "Root user".into(),
+                    secret: "otpauth://totp/Root%20user?secret=MZXW6YTBOJQXGZDG".into(),
+                },
+            ],
             fields: vec![CustomField {
                 label: "PIN".into(),
                 value: "'=1".into(),

@@ -2,7 +2,7 @@
 import type { ItemKind, ItemSummary, Project } from "./api";
 import { ENGINES, ENVIRONMENTS, KINDS } from "./kinds";
 
-export type Section = "all" | "favourites" | "recent" | "login" | "token" | "note" | "ssh_key" | "trash";
+export type Section = "all" | "favourites" | "recent" | "login" | "token" | "note" | "trash";
 export type Sort = "name" | "used" | "changed" | "created";
 
 export interface ListFilters {

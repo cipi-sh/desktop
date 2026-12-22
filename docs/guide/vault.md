@@ -8,14 +8,20 @@ The **Vault** keeps passwords, tokens, notes, one-time codes, SSH connections, d
 
 | | |
 |---|---|
-| **Password** | username, password, websites, and the one-time code that goes with it |
+| **Password** | username, password, websites, and its one-time codes |
 | **Token** | an API key, with when it expires |
 | **Note** | any text worth hiding |
 | **SSH connection** | a server to [open a terminal on](ssh.md) |
 | **Database** | a server to [query](databases.md) |
 | **SSH key** | made here or brought in |
 
-For a **one-time code**, paste the setup key or the `otpauth://` link behind the QR code.
+## One-time codes
+
+A password can make the codes of its two-factor sign-in (TOTP). Under **One-time code**, paste the setup key that the site shows with its QR code, or the `otpauth://` link. The code appears at once, so you can finish on the site.
+
+**Add another code** when there is more than one: a second account on the same site, the root user of a cloud, a spare key. Give each a name. They sit under the password with the time they have left, and ⌘⌥C (Ctrl+Alt+C on Linux) copies the first.
+
+Every standard key works: SHA-1, SHA-256 or SHA-512, 6 to 10 digits, any period up to an hour.
 
 The **generator** makes passwords and passphrases. Changing a password keeps the old ones, in case the site did not take the new one.
 
@@ -52,6 +58,8 @@ A Linux desktop without a keyring leaves the key in a file beside the vault. Cip
 - `~/.ssh/config`, for SSH connections
 - a Cipi backup
 
+One-time codes come along, also when an item has several.
+
 You see what is new, what changed and what you already have before anything is saved.
 
 Exports of other password managers are plain text. Delete the file once it is in; Cipi reminds you.
@@ -59,7 +67,7 @@ Exports of other password managers are plain text. Delete the file once it is in
 ## Take things out
 
 - **A backup** is encrypted with a password you choose for it. Keep one somewhere else: there is no other copy.
-- **CSV and JSON** can be read by anyone who gets the file. They are for moving to another program.
+- **CSV and JSON** can be read by anyone who gets the file. They are for moving to another program. In a CSV the first one-time code has its own column, and the others are fields with an `otpauth://` link.
 
 ## How it is encrypted
 

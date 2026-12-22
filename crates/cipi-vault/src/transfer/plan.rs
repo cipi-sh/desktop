@@ -378,7 +378,10 @@ fn adds_nothing(item: &Item, twin: &Item) -> bool {
     match (&item.data, &twin.data) {
         (ItemData::Login(new), ItemData::Login(old)) => {
             known(&new.password, &old.password)
-                && known(&new.totp, &old.totp)
+                && new
+                    .codes
+                    .iter()
+                    .all(|code| old.codes.iter().any(|c| known(&code.secret, &c.secret)))
                 && known(&item.notes, &twin.notes)
                 && new
                     .fields
@@ -810,8 +813,8 @@ pub(super) fn replace(current: &VaultData, incoming: &VaultData, now: u64) -> (V
 mod tests {
     use super::*;
     use crate::model::{
-        CustomField, KnownHost, Project, SavedQuery, Secret, Settings, Snippet, SshConnection,
-        SshKey,
+        CodeKey, CustomField, KnownHost, Project, SavedQuery, Secret, Settings, Snippet,
+        SshConnection, SshKey,
     };
 
     /// A good id that says who it is.
@@ -1036,7 +1039,10 @@ mod tests {
         assert_eq!(with(|_| {}), Because::Duplicate);
         assert_eq!(with(|l| l.password = Secret::default()), Because::Duplicate);
         assert_eq!(
-            with(|l| l.totp = "GEZDGNBVGY3TQOJQ".into()),
+            with(|l| l.codes.push(CodeKey {
+                label: String::new(),
+                secret: "GEZDGNBVGY3TQOJQ".into()
+            })),
             Because::Similar
         );
         assert_eq!(

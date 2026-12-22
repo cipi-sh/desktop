@@ -28,7 +28,7 @@
 
 - **[Local](docs/guide/desktop-app.md)**: every project in a folder at `https://<name>.test`, each with its own PHP and Node. MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch and S3 storage, without Docker. Mail capture, Xdebug, insights on slow and repeated queries, public links and phones on your network.
 - **[Servers](docs/guide/servers.md)**: what [cipi/gui](https://github.com/cipi-sh/gui) does, without a panel to host. Apps, deploys with their live output, domains and certificates, `.env`, databases, backups, and the server itself, through the [Cipi API](https://github.com/cipi-sh/api).
-- **[Vault](docs/guide/vault.md)**: passwords, one-time codes, [SSH connections](docs/guide/ssh.md) and [databases](docs/guide/databases.md), in projects, encrypted on your computer. With a terminal, SFTP, tunnels, and a client for SQL and Redis.
+- **[Vault](docs/guide/vault.md)**: passwords, one-time codes, [SSH connections](docs/guide/ssh.md) and [databases](docs/guide/databases.md), in projects, encrypted on your computer. With a terminal, SFTP, and a client for SQL and Redis that can go through SSH.
 - **[Git](docs/guide/git.md)**: your repositories, and which server runs which branch.
 
 Cipi stays CLI-first. All of Local is in the [`cipi-local`](docs/cli/README.md) command, and what the app does on a server you can still do with `cipi` over SSH. Removing the app leaves your projects and servers as they are.

@@ -1,11 +1,11 @@
 use super::LeftOut;
 use crate::key_text::public_key_facts;
 use crate::model::{
-    new_id, CustomField, DatabaseConnection, Id, Item, ItemData, Login, OldPassword, Project,
-    Secret, SshConnection, SshKey, Token, VaultData,
+    new_id, CodeKey, CustomField, DatabaseConnection, Id, Item, ItemData, Login, OldPassword,
+    Project, Secret, SshConnection, SshKey, Token, VaultData,
 };
 use crate::ops::{folder_of, tags_of};
-use crate::totp::Totp;
+use crate::totp::{is_link, Totp};
 use crate::view::host_of;
 
 /// One entry of another password manager, before it is known what it becomes.
@@ -17,7 +17,7 @@ pub(super) struct Entry {
     pub(super) urls: Vec<String>,
     pub(super) username: String,
     pub(super) password: Secret,
-    pub(super) totp: Secret,
+    pub(super) codes: Vec<CodeKey>,
     pub(super) notes: Secret,
     pub(super) folder: String,
     pub(super) tags: Vec<String>,
@@ -78,6 +78,43 @@ impl Entry {
         }
     }
 
+    /// The key of a second factor. It is checked when the entry becomes an item.
+    pub(super) fn add_code(&mut self, label: &str, secret: impl Into<Secret>) {
+        let secret = secret.into();
+        if !secret.expose().trim().is_empty() {
+            self.codes.push(CodeKey {
+                label: label.trim().to_owned(),
+                secret,
+            });
+        }
+    }
+
+    /// Settles what is a one-time code. Fields that hold the link of a QR code
+    /// are codes: programs with room for one keep the others there. A key that
+    /// makes no codes, or that the kind has no place for, becomes a field.
+    fn settle_codes(&mut self) {
+        let works = |secret: &Secret| Totp::parse(secret.expose()).is_ok();
+        let login = self.shape == Shape::Login;
+        if login {
+            let (links, fields) = std::mem::take(&mut self.fields)
+                .into_iter()
+                .partition(|field| is_link(field.value.expose()) && works(&field.value));
+            self.fields = fields;
+            for CustomField { label, value, .. } in links {
+                self.add_code(&label, value);
+            }
+        }
+        for CodeKey { label, secret } in std::mem::take(&mut self.codes) {
+            if login && works(&secret) {
+                self.codes.push(CodeKey { label, secret });
+            } else if label.is_empty() {
+                self.add_field("Two-factor key", secret, true);
+            } else {
+                self.add_field(&label, secret, true);
+            }
+        }
+    }
+
     fn title(&self) -> String {
         let name = self.name.trim();
         if !name.is_empty() {
@@ -102,7 +139,7 @@ impl Entry {
             && self.username.trim().is_empty()
             && self.password.is_empty()
             && self.urls.is_empty()
-            && self.totp.is_empty()
+            && self.codes.is_empty()
             && self.fields.is_empty()
             && self.notes.expose().trim().is_empty()
     }
@@ -121,8 +158,7 @@ impl Entry {
         text.into()
     }
 
-    /// The item it becomes. A two-factor secret that makes no codes is kept as
-    /// a field, so nothing in the file is lost without a word.
+    /// The item it becomes. Nothing in the file is lost without a word.
     pub(super) fn into_item(mut self, now: u64) -> Result<Item, LeftOut> {
         let name = self.title();
         self.urls.retain(|url| !url.trim().is_empty());
@@ -132,14 +168,11 @@ impl Entry {
                 reason: "It is empty.".to_owned(),
             });
         }
-        if !self.totp.is_empty() && Totp::parse(self.totp.expose()).is_err() {
-            let totp = std::mem::take(&mut self.totp);
-            self.add_field("Two-factor secret", totp, true);
-        }
+        self.settle_codes();
         let only_notes = self.username.is_empty()
             && self.password.is_empty()
             && self.urls.is_empty()
-            && self.totp.is_empty()
+            && self.codes.is_empty()
             && self.fields.is_empty();
         let (notes, data) = match std::mem::take(&mut self.shape) {
             Shape::Note => (self.notes_with_fields(), ItemData::Note),
@@ -161,7 +194,7 @@ impl Entry {
                     username: self.username,
                     password: self.password,
                     urls: self.urls,
-                    totp: self.totp,
+                    codes: self.codes,
                     fields: self.fields,
                     history: self.history,
                 }),
@@ -260,17 +293,53 @@ mod tests {
     }
 
     #[test]
-    fn a_broken_two_factor_secret_is_kept_as_a_field() {
-        let entry = Entry {
+    fn a_broken_two_factor_key_is_kept_as_a_field() {
+        let mut entry = Entry {
             name: "x".into(),
-            totp: "nope!".into(),
             ..Entry::default()
         };
+        entry.add_code("", "nope!");
+        entry.add_code("Backup", "GEZDGNBVGY3TQOJQ");
         let ItemData::Login(login) = entry.into_item(9).unwrap().data else {
             unreachable!()
         };
-        assert!(login.totp.is_empty());
+        assert_eq!(login.codes.len(), 1);
         assert_eq!(login.fields.first().unwrap().value.expose(), "nope!");
+    }
+
+    #[test]
+    fn the_link_of_a_qr_code_in_a_field_is_a_code() {
+        let link = "otpauth://totp/x?secret=GEZDGNBVGY3TQOJQ";
+        let mut entry = Entry {
+            name: "x".into(),
+            ..Entry::default()
+        };
+        entry.add_code("", "GEZDGNBVGY3TQOJQ");
+        entry.add_field("Root user", link, true);
+        entry.add_field("Broken", "otpauth://totp/x", true);
+        let ItemData::Login(login) = entry.into_item(9).unwrap().data else {
+            unreachable!()
+        };
+        let codes: Vec<_> = login
+            .codes
+            .iter()
+            .map(|code| (code.label.as_str(), code.secret.expose()))
+            .collect();
+        assert_eq!(codes, [("", "GEZDGNBVGY3TQOJQ"), ("Root user", link)]);
+        assert_eq!(login.fields.first().unwrap().label, "Broken");
+    }
+
+    #[test]
+    fn a_kind_without_codes_keeps_the_key_in_its_notes() {
+        let mut entry = Entry {
+            name: "Router".into(),
+            shape: Shape::Token,
+            password: "tok".into(),
+            ..Entry::default()
+        };
+        entry.add_code("", "GEZDGNBVGY3TQOJQ");
+        let item = entry.into_item(9).unwrap();
+        assert_eq!(item.notes.expose(), "Two-factor key: GEZDGNBVGY3TQOJQ");
     }
 
     #[test]

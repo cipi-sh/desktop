@@ -264,28 +264,23 @@ pub async fn vault_touch(app: AppHandle, id: Id) -> Result<(), GuiError> {
     .await
 }
 
-fn code_of(app: &AppHandle, id: &str) -> Result<Code, GuiError> {
-    app.state::<Areas>().with_vault(|v| {
-        let item = v.data()?.item(id)?;
-        match &item.data {
-            cipi_vault::ItemData::Login(login) => Ok(Totp::parse(login.totp.expose())?.at(now())),
-            _ => Err(VaultError::NotFound("two-factor code".to_owned())),
-        }
-    })
+fn code_of(app: &AppHandle, id: &str, at: usize) -> Result<Code, GuiError> {
+    app.state::<Areas>()
+        .with_vault(|v| Ok(v.data()?.item(id)?.code(at)?.at(now())))
 }
 
-/// The one-time code of a login.
+/// A one-time code of a login, by its position in the list.
 #[tauri::command]
-pub async fn vault_code(app: AppHandle, id: Id) -> Result<Code, GuiError> {
-    blocking(move || code_of(&app, &id)).await
+pub async fn vault_code(app: AppHandle, id: Id, at: usize) -> Result<Code, GuiError> {
+    blocking(move || code_of(&app, &id, at)).await
 }
 
-/// Copies the one-time code of a login. It is worthless in half a minute, but
+/// Copies a one-time code of a login. It is worthless in half a minute, but
 /// it is still taken off, so it is not pasted by mistake.
 #[tauri::command]
-pub async fn vault_copy_code(app: AppHandle, id: Id) -> Result<Option<u32>, GuiError> {
+pub async fn vault_copy_code(app: AppHandle, id: Id, at: usize) -> Result<Option<u32>, GuiError> {
     blocking(move || {
-        let code = code_of(&app, &id)?;
+        let code = code_of(&app, &id, at)?;
         let seconds = clear_after(&app)?;
         clipboard::copy_secret(&app, &code.code, seconds)?;
         note_use(&app, &id);

@@ -21,7 +21,7 @@ export const KINDS: Record<ItemKind, KindFacts> = {
   note: { kind: "note", one: "note", many: "Notes", icon: FileText, path: "/vault/notes" },
   ssh: { kind: "ssh", one: "SSH connection", many: "SSH", icon: SquareTerminal, path: "/vault/ssh" },
   database: { kind: "database", one: "database", many: "Databases", icon: Database, path: "/vault/databases" },
-  ssh_key: { kind: "ssh_key", one: "SSH key", many: "SSH keys", icon: KeyRound, path: "/vault/keys" },
+  ssh_key: { kind: "ssh_key", one: "SSH key", many: "SSH keys", icon: KeyRound, path: "/vault/ssh/keys" },
 };
 
 /** In the order of the sidebar and of the "New" menu. */
@@ -45,7 +45,7 @@ export const ENVIRONMENTS: Record<Environment, string> = {
 export function emptyData(kind: ItemKind): ItemData {
   switch (kind) {
     case "login":
-      return { kind, username: "", password: "", urls: [""], totp: "", fields: [], history: [] };
+      return { kind, username: "", password: "", urls: [""], codes: [], fields: [], history: [] };
     case "token":
       return { kind, secret: "", url: "", expires_on: "" };
     case "note":
@@ -97,11 +97,4 @@ export function emptyDraft(kind: ItemKind, place: { project_id?: string | null; 
 
 export function isKind(text: unknown): text is ItemKind {
   return typeof text === "string" && text in KINDS;
-}
-
-/** Where a connection opens; the SSH and database pages own these. */
-export function connectPath(item: { id: string; kind: ItemKind }): string | null {
-  if (item.kind === "ssh") return `/vault/ssh/${item.id}`;
-  if (item.kind === "database") return `/vault/databases/${item.id}`;
-  return null;
 }

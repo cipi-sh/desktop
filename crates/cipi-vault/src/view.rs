@@ -3,11 +3,13 @@
 
 use serde::Serialize;
 
+use crate::error::VaultError;
 use crate::model::{
     DatabaseConnection, Engine, Environment, Id, Item, ItemData, Login, Secret, SshAuth,
     SshConnection, VaultData,
 };
 use crate::strength::{strength, Strength};
+use crate::totp::Totp;
 
 /// `user@host:port`, leaving out what is empty or the default.
 #[must_use]
@@ -71,8 +73,8 @@ pub struct Summary {
     pub trashed_at: Option<u64>,
     /// The first address of a login, for "open".
     pub url: Option<String>,
-    /// Whether it makes one-time codes.
-    pub has_totp: bool,
+    /// The one-time codes it makes, by label; a label can be empty.
+    pub codes: Vec<String>,
     /// The engine of a database.
     pub engine: Option<Engine>,
     /// When a token expires, as `YYYY-MM-DD`.
@@ -125,7 +127,7 @@ impl From<&Item> for Summary {
             last_used_at: item.last_used_at,
             trashed_at: item.trashed_at,
             url: None,
-            has_totp: false,
+            codes: Vec::new(),
             engine: None,
             expires_on: None,
             via: None,
@@ -133,7 +135,7 @@ impl From<&Item> for Summary {
         match &item.data {
             ItemData::Login(login) => {
                 summary.url = login.urls.first().cloned();
-                summary.has_totp = !login.totp.is_empty();
+                summary.codes = login.codes.iter().map(|code| code.label.clone()).collect();
             }
             ItemData::Token(token) => summary.expires_on = some(&token.expires_on),
             ItemData::Ssh(ssh) => {
@@ -291,6 +293,18 @@ impl DatabaseConnection {
 }
 
 impl Item {
+    /// What makes its one-time code number `at`, the first being 0.
+    pub fn code(&self, at: usize) -> Result<Totp, VaultError> {
+        let ItemData::Login(login) = &self.data else {
+            return Err(VaultError::NotFound("one-time code".to_owned()));
+        };
+        let key = login
+            .codes
+            .get(at)
+            .ok_or_else(|| VaultError::NotFound("one-time code".to_owned()))?;
+        Totp::parse(key.secret.expose())
+    }
+
     /// The text of one field, by the key a [`Field`] carries.
     #[must_use]
     pub fn field(&self, key: &str) -> Option<FieldValue> {
@@ -453,7 +467,7 @@ impl VaultData {
 #[allow(clippy::unwrap_used, clippy::indexing_slicing)]
 mod tests {
     use super::*;
-    use crate::model::{CustomField, OldPassword, SshKey, Token};
+    use crate::model::{CodeKey, CustomField, OldPassword, SshKey, Token};
 
     fn item(id: &str, data: ItemData) -> Item {
         Item {
@@ -477,7 +491,16 @@ mod tests {
             username: "jo".into(),
             password: "hunter2-hunter2".into(),
             urls: vec!["https://www.example.com:8443/login?a=b".into()],
-            totp: "GEZDGNBVGY3TQOJQ".into(),
+            codes: vec![
+                CodeKey {
+                    label: String::new(),
+                    secret: "GEZDGNBVGY3TQOJQ".into(),
+                },
+                CodeKey {
+                    label: "Backup".into(),
+                    secret: "GEZDGNBVGY3TQOJQ".into(),
+                },
+            ],
             fields: vec![
                 CustomField {
                     label: "PIN".into(),
@@ -555,7 +578,7 @@ mod tests {
         assert_eq!(view.history, [9]);
         assert_eq!(view.same_password[0].id, "b");
         assert!(view.strength.is_some());
-        assert!(view.summary.has_totp);
+        assert_eq!(view.summary.codes, ["", "Backup"]);
     }
 
     #[test]

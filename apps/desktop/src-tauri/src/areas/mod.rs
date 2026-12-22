@@ -9,6 +9,7 @@
 pub mod connectors;
 pub mod git;
 pub mod servers;
+pub mod ssh;
 pub mod vault;
 
 use std::path::PathBuf;

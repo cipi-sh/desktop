@@ -7,6 +7,7 @@ import { watchActivity } from "./activity";
 import { vaultCommands } from "./commands";
 import Nav from "./Nav.vue";
 import { routes } from "./routes";
+import { useSessions } from "./ssh/sessions";
 
 export const vaultArea: Area = {
   id: "vault",
@@ -17,9 +18,13 @@ export const vaultArea: Area = {
   routes,
   nav: Nav,
   commands: vaultCommands,
-  /** A vault has no news: its cell stays quiet, locked or not. */
+  /** The vault itself has no news; servers left connected are worth a sign. */
   useSignal: () => {
     watchActivity();
-    return computed(() => null);
+    const { openCount } = useSessions();
+    return computed(() => {
+      const count = openCount.value;
+      return count ? { tone: "count", count, title: `${count} ${count === 1 ? "server" : "servers"} connected` } : null;
+    });
   },
 };

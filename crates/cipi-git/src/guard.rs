@@ -141,7 +141,7 @@ mod tests {
                 Some("a Stripe secret key"),
             ),
             ("sk_live_xxx".to_owned(), None),
-            (format!("MAKIA{}", &filler[..20].to_uppercase()), None),
+            (format!("MAKIA{}", filler[..20].to_uppercase()), None),
             ("return true;".to_owned(), None),
         ] {
             assert_eq!(secret_in(&line), kind, "{line}");

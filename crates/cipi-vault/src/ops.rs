@@ -162,20 +162,20 @@ impl VaultData {
         self.items
             .iter()
             .find(|i| i.id == id)
-            .ok_or_else(|| VaultError::NotFound(format!("item {id}")))
+            .ok_or_else(|| VaultError::NotFound("item".to_owned()))
     }
 
     fn item_mut(&mut self, id: &str) -> Result<&mut Item, VaultError> {
         self.items
             .iter_mut()
             .find(|i| i.id == id)
-            .ok_or_else(|| VaultError::NotFound(format!("item {id}")))
+            .ok_or_else(|| VaultError::NotFound("item".to_owned()))
     }
 
     fn has_project(&self, id: Option<&Id>) -> Result<(), VaultError> {
         match id {
             Some(id) if !self.projects.iter().any(|p| p.id == *id) => {
-                Err(VaultError::NotFound(format!("project {id}")))
+                Err(VaultError::NotFound("project".to_owned()))
             }
             _ => Ok(()),
         }
@@ -461,7 +461,7 @@ impl VaultData {
             .projects
             .iter_mut()
             .find(|p| p.id == id)
-            .ok_or_else(|| VaultError::NotFound(format!("project {id}")))?;
+            .ok_or_else(|| VaultError::NotFound("project".to_owned()))?;
         project.name = name;
         project.notes = draft.notes;
         project.updated_at = now;
@@ -483,7 +483,7 @@ impl VaultData {
         now: u64,
     ) -> Result<(), VaultError> {
         if !self.projects.iter().any(|p| p.id == id) {
-            return Err(VaultError::NotFound(format!("project {id}")));
+            return Err(VaultError::NotFound("project".to_owned()));
         }
         self.projects.retain(|p| p.id != id);
         for item in self

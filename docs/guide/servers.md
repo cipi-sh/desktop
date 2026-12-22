@@ -43,6 +43,7 @@ Pick a server in the sidebar, or type its name in the palette (⌘K / Ctrl+K).
 | **Web** | traffic, the wildcard domain, balancers, WordPress across apps |
 | **Stack** | PHP, Node, Rust and Go, database engines, services, Docker, mail, storage |
 | **Security** | firewall, protection, certificates, who gets in, the audit trail |
+| **Operations** | backups, moving apps to another server, updates, AWS and Lambda |
 
 Long work, like a deploy or an update, runs on the server as a job. **Jobs** at the bottom of the sidebar follows it wherever you go in the app, and a notice tells you how it ended.
 
@@ -57,7 +58,13 @@ An app has its own menu. Its pages depend on what the app is: Octane shows for a
 - **Logs** follows the app's, PHP's and nginx's logs live.
 - **Artisan** and **Commands** run something on the server and show what it prints.
 
+- **Access** opens a terminal or the files of the app over [SSH](ssh.md).
+
 What you delete here is gone from the server. Cipi asks you to type the name first.
+
+## Passwords a server says once
+
+When you create an app or a database, the server shows its passwords once. **Save to the vault** keeps them in [the vault](vault.md) as connections that open: the app's SSH user, and its [database](databases.md) through that same SSH connection. Save again after changing a password, and the item gets the new one.
 
 ## From a project on your computer
 
@@ -74,4 +81,4 @@ The API leaves some things out on purpose. Cipi then shows the command to run ov
 
 - **The token is refused**: it was revoked, or belongs to another server. **Edit** the server and paste a new one.
 - **The certificate is not valid**: renew it on the server. Cipi does not offer to ignore it.
-- **A page needs a newer Cipi**: update from **Updates**, or with `sudo cipi self-update`.
+- **A page needs a newer Cipi**: run `sudo cipi self-update` on the server.

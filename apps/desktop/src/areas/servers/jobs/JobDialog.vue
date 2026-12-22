@@ -44,7 +44,7 @@ const running = computed(() => last.value?.state === "running");
         <Elapsed :from="last.startedAt" :to="last.endedAt" />
         <span class="ml-auto truncate">{{ byId(last.server)?.name }}</span>
       </div>
-      <JobReport v-if="last.outcome" :outcome="last.outcome" :result="last.result" />
+      <JobReport v-if="last.outcome" :key="last.key" :outcome="last.outcome" :result="last.result" :server="byId(last.server)" @leave="jobs.close()" />
       <div v-if="running && !last.output" class="terminal flex items-center gap-3 border border-[#232d27] px-4 py-6 text-[#9AA69E]">
         <Spinner class="size-4" /> Waiting for the first line. Some jobs print only when they end.
       </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Ban, Lock, LockOpen } from "lucide-vue-next";
+import { Ban, FolderTree, Lock, LockOpen, SquareTerminal } from "lucide-vue-next";
 import { computed, reactive, ref } from "vue";
 
 import Button from "@/components/ui/Button.vue";
@@ -8,6 +8,7 @@ import Input from "@/components/ui/Input.vue";
 import Spinner from "@/components/ui/Spinner.vue";
 import Switch from "@/components/ui/Switch.vue";
 
+import { openSshOf } from "../../../keep";
 import { count, str } from "../../../lib/format";
 import CopyText from "../../../ui/CopyText.vue";
 import DetailRow from "../../../ui/DetailRow.vue";
@@ -140,6 +141,10 @@ const user = computed(() => str(app.value.user) || name);
   </Section>
 
   <Section title="SSH and SFTP" description="The app has a Linux user of its own, which sees only its own files.">
+    <template v-if="server" #actions>
+      <Button variant="outline" size="sm" @click="openSshOf(server, user, 'terminal')"><SquareTerminal /> Open a terminal</Button>
+      <Button variant="outline" size="sm" @click="openSshOf(server, user, 'files')"><FolderTree /> Browse files</Button>
+    </template>
     <Details>
       <DetailRow label="SSH"><CopyText :value="`ssh ${user}@${server?.ip ?? server?.hostname ?? 'your-server'}`" label="the SSH command" /></DetailRow>
       <DetailRow label="SFTP"><CopyText :value="`sftp://${user}@${server?.ip ?? server?.hostname ?? 'your-server'}`" label="the SFTP address" /></DetailRow>

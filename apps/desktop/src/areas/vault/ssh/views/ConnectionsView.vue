@@ -34,7 +34,8 @@ const wide = useWideLayout();
 const { connections, loading, error, refresh, connection, projectName } = useSsh();
 const { ofItem } = useSessions();
 
-const query = ref("");
+/** `?to=user@host` looks for a connection, or offers to make it. */
+const query = ref(String(route.query.to ?? ""));
 const search = ref<InstanceType<typeof Input> | null>(null);
 const list = ref<HTMLElement | null>(null);
 const importing = ref(false);

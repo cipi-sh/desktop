@@ -3,15 +3,18 @@ import { computed } from "vue";
 
 import InfoBanner from "@/components/ui/InfoBanner.vue";
 
+import type { Server } from "../api";
 import CopyText from "../ui/CopyText.vue";
 import DetailRow from "../ui/DetailRow.vue";
 import Details from "../ui/Details.vue";
 import Secret from "../ui/Secret.vue";
+import KeepCredentials from "./KeepCredentials.vue";
 import type { JobOutcome } from "./outcome";
 
 /** What a job left when it ended, above its output: the error and what to
  *  check, secrets shown once, where a dump went, how `cipi.yml` applied. */
-const props = defineProps<{ outcome: JobOutcome; result: Record<string, unknown> | null }>();
+const props = defineProps<{ outcome: JobOutcome; result: Record<string, unknown> | null; server: Server | null }>();
+defineEmits<{ leave: [] }>();
 
 const yml = computed(() => props.outcome.yml);
 const ymlSays = computed(() => {
@@ -80,8 +83,9 @@ const ymlSays = computed(() => {
     </div>
 
     <div v-if="outcome.secrets.length">
-      <p class="mb-2 text-[13px] font-medium text-warning">Shown once: copy these now</p>
+      <p class="mb-2 text-[13px] font-medium text-warning">Shown once: save these now</p>
       <div class="border bg-background"><Secret v-for="secret in outcome.secrets" :key="secret.label" v-bind="secret" /></div>
+      <KeepCredentials v-if="server" :server="server" :result="result" @leave="$emit('leave')" />
     </div>
     <div v-if="outcome.backupFile">
       <p class="mb-2 text-[13px] font-medium">The dump is on the server</p>

@@ -78,7 +78,7 @@ const series = computed(() => [
     <Remote v-slot="{ data: read }" :from="list.from" what="The events" height="240px" bare>
       <InfoBanner v-if="list.error.value" variant="destructive" class="m-4">{{ list.error.value.message }}</InfoBanner>
       <EmptyState v-if="!read.value.length" :icon="ShieldOff" :title="kind ? 'No event of this kind' : 'No event yet'" :description="kind ? 'Another kind may have some.' : 'When a request scores, it is written here with the rules that fired.'">
-        <template v-if="kind" #action><Button variant="outline" size="sm" @click="kind = ''">Show all</Button></template>
+        <Button v-if="kind" variant="outline" size="sm" @click="kind = ''">Show all</Button>
       </EmptyState>
       <ul v-else class="divide-y transition-opacity" :class="list.stale.value ? 'opacity-50' : ''">
         <li v-for="(event, i) in read.value.slice(0, shown)" :key="`${event.time}-${i}`" class="flex items-start gap-4 px-5 py-3">

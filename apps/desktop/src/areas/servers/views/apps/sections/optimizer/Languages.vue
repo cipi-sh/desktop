@@ -29,7 +29,7 @@ const set = (patch: Partial<Translations>): void => emit("edit", (source) => voi
 <template>
   <Section v-if="!used" title="Languages" flush>
     <EmptyState :icon="Icon" title="The site has the one language it is written in" description="Other languages can be served as /en/, /de/ and so on: the same pages, with their texts replaced from a list you fill. The app does not have to know.">
-      <template #action><Button variant="outline" size="sm" @click="set({})">Serve other languages</Button></template>
+      <Button variant="outline" size="sm" @click="set({})">Serve other languages</Button>
     </EmptyState>
   </Section>
   <template v-else>

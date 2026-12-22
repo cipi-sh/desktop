@@ -65,7 +65,7 @@ const change = (next: Rule): void => {
   <Section title="Page rules" description="What nginx changes in a page before a visitor gets it. In order; a later or inner rule wins." :count="countRules(source.rules)" flush>
     <template #actions><Button variant="outline" size="sm" @click="add()"><Plus /> Add rule</Button></template>
     <EmptyState v-if="!source.rules?.length" :icon="ListTree" title="No rule yet" description="The pages are the app's own. A rule sets a title, a header or a text, or changes an element, on the pages you name.">
-      <template #action><Button variant="outline" size="sm" @click="add()">Write the first rule</Button></template>
+      <Button variant="outline" size="sm" @click="add()">Write the first rule</Button>
     </EmptyState>
     <div v-else class="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
       <RuleTree class="min-w-0 max-lg:border-b lg:border-r" :rules="source.rules" :open="open" @open="choose" @add="add" @copy="duplicate" @move="move" @remove="remove" @toggle="toggle" />

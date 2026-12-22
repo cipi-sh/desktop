@@ -35,7 +35,7 @@ watch(
   element,
   (el) => {
     if (!el) return;
-    setTimeout(() => el.querySelector<HTMLElement>("[autofocus], input:not([type=checkbox]):not([disabled]), textarea, select")?.focus(), 0);
+    setTimeout(() => (el.querySelector<HTMLElement>("[autofocus]") ?? el.querySelector<HTMLElement>("input:not([type=checkbox]):not([disabled]), textarea, select"))?.focus(), 0);
   },
   { flush: "post" },
 );

@@ -13,7 +13,7 @@ import Check from "../../../ui/Check.vue";
 import Field from "../../../ui/Field.vue";
 import FormDialog from "../../../ui/FormDialog.vue";
 import { useActions, useFormErrors, useServer, type FormErrors } from "../../../useServer";
-import { APP_TYPES, engineLabel, sharedByType, type App, type AppType } from "../app";
+import { engineLabel, sharedByType, type App, type AppType } from "../app";
 import { BUILD_PLACEHOLDER, ENVIRONMENTS, fieldOf } from "../rules";
 import { useRuntimes } from "../useRuntimes";
 import { draftOf, forget } from "./draft";

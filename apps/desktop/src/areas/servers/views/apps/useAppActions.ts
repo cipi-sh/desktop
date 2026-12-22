@@ -1,4 +1,4 @@
-import { Pause, RotateCw, Wrench } from "lucide-vue-next";
+import { LockOpen, Pause, RotateCcw, RotateCw, Wrench } from "lucide-vue-next";
 import { useRouter } from "vue-router";
 
 import { segment } from "../../api";
@@ -10,13 +10,44 @@ import { deployData } from "./deploy/data";
 /** What can be done to a whole app, from the list and from its page alike. */
 export function useAppActions() {
   const { id, server } = useServer();
-  const { run, isBusy } = useActions();
+  const { run, isBusy, refresh } = useActions();
   const router = useRouter();
   const at = (name: string, action = ""): string => `/apps/${segment(name)}${action ? `/${action}` : ""}`;
   const names = (name: string): string[] => ["apps", `apps/${name}`];
 
   const deploy = (name: string, body: Record<string, unknown> = {}): Promise<boolean> =>
-    run(`deploy/${name}`, (api) => api.post(at(name, "deploy"), body), { label: `Deploy ${name}`, done: `${name} deployed`, refresh: deployData(name) });
+    run(`deploy/${name}`, (api) => api.post(at(name, "deploy"), body), {
+      label: `Deploy ${name}`,
+      done: `${name} deployed`,
+      refresh: deployData(name),
+      accepted: () => void refresh(`apps/${name}/deploy/status`),
+    });
+
+  /** Back to the release before the live one. */
+  async function rollback(app: App, to: string, body: Record<string, unknown> = {}): Promise<void> {
+    const name = app.app;
+    const yes = await confirm({
+      title: `Roll ${name} back?`,
+      body: `${to} The code goes back; the database does not, so changes a migration made stay.`,
+      action: "Roll back",
+      icon: RotateCcw,
+    });
+    if (yes) await run(`deploy/${name}`, (api) => api.post(at(name, "deploy/rollback"), body), { label: `Roll back ${name}`, done: `${name} rolled back`, refresh: deployData(name), accepted: () => void refresh(`apps/${name}/deploy/status`) });
+  }
+
+  /** The server does both with one command: it removes what a deploy that was
+   *  cut short left behind, and forgets the commit that failed. */
+  async function unlock(app: App, why: "lock" | "pause"): Promise<void> {
+    const name = app.app;
+    const yes = await confirm({
+      title: why === "lock" ? `Remove the lock of ${name}?` : "Allow this commit again?",
+      body: why === "lock" ? "Do this only when no deploy is running: it is what keeps two from running at once." : "The next push of it, or a repeated webhook, deploys it again.",
+      action: why === "lock" ? "Remove the lock" : "Allow it",
+      icon: LockOpen,
+      calm: true,
+    });
+    if (yes) await run(`unlock/${name}`, (api) => api.post(at(name, "deploy/unlock")), { label: `Unlock ${name}`, done: why === "lock" ? "Lock removed" : "Automatic deploys are on again", refresh: deployData(name) });
+  }
 
   async function suspend(app: App): Promise<void> {
     const yes = await confirm({
@@ -77,6 +108,6 @@ export function useAppActions() {
   const working = (name: string): string | null =>
     isBusy(`deploy/${name}`) ? "Deploying" : isBusy(`state/${name}`) ? "Changing" : isBusy(`restart/${name}`) ? "Restarting" : null;
 
-  return { deploy, suspend, resume, fixPermissions, restart, remove, isBusy, working };
+  return { deploy, rollback, unlock, suspend, resume, fixPermissions, restart, remove, isBusy, working };
 }
 

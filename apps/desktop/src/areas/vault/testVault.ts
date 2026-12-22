@@ -62,6 +62,11 @@ export async function startVault(options: Record<string, string> = {}): Promise<
   await peekVault().refresh();
 }
 
+/** Loads the pages ahead of the tests, so that none of them waits for it. */
+export async function loadPages(): Promise<void> {
+  await Promise.all(routes.map(({ component }) => (component as () => Promise<unknown>)()));
+}
+
 export async function openPage(path: string): Promise<{ page: VueWrapper; router: Router }> {
   const router = createRouter({ history: createMemoryHistory(), routes });
   await router.push(path);

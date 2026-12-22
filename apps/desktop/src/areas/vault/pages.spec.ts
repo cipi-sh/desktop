@@ -1,9 +1,10 @@
 import { flushPromises } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { called, calls, closePage, dialog, dialogOpen, field, id, openPage, press, startVault } from "./testVault";
+import { called, calls, closePage, dialog, dialogOpen, field, id, loadPages, openPage, press, startVault } from "./testVault";
 import { peekVault } from "./useVault";
 
+beforeAll(loadPages, 60_000);
 beforeEach(() => startVault());
 afterEach(closePage);
 

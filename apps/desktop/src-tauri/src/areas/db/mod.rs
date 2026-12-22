@@ -292,15 +292,18 @@ pub async fn db_ssh(app: AppHandle, connection: Connection) -> Result<Option<Id>
     Ok(session(&app, &connection).await?.data.ssh_id.clone())
 }
 
-/// The connection as a URL. The password is only in it when the user asked.
+/// The connection as a URL, without its password.
 #[tauri::command]
-pub async fn db_link(
-    app: AppHandle,
-    connection: Connection,
-    with_password: bool,
-) -> Result<String, GuiError> {
-    let session = session(&app, &connection).await?;
-    Ok(options(&session.data).link(with_password))
+pub async fn db_link(app: AppHandle, connection: Connection) -> Result<String, GuiError> {
+    Ok(options(&session(&app, &connection).await?.data).link(false))
+}
+
+/// Copies the connection as a URL with its password, which the webview does
+/// not get to see. Returns after how many seconds it leaves the clipboard.
+#[tauri::command]
+pub async fn db_copy_link(app: AppHandle, connection: Connection) -> Result<Option<u32>, GuiError> {
+    let link = options(&session(&app, &connection).await?.data).link(true);
+    super::vault::vault_copy_secret(app, link.into()).await
 }
 
 /// The queries saved for a connection, and those saved for all.

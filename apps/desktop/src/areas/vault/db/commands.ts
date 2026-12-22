@@ -2,7 +2,7 @@ import { Database, Plus } from "lucide-vue-next";
 
 import type { Command } from "@/lib/shortcuts/registry";
 
-import { useVault } from "../useVault";
+import { peekVault } from "../useVault";
 import { ENGINES, environmentLabel, parseLocalId } from "./engines";
 import { openDatabase, workspacePath } from "./open";
 import { openQuery, openTable, openWorkspaces } from "./workspace";
@@ -12,7 +12,7 @@ const GROUP = "Databases";
 /** The databases in the command palette: every saved connection, and the
  *  tables of those that are open. It never opens the vault by itself. */
 export function databaseCommands(): Command[] {
-  const { items, projects } = useVault();
+  const { items, projects } = peekVault();
   const base = { group: GROUP, scopes: ["main"] as Command["scopes"], inPalette: true };
   const commands: Command[] = [
     { ...base, id: "db:list", title: "Databases", icon: Database, keywords: "sql redis mysql postgres sqlite", run: (ctx) => ctx.push("/vault/databases") },

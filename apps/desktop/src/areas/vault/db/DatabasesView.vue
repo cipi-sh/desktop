@@ -18,7 +18,7 @@ import { cn, humaniseAgo } from "@/lib/utils";
 import { vaultDuplicateItem, vaultRestoreItems, vaultSetFavorite, vaultTrashItems, type ItemSummary } from "../api";
 import { useVault } from "../useVault";
 import VaultGate from "../VaultGate.vue";
-import { dbLink, dbSsh, dbTestSaved, type Report } from "./api";
+import { dbCopyLink, dbLink, dbSsh, dbTestSaved, type Report } from "./api";
 import { ask } from "./ask";
 import AskDialog from "./AskDialog.vue";
 import ConnectionDialog from "./ConnectionDialog.vue";
@@ -130,8 +130,12 @@ async function test(item: ItemSummary): Promise<void> {
 }
 async function copyLink(item: ItemSummary, withPassword: boolean): Promise<void> {
   try {
-    const link = await dbLink(item.id, withPassword);
-    await copyWithToast(link, { title: "Copied the link", detail: withPassword ? "It has the password in it." : "Without the password." });
+    if (!withPassword) {
+      await copyWithToast(await dbLink(item.id), { title: "Copied the link", detail: "Without the password." });
+      return;
+    }
+    const seconds = await dbCopyLink(item.id);
+    toast.success("Copied the link with the password", seconds ? `It leaves the clipboard in ${seconds} seconds.` : undefined);
   } catch (e) {
     toast.error("Couldn't copy the link", (e as IpcError).message);
   }

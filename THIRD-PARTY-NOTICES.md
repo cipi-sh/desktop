@@ -36,3 +36,11 @@ SOFTWARE.
 
 Schibsted Grotesk and JetBrains Mono are bundled under the SIL Open Font License
 1.1. The licences are in `crates/cipi-proxy/assets/gate/fonts/`.
+
+## Word list
+
+The passphrases of the generator are made of the EFF large word list, by the
+Electronic Frontier Foundation (<https://www.eff.org/dice>), under the Creative
+Commons Attribution 3.0 United States License
+(<https://creativecommons.org/licenses/by/3.0/us/>). It is in
+`crates/cipi-vault/src/words.txt`.

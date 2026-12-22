@@ -355,8 +355,10 @@ export const dbTestDraft = (data: DatabaseData): Promise<Report> =>
 export const dbTestSaved = (id: string): Promise<Report> => call("db_test", { connection: id, data: null });
 /** The SSH connection a database is reached through. */
 export const dbSsh = (id: string): Promise<string | null> => call("db_ssh", { connection: id });
-export const dbLink = (id: string, withPassword: boolean): Promise<string> =>
-  call("db_link", { connection: id, withPassword });
+/** The connection as a URL, without its password. */
+export const dbLink = (id: string): Promise<string> => call("db_link", { connection: id });
+/** Copies the URL with the password in it, and says after how many seconds it leaves the clipboard. */
+export const dbCopyLink = (id: string): Promise<number | null> => call("db_copy_link", { connection: id });
 
 export const dbDatabases = (id: string, sizes: boolean): Promise<DatabaseEntry[]> =>
   call("db_databases", { connection: id, sizes });

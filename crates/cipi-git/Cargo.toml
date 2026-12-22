@@ -1,0 +1,24 @@
+[package]
+name              = "cipi-git"
+version.workspace = true
+edition.workspace = true
+rust-version      = "1.85"
+license.workspace = true
+publish.workspace = true
+description       = "Cipi's Git: the user's own git behind a runner, its output parsed, and the guards a deploy platform adds."
+
+[dependencies]
+serde      = { workspace = true }
+serde_json = { workspace = true }
+thiserror  = { workspace = true }
+sha2       = { workspace = true }
+hex        = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

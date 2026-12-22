@@ -7,7 +7,7 @@ import { computed, effectScope, markRaw, reactive, shallowRef, watch, type Compu
 
 import type { IpcError } from "@/ipc/client";
 
-import { useVault } from "../useVault";
+import { peekVault } from "../useVault";
 import {
   dbCancel,
   dbClose,
@@ -305,7 +305,7 @@ function watchVault(): void {
   if (watching) return;
   watching = true;
   scope.run(() => {
-    const { open, loading } = useVault();
+    const { open, loading } = peekVault();
     watch(open, (now) => {
       if (now || loading.value) return;
       for (const ws of workspaces.values()) if (!parseLocalId(ws.id)) rest(ws);

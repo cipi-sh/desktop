@@ -45,6 +45,16 @@ fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     file.sync_all()
 }
 
+/// Writes a file only its owner can read, for an export: whole or not at all,
+/// and without passing through a file others could open.
+pub fn save_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let mut partial = path.as_os_str().to_owned();
+    partial.push(".partial");
+    let partial = PathBuf::from(partial);
+    write_private(&partial, bytes)?;
+    std::fs::rename(partial, path)
+}
+
 impl Storage for FileStorage {
     fn load(&self) -> std::io::Result<Option<Vec<u8>>> {
         match std::fs::read(&self.0) {
@@ -61,9 +71,7 @@ impl Storage for FileStorage {
         if let Some(current) = self.load()? {
             write_private(&self.sibling(".previous"), &current)?;
         }
-        let partial = self.sibling(".partial");
-        write_private(&partial, bytes)?;
-        std::fs::rename(partial, &self.0)
+        save_private(&self.0, bytes)
     }
 
     fn set_aside(&mut self, now: u64) -> std::io::Result<Option<PathBuf>> {

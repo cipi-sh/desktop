@@ -1232,6 +1232,14 @@
       "unpark": "Unpark folder…",
       "remove": "Remove site…"
     },
+    "code": {
+      "heading": "Code and servers",
+      "noBranch": "No branch",
+      "openGit": "Open in Git",
+      "onServer": " on {server}",
+      "deploy": "Deploy",
+      "openApp": "Open"
+    },
     "domains": {
       "changeFailed": "Domain change failed",
       "changed": "Changed {old} to {domain}",
@@ -1567,7 +1575,7 @@
       "installsNext": "Cipi installs it in the next step.",
       "serveHttps": "Serve over HTTPS",
       "caTrusted": "Trusted by Cipi local CA",
-      "caUntrusted": "Browsers will warn until the CA is trusted"
+      "caUntrusted": "Not trusted yet: browsers warn"
     },
     "picker": {
       "another": "Another starter",

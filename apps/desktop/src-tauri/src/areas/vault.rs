@@ -1,14 +1,31 @@
 //! The vault for the UI: its lock, its lists and its items.
 
+mod clipboard;
+mod guard;
+mod screen;
+pub mod transfer;
+
+use std::path::Path;
+
 use cipi_secrets::StoreKind;
 use cipi_vault::{
-    Engine, Environment, Id, Item, ItemData, ItemDraft, Project, VaultData, VaultError, VaultStatus,
+    generate, key_facts, strength, Code, Generated, Id, Item, ItemDraft, ItemView, KeyFacts,
+    Project, ProjectDraft, ProjectRemoval, Recipe, Secret, Settings, Strength, Summary, Totp,
+    VaultData, VaultError, VaultStatus,
 };
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
 
 use super::{blocking, now, Areas};
 use crate::error::GuiError;
+
+pub use guard::{start, stop};
+
+/// A private key file is a few kilobytes at most.
+const MAX_KEY_FILE: usize = 64 * 1024;
+
+/// Being used twice in this many seconds is being used once.
+const SAME_USE: u64 = 60;
 
 /// The vault's lock and where its key is.
 #[derive(Debug, Serialize)]
@@ -40,6 +57,7 @@ pub async fn vault_unlock(app: AppHandle, password: String) -> Result<Status, Gu
     blocking(move || {
         let areas = app.state::<Areas>();
         areas.change_vault(&app, |v| v.unlock(&password))?;
+        app.state::<guard::Guard>().used();
         status(&areas)
     })
     .await
@@ -49,6 +67,7 @@ pub async fn vault_unlock(app: AppHandle, password: String) -> Result<Status, Gu
 pub async fn vault_lock(app: AppHandle) -> Result<Status, GuiError> {
     blocking(move || {
         let areas = app.state::<Areas>();
+        app.state::<transfer::Imports>().drop_all();
         areas.change_vault(&app, cipi_vault::Vault::lock)?;
         status(&areas)
     })
@@ -86,91 +105,6 @@ pub async fn vault_start_over(app: AppHandle) -> Result<Option<String>, GuiError
         Ok(kept.map(|p| p.display().to_string()))
     })
     .await
-}
-
-/// An item as lists show it: nothing in it is secret.
-#[derive(Debug, Serialize)]
-pub struct Summary {
-    id: Id,
-    kind: &'static str,
-    name: String,
-    /// The second line: a username, a host, a database.
-    detail: String,
-    project_id: Option<Id>,
-    folder: String,
-    favorite: bool,
-    tags: Vec<String>,
-    environment: Environment,
-    created_at: u64,
-    updated_at: u64,
-    last_used_at: Option<u64>,
-    trashed_at: Option<u64>,
-    /// The first address of a login, for its icon and "open".
-    url: Option<String>,
-    has_totp: bool,
-    /// The engine of a database.
-    engine: Option<Engine>,
-}
-
-/// `user@host:port`, leaving out what is empty or the default.
-fn address(username: &str, host: &str, port: u16, default_port: Option<u16>) -> String {
-    let user = if username.is_empty() {
-        String::new()
-    } else {
-        format!("{username}@")
-    };
-    if port == 0 || Some(port) == default_port {
-        format!("{user}{host}")
-    } else {
-        format!("{user}{host}:{port}")
-    }
-}
-
-impl From<&Item> for Summary {
-    fn from(item: &Item) -> Self {
-        let (detail, environment) = match &item.data {
-            ItemData::Login(login) => (login.username.clone(), Environment::None),
-            ItemData::Token(token) => (token.url.clone(), Environment::None),
-            ItemData::Note => (String::new(), Environment::None),
-            ItemData::Ssh(ssh) => (
-                address(&ssh.username, &ssh.host, ssh.port, Some(22)),
-                ssh.environment,
-            ),
-            ItemData::SshKey(key) => (key.fingerprint.clone(), Environment::None),
-            ItemData::Database(db) if db.engine == Engine::Sqlite => {
-                (db.path.clone(), db.environment)
-            }
-            ItemData::Database(db) => (
-                address(&db.username, &db.host, db.port, db.engine.default_port()),
-                db.environment,
-            ),
-        };
-        let login = match &item.data {
-            ItemData::Login(login) => Some(login),
-            _ => None,
-        };
-        Self {
-            id: item.id.clone(),
-            kind: item.data.kind(),
-            name: item.name.clone(),
-            detail,
-            project_id: item.project_id.clone(),
-            folder: item.folder.clone(),
-            favorite: item.favorite,
-            tags: item.tags.clone(),
-            environment,
-            created_at: item.created_at,
-            updated_at: item.updated_at,
-            last_used_at: item.last_used_at,
-            trashed_at: item.trashed_at,
-            url: login.and_then(|l| l.urls.first().cloned()),
-            has_totp: login.is_some_and(|l| !l.totp.is_empty()),
-            engine: match &item.data {
-                ItemData::Database(db) => Some(db.engine),
-                _ => None,
-            },
-        }
-    }
 }
 
 /// The projects and every item, trashed ones included, without secrets.
@@ -235,33 +169,253 @@ pub async fn vault_purge_items(app: AppHandle, ids: Option<Vec<Id>>) -> Result<u
     change(app, move |data| Ok(data.purge_items(ids.as_deref()))).await
 }
 
+/// Whether there is a vault yet. Unlike the other commands it never opens it.
+#[tauri::command]
+pub async fn vault_exists(app: AppHandle) -> Result<bool, GuiError> {
+    blocking(move || Ok(app.state::<Areas>().has_vault())).await
+}
+
+/// Someone is using the app: the vault does not lock for now.
+#[tauri::command]
+pub fn vault_active(app: AppHandle) {
+    app.state::<guard::Guard>().used();
+}
+
+/// One item without its secrets.
+#[tauri::command]
+pub async fn vault_view(app: AppHandle, id: Id) -> Result<ItemView, GuiError> {
+    blocking(move || {
+        app.state::<Areas>().with_vault(|v| {
+            let data = v.data()?;
+            data.item(&id).map(|item| data.view(item))
+        })
+    })
+    .await
+}
+
+/// Notes that an item was used. The use itself does not fail for it.
+fn note_use(app: &AppHandle, id: &str) {
+    let areas = app.state::<Areas>();
+    let used = areas.with_vault(|v| Ok(v.data()?.item(id)?.last_used_at));
+    let recently = |at: u64| now().saturating_sub(at) < SAME_USE;
+    if used.is_ok_and(|at| !at.is_some_and(recently)) {
+        let _ = areas.change_vault(app, |v| v.update(|data| data.touch_item(id, now())));
+    }
+}
+
+/// A field of an item and whether it is secret.
+fn field(app: &AppHandle, id: &str, key: &str) -> Result<cipi_vault::FieldValue, GuiError> {
+    app.state::<Areas>().with_vault(|v| {
+        v.data()?
+            .item(id)?
+            .field(key)
+            .ok_or_else(|| VaultError::NotFound(format!("field {key}")))
+    })
+}
+
+fn clear_after(app: &AppHandle) -> Result<u32, GuiError> {
+    app.state::<Areas>()
+        .with_vault(|v| Ok(v.data()?.settings.clear_clipboard_seconds))
+}
+
+/// Copies a field, without showing it to the webview. Returns after how many
+/// seconds it leaves the clipboard; `null` when it stays.
+#[tauri::command]
+pub async fn vault_copy(app: AppHandle, id: Id, key: String) -> Result<Option<u32>, GuiError> {
+    blocking(move || {
+        let value = field(&app, &id, &key)?;
+        let seconds = if value.secret { clear_after(&app)? } else { 0 };
+        if value.secret {
+            clipboard::copy_secret(&app, value.text.expose(), seconds)?;
+        } else {
+            app.state::<clipboard::Copier>().copy(value.text.expose())?;
+        }
+        note_use(&app, &id);
+        Ok((seconds > 0).then_some(seconds))
+    })
+    .await
+}
+
+/// Copies a secret the webview already has: a password it just made.
+#[tauri::command]
+pub async fn vault_copy_secret(app: AppHandle, text: Secret) -> Result<Option<u32>, GuiError> {
+    blocking(move || {
+        let seconds = clear_after(&app)?;
+        clipboard::copy_secret(&app, text.expose(), seconds)?;
+        Ok((seconds > 0).then_some(seconds))
+    })
+    .await
+}
+
+/// A secret field, because the user asked to see it.
+#[tauri::command]
+pub async fn vault_reveal(app: AppHandle, id: Id, key: String) -> Result<Secret, GuiError> {
+    blocking(move || {
+        let value = field(&app, &id, &key)?;
+        note_use(&app, &id);
+        Ok(value.text)
+    })
+    .await
+}
+
+/// Notes that an item was used outside the vault: its site was opened.
+#[tauri::command]
+pub async fn vault_touch(app: AppHandle, id: Id) -> Result<(), GuiError> {
+    blocking(move || {
+        note_use(&app, &id);
+        Ok(())
+    })
+    .await
+}
+
+fn code_of(app: &AppHandle, id: &str) -> Result<Code, GuiError> {
+    app.state::<Areas>().with_vault(|v| {
+        let item = v.data()?.item(id)?;
+        match &item.data {
+            cipi_vault::ItemData::Login(login) => Ok(Totp::parse(login.totp.expose())?.at(now())),
+            _ => Err(VaultError::NotFound("two-factor code".to_owned())),
+        }
+    })
+}
+
+/// The one-time code of a login.
+#[tauri::command]
+pub async fn vault_code(app: AppHandle, id: Id) -> Result<Code, GuiError> {
+    blocking(move || code_of(&app, &id)).await
+}
+
+/// Copies the one-time code of a login. It is worthless in half a minute, but
+/// it is still taken off, so it is not pasted by mistake.
+#[tauri::command]
+pub async fn vault_copy_code(app: AppHandle, id: Id) -> Result<Option<u32>, GuiError> {
+    blocking(move || {
+        let code = code_of(&app, &id)?;
+        let seconds = clear_after(&app)?;
+        clipboard::copy_secret(&app, &code.code, seconds)?;
+        note_use(&app, &id);
+        Ok((seconds > 0).then_some(seconds))
+    })
+    .await
+}
+
+/// The code a two-factor secret being typed would give, or why it gives none.
+#[tauri::command]
+pub fn vault_check_totp(secret: Secret) -> Result<Code, GuiError> {
+    Ok(Totp::parse(secret.expose())?.at(now()))
+}
+
+#[tauri::command]
+pub fn vault_generate(recipe: Recipe) -> Result<Generated, GuiError> {
+    Ok(generate(&recipe)?)
+}
+
+/// How strong a password being typed is. `about` is what a guesser knows: the
+/// site and the username.
+#[tauri::command]
+pub async fn vault_strength(password: Secret, about: Vec<String>) -> Result<Strength, GuiError> {
+    blocking(move || {
+        let about: Vec<&str> = about.iter().map(String::as_str).collect();
+        Ok(strength(password.expose(), &about))
+    })
+    .await
+}
+
+/// What a private key being pasted says about itself.
+#[tauri::command]
+pub fn vault_key_facts(text: Secret) -> Result<KeyFacts, GuiError> {
+    Ok(key_facts(text.expose())?)
+}
+
+/// A private key read from a file, to put in the editor.
+#[tauri::command]
+pub async fn vault_read_key(path: String) -> Result<Secret, GuiError> {
+    blocking(move || {
+        let bytes = transfer::read_bounded(Path::new(&path), MAX_KEY_FILE)?;
+        let text = String::from_utf8(bytes).map_err(|_| {
+            VaultError::Invalid(
+                "This file is not text. Choose a private key in OpenSSH or PEM form.".to_owned(),
+            )
+        })?;
+        let text = Secret::from(text);
+        key_facts(text.expose())?;
+        Ok(text)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn vault_move_items(
+    app: AppHandle,
+    ids: Vec<Id>,
+    project_id: Option<Id>,
+    folder: String,
+) -> Result<(), GuiError> {
+    change(app, move |data| {
+        data.move_items(&ids, project_id.as_ref(), &folder)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn vault_tag_items(app: AppHandle, ids: Vec<Id>, tag: String) -> Result<(), GuiError> {
+    change(app, move |data| data.tag_items(&ids, &tag)).await
+}
+
+/// Renames a folder of a project, and returns how many items moved with it.
+#[tauri::command]
+pub async fn vault_rename_folder(
+    app: AppHandle,
+    project_id: Option<Id>,
+    from: String,
+    to: String,
+) -> Result<usize, GuiError> {
+    change(app, move |data| {
+        Ok(data.rename_folder(project_id.as_ref(), &from, &to))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn vault_save_project(app: AppHandle, draft: ProjectDraft) -> Result<Id, GuiError> {
+    change(app, move |data| data.save_project(draft, now())).await
+}
+
+#[tauri::command]
+pub async fn vault_order_projects(app: AppHandle, ids: Vec<Id>) -> Result<(), GuiError> {
+    change(app, move |data| {
+        data.order_projects(&ids);
+        Ok(())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn vault_remove_project(
+    app: AppHandle,
+    id: Id,
+    items: ProjectRemoval,
+) -> Result<(), GuiError> {
+    change(app, move |data| data.remove_project(&id, items, now())).await
+}
+
+#[tauri::command]
+pub async fn vault_settings(app: AppHandle) -> Result<Settings, GuiError> {
+    blocking(move || app.state::<Areas>().with_vault(|v| Ok(v.data()?.settings))).await
+}
+
+#[tauri::command]
+pub async fn vault_save_settings(app: AppHandle, settings: Settings) -> Result<(), GuiError> {
+    change(app, move |data| {
+        data.settings = settings.within_reason();
+        Ok(())
+    })
+    .await
+}
+
 /// Changes the contents, writes them and tells every window.
 pub async fn change<T: Send + 'static>(
     app: AppHandle,
     f: impl FnOnce(&mut VaultData) -> Result<T, VaultError> + Send + 'static,
 ) -> Result<T, GuiError> {
     blocking(move || app.state::<Areas>().change_vault(&app, |v| v.update(f))).await
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn addresses_leave_out_what_goes_without_saying() {
-        for (user, host, port, default, expected) in [
-            (
-                "deploy",
-                "web.example.com",
-                22,
-                Some(22),
-                "deploy@web.example.com",
-            ),
-            ("", "web", 2222, Some(22), "web:2222"),
-            ("root", "db", 0, Some(3306), "root@db"),
-            ("root", "db", 3307, Some(3306), "root@db:3307"),
-        ] {
-            assert_eq!(address(user, host, port, default), expected);
-        }
-    }
 }

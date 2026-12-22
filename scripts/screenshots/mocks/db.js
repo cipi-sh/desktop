@@ -448,7 +448,8 @@
     db_close: () => null,
     db_test: () => report(shot.db === "host_key" ? "key" : shot.db === "test_fails"),
     db_ssh: ({ connection: id }) => globalThis.__VAULT?.items?.find((i) => i.id === id)?.data.ssh_id ?? null,
-    db_link: ({ withPassword }) => `mysql://harbour${withPassword ? ":vR7-hollow-Tide-39" : ""}@127.0.0.1/harbour_production`,
+    db_link: () => "mysql://harbour@127.0.0.1/harbour_production",
+    db_copy_link: () => 30,
     db_databases: ({ connection: id, sizes }) => {
       const c = connection(id);
       if (c.engine === "sqlite") return [{ name: "main", size: null, system: false, encoding: "UTF-8" }];

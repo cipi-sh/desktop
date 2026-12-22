@@ -16,7 +16,7 @@
   const DOWN = "staging.example.com does not answer. Check that the server is on and that its API is reachable from here.";
   let servers = shot.servers ?? [
     server("a1b2c3d4e5", "web-01", { production: true, ip: "203.0.113.10", from_cli: true }),
-    server("b2c3d4e5f6", "web-02", { production: true, ip: "203.0.113.24" }),
+    server("b2c3d4e5f6", "web-02", { production: true, ip: "198.51.100.42" }),
     server("c3d4e5f6a7", "staging", { ip: "198.51.100.7", cipi: "5.42.1", last_seen: NOW - 7200, last_error: DOWN }),
   ];
   const api = (globalThis.__MOCK_SERVER_API ??= {});

@@ -49,7 +49,7 @@ function go(id: unknown): void {
         <span class="size-2 shrink-0" :class="SQUARE[serverState(current).tone]" :title="serverState(current).word" />
         <span class="min-w-0 flex-1">
           <span class="block truncate text-[13.5px] font-semibold leading-tight">{{ current.name }}</span>
-          <span class="block truncate text-[11px] leading-tight text-muted-foreground">{{ current.production ? "Production" : (current.hostname ?? current.ip ?? serverState(current).word) }}</span>
+          <span class="block truncate text-[11px] leading-tight text-muted-foreground">{{ current.production ? "Production" : (current.ip ?? current.url.replace(/^https?:\/\//, "")) }}</span>
         </span>
         <ChevronsUpDown class="size-3.5 shrink-0 text-faint" aria-hidden="true" />
       </ComboboxTrigger>

@@ -13,9 +13,9 @@ The **Doctor** page (pinned at the bottom of the sidebar) mirrors the CLI's diag
 
 Below the findings, **System permissions** lists the OS-level state, each with a one-click action behind an OS prompt (the GUI never runs as root):
 
-- **Local CA trusted** - whether HTTPS sites are trusted in the system store.
-- **`.<tld>` resolver installed** - whether the OS routes `*.<tld>` to Cipi's DNS, where `<tld>` is the TLD you serve sites on (`.test` by default).
-- **Privileged ports 80/443** - whether the daemon can bind the standard ports.
+- **Certificates of your sites** - whether HTTPS sites are trusted in the system store.
+- **`.<tld>` domains** - whether the OS routes `*.<tld>` to Cipi's DNS, where `<tld>` is the TLD you serve sites on (`.test` by default).
+- **Ports 80 and 443** - whether the daemon can bind the standard ports.
 
 Select a permission that isn't granted and **Fix** runs the privileged action; once Cipi has granted it, **Revert** undoes it after an in-app confirm and the OS prompt. **Fix all** on the System permissions label appears when two or more need fixing. Reverting the resolver restores your previous one on macOS; port revert is macOS-only.
 

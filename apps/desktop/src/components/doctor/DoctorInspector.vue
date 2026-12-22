@@ -18,7 +18,7 @@ import Button from "@/components/ui/Button.vue";
 import Spinner from "@/components/ui/Spinner.vue";
 import { useTld } from "@/composables/useTld";
 import type { Diagnosis, ElevateTarget, Severity } from "@/ipc/types";
-import { permissionCopy, severityChip } from "@/lib/doctor";
+import { elevateCommand, permissionCopy, severityChip } from "@/lib/doctor";
 import type { PrivilegeItem } from "@/lib/elevation";
 import { CHIP_TONE, cn } from "@/lib/utils";
 
@@ -146,6 +146,20 @@ const CARD_LABEL = "text-[11px] font-medium uppercase tracking-[0.6px] text-fain
           <Spinner v-if="busy === `unelevate:${item.target}`" class="size-4" />
           <Undo2 v-else />
           {{ $t("doctor.inspector.revert") }}
+        </Button>
+      </div>
+
+      <div v-if="item.fixable" class="mt-3 flex items-center gap-3 border bg-card py-2 pl-[18px] pr-2">
+        <p class="shrink-0 text-xs text-muted-foreground">{{ $t("doctor.inspector.orTerminal") }}</p>
+        <code class="min-w-0 flex-1 truncate font-mono text-xs">{{ elevateCommand(item.target) }}</code>
+        <Button
+          variant="ghost"
+          size="icon"
+          class="size-7 shrink-0"
+          :aria-label="$t('doctor.inspector.copyCommand')"
+          @click="emit('copy', elevateCommand(item.target))"
+        >
+          <Copy class="size-3.5" />
         </Button>
       </div>
 

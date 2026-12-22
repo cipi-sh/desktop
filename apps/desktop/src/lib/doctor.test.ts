@@ -8,6 +8,7 @@ import {
   permissionCopy,
   permissionKey,
   severityChip,
+  withoutPermissions,
 } from "./doctor";
 import type { PrivilegeItem } from "./elevation";
 
@@ -18,7 +19,7 @@ function d(code: DiagnosisCode, severity: Severity, title: string = code): Diagn
 function perm(over: Partial<PrivilegeItem>): PrivilegeItem {
   return {
     key: "trust",
-    label: "Local CA trusted",
+    label: "Certificates of your sites",
     value: true,
     fixable: false,
     unelevatable: true,
@@ -127,5 +128,30 @@ describe("permissionCopy", () => {
 
   it("keys permission rows by target", () => {
     expect(permissionKey("resolver")).toBe("perm:resolver");
+  });
+});
+
+describe("a permission and its finding", () => {
+  const finding = (code: string, severity: "fail" | "warn" | "ok", remedy: string | null = null): Diagnosis =>
+    ({ code, severity, title: code, detail: "", remedy }) as unknown as Diagnosis;
+  const ports = { key: "ports", label: "Ports 80 and 443", value: false, fixable: true, unelevatable: false, target: "ports", yes: "", no: "" } as PrivilegeItem;
+  const fallback = finding("port_fallback", "warn", "sudo cipi-local elevate ports");
+  const other = finding("bin_dir_not_on_path", "warn", "cipi-local path install");
+
+  it("are shown once, where the Fix button is", () => {
+    expect(withoutPermissions([fallback, other], [ports])).toEqual([other]);
+  });
+
+  it("keeps the finding when there is no button to stand for it", () => {
+    expect(withoutPermissions([fallback], [{ ...ports, fixable: false }])).toEqual([fallback]);
+    expect(withoutPermissions([fallback], [])).toEqual([fallback]);
+  });
+
+  it("opens on a failure, then on the permission, then on a warning", () => {
+    const failed = finding("service_failed", "fail");
+    expect(defaultSelection(findingGroups([other, failed]), [ports])).toBe("service_failed:service_failed");
+    expect(defaultSelection(findingGroups([other]), [ports])).toBe("perm:ports");
+    expect(defaultSelection(findingGroups([other]), [])).toBe("bin_dir_not_on_path:bin_dir_not_on_path");
+    expect(defaultSelection([], [])).toBeNull();
   });
 });

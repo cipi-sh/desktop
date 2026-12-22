@@ -84,14 +84,14 @@ describe("privilegeItems", () => {
 
   it("lists trust, resolver and ports in order", () => {
     expect(privilegeItems(mk({}), false, false).map((i) => i.label)).toEqual([
-      "Local CA trusted",
-      ".test resolver installed",
-      "Privileged ports 80/443",
+      "Certificates of your sites",
+      ".test domains",
+      "Ports 80 and 443",
     ]);
   });
 
   it("names the configured TLD in the resolver label", () => {
-    expect(privilegeItems(mk({ tld: "cipi" }), false, false)[1]?.label).toBe(".cipi resolver installed");
+    expect(privilegeItems(mk({ tld: "cipi" }), false, false)[1]?.label).toBe(".cipi domains");
   });
 
   it.each([

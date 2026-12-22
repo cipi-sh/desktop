@@ -14,7 +14,7 @@ import { useElevation } from "@/composables/useElevation";
 import { useToast } from "@/composables/useToast";
 import { diagnose, doctorFix, IpcError } from "@/ipc/client";
 import type { Diagnosis } from "@/ipc/types";
-import { defaultSelection, findingGroups, hasActionable, permissionKey } from "@/lib/doctor";
+import { defaultSelection, findingGroups, hasActionable, permissionKey, withoutPermissions } from "@/lib/doctor";
 import { registerViewActions } from "@/lib/shortcuts/useViewActions";
 import { copyWithToast } from "@/lib/toastActions";
 
@@ -42,8 +42,9 @@ const {
   confirmUnelevate,
 } = useElevation({ onSettled: () => void loadDiagnoses() });
 
-const groups = computed(() => (diagError.value ? [] : findingGroups(diagnoses.value)));
-const actionable = computed(() => !diagError.value && hasActionable(diagnoses.value));
+const findings = computed(() => (diagError.value ? [] : withoutPermissions(diagnoses.value, items.value)));
+const groups = computed(() => findingGroups(findings.value));
+const actionable = computed(() => hasActionable(findings.value));
 const canFixAll = computed(() => canElevate.value && fixableCount.value >= 2);
 
 const selectedFinding = computed(
@@ -67,7 +68,7 @@ function syncSelection(): void {
     ...items.value.map((i) => permissionKey(i.target)),
   ]);
   if (selected.value === null || !keys.has(selected.value)) {
-    selected.value = defaultSelection(groups.value);
+    selected.value = defaultSelection(groups.value, items.value);
   }
 }
 

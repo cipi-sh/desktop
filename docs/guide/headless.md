@@ -55,7 +55,7 @@ Set these environment variables on the `sh` side of the pipe:
 
 | Variable | Effect |
 |---|---|
-| `CIPI_VERSION=<tag>` | Install a specific release (e.g. `v2.2.0`, or a release candidate such as `v2.2.0-rc.1`; the leading `v` is optional) instead of the latest stable. Downloads come from `files.cipi.app`. |
+| `CIPI_VERSION=<tag>` | Install a specific release (e.g. `v2.2.0`, or a release candidate such as `v2.2.0-rc.1`; the leading `v` is optional) instead of the latest stable. |
 | `CIPI_INSTALL_DIR=<dir>` | Install somewhere other than `~/.cipi/bin`. Pick a directory you own, so self-update never needs root. The path can't contain spaces, `%`, `$`, quotes or backslashes (systemd would rewrite them in the service's command line), so the script refuses it. |
 | `CIPI_NO_MODIFY_PATH=1` | Don't touch your shell profile; add the install directory to `PATH` yourself. |
 

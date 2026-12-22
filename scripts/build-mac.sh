@@ -17,7 +17,15 @@ for name in "${binaries[@]}"; do
   cp "target/release/$name" "apps/desktop/src-tauri/binaries/$name-aarch64-apple-darwin"
 done
 
+config=(--config src-tauri/tauri.bundle-macos.conf.json)
+if command -v php >/dev/null && command -v composer >/dev/null; then
+  node scripts/connectors.mjs
+  config+=(--config src-tauri/tauri.connectors.conf.json)
+else
+  echo "No PHP and Composer here: this app will have no Servers > Providers." >&2
+fi
+
 cd apps/desktop
 npm ci
-npm run tauri build -- --config src-tauri/tauri.bundle-macos.conf.json
+npm run tauri build -- "${config[@]}"
 ./scripts/build-macos-dmg.sh

@@ -70,7 +70,7 @@ watch(() => [route.path, groups.value.length], showCurrent);
     <div ref="links">
       <NavGroup :items="top" />
       <template v-if="servers.length">
-        <ServerSwitcher class="sticky top-0 z-10 bg-sidebar" />
+        <div class="sticky top-0 z-10 bg-sidebar pb-1 pt-px"><ServerSwitcher /></div>
         <NavGroup v-for="group in groups" :key="group.label" :label="group.label || undefined" :items="group.items" />
       </template>
     </div>

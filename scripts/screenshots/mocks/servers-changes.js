@@ -13,6 +13,12 @@
   Object.assign(api, {
     "GET /nginx/wildcards": ({ server }) => ({ active: true, file: "/etc/nginx/sites-available/~cipi-wildcard-guard", names: server.name === "web-01" ? [{ name: "crm.example.com", wildcard: "*.example.com", app: "console", wildcard_app: "shop", https: true, http3: false, sockets: ["tcp4", "tcp6"] }] : [] }),
     "GET /ssl/dns": () => [{ account: "default", provider: "cloudflare", certificates: ["*.shop.example.com"] }, { account: "example-org", provider: "cloudflare", certificates: [] }],
+    "POST /sync/trust": () => ({ key: "ssh-ed25519 AAAA", changed: true }),
+    "POST /sync/check": ({ body }) => (body.host === "203.0.113.24" ? { ok: true, host: body.host, port: body.port, cipi: "6.0.3", auto_passphrase: true, reason: null } : { ok: false, host: body.host, port: body.port, reason: "not-trusted" }),
+    "POST /backups/destinations": ({ body }) => (body.type === "sftp" ? { ...body, public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleExampleExampleExampleExample cipi-backup-" + body.name } : body),
+    "GET /backups/destinations/:name/key": ({ params }) => ({ name: params.name, public_key: `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleExampleExampleExampleExample cipi-backup-${params.name}` }),
+    "POST /backups/destinations/test": ({ body }) => (body.name === "box" ? { ok: false, output: "  box  u1234@u1234.your-storagebox.de:23  Permission denied (publickey)" } : { ok: true, output: "  s3   s3://example-backups  OK" }),
+    "GET /backups/key": () => ({ key: "q8Vd2kLx0Rf7Tn3Yb6Wm1Pz9Hs4Gc5Ja8Ue2Io7Kl0Mn3Bv6Cx9Zq1Wd4Ef7Rt2Yu" }),
     "GET /mailer/domains/:domain": ({ params }) => ({ domain: params.domain, selector: "cipi2026", limit: 2000, users: [], records: records(params.domain, "cipi2026", false) }),
     "POST /mailer/domains": ({ body }) => ({ domain: body.domain, selector: "cipi2026", limit: body.limit, records: records(body.domain, "cipi2026", true), user: { user: `noreply@${body.domain}`, password: "EF4cZCJob39CkS6uKzycLFT9", ...HOST } }),
     "POST /mailer/domains/:domain/rotate": ({ params }) => ({ domain: params.domain, selector: "cipi261127", previous_selector: "cipi2026", records: records(params.domain, "cipi261127", true) }),

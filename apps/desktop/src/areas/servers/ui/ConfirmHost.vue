@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Check, Trash2 } from "lucide-vue-next";
-import { shallowRef, watch } from "vue";
+import { nextTick, shallowRef, watch } from "vue";
 
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 
@@ -13,6 +13,13 @@ const last = shallowRef(asked.value);
 watch(asked, (question) => {
   if (question) last.value = question;
 });
+
+/** The button closes the dialog a moment before it says yes, so a closing
+ *  counts as a no only once the button has had its turn. */
+function onOpen(open: boolean): void {
+  const question = asked.value;
+  if (!open) void nextTick(() => asked.value === question && question?.answer(false));
+}
 </script>
 
 <template>
@@ -22,7 +29,7 @@ watch(asked, (question) => {
     :title="last.title"
     :name="last.name"
     :action="last.action"
-    @update:open="(open) => !open && asked?.answer(false)"
+    @update:open="onOpen"
     @confirm="asked?.answer(true)"
   >
     {{ last.body }}
@@ -34,7 +41,7 @@ watch(asked, (question) => {
     :confirm-label="last.action"
     :tone="last.calm ? 'primary' : 'danger'"
     :icon="last.icon ?? (last.calm ? Check : Trash2)"
-    @update:open="(open) => !open && asked?.answer(false)"
+    @update:open="onOpen"
     @confirm="asked?.answer(true)"
   >
     {{ last.body }}

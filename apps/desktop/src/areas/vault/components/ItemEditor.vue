@@ -22,7 +22,7 @@ import { useUnsaved } from "../unsaved";
 import { useVault } from "../useVault";
 import DiscardDialog from "./DiscardDialog.vue";
 import EditorField from "./EditorField.vue";
-import { CONNECTION_FORMS } from "./forms";
+import { CONNECTION_FORMS, connectionProps } from "./forms";
 import KeyForm from "./KeyForm.vue";
 import LoginForm from "./LoginForm.vue";
 import { PANE_BAR, PANE_BODY } from "./pane";
@@ -129,7 +129,11 @@ const problems = computed(() => {
   if (d.kind === "token" && !d.secret.trim()) out.secret = "Enter the token.";
   if (d.kind === "ssh_key" && !d.private_key.trim()) out.private_key = "Paste the private key, or choose its file.";
   else if (d.kind === "ssh_key" && !keyRead.value) out.private_key = "This is not a private key Cipi can read.";
-  if (d.kind === "ssh" && !d.host.trim()) out.connection = "Enter the host to connect to.";
+  if (d.kind === "ssh") {
+    if (d.auth.method === "key" && !d.auth.key_id) out.connection = "Choose the key to sign in with.";
+    if (!(d.port >= 1 && d.port <= 65535)) out.connection = "Enter a port from 1 to 65535.";
+    if (!d.host.trim()) out.connection = "Enter the host to connect to.";
+  }
   if (d.kind === "database") {
     if (d.engine === "sqlite" && !d.path.trim()) out.connection = "Choose the database file.";
     if (d.engine !== "sqlite" && !d.host.trim()) out.connection = "Enter the host to connect to.";
@@ -178,6 +182,13 @@ async function save(): Promise<void> {
   } finally {
     saving.value = false;
   }
+}
+
+/** A key made on the spot is an item already: this form has nothing to add. */
+async function made(id: string): Promise<void> {
+  dirty.value = false;
+  await refresh();
+  emit("saved", id);
 }
 
 async function cancel(): Promise<void> {
@@ -291,16 +302,21 @@ const title = computed(() => (props.id === null ? `New ${KINDS[data.value.kind].
               :model-value="data"
               :problems="said"
               :existing="id !== null"
+              :name="draft.name"
+              :project-id="draft.project_id"
               @update:model-value="setData"
               @blur="touch"
               @read="keyRead = $event"
               @file="draft.name = draft.name || $event"
+              @made="made"
             />
             <component
               :is="CONNECTION_FORMS[data.kind]"
               v-else-if="data.kind !== 'note'"
+              v-bind="connectionProps(data.kind, { id, name: draft.name, projectId: draft.project_id, strict: submitted })"
               :model-value="data"
               @update:model-value="setData"
+              @name="draft.name = draft.name || $event"
             />
 
             <EditorField :label="data.kind === 'note' ? 'Note' : 'Notes'" :for="`${uid}-notes`">

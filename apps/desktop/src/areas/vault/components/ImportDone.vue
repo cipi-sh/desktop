@@ -42,7 +42,9 @@ async function remove(): Promise<void> {
     <div v-if="plain" class="mt-5 border border-warning/40 bg-warning/10 px-4 py-3">
       <template v-if="deletion === 'asking'">
         <p class="text-[13.5px] font-medium">{{ file }} still has every password in plain text</p>
-        <p class="mt-0.5 text-[13px] text-muted-foreground">Anyone who finds it can read them. The vault does not need it any more.</p>
+        <p class="mt-0.5 text-[13px] text-muted-foreground">
+          Anyone who finds it can read them. {{ outcome.skipped ? "What you left out may be nowhere else." : "The vault does not need it any more." }}
+        </p>
         <Button variant="outline" size="sm" class="mt-3" data-testid="delete-file" @click="remove"><FileX2 /> Delete the file</Button>
         <p v-if="failure" role="alert" class="mt-2 text-[13px] text-destructive">{{ failure }}</p>
       </template>

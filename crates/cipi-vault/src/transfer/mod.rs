@@ -71,6 +71,15 @@ pub enum Source {
     OtherCsv,
 }
 
+impl Source {
+    /// Whether the file was made to be imported once, with its secrets in plain
+    /// text. A backup is meant to be kept, and an SSH configuration is in use.
+    #[must_use]
+    pub fn is_leftover(self) -> bool {
+        !matches!(self, Self::CipiBackup | Self::SshConfig)
+    }
+}
+
 /// A thing in the file that will not come in, and why.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct LeftOut {

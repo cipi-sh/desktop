@@ -211,6 +211,12 @@ impl ImportSession {
         Ok(())
     }
 
+    /// Where the file came from.
+    #[must_use]
+    pub fn source(&self) -> Source {
+        self.source
+    }
+
     /// Opens a backup.
     pub fn open(&mut self, passphrase: &str, now: u64) -> Result<(), VaultError> {
         if let Contents::Sealed(backup) = &self.contents {
@@ -363,6 +369,7 @@ mod tests {
         ] {
             let state = read(&bytes).unwrap().state(&VaultData::default(), 100);
             assert_eq!((state.source, state.step), (source, ImportStep::Preview));
+            assert_eq!(source.is_leftover(), source != Source::SshConfig);
             assert_eq!(state.plan.outcome.added, 1, "{source:?}");
         }
     }

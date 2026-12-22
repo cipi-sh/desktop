@@ -21,7 +21,7 @@ struct Pending {
     file: PathBuf,
 }
 
-/// The import in progress, and the file of the last one that went in.
+/// The import in progress, and the file the last one leaves behind.
 #[derive(Default)]
 pub struct Imports {
     pending: Mutex<Option<Pending>>,
@@ -233,7 +233,10 @@ pub async fn vault_import_apply(app: AppHandle) -> Result<Outcome, GuiError> {
         let outcome = app.state::<Areas>().change_vault(&app, |v| {
             v.update(|data| pending.session.apply(data, now()))
         })?;
-        *imports.done() = slot.take().map(|pending| pending.file);
+        *imports.done() = slot
+            .take()
+            .filter(|pending| pending.session.source().is_leftover())
+            .map(|pending| pending.file);
         Ok(outcome)
     })
     .await

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FileKey } from "lucide-vue-next";
+import { FileKey, Sparkles } from "lucide-vue-next";
 import { computed, onUnmounted, ref, useId, watch } from "vue";
 
 import Button from "@/components/ui/Button.vue";
@@ -8,19 +8,35 @@ import { pickOpenFile, type IpcError } from "@/ipc/client";
 
 import { vaultKeyFacts, vaultReadKey, type KeyFacts, type SshKeyData } from "../api";
 import EditorField from "./EditorField.vue";
+import { GenerateKeyDialog } from "./forms";
 import SecretInput from "./SecretInput.vue";
 
 /**
  * The fields of an SSH key: the private key, pasted or from a file, and its
  * passphrase. The rest is read from the key.
  */
-const props = defineProps<{ modelValue: SshKeyData; problems: Record<string, string>; existing: boolean }>();
-const emit = defineEmits<{ "update:modelValue": [SshKeyData]; blur: [string]; read: [boolean]; file: [string] }>();
+const props = defineProps<{
+  modelValue: SshKeyData;
+  problems: Record<string, string>;
+  existing: boolean;
+  /** For a key made here. */
+  name: string;
+  projectId: string | null;
+}>();
+const emit = defineEmits<{
+  "update:modelValue": [SshKeyData];
+  blur: [string];
+  read: [boolean];
+  file: [string];
+  /** A new key was made, and is saved: its item's id. */
+  made: [string];
+}>();
 
 const id = useId();
 const toast = useToast();
 /** A saved key is described, not spelled out, until it is to be replaced. */
 const typing = ref(!props.existing);
+const making = ref(false);
 const facts = ref<KeyFacts | null>(null);
 const problem = ref("");
 let turn = 0;
@@ -83,9 +99,12 @@ const wrong = computed(() => problem.value || props.problems.private_key);
 <template>
   <EditorField v-if="typing" label="Private key" :for="`${id}-key`" :error="wrong">
     <template #aside>
-      <Button variant="ghost" size="sm" class="-my-1.5 h-7 text-muted-foreground" @click="pick"
-        ><FileKey /> Choose a file…</Button
-      >
+      <div class="-my-1.5 flex text-muted-foreground">
+        <Button v-if="GenerateKeyDialog && !existing" variant="ghost" size="sm" class="h-7" data-testid="make-key" @click="making = true"
+          ><Sparkles /> Make a new one…</Button
+        >
+        <Button variant="ghost" size="sm" class="h-7" @click="pick"><FileKey /> Choose a file…</Button>
+      </div>
     </template>
     <textarea
       :id="`${id}-key`"
@@ -120,4 +139,12 @@ const wrong = computed(() => problem.value || props.problems.private_key);
       @update:model-value="set({ passphrase: $event })"
     />
   </EditorField>
+  <component
+    :is="GenerateKeyDialog"
+    v-if="GenerateKeyDialog && !existing"
+    v-model:open="making"
+    :name="name"
+    :project-id="projectId"
+    @created="emit('made', $event)"
+  />
 </template>

@@ -130,7 +130,7 @@ async function read(row: Deploy): Promise<void> {
       <p v-if="rows.length === 0" class="px-5 py-6 text-[13px] text-muted-foreground">{{ days === "365" ? "No deploys yet. The first one shows here with who started it, how long it took and its output." : "No deploys in this period." }}</p>
       <ul v-else>
         <li v-for="row in shown" :key="row.key" class="flex min-h-[60px] items-center gap-4 border-b px-5 py-2.5 text-[13px] last:border-b-0">
-          <Status class="w-36 shrink-0" :tone="SAID[row.event].tone">{{ SAID[row.event].word(row) }}</Status>
+          <Status class="w-24 shrink-0 lg:w-36" :tone="SAID[row.event].tone">{{ SAID[row.event].word(row) }}</Status>
           <div class="min-w-0 flex-1">
             <p class="truncate font-medium" :title="row.subject || undefined">{{ row.subject || (row.release ? `Release ${row.release}` : "Release unknown") }}</p>
             <p class="mt-0.5 flex min-w-0 gap-x-2 text-xs text-muted-foreground">
@@ -138,7 +138,7 @@ async function read(row: Deploy): Promise<void> {
               <span class="truncate" :title="row.claimed || row.ip || undefined">{{ who(row) }}<span v-if="row.ip" class="ml-1.5 font-mono">{{ row.ip }}</span></span>
             </p>
           </div>
-          <span class="hidden w-16 shrink-0 text-right tabular-nums text-muted-foreground sm:block">{{ row.took === null ? "" : duration(row.took) }}</span>
+          <span class="hidden w-12 shrink-0 text-right tabular-nums text-muted-foreground sm:block lg:w-16">{{ row.took === null ? "" : duration(row.took) }}</span>
           <span class="w-24 shrink-0 text-right text-muted-foreground" :title="fullDate(row.at)">{{ row.at ? ago(row.at) : "" }}</span>
           <Button variant="ghost" size="icon" class="size-8 shrink-0 text-muted-foreground" :aria-label="`Output of release ${row.release}`" title="Read its output" @click="read(row)"><FileText /></Button>
         </li>

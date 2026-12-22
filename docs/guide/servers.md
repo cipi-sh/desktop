@@ -4,6 +4,11 @@ The **Servers** area manages every server that runs [Cipi](https://cipi.sh): its
 
 It talks to the [Cipi API](https://github.com/cipi-sh/api) of each server, over HTTPS, from your computer. Nothing sits in between, and the local environment does not have to be running.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/server-app-dark.png">
+  <img src="../screenshots/server-app-light.png" alt="The deploys of an app on a server, with who started each one">
+</picture>
+
 ## Connect a server
 
 1. On the server, turn the API on if it is not: `sudo cipi api panel.example.com`.
@@ -64,7 +69,7 @@ What you delete here is gone from the server. Cipi asks you to type the name fir
 
 ## Passwords a server says once
 
-When you create an app or a database, the server shows its passwords once. **Save to the vault** keeps them in [the vault](vault.md) as connections that open: the app's SSH user, and its [database](databases.md) through that same SSH connection. Save again after changing a password, and the item gets the new one.
+When you create an app or a database, the server shows its passwords once. **Save to the vault** keeps them in [the vault](vault.md) as connections that open: the app's SSH user, and its [database](databases.md) through that same SSH connection. If the vault is locked, its master password is asked right there. Save again after changing a password, and the item gets the new one.
 
 ## From a project on your computer
 

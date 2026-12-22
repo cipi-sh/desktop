@@ -142,7 +142,7 @@ const user = computed(() => str(app.value.user) || name);
 
   <Section title="SSH and SFTP" description="The app has a Linux user of its own, which sees only its own files.">
     <template v-if="server" #actions>
-      <Button variant="outline" size="sm" @click="openSshOf(server, user, 'terminal')"><SquareTerminal /> Open a terminal</Button>
+      <Button variant="outline" size="sm" @click="openSshOf(server, user, 'terminal')"><SquareTerminal /> Open terminal</Button>
       <Button variant="outline" size="sm" @click="openSshOf(server, user, 'files')"><FolderTree /> Browse files</Button>
     </template>
     <Details>

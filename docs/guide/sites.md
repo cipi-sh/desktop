@@ -2,6 +2,11 @@
 
 A **site** is a target Cipi serves on the `.test` TLD. Each one has a name, a document root, a **served web root** (auto-detected per framework), a PHP version, and an HTTPS flag. The daemon keeps a registry and resolves every request's `Host:` header to exactly one site.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/sites-dark.png">
+  <img src="../screenshots/sites-light.png" alt="The list of sites, each with its PHP version, Node version, framework and HTTPS">
+</picture>
+
 You register sites two ways:
 
 - **Parking** points Cipi at a *parent* directory, and every child folder becomes a site (`<folder>.test`). Good for a `~/Sites` workspace you add to often.

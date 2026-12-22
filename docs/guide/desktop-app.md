@@ -3,6 +3,11 @@
 Everything Cipi does, in one window: your local environment, your Cipi servers,
 your passwords and connections, and your repositories.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/overview-dark.png">
+  <img src="../screenshots/overview-light.png" alt="The Overview of Local: the sites, their PHP versions, and the services that run">
+</picture>
+
 The column on the left holds four **areas**, and each has its own pages beside it:
 
 | Area | What is in it |

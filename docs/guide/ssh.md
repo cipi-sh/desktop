@@ -2,6 +2,11 @@
 
 **Vault** → **SSH** keeps your servers, opens a terminal on them, and moves files to and from them. It does not need the `ssh` command, or anything installed on the server.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/terminal-dark.png">
+  <img src="../screenshots/terminal-light.png" alt="A terminal open on a production server">
+</picture>
+
 ## Add a server
 
 **New connection**, then the host. You can paste a whole command, such as `ssh -p 2222 deploy@web.example.com`, and the fields fill in.

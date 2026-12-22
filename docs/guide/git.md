@@ -4,6 +4,11 @@ The **Git** area shows your repositories and what each one needs: files to commi
 
 It uses the `git` on your computer, with your settings, your credentials and your hooks.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/git-dark.png">
+  <img src="../screenshots/git-light.png" alt="The list of repositories, with what each one needs">
+</picture>
+
 ## Your repositories
 
 A [local site](sites.md) whose folder is a repository is there by itself. For the others, **Add a folder** or **Clone**.

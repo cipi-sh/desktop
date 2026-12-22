@@ -72,7 +72,12 @@ fn databases(app: &AppHandle) -> State<'_, Databases> {
 fn explained(error: &DbError, through_ssh: bool) -> GuiError {
     let mut message = error.to_string();
     if let Some(advice) = error.advice(through_ssh) {
-        message = format!("{}. {advice}", message.trim_end_matches('.'));
+        let stop = if message.ends_with(['.', '?', '!']) {
+            ""
+        } else {
+            "."
+        };
+        message = format!("{message}{stop} {advice}");
     }
     GuiError::daemon(error.ssh_code().unwrap_or(error.code()), message)
 }
@@ -370,6 +375,23 @@ mod tests {
         assert!(postgres.is_some_and(|c| c.username == "postgres"));
         for id in ["9f8e", "local:oracle:1", "local:mysql:", "local:mysql:x"] {
             assert!(local(id).is_none(), "{id}");
+        }
+    }
+
+    #[test]
+    fn advice_starts_a_new_sentence() {
+        for (message, joined) in [
+            ("No such host", "No such host. Open "),
+            ("No such host.", "No such host. Open "),
+            ("Is that the port?", "Is that the port? Open "),
+        ] {
+            let error = DbError::Connect {
+                stage: cipi_dbclient::Stage::Find,
+                message: message.to_owned(),
+                code: String::new(),
+            };
+            let told = explained(&error, true).message;
+            assert!(told.starts_with(joined), "{told}");
         }
     }
 

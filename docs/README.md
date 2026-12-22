@@ -25,7 +25,7 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 - [Your servers](guide/servers.md): connect them, their apps, deploys, what runs where
 - [Providers](guide/providers.md): Cloudflare, Hetzner, AWS and 26 more
 - [The vault](guide/vault.md): passwords, one-time codes, projects, import and export
-- [SSH](guide/ssh.md): terminals, files, keys and tunnels
+- [SSH](guide/ssh.md): terminals, files, keys and jump hosts
 - [Databases](guide/databases.md): a client for SQL and Redis
 - [Git](guide/git.md): your repositories, and the servers that run them
 

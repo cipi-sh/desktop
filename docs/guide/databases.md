@@ -2,6 +2,11 @@
 
 **Vault** → **Databases** is a client for MySQL, MariaDB, PostgreSQL, SQLite and Redis or Valkey: the ones on your servers, and the ones on your computer.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/database-dark.png">
+  <img src="../screenshots/database-light.png" alt="A table of a remote database, open through SSH">
+</picture>
+
 ## Connect
 
 The databases of [Local](services.md) are at the top of the list, ready to open. **Browse data** in **Services** opens them too, even while the vault is locked. For the others, **New connection**.

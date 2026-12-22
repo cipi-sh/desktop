@@ -2,6 +2,11 @@
 
 The **Vault** keeps passwords, tokens, notes, one-time codes, SSH connections, databases and SSH keys, together by project. It is one encrypted file on your computer, and Cipi sends it nowhere.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/vault-dark.png">
+  <img src="../screenshots/vault-light.png" alt="A password in the vault, with two one-time codes">
+</picture>
+
 ## Keep something
 
 **New item**, then its kind. Every item can have a project, a folder, tags, notes and fields of your own.

@@ -20,7 +20,41 @@
   <a href="https://cipi.sh/docs">Cipi documentation</a>
 </p>
 
-<!-- screenshots -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/sites-dark.png">
+  <img src="docs/screenshots/sites-light.png" alt="Local: the sites of this computer on .test">
+</picture>
+
+<table>
+  <tr>
+    <td width="50%">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/server-app-dark.png">
+      <img src="docs/screenshots/server-app-light.png" alt="Servers: the deploys of an app">
+    </picture>
+    </td>
+    <td width="50%">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/terminal-dark.png">
+      <img src="docs/screenshots/terminal-light.png" alt="SSH: a terminal on a production server">
+    </picture>
+    </td>
+  </tr>
+  <tr>
+    <td>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/database-dark.png">
+      <img src="docs/screenshots/database-light.png" alt="Databases: a table on a server, through SSH">
+    </picture>
+    </td>
+    <td>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vault-dark.png">
+      <img src="docs/screenshots/vault-light.png" alt="The vault: a password with two one-time codes">
+    </picture>
+    </td>
+  </tr>
+</table>
 
 ## What it does
 

@@ -33,6 +33,8 @@ a database client. See [Coming from Cipi for Mac 2](https://github.com/cipi-sh/d
 - **SSH**: a terminal in the app, files over SFTP, keys, and jump hosts.
 - **Databases**: browse, edit, query, import and export MySQL, MariaDB, PostgreSQL,
   SQLite and Redis, here or on a server, through an SSH tunnel when it takes one.
+- **Passwords a server says once** go into the vault with a click, as SSH and database
+  connections that open.
 - **A command palette** (⌘K) over everything: pages, sites, servers, passwords.
 
 ### Changed

@@ -16,6 +16,7 @@ import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import SiteActionsMenu from "@/components/sites/SiteActionsMenu.vue";
+import SiteCodeCard from "@/components/sites/SiteCodeCard.vue";
 import SiteDomainsCard from "@/components/sites/SiteDomainsCard.vue";
 import SiteHeadersCard from "@/components/sites/SiteHeadersCard.vue";
 import SiteLaravelAppCard from "@/components/sites/SiteLaravelAppCard.vue";
@@ -298,6 +299,7 @@ onMounted(() => {
             @change-wp-auto-login="(s, on, user) => emit('changeWpAutoLogin', s, on, user)"
             @node-changed="emit('nodeChanged')"
           />
+          <SiteCodeCard :site="site" />
           <SiteLaravelAppCard
             v-if="site.framework === 'laravel_rust' || site.framework === 'laravel_go'"
             ref="laravelAppCard"

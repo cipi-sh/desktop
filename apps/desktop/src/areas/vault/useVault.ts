@@ -54,11 +54,16 @@ const projects = computed(() => contents.value.projects);
 const items = computed(() => contents.value.items.filter((i) => i.trashed_at === null));
 const trash = computed(() => contents.value.items.filter((i) => i.trashed_at !== null));
 
+/** The vault as it is known so far, without opening it. */
+export function peekVault(): UseVault {
+  return { status: readonly(status), open, projects, items, trash, loading: readonly(loading), error: readonly(error), refresh };
+}
+
 export function useVault(): UseVault {
   if (!started) {
     started = true;
     void refresh();
     listen("vault-changed", () => void refresh()).catch(() => {});
   }
-  return { status: readonly(status), open, projects, items, trash, loading: readonly(loading), error: readonly(error), refresh };
+  return peekVault();
 }

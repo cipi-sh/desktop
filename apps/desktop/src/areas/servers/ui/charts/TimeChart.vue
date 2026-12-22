@@ -71,7 +71,10 @@ const y = (value: number): number => floor.value - (value / (ticks.value[ticks.v
 
 const timeAxis = computed(() => {
   const most = Math.max(2, Math.min(8, Math.floor((width.value - gutter.value) / 84)));
-  return timeTicks(from.value, to.value, most, props.utc).map((time) => ({ time, text: tickText(time, to.value - from.value, props.utc) }));
+  const daily = bars.value.length > 0 && step.value >= 86400;
+  return timeTicks(from.value, to.value, most, props.utc)
+    .filter((time) => !daily || time < to.value)
+    .map((time) => ({ time, x: daily ? middle(time) : x(time), text: tickText(time, to.value - from.value, props.utc) }));
 });
 
 const line = (points: readonly Point[], at: (p: Point) => number): string => points.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(at(p)).toFixed(1)}`).join("");
@@ -252,7 +255,7 @@ const table = computed(() => (asTable.value ? [...times.value].reverse() : []));
             <line :x1="gutter" :x2="width - right" :y1="Math.round(y(tick)) + 0.5" :y2="Math.round(y(tick)) + 0.5" :stroke="tick === 0 ? 'hsl(var(--input))' : 'hsl(var(--border))'" />
             <text :x="gutter - 8" :y="y(tick) + 3.5" text-anchor="end" class="tnum fill-muted-foreground">{{ tickLabel(tick) }}</text>
           </template>
-          <text v-for="tick in timeAxis" :key="tick.time" :x="Math.min(Math.max(x(tick.time), gutter + 12), width - 20)" :y="height - 5" text-anchor="middle" class="tnum fill-muted-foreground">{{ tick.text }}</text>
+          <text v-for="tick in timeAxis" :key="tick.time" :x="Math.min(Math.max(tick.x, gutter + 12), width - 20)" :y="height - 5" text-anchor="middle" class="tnum fill-muted-foreground">{{ tick.text }}</text>
         </g>
 
         <rect v-if="readout && bars.length" :x="x(readout.time)" :y="HEAD" :width="slot" :height="floor - HEAD" fill="hsl(var(--muted))" />

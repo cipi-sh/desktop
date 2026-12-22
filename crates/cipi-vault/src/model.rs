@@ -78,6 +78,45 @@ pub struct VaultData {
     pub snippets: Vec<Snippet>,
     /// Host keys the user has accepted.
     pub known_hosts: Vec<KnownHost>,
+    /// How the vault guards itself. In here, and not in a file beside it, so
+    /// that nobody without the key can turn the lock off.
+    pub settings: Settings,
+}
+
+/// How the vault guards itself while the app is open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Settings {
+    /// Lock after this many minutes without using Cipi; 0 for never. Only a
+    /// vault with a master password can lock.
+    pub lock_after_minutes: u32,
+    /// Lock when the computer sleeps or its screen locks.
+    pub lock_on_sleep: bool,
+    /// Take a copied secret off the clipboard after this many seconds; 0 for
+    /// never.
+    pub clear_clipboard_seconds: u32,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            lock_after_minutes: 15,
+            lock_on_sleep: true,
+            clear_clipboard_seconds: 30,
+        }
+    }
+}
+
+impl Settings {
+    /// The settings within what the app can honour.
+    #[must_use]
+    pub fn within_reason(self) -> Self {
+        Self {
+            lock_after_minutes: self.lock_after_minutes.min(24 * 60),
+            clear_clipboard_seconds: self.clear_clipboard_seconds.min(10 * 60),
+            ..self
+        }
+    }
 }
 
 /// What groups items: a client, a product, a team.

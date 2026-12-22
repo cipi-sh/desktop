@@ -43,6 +43,41 @@ export interface ItemSummary {
   url: string | null;
   has_totp: boolean;
   engine: Engine | null;
+  /** The day a token expires, `YYYY-MM-DD`. */
+  expires_on: string | null;
+  /** The SSH item a connection goes through. */
+  via: string | null;
+}
+
+/** Another item, by name. */
+export interface Reference {
+  id: string;
+  name: string;
+  kind: ItemKind;
+}
+
+export type Strength = "terrible" | "weak" | "fair" | "good" | "strong";
+
+/** One line of an open item. */
+export interface ItemField {
+  /** Names it to `vaultCopy` and `vaultReveal`: `username`, `url:0`, `custom:2`. */
+  key: string;
+  /** The user's own label, for a custom field. */
+  label?: string;
+  /** Null when it is secret and has to be asked for. */
+  value: string | null;
+}
+
+/** An open item without its secrets. */
+export interface ItemView extends ItemSummary {
+  fields: ItemField[];
+  notes: string;
+  strength: Strength | null;
+  /** When each earlier password was replaced, newest first: `history:0`. */
+  history: number[];
+  same_password: Reference[];
+  uses: Reference[];
+  used_by: Reference[];
 }
 
 export interface VaultContents {
@@ -159,3 +194,212 @@ export const vaultTrashItems = (ids: string[]): Promise<void> => call("vault_tra
 export const vaultRestoreItems = (ids: string[]): Promise<void> => call("vault_restore_items", { ids });
 /** Deletes trashed items for good; null empties the trash. */
 export const vaultPurgeItems = (ids: string[] | null): Promise<number> => call("vault_purge_items", { ids });
+
+/** Whether there is a vault yet. Does not open it. */
+export const vaultExists = (): Promise<boolean> => call("vault_exists");
+/** Someone is using the app: the vault does not lock for now. */
+export const vaultActive = (): Promise<void> => call("vault_active");
+
+export const vaultView = (id: string): Promise<ItemView> => call("vault_view", { id });
+/** Copies a field in Rust. Returns after how many seconds it leaves the
+ *  clipboard, or null when it stays. */
+export const vaultCopy = (id: string, key: string): Promise<number | null> => call("vault_copy", { id, key });
+/** Copies a secret the page already has, with the same care. */
+export const vaultCopySecret = (text: string): Promise<number | null> => call("vault_copy_secret", { text });
+export const vaultReveal = (id: string, key: string): Promise<string> => call("vault_reveal", { id, key });
+export const vaultTouch = (id: string): Promise<void> => call("vault_touch", { id });
+
+export interface OneTimeCode {
+  code: string;
+  seconds_left: number;
+  period: number;
+}
+
+export const vaultCode = (id: string): Promise<OneTimeCode> => call("vault_code", { id });
+export const vaultCopyCode = (id: string): Promise<number | null> => call("vault_copy_code", { id });
+/** The code a secret being typed gives; fails with why it gives none. */
+export const vaultCheckTotp = (secret: string): Promise<OneTimeCode> => call("vault_check_totp", { secret });
+
+export type Recipe =
+  | {
+      kind: "characters";
+      length: number;
+      lowercase: boolean;
+      uppercase: boolean;
+      digits: boolean;
+      symbols: boolean;
+      /** Leaves out what looks alike: `l`, `1`, `O`, `0`. */
+      readable: boolean;
+    }
+  | { kind: "words"; count: number; separator: string; capitalize: boolean; digit: boolean };
+
+export interface Generated {
+  password: string;
+  bits: number;
+}
+
+export const vaultGenerate = (recipe: Recipe): Promise<Generated> => call("vault_generate", { recipe });
+export const vaultStrength = (password: string, about: string[]): Promise<Strength> =>
+  call("vault_strength", { password, about });
+
+export interface KeyFacts {
+  algorithm: string;
+  public_key: string;
+  fingerprint: string;
+  /** Whether it needs a passphrase. */
+  encrypted: boolean;
+}
+
+export const vaultKeyFacts = (text: string): Promise<KeyFacts> => call("vault_key_facts", { text });
+export const vaultReadKey = (path: string): Promise<string> => call("vault_read_key", { path });
+
+export const vaultMoveItems = (ids: string[], projectId: string | null, folder: string): Promise<void> =>
+  call("vault_move_items", { ids, projectId, folder });
+export const vaultTagItems = (ids: string[], tag: string): Promise<void> => call("vault_tag_items", { ids, tag });
+/** Returns how many items moved with the folder. */
+export const vaultRenameFolder = (projectId: string | null, from: string, to: string): Promise<number> =>
+  call("vault_rename_folder", { projectId, from, to });
+
+export interface ProjectDraft {
+  id: string | null;
+  name: string;
+  notes: string;
+}
+
+export const vaultSaveProject = (draft: ProjectDraft): Promise<string> => call("vault_save_project", { draft });
+export const vaultOrderProjects = (ids: string[]): Promise<void> => call("vault_order_projects", { ids });
+export const vaultRemoveProject = (id: string, items: "keep_items" | "trash_items"): Promise<void> =>
+  call("vault_remove_project", { id, items });
+
+export interface VaultSettings {
+  /** 0 for never. */
+  lock_after_minutes: number;
+  lock_on_sleep: boolean;
+  /** 0 for never. */
+  clear_clipboard_seconds: number;
+}
+
+export const vaultSettings = (): Promise<VaultSettings> => call("vault_settings");
+export const vaultSaveSettings = (settings: VaultSettings): Promise<void> =>
+  call("vault_save_settings", { settings });
+
+export type ImportSource =
+  | "cipi_backup"
+  | "cipi_json"
+  | "cipi_csv"
+  | "one_password"
+  | "bitwarden"
+  | "last_pass"
+  | "chrome"
+  | "safari"
+  | "firefox"
+  | "key_pass"
+  | "dashlane"
+  | "proton_pass"
+  | "nord_pass"
+  | "ssh_config"
+  | "other_csv";
+
+export type ImportColumn =
+  | "ignore"
+  | "name"
+  | "url"
+  | "username"
+  | "password"
+  | "totp"
+  | "notes"
+  | "project"
+  | "folder"
+  | "tags"
+  | "favorite"
+  | "field"
+  | "hidden_field"
+  | "kind"
+  | "field_lines"
+  | "created"
+  | "updated";
+
+export type ImportMode = "merge" | "replace";
+
+export interface ImportPlacement {
+  project: { to: "keep" } | { to: "project"; id: string } | { to: "new"; name: string };
+  groups: "folders" | "projects";
+}
+
+export interface PlannedItem {
+  id: string;
+  kind: ItemKind;
+  name: string;
+  detail: string;
+  project: string | null;
+  folder: string;
+  /** What taking it does. */
+  action: "add" | "update" | "nothing";
+  because: "new" | "newer" | "same" | "older" | "duplicate" | "similar" | "trashed";
+  /** The item it was compared with. */
+  twin: string | null;
+  taken: boolean;
+}
+
+export interface ImportOutcome {
+  added: number;
+  updated: number;
+  skipped: number;
+  removed: number;
+  projects: number;
+  queries: number;
+  snippets: number;
+  hosts: number;
+}
+
+/** An import in progress. The contents stay in Rust. */
+export interface VaultImport {
+  file: string;
+  source: ImportSource;
+  step: "passphrase" | "columns" | "preview";
+  made_at: number | null;
+  columns: { header: string; sample: string; column: ImportColumn }[];
+  has_folders: boolean;
+  has_projects: boolean;
+  placement: ImportPlacement;
+  mode: ImportMode;
+  plan: {
+    items: PlannedItem[];
+    projects: { name: string; new: boolean; items: number }[];
+    removed: Reference[];
+    outcome: ImportOutcome;
+  };
+  left_out: { name: string; reason: string }[];
+}
+
+/** Reads a file; `~/` is the home. Nothing changes until `vaultImportApply`. */
+export const vaultImportOpen = (path: string): Promise<VaultImport> => call("vault_import_open", { path });
+export const vaultImportState = (): Promise<VaultImport | null> => call("vault_import_state");
+export const vaultImportPassphrase = (passphrase: string): Promise<VaultImport> =>
+  call("vault_import_passphrase", { passphrase });
+export const vaultImportColumns = (columns: ImportColumn[]): Promise<VaultImport> =>
+  call("vault_import_columns", { columns });
+export const vaultImportArrange = (placement: ImportPlacement, mode: ImportMode): Promise<VaultImport> =>
+  call("vault_import_arrange", { placement, mode });
+export const vaultImportChoose = (ids: string[], taken: boolean): Promise<VaultImport> =>
+  call("vault_import_choose", { ids, taken });
+export const vaultImportApply = (): Promise<ImportOutcome> => call("vault_import_apply");
+export const vaultImportCancel = (): Promise<void> => call("vault_import_cancel");
+/** Deletes the file that was just imported, and only that one. */
+export const vaultImportDeleteFile = (): Promise<void> => call("vault_import_delete_file");
+
+export type ExportSelection =
+  | { what: "all" }
+  /** Null stands for the items without a project. */
+  | { what: "projects"; ids: (string | null)[] }
+  | { what: "items"; ids: string[] };
+
+/** Both return how many items were written. */
+export const vaultExportBackup = (path: string, passphrase: string, selection: ExportSelection): Promise<number> =>
+  call("vault_export_backup", { path, passphrase, selection });
+export const vaultExportPlain = (
+  path: string,
+  format: "json" | "csv" | "spreadsheet",
+  selection: ExportSelection,
+  password: string | null,
+): Promise<number> => call("vault_export_plain", { path, format, selection, password });

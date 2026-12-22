@@ -14,7 +14,8 @@ const FORMAT: &str = "cipi-vault";
 const VERSION: u32 = 1;
 const CONTEXT: &[u8] = b"cipi-vault contents v1";
 const KEY_ACCOUNT: &str = "vault-key";
-const MIN_PASSWORD: usize = 8;
+/// The fewest characters of a master password or a backup passphrase.
+pub(crate) const MIN_PASSWORD: usize = 8;
 
 /// The file: what opens it in the clear, everything else sealed.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -103,7 +104,8 @@ fn parse(bytes: &[u8]) -> Result<Envelope, VaultError> {
 
 fn read_contents(key: &Key, contents: &Sealed) -> Result<VaultData, VaultError> {
     let plain = crypto::open(key, contents, CONTEXT)?;
-    serde_json::from_slice(&plain).map_err(|e| VaultError::Format(e.to_string()))
+    serde_json::from_slice(&plain)
+        .map_err(|e| VaultError::Format(format!("contents, line {}", e.line())))
 }
 
 /// The state a vault file starts in.

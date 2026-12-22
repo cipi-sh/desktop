@@ -1816,3 +1816,21 @@ export interface GuiLogs {
   daemonPath: string | null;
   daemonLog: string[];
 }
+
+/** The local sites of Cipi 2 that are still on disk (host command
+ *  `previous_setup`). */
+export interface PreviousSetup {
+  folders: string[];
+  sites: PreviousSite[];
+  /** It has databases, which are not brought over. */
+  databases: boolean;
+}
+
+export interface PreviousSite {
+  name: string;
+  path: string;
+  php: string | null;
+  secure: boolean;
+  /** Its project is in one of `folders`. */
+  parked: boolean;
+}

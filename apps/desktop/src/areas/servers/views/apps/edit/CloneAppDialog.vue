@@ -11,6 +11,7 @@ import FormDialog from "../../../ui/FormDialog.vue";
 import { useActions, useFormErrors, useServer, useServerData } from "../../../useServer";
 import { appType, type App } from "../app";
 import { branchProblem, domainProblem, ENVIRONMENTS, environmentProblem, nameProblem } from "../rules";
+import { copyOf } from "./form";
 
 /** Makes a copy of an app beside it, to try things on. */
 const props = defineProps<{ open: boolean; app: App }>();
@@ -24,14 +25,20 @@ const errors = useFormErrors(["domain", "name", "env", "branch"]);
 const form = reactive({ domain: "", name: "", env: "staging", branch: "", withDb: true });
 const takesBranch = computed(() => appType(props.app) !== "custom");
 
+/** Fills in what a person has not typed over. */
+let suggested = { name: "", domain: "" };
+function suggest(): void {
+  const next = copyOf(props.app, apps.data.value ?? [props.app]);
+  if (form.name === suggested.name && form.domain === suggested.domain) Object.assign(form, next);
+  suggested = next;
+}
 watch(
   () => props.open,
   (open) => {
     if (!open) return;
     errors.clear();
-    void apps.refresh();
-    if (!form.domain) form.domain = `staging.${String(props.app.domain ?? "").replace(/^\*\./, "")}`;
-    if (!form.name) form.name = `${props.app.app}staging`.slice(0, 32);
+    suggest();
+    void apps.refresh().then(suggest);
   },
   { immediate: true },
 );
@@ -62,7 +69,8 @@ async function submit(): Promise<void> {
     form: errors,
     accepted: () => emit("update:open", false),
     after: () => {
-      Object.assign(form, { domain: "", name: "", env: "staging", branch: "", withDb: true });
+      suggested = { name: "", domain: "" };
+      Object.assign(form, { ...suggested, env: "staging", branch: "", withDb: true });
       const here = router.currentRoute.value;
       if (here.params.server === id && here.params.app === props.app.app) void router.push(`/servers/${id}/apps/${segment(name)}`);
     },

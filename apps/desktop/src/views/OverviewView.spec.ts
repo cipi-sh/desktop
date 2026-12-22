@@ -332,7 +332,7 @@ describe("OverviewView states", () => {
 
     expect(w.text()).toContain("Cipi isn't running");
     expect(w.text()).toContain("Your sites and services come back once Cipi is running.");
-    expect(w.text()).toContain("Release notes appear once Cipi is running.");
+    expect(w.find('[data-testid="release-notes"]').exists()).toBe(false);
     expect(w.find('[data-testid="runtimes-card"]').exists()).toBe(false);
     expect(buttonByText(w, "New site").attributes("disabled")).toBeDefined();
     expect(buttonByText(w, "Add service").attributes("disabled")).toBeDefined();
@@ -1031,11 +1031,12 @@ describe("OverviewView what's new", () => {
     expect(w.findAll('[data-testid="release-row"]')).toHaveLength(2);
   });
 
-  it("says so when release notes fail to load", async () => {
+  it("leaves the card out when release notes fail to load", async () => {
     const { IpcError } = await import("@/ipc/client");
     mocks.releaseNotes.mockRejectedValue(new IpcError("offline"));
     const w = await mountView();
 
-    expect(w.text()).toContain("Couldn't load release notes.");
+    expect(w.find('[data-testid="release-notes"]').exists()).toBe(false);
+    expect(w.text()).not.toContain("offline");
   });
 });

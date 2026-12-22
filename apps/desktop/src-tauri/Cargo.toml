@@ -26,6 +26,8 @@ cipi-vault    = { path = "../../../crates/cipi-vault" }
 cipi-remote   = { path = "../../../crates/cipi-remote" }
 # The user's proxy settings (cipi.toml), which every remote call honours.
 cipi-config   = { path = "../../../crates/cipi-config" }
+cipi-git      = { path = "../../../crates/cipi-git" }
+cipi-connectors = { path = "../../../crates/cipi-connectors" }
 # The tray and native-menu message catalogs.
 cipi-i18n     = { path = "../../../crates/cipi-i18n" }
 # Pure `is_check_due` due-check for the launch-time auto-update trigger

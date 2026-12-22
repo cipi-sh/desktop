@@ -22,7 +22,7 @@ For internal architecture (task wiring, shutdown channel, lock ordering) see cip
 | Update checker | Polls for newer PHP patch releases every 12 hours (and newer Node patches on the same timer, while any Node release is installed), and for newer Cipi releases roughly every 4 hours (checked immediately if stale when the desktop app launches). Notify-only - it never installs anything. |
 | Local CA | Loads (or on first run generates) the local certificate authority used to issue per-site certs. |
 
-All of this runs as you, never as root. The only operations needing privilege (trusting the CA, configuring the system resolver, granting the port capability) are handled once by a separate audited helper. See [Elevation & Privileges](elevation.md).
+All of this runs as you, never as root. The only operations needing privilege (trusting the CA, configuring the system resolver, granting the port capability) are handled once by a separate helper. See [Elevation & Privileges](elevation.md).
 
 ## Running the daemon
 
@@ -263,7 +263,7 @@ The runtime directory is security-sensitive: it's forced to `0o700` and the IPC 
 > [!WARNING]
 > **Never run cipid as root**
 >
-> Cipi is rootless by design. Running as root creates root-owned files in your config/data/runtime directories and breaks the privilege boundary. When a command needs privilege, Cipi elevates a tiny audited helper for that one step. See [Elevation & Privileges](elevation.md).
+> Cipi is rootless by design. Running as root creates root-owned files in your config/data/runtime directories and breaks the privilege boundary. When a command needs privilege, Cipi elevates a tiny helper for that one step. See [Elevation & Privileges](elevation.md).
 
 ## See also
 

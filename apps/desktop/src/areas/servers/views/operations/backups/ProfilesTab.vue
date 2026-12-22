@@ -69,17 +69,17 @@ const shown = computed(() => rows.value.filter((r) => (!onlyBare.value || r.bare
       :columns="[
         { key: 'name', label: 'Profile' },
         { key: 'takes', label: 'Takes' },
-        { key: 'when', label: 'When' },
+        { key: 'when', label: 'When', class: 'min-w-[8.5rem]' },
         { key: 'where', label: 'Goes to', from: 'lg' },
-        { key: 'last', label: 'Last run' },
+        { key: 'last', label: 'Last run', class: 'min-w-[8rem]' },
         { key: 'actions', label: '', align: 'right', class: 'w-32' },
       ]"
     >
       <template #name="{ row }"><span class="block font-medium">{{ row.name }}</span><Status class="mt-0.5 text-xs" :tone="profileState(row).tone" :busy="profileState(row).busy">{{ profileState(row).word }}</Status></template>
-      <template #takes="{ row }"><span class="block max-w-[34ch]">{{ takesOf(row) }}</span><span v-if="leavesOut(row)" class="block max-w-[34ch] truncate text-xs text-muted-foreground" :title="leavesOut(row)">{{ leavesOut(row) }}</span></template>
+      <template #takes="{ row }"><span class="block max-w-[34ch]">{{ takesOf(row) }}</span><span v-if="leavesOut(row)" class="line-clamp-2 max-w-[34ch] text-xs text-muted-foreground" :title="leavesOut(row)">{{ leavesOut(row) }}</span></template>
       <template #when="{ row }"><span class="block" :title="row.cron">{{ scheduleOf(row) }}</span><span class="block text-xs text-muted-foreground">Keeps {{ keepsOf(row).toLowerCase() }}</span></template>
       <template #where="{ row }"><span class="block">{{ (row.destinations ?? []).join(", ") }}</span><span v-if="row.encrypt" class="flex items-center gap-1 text-xs text-muted-foreground"><Lock class="size-3" aria-hidden="true" /> encrypted</span></template>
-      <template #last="{ row }"><span class="block">{{ lastRun(row) }}</span><span v-if="row.last?.status === 'error'" class="block max-w-[28ch] truncate text-xs text-destructive" :title="row.last.detail">{{ row.last.detail || "It failed" }}</span></template>
+      <template #last="{ row }"><span class="block">{{ lastRun(row) }}</span><span v-if="row.last?.status === 'error'" class="line-clamp-2 max-w-[30ch] text-xs text-destructive" :title="row.last.detail">{{ row.last.detail || "It failed" }}</span></template>
       <template #actions="{ row }">
         <span class="inline-flex items-center gap-1">
           <Button variant="outline" size="sm" :disabled="row.running || isBusy('backups/run')" @click="start(row)"><Play /> Run</Button>

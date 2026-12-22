@@ -6,6 +6,8 @@
 //! socket. The behaviour is in library crates; this module holds what the
 //! areas share (the secret store and the vault) and their Tauri commands.
 
+pub mod connectors;
+pub mod git;
 pub mod servers;
 pub mod vault;
 

@@ -1,6 +1,6 @@
 # Elevation
 
-`elevate` and `unelevate` perform one-shot OS-level privilege setup and must be run with `sudo`. Unlike every other command, they do **not** map to a single IPC request: the CLI fetches read-only facts from your running daemon, then spawns the audited `cipi-helper` for each privileged operation. (Attempting to route them over IPC is an explicit usage error.)
+`elevate` and `unelevate` perform one-shot OS-level privilege setup and must be run with `sudo`. Unlike every other command, they do **not** map to a single IPC request: the CLI fetches read-only facts from your running daemon, then spawns the `cipi-helper` for each privileged operation. (Attempting to route them over IPC is an explicit usage error.)
 
 | Command | Description |
 | --- | --- |

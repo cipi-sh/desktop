@@ -121,6 +121,7 @@ struct Manifests {
     cargo: PathBuf,
     tauri: PathBuf,
     package_json: PathBuf,
+    package_lock: PathBuf,
 }
 
 impl Manifests {
@@ -132,6 +133,7 @@ impl Manifests {
             cargo: root.join("Cargo.toml"),
             tauri: root.join("apps/desktop/src-tauri/tauri.conf.json"),
             package_json: root.join("apps/desktop/package.json"),
+            package_lock: root.join("apps/desktop/package-lock.json"),
         }
     }
 }
@@ -147,16 +149,20 @@ fn run_bump(raw: &str) -> Result<()> {
     let cargo = version::set_cargo(&read(&m.cargo)?, version)?;
     let tauri = version::set_json(&read(&m.tauri)?, version)?;
     let pkg = version::set_json(&read(&m.package_json)?, version)?;
+    let lock = version::set_lock(&read(&m.package_lock)?, version)?;
 
     fs::write(&m.cargo, cargo).with_context(|| format!("writing {}", m.cargo.display()))?;
     fs::write(&m.tauri, tauri).with_context(|| format!("writing {}", m.tauri.display()))?;
     fs::write(&m.package_json, pkg)
         .with_context(|| format!("writing {}", m.package_json.display()))?;
+    fs::write(&m.package_lock, lock)
+        .with_context(|| format!("writing {}", m.package_lock.display()))?;
 
     println!("Bumped version to {version} in:");
     println!("  {}", m.cargo.display());
     println!("  {}", m.tauri.display());
     println!("  {}", m.package_json.display());
+    println!("  {}", m.package_lock.display());
     println!("Commit the change, then tag `v{version}`.");
     Ok(())
 }

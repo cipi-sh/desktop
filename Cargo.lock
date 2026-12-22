@@ -809,6 +809,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "cipi-connectors"
+version = "3.0.0"
+dependencies = [
+ "cipi-secrets",
+ "hex",
+ "rand",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 1.0.69",
+]
+
+[[package]]
 name = "cipi-core"
 version = "3.0.0"
 dependencies = [
@@ -833,7 +846,9 @@ version = "3.0.0"
 dependencies = [
  "block2 0.6.2",
  "cipi-config",
+ "cipi-connectors",
  "cipi-core",
+ "cipi-git",
  "cipi-i18n",
  "cipi-ipc",
  "cipi-platform",
@@ -903,6 +918,19 @@ dependencies = [
  "cipi-depcheck",
  "cipi-platform",
  "nix",
+ "thiserror 1.0.69",
+]
+
+[[package]]
+name = "cipi-git"
+version = "3.0.0"
+dependencies = [
+ "hex",
+ "nix",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
  "thiserror 1.0.69",
 ]
 

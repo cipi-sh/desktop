@@ -1,126 +1,45 @@
-# cipi-desktop
+# The desktop app
 
-The Cipi desktop app: **Tauri v2 + Vue 3 (`<script setup>`) + TypeScript +
-Tailwind**, styled with hand-rolled shadcn-vue-style components.
+The window: Vue 3, TypeScript and Tailwind in `src/`, on Tauri v2 in
+`src-tauri/`. How to build, test and package it is in
+[CONTRIBUTING.md](../../CONTRIBUTING.md). This page is about where things are.
 
-It is a **thin `cipi-ipc` client of the `cipid` daemon** - exactly like the CLI.
-The `src-tauri` Rust layer only maps each Tauri command to one IPC `Request`
-(`src-tauri/src/commands.rs` → `ipc.rs`); all behaviour lives in the daemon and
-its crates. Features that need a daemon IPC which doesn't exist yet (log
-viewing, daemon restart, per-service restart) render as disabled **"Coming
-soon"** affordances rather than being faked client-side.
+## Two kinds of areas
 
-## Layout
+**Local** is a client of the background service, exactly like the command line.
+`src/ipc/client.ts` calls a Tauri command, the command sends one request to
+`cipid`, and all behaviour is in the service and its crates.
 
-```
-src/              Vue app - ipc/ (typed client + wire-JSON types), composables/,
-                  components/ (ui/ primitives), views/ (PhpView, SitesView,
-                  ServicesView, AboutView)
-src-tauri/        Rust bridge - main.rs, commands.rs, ipc.rs, error.rs, elevate.rs,
-                  daemon.rs (resolve/start/stop + install-CLI-on-PATH),
-                  autostart.rs (per-user service + run-at-login),
-                  smappservice.rs + mac_trust.rs (macOS), mail_window.rs
-scripts/          install-dev-desktop.sh (dev taskbar/dock icon on Linux)
-```
+**Servers**, **Vault** and **Git** have nothing to do with the service. Each is a
+folder in `src/areas/` with its pages, its sidebar and its entries for the
+palette, and a file in `src-tauri/src/areas/` that maps commands to a crate:
 
-## Prerequisites
+| Area | Crates |
+| --- | --- |
+| Servers | `cipi-remote`, `cipi-connectors` |
+| Vault | `cipi-vault`, `cipi-secrets`, `cipi-ssh`, `cipi-dbclient` |
+| Git | `cipi-git`, `cipi-connectors` |
 
-### Toolchain
-- **Rust ≥ 1.85** (edition2024). The workspace libraries still target the 1.77
-  MSRV, but current Tauri v2 (`tauri-utils`, plugins) pulls `toml 1.x` /
-  `serde_spanned 1.x`, which need edition2024. `rust-toolchain.toml` pins
-  **1.96.0** for this reason.
-- **Node 22+** + npm (this host uses `fnm`; the binary lives at
-  `~/.local/share/fnm/node-versions/v22.*/installation/bin`).
+An area is an `AreaModule` (`src/areas/types.ts`), listed in `src/areas/index.ts`.
+The rail, the routes, the palette and the shortcuts all follow from that list.
 
-### Linux system `-dev` packages (Debian/Ubuntu)
-Building Tauri from source needs the GTK/WebKit/tray dev headers (the runtime
-libs alone aren't enough). Install once:
+## Around them
 
-```sh
-sudo apt install \
-  libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev \
-  libjavascriptcoregtk-4.1-dev libayatana-appindicator3-dev \
-  libdbus-1-dev libxdo-dev librsvg2-dev build-essential pkg-config
+| Path | What is there |
+| --- | --- |
+| `src/components/ui/` | Buttons, dialogs, lists and the rest, in Cipi's style |
+| `src/components/shell/` | The rail and the sidebar |
+| `src/style.css`, `tailwind.config.js` | The brand: colours, type, the two themes |
+| `src/lib/shortcuts/` | The palette and the keyboard |
+| `src/i18n/` | The words of the Local area. The other areas have theirs in the page |
+| `scripts/` | The macOS disk image, and an icon for development on Linux |
+
+## Try it
+
+```bash
+npm run demo        # the interface in a browser, on made-up data
+npm run tauri dev   # the app, with a cipid already running
 ```
 
-(`libdbus-1-dev` is required by `tauri-plugin-single-instance` + the
-appindicator tray; `libxdo-dev` by the tray input layer.)
-
-## Develop / build / test
-
-```sh
-npm install            # JS deps
-npm run dev            # Vite dev server (frontend only)
-npm run tauri dev      # full app: webview + Rust bridge (start `cargo run -p cipid` first)
-npm run build          # vue-tsc type-check + vite production build
-npm run test           # vitest (frontend unit/component tests)
-
-cargo test -p cipi-desktop # Rust bridge unit tests (needs the -dev packages above)
-```
-
-On Linux, run `scripts/install-dev-desktop.sh` once so the dev window gets the
-Cipi icon in the taskbar/dock (Wayland/GNOME/Pantheon match the icon via a
-`.desktop` file, which a packaged build ships but `tauri dev` doesn't).
-
-### Release bundle (single self-contained artifact)
-
-The GUI is the **only** shipped artifact: it **embeds all three binaries**
-(`cipi-local`, `cipid`, `cipi-helper`) via Tauri `externalBin`, signed/notarized inside
-the one bundle on macOS. There is **no** standalone CLI tarball/`.deb` and **no**
-runtime download. On macOS the daemon registers as a background
-[`SMAppService`](src-tauri/src/smappservice.rs) agent (so *Login Items → Allow in
-the Background* shows **Cipi**, not the signing team).
-
-The embedding lives in **per-platform release overlays** applied only to the
-release build (a plain `tauri dev` / `tauri build` skips them - so dev needs no
-staged sidecars):
-
-```sh
-# 1) Build the three binaries and stage them as Tauri sidecars (git-ignored dir).
-cargo build --release -p cipi-local -p cipid -p cipi-helper
-mkdir -p src-tauri/binaries
-# macOS:
-for b in cipi cipid cipi-helper; do
-  cp ../../target/release/$b src-tauri/binaries/$b-aarch64-apple-darwin
-done
-# Linux: use the -x86_64-unknown-linux-gnu suffix instead.
-
-# 2) Build with the platform overlay (externalBin + macOS plist / Linux postinst).
-#    `--config` is resolved relative to this dir, so the path is src-tauri/-relative.
-npm run tauri build -- --config src-tauri/tauri.bundle-macos.conf.json   # macOS
-# npm run tauri build -- --config src-tauri/tauri.bundle-linux.conf.json # Linux
-
-# 3) macOS only: package the styled .dmg (headless - no Finder/AppleScript).
-#    Set APPLE_SIGNING_IDENTITY to also codesign it; omit for an unsigned test dmg.
-./scripts/build-macos-dmg.sh
-```
-
-Without step 1 a release build fails (`externalBin` not found). CI does both
-steps automatically (`.github/workflows/release.yml`, `gui` job). The macOS floor
-is **13** (`SMAppService`). On **Linux** the `.deb` `postinst` symlinks the three
-binaries from `/usr/lib/<product>/` into `/usr/bin` (so `cipi-local` is on PATH and the
-GUI/CLI resolve their siblings) and `setcap`s `cipid` for ports 80/443. AppImage
-is **not** built (its ephemeral mount can't persist `setcap`).
-
-**Terminal CLI:** Linux gets `/usr/bin/cipi-local` from the `.deb`; macOS offers
-*Settings → Terminal CLI → Install cipi on your PATH* (symlinks the bundled `cipi-local`
-into `{data}/bin` via `cipi-local path install`).
-
-**Uninstall (macOS):** macOS has no app-uninstall hook, so the background
-registration persists after you delete `Cipi.app`. Turn off *Run the Cipi daemon
-in the background* first (or remove the **Cipi** entry under System Settings →
-Login Items → Allow in the Background).
-
-## Notes / follow-ups
-- **Single artifact.** The app embeds `cipi-local`/`cipid`/`cipi-helper`; the GUI shells
-  out to the sibling `cipi-local` for privileged "Fix" actions and supervises `cipid`.
-  No separate CLI `.deb`/tarball is published.
-- **In-app elevation**: Linux uses `pkexec /usr/bin/env SUDO_UID=<uid> <cipi>
-  elevate <t>`; macOS uses `osascript … with administrator privileges` wrapping
-  the same `env SUDO_UID=<uid> <cipi> elevate <t>`. The macOS daemon socket lives
-  at the deterministic `/tmp/cipi-$UID` so the root-elevated CLI can locate it
-  from `SUDO_UID` alone.
-- **Windows** is out of scope: the daemon's pipe name isn't client-derivable yet.
-- macOS release bundles are **Developer ID signed and notarised**, so they open
-  without a Gatekeeper prompt (signing/notarisation is wired up on this branch).
+On Linux, run `scripts/install-dev-desktop.sh` once to give the development
+window its icon.

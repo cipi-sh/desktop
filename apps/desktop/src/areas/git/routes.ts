@@ -7,4 +7,10 @@ export const routes: RouteRecordRaw[] = [
     meta: { area: "git" },
     component: () => import("./views/HomeView.vue"),
   },
+  {
+    path: "/git/:repo/:tab(history|branches|stashes|servers)?",
+    name: "git-repository",
+    meta: { area: "git" },
+    component: () => import("./views/RepositoryPage.vue"),
+  },
 ];

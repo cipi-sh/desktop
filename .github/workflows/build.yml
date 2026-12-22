@@ -396,9 +396,10 @@ jobs:
             # `|| code=$?`: `wait` returns the child's non-zero status, which would
             # abort under `set -e` before we could classify it.
             code=0; wait "$PID" || code=$?
+            log show --last 3m --predicate "process == \"$EXE\"" >/tmp/system.log 2>/dev/null || true
             if [ "$code" -ge 128 ] \
                || grep -Eiq "code signature|library not loaded|amfi|invalid signature" /tmp/app.log \
-               || log show --last 3m --predicate "process == \"$EXE\"" 2>/dev/null | grep -Eiq "AMFI|code signature|killed"; then
+               || grep -Eiq "AMFI|code signature|killed" /tmp/system.log; then
               echo "::error::App was killed/crashed (exit $code) — likely signing/entitlement failure:"; cat /tmp/app.log; exit 1
             fi
             echo "::warning::App exited early (exit $code) with no signing error — likely headless/single-instance:"; cat /tmp/app.log

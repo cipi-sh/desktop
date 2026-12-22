@@ -125,7 +125,7 @@ const doctor = (server: ServerApi): Promise<{ checks?: CheckLine[] }> => server.
       <PageTabs v-model="tab" class="!px-0" :tabs="tabs" label="Parts of Lambda" />
       <template v-if="tab === 'overview'">
         <InfoBanner v-if="read.in_sync === false" variant="warning">Lambda runs release {{ read.release ?? "unknown" }} and this server {{ read.release_on_ec2 ?? "another" }}: the last deploy did not reach Lambda. Deploy there again. If it fails, <button type="button" class="font-medium underline underline-offset-4" @click="tab = 'logs'">the logs</button> say why.</InfoBanner>
-        <Section :title="read.mode === 'primary' ? 'The whole app is on Lambda' : 'A part of the app is on Lambda'">
+        <Section :title="read.mode !== 'primary' ? 'A part of the app runs on Lambda' : read.primary?.live ? 'The whole app runs on Lambda' : 'The whole app is ready on Lambda'">
           <template #actions>
             <Button variant="outline" size="sm" :disabled="busy" @click="deploy()"><Spinner v-if="busy" class="size-4" /><Rocket v-else /> Deploy on Lambda</Button>
             <RowMenu name="Lambda" :busy="busy" :actions="more" />

@@ -21,7 +21,7 @@ import { useServer } from "../../../useServer";
 import SectionLink from "../SectionLink.vue";
 import { useApp } from "../useApp";
 import { useStored } from "../useStored";
-import { useRanged } from "./parts/useRanged";
+import { useRanged } from "../../../useRanged";
 import { ecosystemName, matching, rowsOf, type Sbom } from "./sbom/read";
 
 /** What the live release is made of, to look through or to hand over. */

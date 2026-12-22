@@ -7,6 +7,7 @@ import InfoBanner from "@/components/ui/InfoBanner.vue";
 import SegmentedControl from "@/components/ui/SegmentedControl.vue";
 
 import { count, moment, sizeMb } from "../../../lib/format";
+import { EVENT_TONES, markersOf, RANGES, rounded, sentence, trouble, type MetricEvent } from "../../../lib/metrics";
 import { useIntervalFn } from "../../../lib/interval";
 import { linkCharts } from "../../../ui/charts/crosshair";
 import TimeChart from "../../../ui/charts/TimeChart.vue";
@@ -20,10 +21,10 @@ import Status from "../../../ui/Status.vue";
 import { useServerData } from "../../../useServer";
 import { useApp } from "../useApp";
 import { useStored } from "../useStored";
-import { anyOf, lastOf, markersOf, NAMES, RANGES, rounded, sentence, statsOf, TONES, trouble, type MetricEvent, type Overview, type SeriesReply, type Uptime } from "./metrics/read";
+import { anyOf, lastOf, NAMES, statsOf, type Overview, type SeriesReply, type Uptime } from "./metrics/read";
 import { milliseconds } from "./parts/numbers";
 import ServerLink from "./parts/ServerLink.vue";
-import { useRanged } from "./parts/useRanged";
+import { useRanged } from "../../../useRanged";
 
 const { name, path, data } = useApp();
 const range = useStored("metrics.range", "24h");
@@ -151,7 +152,7 @@ watch(live, (on) => on && readAgain());
         <Remote v-slot="{ data: list }" :from="events.from" what="Events" bare height="120px">
           <ul v-if="list.value.length" class="max-h-96 divide-y overflow-y-auto">
             <li v-for="(event, i) in list.value" :key="i" class="flex min-h-10 items-center gap-4 px-5 py-2 text-[13px]">
-              <Status :tone="TONES[event.status]" class="min-w-0 flex-1">{{ sentence(event.summary) }}</Status>
+              <Status :tone="EVENT_TONES[event.status]" class="min-w-0 flex-1">{{ sentence(event.summary) }}</Status>
               <span class="tnum shrink-0 text-xs text-muted-foreground">{{ moment(event.ts) }}</span>
             </li>
           </ul>

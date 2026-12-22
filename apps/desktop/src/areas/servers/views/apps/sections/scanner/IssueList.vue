@@ -19,7 +19,7 @@ import Status from "../../../../ui/Status.vue";
 import { useActions } from "../../../../useServer";
 import { useApp } from "../../useApp";
 import { useStored } from "../../useStored";
-import { useRanged } from "../parts/useRanged";
+import { useRanged } from "../../../../useRanged";
 import { sentence, severityTone, STATUSES, type Issues } from "./read";
 
 /** What the scans found: the issues on one side, the chosen one with what to do about it on the other. */

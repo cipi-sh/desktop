@@ -26,7 +26,7 @@ import { isDates, KEPT, PERIODS, periodQuery, series, type Counted, type Kept, t
 import { answers, change, countryName, milliseconds, number } from "./parts/numbers";
 import ServerLink from "./parts/ServerLink.vue";
 import SetUp from "./parts/SetUp.vue";
-import { useRanged } from "./parts/useRanged";
+import { useRanged } from "../../../useRanged";
 
 const { name, path, data } = useApp();
 const { run, isBusy } = useActions();
@@ -90,7 +90,7 @@ const against = (now: number, before: number | null | undefined, rest = ""): str
             <Input v-model="last" type="date" class="h-8 w-36 text-[13px]" :min="first" :max="today" aria-label="To" />
             <Button type="submit" variant="outline" size="sm" :disabled="!first || !last || first > last">Show</Button>
           </form>
-          <p v-if="read.value.collected_at" class="ml-auto text-xs text-muted-foreground">Counted {{ ago(read.value.collected_at) }}</p>
+          <p v-if="read.value.collected_at && !choosing" class="ml-auto text-xs text-muted-foreground">Counted {{ ago(read.value.collected_at) }}</p>
         </div>
         <InfoBanner v-if="error" variant="destructive">{{ error.message }}</InfoBanner>
         <InfoBanner v-if="all.data.value && !kept.enabled" variant="warning">Analytics is off: nothing new is counted. This is what it had.</InfoBanner>

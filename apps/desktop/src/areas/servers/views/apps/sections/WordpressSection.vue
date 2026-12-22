@@ -6,7 +6,6 @@ import Button from "@/components/ui/Button.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import InfoBanner from "@/components/ui/InfoBanner.vue";
 import Input from "@/components/ui/Input.vue";
-import Spinner from "@/components/ui/Spinner.vue";
 import { useToast } from "@/composables/useToast";
 import { openInBrowser } from "@/ipc/client";
 import { toastOnError } from "@/lib/toastActions";
@@ -118,7 +117,7 @@ function enter(): void {
           <Button variant="outline" size="sm" @click="((link = ''), errors.clear(), (entering = true))"><LogIn /> Sign in to wp-admin</Button>
           <template v-if="may">
             <Button v-if="read.core_update" variant="outline" size="sm" :disabled="busy" @click="update('core')">Update the core</Button>
-            <Button v-if="read.updates" variant="outline" size="sm" :disabled="busy" @click="((snapshot = true), (everything = true))"><Spinner v-if="busy" class="size-4" />Update everything</Button>
+            <Button v-if="read.updates" variant="outline" size="sm" :disabled="busy" @click="((snapshot = true), (everything = true))">Update everything</Button>
             <RowMenu name="WordPress" :busy="busy" :actions="[{ label: 'Update the database', icon: Database, run: updateDatabase }]" />
           </template>
         </div>

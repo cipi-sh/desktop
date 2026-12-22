@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { trouble } from "../../../../lib/metrics";
 import { periodQuery, daysProblem } from "../analytics/read";
-import { statsOf, trouble, type OwnMetrics, type Overview } from "../metrics/read";
+import { statsOf, type OwnMetrics } from "../metrics/read";
 import { matching, rowsOf } from "../sbom/read";
 import { agentName, change, countryName, milliseconds } from "./numbers";
 
@@ -36,12 +37,10 @@ describe("the components of a release", () => {
 });
 
 describe("what was measured of an app", () => {
-  const collector = (now: object): Overview["collector"] => now as Overview["collector"];
   it("says why there is nothing new", () => {
-    expect(trouble(collector({ enabled: true, last_run: 1000 }), 1060)).toBeNull();
-    expect(trouble(collector({ enabled: true, last_run: 1000 }), 2800)?.text).toContain("30 minutes");
-    expect(trouble(collector({ enabled: false }), 0)?.act).toBe("enable");
-    expect(trouble(collector({ sqlite: false }), 0)?.act).toBe("install");
+    expect(trouble({ enabled: true, last_run: 1000 }, 1060)).toBeNull();
+    expect(trouble({ enabled: true, last_run: 1000 }, 2800)?.text).toContain("30 minutes");
+    expect([trouble({ enabled: false }, 0)?.act, trouble({ sqlite: false }, 0)?.act]).toEqual(["enable", "install"]);
   });
   it("calls an app that does not answer down, and one without numbers unknown", () => {
     const mb = (n: number): string => `${n} MB`;

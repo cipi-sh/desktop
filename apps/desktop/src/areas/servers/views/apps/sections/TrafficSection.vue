@@ -7,6 +7,7 @@ import InfoBanner from "@/components/ui/InfoBanner.vue";
 import SegmentedControl from "@/components/ui/SegmentedControl.vue";
 
 import { fullDate, moment, size } from "../../../lib/format";
+import { RANGES } from "../../../lib/metrics";
 import type { Point } from "../../../ui/charts/scale";
 import ShareBar from "../../../ui/charts/ShareBar.vue";
 import TimeChart from "../../../ui/charts/TimeChart.vue";
@@ -19,10 +20,9 @@ import Section from "../../../ui/Section.vue";
 import { useServer } from "../../../useServer";
 import { useApp } from "../useApp";
 import { useStored } from "../useStored";
-import { RANGES } from "./metrics/read";
 import { agentName, answers, milliseconds, number } from "./parts/numbers";
 import ServerLink from "./parts/ServerLink.vue";
-import { useRanged } from "./parts/useRanged";
+import { useRanged } from "../../../useRanged";
 
 interface Hit {
   path: string;

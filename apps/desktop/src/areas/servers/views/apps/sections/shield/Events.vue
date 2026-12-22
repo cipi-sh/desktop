@@ -17,7 +17,7 @@ import Status, { type Tone } from "../../../../ui/Status.vue";
 import { useApp } from "../../useApp";
 import { useStored } from "../../useStored";
 import { number } from "../parts/numbers";
-import { useRanged } from "../parts/useRanged";
+import { useRanged } from "../../../../useRanged";
 import { cause, isExcluded, pathOf, SUM, type Rules, type WafEvent, type WafTop } from "./rules";
 
 /** What the firewall saw: how much of it, from whom, and each request with the rules that fired. */

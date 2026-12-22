@@ -1,29 +1,17 @@
 /** What the server measured of an app, in the shape the page shows. */
-import type { Marker, Point } from "../../../../ui/charts/scale";
+import { rounded, type Collector, type SeriesOf } from "../../../../lib/metrics";
+import type { Point } from "../../../../ui/charts/scale";
 import type { UptimeDay } from "../../../../ui/charts/uptime";
 import type { Tone } from "../../../../ui/Status.vue";
 import { milliseconds } from "../parts/numbers";
 
-export const RANGES = [
-  { value: "1h", label: "1 h" },
-  { value: "6h", label: "6 h" },
-  { value: "24h", label: "24 h" },
-  { value: "7d", label: "7 d" },
-  { value: "30d", label: "30 d" },
-] as const;
-
 export const NAMES = ["cpu", "mem_mb", "req", "http_5xx", "http_ms", "http_ok", "fpm_procs", "fpm_max", "fpm_saturated", "workers_up", "workers_total"] as const;
 export type Name = (typeof NAMES)[number];
 
-export interface SeriesReply {
-  from: number;
-  to: number;
-  step: number;
-  series: Partial<Record<Name, Point[]>>;
-}
+export type SeriesReply = SeriesOf<Name>;
 
 export interface Overview {
-  collector: { sqlite?: boolean; enabled?: boolean; last_run?: number | null };
+  collector: Collector;
   apps: {
     app: string;
     suspended?: boolean;
@@ -41,25 +29,6 @@ export interface Uptime {
   avg_ms: number | null;
   incidents: number;
   days: UptimeDay[];
-}
-
-export interface MetricEvent {
-  ts: number;
-  source: string;
-  status: "ok" | "warn" | "crit";
-  summary: string;
-}
-
-export const rounded = (value: number): string => (value >= 100 ? Math.round(value) : Math.round(value * 10) / 10).toLocaleString("en-US");
-
-/** What the page says above the charts when they cannot be trusted, or cannot be there. */
-export function trouble(collector: Overview["collector"], now: number): { text: string; act: "install" | "enable" | "look" } | null {
-  if (collector.sqlite === false) return { text: "Nothing is measured: the server has no sqlite3, which keeps the numbers.", act: "install" };
-  if (collector.enabled === false) return { text: "Nothing new is measured: the collector is off on this server.", act: "enable" };
-  if (collector.last_run && now - collector.last_run > 600) {
-    return { text: `No new measurement for ${Math.round((now - collector.last_run) / 60)} minutes. The numbers below are old.`, act: "look" };
-  }
-  return null;
 }
 
 export interface Stat {
@@ -91,14 +60,6 @@ export function statsOf(own: OwnMetrics | null, memory: (mb: number) => string):
     },
   ];
 }
-
-/** Deploys and incidents, as marks on the charts. */
-export function markersOf(events: readonly MetricEvent[]): Marker[] {
-  return events.map((e) => ({ t: e.ts, kind: e.status === "crit" ? "crit" : e.source === "deploy" ? "deploy" : e.status, label: sentence(e.summary) }));
-}
-
-export const sentence = (text: string): string => (text ? text[0].toUpperCase() + text.slice(1) : "");
-export const TONES: Record<MetricEvent["status"], Tone> = { ok: "ok", warn: "warn", crit: "bad" };
 
 /** The number of a threshold, when it stood still: the last one known. */
 export const lastOf = (points: readonly Point[] | undefined): number | null => [...(points ?? [])].reverse().find((p) => p[1] !== null)?.[1] ?? null;

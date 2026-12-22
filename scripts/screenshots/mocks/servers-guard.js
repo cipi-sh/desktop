@@ -195,6 +195,14 @@
       Object.assign(lambda, body, { enabled: true });
       return job(["→ Packaging release 129", "→ Uploading 48 MB", "✓ Version 15 is live"]);
     },
+    "POST /apps/:app/serverless/cutover": () => {
+      Object.assign(lambda.primary, { live: true, cutover_at: iso(0) });
+      return job(["→ The certificate, CloudFront and its address", "✓ All answer", "Change this record at your DNS provider:", "  shop.example.com  CNAME  d111abcdef8.cloudfront.net"]);
+    },
+    "POST /apps/:app/serverless/failback": () => {
+      Object.assign(lambda.primary, { live: false, failback_at: iso(0) });
+      return job(["Put this record back at your DNS provider:", "  shop.example.com  A  203.0.113.10"]);
+    },
     "GET /apps/:app/serverless/doctor": ({ query }) => ({ checks: [
       { status: "ok", item: "the database answers from the VPC", hint: "" },
       { status: "ok", item: "sessions are in Redis", hint: "" },

@@ -8,8 +8,11 @@ use russh::keys::ssh_key::LineEnding;
 use russh::keys::{decode_secret_key, Algorithm, EcdsaCurve, HashAlg, PrivateKey, PublicKey};
 use serde::{Deserialize, Serialize};
 
-use crate::error::SshError;
+use crate::error::{io_reason, SshError};
 use crate::secret::Secret;
+
+/// The largest file that is looked at as a key.
+const KEY_LIMIT: u64 = 64 * 1024;
 
 /// The kinds of key to make.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -185,6 +188,88 @@ pub(crate) fn decode(name: &str, text: &str, passphrase: &Secret) -> Result<Priv
     }
 }
 
+/// A private key found in the user's `~/.ssh`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LocalKey {
+    /// Its file, as `~/.ssh/id_ed25519`.
+    pub path: String,
+    /// Whether it asks for a passphrase.
+    pub locked: bool,
+    /// Its type, when it can be told without the passphrase.
+    pub algorithm: Option<String>,
+    /// Its fingerprint, likewise.
+    pub fingerprint: Option<String>,
+}
+
+/// The private keys in the user's `~/.ssh`. Only what says so in its first
+/// line is read, and nothing of it is kept.
+#[must_use]
+pub fn keys_of_user() -> Vec<LocalKey> {
+    let Some(folder) = std::env::home_dir().map(|home| home.join(".ssh")) else {
+        return Vec::new();
+    };
+    let mut found: Vec<LocalKey> = std::fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| local_key(&entry.ok()?.path()))
+        .collect();
+    found.sort_by(|a, b| a.path.cmp(&b.path));
+    found
+}
+
+fn local_key(path: &Path) -> Option<LocalKey> {
+    let meta = std::fs::metadata(path).ok()?;
+    if !meta.is_file() || meta.len() > KEY_LIMIT {
+        return None;
+    }
+    let text = Secret::from(std::fs::read_to_string(path).ok()?);
+    let first = text.expose().lines().next()?;
+    if !first.contains("PRIVATE KEY-----") && !first.starts_with("PuTTY-User-Key-File-") {
+        return None;
+    }
+    let locked = is_locked(text.expose());
+    let mut beside = path.as_os_str().to_owned();
+    beside.push(".pub");
+    let public = std::fs::read_to_string(beside)
+        .ok()
+        .and_then(|line| describe_public_key(&line).ok())
+        .or_else(|| {
+            let key = decode("", text.expose(), &Secret::default()).ok()?;
+            let public = key.public_key();
+            Some((
+                public.algorithm().to_string(),
+                public.fingerprint(HashAlg::Sha256).to_string(),
+            ))
+        });
+    let (algorithm, fingerprint) = public.unzip();
+    Some(LocalKey {
+        path: shorten_home(path),
+        locked,
+        algorithm,
+        fingerprint,
+    })
+}
+
+/// Reads the text of a key file, for [`import_key`]. `~` is the home.
+pub fn read_key_file(path: &str) -> Result<Secret, SshError> {
+    let refuse = |reason: String| SshError::KeyFile {
+        path: path.to_owned(),
+        reason,
+    };
+    let full = expand_home(path);
+    let meta = std::fs::metadata(&full).map_err(|e| refuse(io_reason(&e)))?;
+    if !meta.is_file() || meta.len() > KEY_LIMIT {
+        return Err(refuse("it is not a key".to_owned()));
+    }
+    match std::fs::read_to_string(&full) {
+        Ok(text) => Ok(text.into()),
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
+            Err(refuse("it is not a text file".to_owned()))
+        }
+        Err(e) => Err(refuse(io_reason(&e))),
+    }
+}
+
 /// `~/x` in the user's home.
 pub(crate) fn expand_home(path: &str) -> PathBuf {
     let path = path.trim();
@@ -355,6 +440,27 @@ Private-MAC: 05d79c85520ea483e0acb1b550585d4b390aa7a5
             assert!(text.starts_with("-----BEGIN OPENSSH PRIVATE KEY-----"));
             assert_eq!(is_locked(text), !passphrase.is_empty());
         }
+    }
+
+    #[test]
+    fn keys_in_a_folder_are_told_from_the_rest() {
+        let dir = tempfile::tempdir().unwrap();
+        let at = |name: &str| dir.path().join(name);
+        let open = generate_key(KeyKind::Ed25519, "", &Secret::default()).unwrap();
+        let locked = generate_key(KeyKind::Ed25519, "", &secret("x")).unwrap();
+        std::fs::write(at("open"), open.private_key.expose()).unwrap();
+        std::fs::write(at("locked"), locked.private_key.expose()).unwrap();
+        std::fs::write(at("locked.pub"), &locked.public_key).unwrap();
+        std::fs::write(at("config"), "Host web").unwrap();
+        let found = local_key(&at("open")).unwrap();
+        assert_eq!(found.fingerprint, Some(open.fingerprint));
+        assert!(!found.locked);
+        let found = local_key(&at("locked")).unwrap();
+        assert_eq!(found.fingerprint, Some(locked.fingerprint));
+        assert!(found.locked);
+        assert_eq!(local_key(&at("locked.pub")), None);
+        assert_eq!(local_key(&at("config")), None);
+        assert!(read_key_file(&at("gone").display().to_string()).is_err());
     }
 
     #[test]

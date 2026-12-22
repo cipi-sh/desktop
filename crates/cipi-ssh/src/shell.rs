@@ -159,7 +159,8 @@ impl ShellInput {
 
 impl ShellOutput {
     /// The next thing the terminal says; `None` once it is over. Losing the
-    /// connection is an error that says why.
+    /// connection is an error that says why. Dropping the future loses
+    /// nothing, so it can be raced against a timer.
     pub async fn next(&mut self) -> Result<Option<ShellEvent>, SshError> {
         loop {
             match self.channel.wait().await {
@@ -190,8 +191,8 @@ impl ShellOutput {
     /// The channel closed without a status: the connection is gone, or the
     /// server just closed the terminal.
     async fn ended(&mut self) -> Result<Option<ShellEvent>, SshError> {
-        self.exited = true;
         let gone = timeout(Duration::from_millis(300), self.connection.closed()).await;
+        self.exited = true;
         match gone {
             Ok(reason) => Err(SshError::Closed(reason)),
             Err(_) => Ok(Some(ShellEvent::Exit {

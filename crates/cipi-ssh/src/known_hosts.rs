@@ -27,8 +27,7 @@ struct Line {
 }
 
 impl KnownHostsFile {
-    /// The user's own file and, after it, nothing: a missing or unreadable
-    /// file knows no host.
+    /// The user's own file. A missing or unreadable one knows no host.
     #[must_use]
     pub fn of_user() -> Self {
         let Some(path) = Self::user_path() else {
@@ -153,7 +152,7 @@ fn matches_hash(hashed: &str, name: &str) -> bool {
 }
 
 /// `*` and `?` as in OpenSSH: brackets are literal, because `[host]:port` is.
-fn matches_glob(pattern: &str, name: &str) -> bool {
+pub(crate) fn matches_glob(pattern: &str, name: &str) -> bool {
     let pattern: Vec<char> = pattern.chars().collect();
     let name: Vec<char> = name.chars().collect();
     let (mut p, mut n) = (0, 0);

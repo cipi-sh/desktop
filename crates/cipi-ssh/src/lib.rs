@@ -17,6 +17,7 @@
 //! ```
 
 mod auth;
+mod config;
 mod connection;
 mod error;
 mod files;
@@ -32,12 +33,16 @@ mod transfer;
 mod tunnel;
 
 pub use auth::{Observer, Prompt, Question, Silent, Stage};
+pub use config::{ConfigHost, SshConfig};
 pub use connection::{connect, Connection, ExecOutput, Options};
 pub use error::{FileProblem, SshError};
 pub use files::{Entry, Files, Kind, Link, Listing, TextFile, TextRead};
 pub use hostkey::{judge, HostKey, HostKeys, KeySource, KnownKey, NoHostKeys, Verdict};
 pub use install::{install_public_key, Installed};
-pub use keys::{describe_public_key, generate_key, import_key, KeyKind, KeyPair};
+pub use keys::{
+    describe_public_key, generate_key, import_key, keys_of_user, read_key_file, KeyKind, KeyPair,
+    LocalKey,
+};
 pub use known_hosts::KnownHostsFile;
 pub use secret::Secret;
 pub use shell::{Shell, ShellEvent, ShellInput, ShellOptions, ShellOutput};

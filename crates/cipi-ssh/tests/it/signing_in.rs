@@ -285,6 +285,11 @@ async fn no_agent_and_no_key_says_so() {
         .await
         .unwrap_err();
     assert!(matches!(error, SshError::NoAgent), "{error}");
+    let user = User::saying(&[PASSWORD]);
+    try_with(&target, server.known(), user.clone())
+        .await
+        .unwrap();
+    assert_eq!(user.labels(), [format!("Password for {USER}@127.0.0.1")]);
 }
 
 #[tokio::test]

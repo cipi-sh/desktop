@@ -12,7 +12,7 @@ use russh::MethodSet;
 use serde::Serialize;
 
 use crate::connection::Client;
-use crate::error::{io_reason, SshError};
+use crate::error::SshError;
 use crate::hostkey::{HostKey, KnownKey};
 use crate::keys;
 use crate::secret::Secret;
@@ -172,17 +172,10 @@ pub(crate) async fn sign_in(
 }
 
 async fn read_key_file(path: &str) -> Result<Secret, SshError> {
-    let full = keys::expand_home(path);
-    tokio::fs::read_to_string(&full)
+    let path = path.to_owned();
+    tokio::task::spawn_blocking(move || keys::read_key_file(&path))
         .await
-        .map(Secret::from)
-        .map_err(|e| SshError::KeyFile {
-            path: path.to_owned(),
-            reason: match e.kind() {
-                std::io::ErrorKind::InvalidData => "it is not a text file".to_owned(),
-                _ => io_reason(&e),
-            },
-        })
+        .map_err(|e| SshError::Protocol(e.to_string()))?
 }
 
 fn has(methods: &MethodSet, kind: russh::MethodKind) -> bool {
@@ -452,8 +445,8 @@ impl SignIn<'_> {
     }
 
     /// What `ssh` does on its own: the keys of the agent, then the ones in
-    /// `~/.ssh`. No agent, or an empty one, only matters when there is no key
-    /// file either.
+    /// `~/.ssh`, then asking for a password if someone is there to give it. No
+    /// agent, or an empty one, only matters when nothing else is left.
     async fn agent(
         &mut self,
         socket: Option<&std::path::Path>,
@@ -479,6 +472,11 @@ impl SignIn<'_> {
             if self.key(&name, &text.into(), &Secret::default()).await? {
                 return Ok(true);
             }
+        }
+        let takes_password = has(&self.accepted, russh::MethodKind::Password)
+            || has(&self.accepted, russh::MethodKind::KeyboardInteractive);
+        if takes_password && self.observer.can_ask() && !self.handle.is_closed() {
+            return self.password(Secret::default()).await;
         }
         match problem {
             Some(problem) if !found => Err(problem),

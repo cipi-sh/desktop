@@ -8,6 +8,7 @@
 
 pub mod connectors;
 pub mod git;
+pub mod servers;
 pub mod vault;
 
 use std::path::PathBuf;
@@ -30,6 +31,7 @@ pub struct Areas {
     dir: PathBuf,
     secrets: OnceLock<Arc<dyn SecretStore>>,
     vault: Mutex<Option<Vault>>,
+    remote: Mutex<Option<Arc<servers::Remote>>>,
 }
 
 impl Areas {
@@ -39,6 +41,7 @@ impl Areas {
             dir,
             secrets: OnceLock::new(),
             vault: Mutex::new(None),
+            remote: Mutex::new(None),
         }
     }
 

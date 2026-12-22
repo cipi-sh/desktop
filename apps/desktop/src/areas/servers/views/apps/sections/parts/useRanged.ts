@@ -16,7 +16,7 @@ export interface Ranged<T> {
 
 /** Something read for a period. Another period keeps what is there, dimmed, until its own answer comes. */
 export function useRanged<T>(name: string, period: Ref<string>, fetcher: (api: ServerApi, period: string) => Promise<T>): Ranged<T> {
-  const from = useServerData(name, async (api) => {
+  const from = useServerData<{ of: string; value: T }>(name, async (api) => {
     const of = period.value;
     return { of, value: await fetcher(api, of) };
   });

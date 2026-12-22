@@ -37,15 +37,15 @@ const others = computed(() =>
 );
 
 const printing = ref(false);
-const saveJson = (report: Report): Promise<unknown> => toastOnError(() => saveText(`secscan-${name}-${report.id}.json`, JSON.stringify(report, null, 2)), "Could not save the report");
+const saveJson = (report: Report): Promise<unknown> => toastOnError("Could not save the report", () => saveText(`secscan-${name}-${report.id}.json`, JSON.stringify(report, null, 2)));
 /** A webview has no window to print from, so the page is saved, and the browser prints it. */
 async function savePage(): Promise<void> {
   printing.value = true;
-  await toastOnError(async () => {
+  await toastOnError("Could not save the report", async () => {
     const page = await api.get<{ output?: string }>(path("secscan", "reports", props.id, "page"), { query: { format: "html" }, timeout: 60 });
     const file = await saveText(`secscan-${name}-${props.id}.html`, String(page.output ?? ""));
-    if (file) toast.success("Report saved", "Open it in the browser to print it or to save it as a PDF.", 10_000, { label: "Open", run: () => void toastOnError(() => openPath(file), "Could not open the report") });
-  }, "Could not save the report");
+    if (file) toast.success("Report saved", "Open it in the browser to print it or to save it as a PDF.", 10_000, { label: "Open", run: () => void toastOnError("Could not open the report", () => openPath(file)) });
+  });
   printing.value = false;
 }
 </script>

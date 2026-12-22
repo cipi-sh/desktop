@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { ExternalLink, ShieldCheck } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -9,6 +8,7 @@ import EmptyState from "@/components/ui/EmptyState.vue";
 import FilterChips from "@/components/ui/FilterChips.vue";
 import InfoBanner from "@/components/ui/InfoBanner.vue";
 import Input from "@/components/ui/Input.vue";
+import { openInBrowser } from "@/ipc/client";
 import { toastOnError } from "@/lib/toastActions";
 
 import { ago, count, fullDate } from "../../../../lib/format";
@@ -113,7 +113,7 @@ async function mark(to: string): Promise<void> {
           </div>
           <p class="text-xs leading-relaxed text-muted-foreground">
             First seen <span :title="fullDate(open.first_seen)">{{ ago(open.first_seen) }}</span>, last <span :title="fullDate(open.last_seen)">{{ ago(open.last_seen) }}</span>, in {{ count(open.seen, "scan") }}<template v-if="open.source">, by {{ open.source }}</template><template v-if="open.count">. It happened {{ count(open.count, "time") }}</template>.
-            <button v-if="open.ref" type="button" class="ml-1 inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4 hover:text-brand" @click="toastOnError(() => openUrl(open?.ref ?? ''), 'Could not open the page')">Read more <ExternalLink class="size-3" /></button>
+            <button v-if="open.ref" type="button" class="ml-1 inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4 hover:text-brand" @click="toastOnError('Could not open the page', () => openInBrowser(open?.ref ?? ''))">Read more <ExternalLink class="size-3" /></button>
           </p>
           <div class="space-y-2.5 border-t pt-4">
             <Input v-model="note" class="text-[13px]" maxlength="300" placeholder="A note, for whoever reads this after you" aria-label="Note" />

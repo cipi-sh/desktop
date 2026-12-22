@@ -23,7 +23,7 @@ import Checks, { type CheckLine } from "./parts/Checks.vue";
 import ServerLink from "./parts/ServerLink.vue";
 
 /** What the app keeps at AWS instead of on the server, each with settings Cipi writes where the app reads them. */
-const { name, app, path, data } = useApp();
+const { name, path, data } = useApp();
 const { busy, set } = useAws();
 const from = useServerData<AppAws | { missing: string }>(data("aws"), async (api) => {
   try {
@@ -84,7 +84,7 @@ const doctor = (api: ServerApi): Promise<{ checks?: CheckLine[] }> => api.get(pa
         </template>
         <template v-if="read.key_id" #actions><RowMenu name="the AWS key" :busy="busy()" :actions="[{ label: 'Make a new key', icon: KeyRound, run: rotate }]" /></template>
         <Service v-for="service in services" :key="service.key" :icon="service.icon" :title="service.title" :provider="service.provider" :state="service.state" :summary="service.summary" :problem="service.problem" :open="open === service.key" @update:open="toggle(service.key, $event)">
-          <component :is="service.part" :aws="read" :suggested="app?.domain ?? ''" />
+          <component :is="service.part" :aws="read" />
         </Service>
         <template #note>The app gets a user and a key of its own at AWS. The secret stays on the server.</template>
       </Section>

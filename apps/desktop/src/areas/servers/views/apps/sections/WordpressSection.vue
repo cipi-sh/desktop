@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { ArrowUpRight, CircleHelp, Database, LogIn, PackageX } from "lucide-vue-next";
 import { computed, ref } from "vue";
 
@@ -9,6 +8,7 @@ import InfoBanner from "@/components/ui/InfoBanner.vue";
 import Input from "@/components/ui/Input.vue";
 import Spinner from "@/components/ui/Spinner.vue";
 import { useToast } from "@/composables/useToast";
+import { openInBrowser } from "@/ipc/client";
 import { toastOnError } from "@/lib/toastActions";
 
 import { count } from "../../../lib/format";
@@ -84,7 +84,7 @@ function enter(): void {
     form: errors,
     after: (reply) => {
       const url = String((reply.data as { url?: string } | undefined)?.url ?? "");
-      openUrl(url).then(
+      openInBrowser(url).then(
         () => {
           entering.value = false;
           toast.success("wp-admin is open in your browser");
@@ -110,7 +110,7 @@ function enter(): void {
             <template v-if="read.core_update">{{ read.core_update.version }} is out<template v-if="read.core_update.type">, a {{ read.core_update.type }} update</template></template>
             <template v-else>The latest</template>
           </p>
-          <button v-if="read.site_url" type="button" class="mt-1 inline-flex items-center gap-1 font-mono text-[12.5px] text-muted-foreground hover:text-foreground" @click="toastOnError(() => openUrl(read.site_url ?? ''), 'Could not open the site')">
+          <button v-if="read.site_url" type="button" class="mt-1 inline-flex items-center gap-1 font-mono text-[12.5px] text-muted-foreground hover:text-foreground" @click="toastOnError('Could not open the site', () => openInBrowser(read.site_url ?? ''))">
             {{ read.site_url.replace(/^https?:\/\//, "") }}<ArrowUpRight class="size-3.5" />
           </button>
         </div>

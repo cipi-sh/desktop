@@ -63,9 +63,9 @@ const saving = ref("");
 async function save(format: "cyclonedx" | "spdx"): Promise<void> {
   saving.value = format;
   const file = `${name}-${sbom.value?.release ?? "live"}.${format === "spdx" ? "spdx" : "cdx"}.json`;
-  await toastOnError(async () => {
+  await toastOnError("Could not save the list", async () => {
     if (await downloadFrom(id, path("sbom"), file, { format, dev: dev.value || undefined })) toast.success("Saved", file);
-  }, "Could not save the list");
+  });
   saving.value = "";
 }
 </script>

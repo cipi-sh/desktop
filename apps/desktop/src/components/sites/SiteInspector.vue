@@ -267,7 +267,7 @@ onMounted(() => {
           class="mt-4 flex h-10 items-center gap-2.5 rounded-lg border bg-background px-3.5"
           data-testid="inspector-url"
         >
-          <Lock v-if="site.secure" class="size-3.5 shrink-0 text-success" :aria-label="$t('sites.inspector.secured')" />
+          <Lock v-if="url.startsWith('https:')" class="size-3.5 shrink-0 text-success" :aria-label="$t('sites.inspector.secured')" />
           <LockOpen v-else class="size-3.5 shrink-0 text-faint" :aria-label="$t('sites.inspector.notSecured')" />
           <span class="min-w-0 flex-1 truncate font-mono text-[13px]">
             {{ urlSplit.text }}<span v-if="urlSplit.port" class="text-warning">:{{ urlSplit.port }}</span>{{ urlSplit.path }}

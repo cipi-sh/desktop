@@ -1,6 +1,7 @@
-import { Laptop } from "lucide-vue-next";
+import type { Component } from "vue";
 
 import SideNav from "@/components/SideNav.vue";
+import { AREA_ICONS } from "@/lib/pageIcons";
 
 import { gitArea } from "./git";
 import { serversArea } from "./servers";
@@ -11,7 +12,7 @@ import { vaultArea } from "./vault";
 export const localArea: Area = {
   id: "local",
   label: "Local",
-  icon: Laptop,
+  icon: AREA_ICONS.local as Component,
   home: "/overview",
   hint: "Your .test sites, PHP, databases and mail",
   routes: [],

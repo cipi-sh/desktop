@@ -26,7 +26,8 @@ import { cn } from "@/lib/utils";
  * release row selects it and expands the card, and clicking the selected row
  * toggles it. The expanded state is remembered across visits and restarts.
  * Fetches whenever the daemon comes up; while it is down the card keeps
- * whatever this session already loaded.
+ * whatever this session already loaded. Without any notes there is no card:
+ * that they could not be read is of no use to anybody.
  */
 const props = defineProps<{
   /** The daemon connection state (`null` before the first probe). */
@@ -37,7 +38,7 @@ const props = defineProps<{
 
 const RELEASES_URL = "https://github.com/cipi-sh/desktop/releases";
 
-const { data, loading, error, refresh } = useResource("release-notes", releaseNotes, {
+const { data, loading, refresh } = useResource("release-notes", releaseNotes, {
   immediate: false,
 });
 
@@ -254,17 +255,4 @@ function openNotes(): void {
       </ul>
     </div>
   </section>
-
-  <p
-    v-else-if="running === false"
-    class="rounded-xl border bg-card px-5 py-4 text-[13px] text-muted-foreground"
-  >
-    {{ $t("overview.releases.daemonDown") }}
-  </p>
-  <p
-    v-else-if="error"
-    class="rounded-xl border bg-card px-5 py-4 text-[13px] text-muted-foreground"
-  >
-    {{ $t("overview.releases.loadFailed") }}
-  </p>
 </template>

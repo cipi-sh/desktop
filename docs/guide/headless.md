@@ -9,7 +9,7 @@ session. The **headless install** gives you just the parts that do the work:
 |---|---|
 | `cipid` | The [daemon](daemon.md): proxy, DNS, PHP-FPM pools, services. |
 | `cipi-local` | The [CLI](../cli/README.md) - everything the app can do, from a terminal. |
-| `cipi-helper` | The audited one-shot helper for the few [privileged steps](elevation.md). |
+| `cipi-helper` | The one-shot helper for the few [privileged steps](elevation.md). |
 | `cipi-forward` | macOS only: the port forwarder behind `sudo cipi-local elevate ports`. |
 
 It runs the same way as a desktop install: **rootless**. The daemon runs as
@@ -146,7 +146,7 @@ sudo ~/.cipi/bin/cipi-local daemon install
 A login-session LaunchAgent (what the desktop app uses) doesn't run until
 someone logs in at the Mac. So a headless install registers a **LaunchDaemon**
 instead: a root-owned `/Library/LaunchDaemons/sh.cipi.daemon.plist`, written by
-the audited `cipi-helper`, with `UserName` set to **you**. launchd starts it at
+the `cipi-helper`, with `UserName` set to **you**. launchd starts it at
 boot, but `cipid` still runs as your user, never as root. The `sudo` is only for
 writing that plist, the same model as `sudo cipi-local elevate ports`.
 

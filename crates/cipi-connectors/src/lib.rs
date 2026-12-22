@@ -18,7 +18,7 @@ mod wire;
 #[cfg(test)]
 mod tests;
 
-pub use connectors::{Ask, Connectors, Draft};
+pub use connectors::{Ask, Connectors, Draft, Shown};
 pub use error::ConnectorsError;
 pub use php::{installed, is_package, Php, MINIMUM_PHP};
 pub use pool::Pool;

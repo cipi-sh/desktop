@@ -62,7 +62,7 @@ done
 VERSION="${RAW_VERSION#v}"
 TAG="v${VERSION}"
 
-if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+if ! grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' <<<"$VERSION"; then
   die "invalid version '$RAW_VERSION'
     expected  MAJOR.MINOR.PATCH[-prerelease]  (a leading 'v' is fine), e.g.
       v2.0.3        final release
@@ -81,6 +81,9 @@ cd "$ROOT"
 
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 [ "$BRANCH" != "HEAD" ] || die "detached HEAD — check out a branch before releasing"
+
+# The release notes come from the changelog, so there must be something to say.
+grep -q "^## \[${VERSION}\]" CHANGELOG.md || die "CHANGELOG.md has no '## [${VERSION}]' section"
 
 # The Release commit must contain only the version bump, so demand a clean tree
 # (untracked files are tolerated; staged/unstaged changes are not).
@@ -110,6 +113,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   step "Would run: cargo run -p xtask -- bump ${VERSION}"
   step "Would run: cargo update --workspace"
   step "Would run: cargo run -p xtask -- version-check ${TAG}"
+  step "Would date the ${VERSION} section of CHANGELOG.md"
   step "Would commit version bump as: Release: ${TAG}"
   step "Would tag ${TAG} and push to ${REMOTE}"
   ok "dry run complete"
@@ -135,23 +139,27 @@ step "Verifying manifests match ${TAG}"
 cargo run -q -p xtask -- version-check "$TAG"
 
 # ---------------------------------------------------------------------------
-# 4. Commit the bump
+# 4. Date the changelog and commit the bump
 # ---------------------------------------------------------------------------
+sed -i.bak "s/^## \[${VERSION}\] - unreleased\$/## [${VERSION}] - $(date +%F)/" CHANGELOG.md
+rm -f CHANGELOG.md.bak
 step "Committing version bump"
 MANIFESTS=(
   "Cargo.toml"
   "Cargo.lock"
   "apps/desktop/src-tauri/tauri.conf.json"
   "apps/desktop/package.json"
+  "apps/desktop/package-lock.json"
+  "CHANGELOG.md"
 )
 git add -- "${MANIFESTS[@]}"
 
 if git diff --cached --quiet; then
-  die "nothing staged after bump — is the version already ${VERSION}?"
+  ok "already at ${VERSION}: tagging the current commit"
+else
+  git commit -m "Release: ${TAG}" >/dev/null
+  ok "committed: Release: ${TAG}"
 fi
-
-git commit -m "Release: ${TAG}" >/dev/null
-ok "committed: Release: ${TAG}"
 
 # ---------------------------------------------------------------------------
 # 5. Tag

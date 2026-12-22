@@ -241,7 +241,7 @@ export function visibleRows(
 
 /** One amber strip under the Sites toolbar. Both actions open Doctor. */
 export interface SiteWarning {
-  key: "ports" | "ca";
+  key: "ports" | "ca" | "setup";
   text: string;
   /** Shorter copy for narrow windows. */
   compactText: string;
@@ -284,6 +284,21 @@ export function siteWarnings(report: StatusReport | null | undefined): SiteWarni
     out.push({ key: "ca", text, compactText: text, action: t("sites.lib.trustNow") });
   }
   return out;
+}
+
+/**
+ * One strip for all there is to say. A computer that is not set up yet has both
+ * problems, and Doctor mends both; ports taken by another program come first.
+ */
+export function siteWarning(report: StatusReport | null | undefined): SiteWarning | null {
+  const [first, second] = siteWarnings(report);
+  if (!first || !second || report?.web_unbound || report?.foreign_web_listener) return first ?? null;
+  return {
+    key: "setup",
+    text: t("sites.lib.warnSetup", { https: report?.https.bound ?? 443 }),
+    compactText: t("sites.lib.warnSetupShort", { https: report?.https.bound ?? 443 }),
+    action: t("sites.lib.finishSetup"),
+  };
 }
 
 function recognisedFrameworkLabel(site: SiteEntry): string | null {

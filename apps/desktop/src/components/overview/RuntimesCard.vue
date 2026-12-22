@@ -109,7 +109,7 @@ function portLabel(s: ServiceStatus): string {
   return s.state === "running" ? `:${s.port}` : statusWord(s.state);
 }
 
-const ROW = "grid h-[34px] grid-cols-[minmax(0,1fr)_72px_minmax(0,1.2fr)_auto] items-center gap-2";
+const ROW = "grid h-[34px] grid-cols-[minmax(0,1fr)_72px_minmax(0,1.2fr)_minmax(58px,auto)] items-center gap-2";
 const MONO = "truncate font-mono text-xs text-faint";
 const ICON_BUTTON = "size-7 px-0 [&_svg]:size-3.5";
 const CHEVRON = cn(buttonVariants({ variant: "ghost", size: "sm" }), "size-6 px-0 text-faint [&_svg]:size-3.5");

@@ -207,11 +207,23 @@ describe("SiteNodePanel", () => {
     expect(segment(wrapper, "20").attributes("disabled")).toBeDefined();
   });
 
-  it("disables the picker with a note when no release is installed", async () => {
+  it("offers Node, and no error, to a site that never asked for it", async () => {
     listNode.mockResolvedValue([]);
+    nodeSite.mockResolvedValue(reply({ error: "no global Node default" }));
     const wrapper = await mountPanel();
-    expect(segment(wrapper, "Default").attributes("disabled")).toBeDefined();
-    expect(wrapper.text()).toContain("No Node release installed");
+    expect(wrapper.text()).toContain("Not installed");
+    expect(wrapper.find('[data-testid="site-node-error"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="site-node-add"]').trigger("click");
+    expect(push).toHaveBeenCalledWith("/node");
+  });
+
+  it("still says what a project asks for when no release is installed", async () => {
+    listNode.mockResolvedValue([]);
+    nodeSite.mockResolvedValue(
+      reply({ project_file: { kind: "nvmrc", selector: "18" }, error: "Node 18 is not installed", missing: "18" }),
+    );
+    const wrapper = await mountPanel();
+    expect(wrapper.get('[data-testid="site-node-install"]').text()).toContain("Install Node 18");
   });
 
   it("ignores a stale response after a quick site switch", async () => {

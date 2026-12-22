@@ -82,23 +82,6 @@ const version = computed(() => {
         </div>
       </div>
       <div class="flex shrink-0 items-center gap-1.5">
-        <Button
-          v-if="showUpdate"
-          variant="outline"
-          size="sm"
-          :class="[
-            'h-7 px-2.5',
-            tool.update_available ? 'border-warning/50 text-warning hover:text-warning' : '',
-          ]"
-          :disabled="locked || blocked"
-          :title="reason"
-          :data-testid="`tool-update-button-${tool.id}`"
-          @click="emit('update')"
-        >
-          <Spinner v-if="updating" class="size-3.5" />
-          <RefreshCw v-else class="!size-3.5" />
-          {{ $t("common.update") }}
-        </Button>
         <DropdownMenu v-if="!isSelfManaged(tool)">
           <DropdownMenuTrigger as-child>
             <Button
@@ -147,5 +130,22 @@ const version = computed(() => {
       {{ tool.binaries.join(" ") }}
     </p>
     <p v-else class="mt-2.5 text-[11px] text-muted-foreground">{{ $t("tooling.offPath") }}</p>
+    <Button
+      v-if="showUpdate"
+      variant="outline"
+      size="sm"
+      :class="[
+        'mt-3 h-7 w-full',
+        tool.update_available ? 'border-warning/50 text-warning hover:text-warning' : '',
+      ]"
+      :disabled="locked || blocked"
+      :title="reason"
+      :data-testid="`tool-update-button-${tool.id}`"
+      @click="emit('update')"
+    >
+      <Spinner v-if="updating" class="size-3.5" />
+      <RefreshCw v-else class="!size-3.5" />
+      {{ $t("common.update") }}
+    </Button>
   </div>
 </template>

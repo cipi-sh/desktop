@@ -6,6 +6,7 @@
   "description": "Cipi desktop GUI — a thin IPC client of the cipid daemon.",
   "scripts": {
     "dev": "vite",
+    "demo": "vite --mode demo --port 1430 --open",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",

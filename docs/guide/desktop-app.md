@@ -157,12 +157,12 @@ Serves your sites to phones and other computers on the same network. See [`cipi-
 Mirrors [`cipi-local doctor`](diagnostics.md):
 
 - **Findings.** The list groups every finding under **Problems**, **Warnings** and **Info**, each with a count. The first problem or warning is selected; the panel beside the list shows its severity, the full detail and, where there is one, a **Fix it yourself** command with a copy button. **Run safe fixes** in the toolbar applies the safe one-click repairs, and the **Re-check** button re-runs diagnostics and refreshes the permissions below. With nothing to fix, the panel shows **No problems found**; if the daemon can't run diagnostics, it shows **Health check unavailable** with a **Re-check** button.
-- **System permissions.** Below the findings: Local CA trusted, `.test` resolver installed, and Privileged ports 80/443. Select one to see its state and, where it isn't granted, a **Fix** button that runs the privileged action. Once a permission *is* granted by Cipi, **Revert** undoes it, behind an in-app confirm dialog and the OS prompt. When two or more need fixing, **Fix all** on the System permissions label fixes them together (on macOS with a single password prompt for the resolver and ports). Reverting the `.test` resolver restores your previous resolver on macOS; reverting privileged ports is macOS-only (Linux `setcap` has no clean reverse, so no button is shown there).
+- **System permissions.** The certificates of your sites, the `.test` domains, and ports 80 and 443. They come first in the list while one of them waits for you. Select one to see its state and, where it isn't granted, a **Fix** button that runs the privileged action, or the command to run in a terminal instead. Once a permission *is* granted by Cipi, **Revert** undoes it, behind an in-app confirm dialog and the OS prompt. When two or more need fixing, **Fix all** on the System permissions label fixes them together (on macOS with a single password prompt for the resolver and ports). Reverting the `.test` resolver restores your previous resolver on macOS; reverting privileged ports is macOS-only (Linux `setcap` has no clean reverse, so no button is shown there).
 
 > [!NOTE]
 > **"Fix" actions never run the GUI as root**
 >
-> The Fix buttons run the audited `cipi-local elevate` helper under an OS prompt; the GUI never runs elevated. On Linux this uses `pkexec`, on macOS an `osascript … with administrator privileges` prompt. You may be asked for your password. See [Elevation & Privileges](elevation.md).
+> The Fix buttons run the `cipi-local elevate` helper under an OS prompt; the GUI never runs elevated. On Linux this uses `pkexec`, on macOS an `osascript … with administrator privileges` prompt. You may be asked for your password. See [Elevation & Privileges](elevation.md).
 >
 > On macOS, if you use [LAN access](../cli/lan.md), run `sudo cipi-local elevate lan` from a terminal after fixing the privileged ports.
 

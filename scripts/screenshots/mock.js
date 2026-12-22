@@ -1,28 +1,23 @@
 /*
- * Mocked Tauri IPC for the docs screenshots, injected as an init script before
- * the GUI loads. It defines `window.__TAURI_INTERNALS__` and answers the app's
- * commands from fixtures; options come from `window.__SHOT`.
+ * The Tauri side of the app, played in a browser: it defines
+ * `window.__TAURI_INTERNALS__` and answers the app's commands from fixtures.
+ * `npm run demo` and `shoot.mjs` put it before the app loads.
  *
- * The `gui` profile backs the general GUI shots (overview, sites, PHP, services,
- * mail, share, settings, doctor): a fuller environment than the Insights and
- * site-process shots use, closer to the docs' original screenshots.
+ * Options come from `window.__SHOT`, or from the address (`?theme=dark`):
+ * `theme`; `daemon: "down"` for a service that does not answer; and
+ * `onboarding: true` for a computer where nothing is set up yet.
  *
- * `daemon: "down"` keeps the daemon unreachable after a first two non-unreachable
- * status errors (so App.vue skips its auto-start); `onboarding: true` keeps it
- * unreachable on a never-set-up machine until start_daemon is called.
- *
- * The Servers, Vault and Git areas answer from `mocks/<area>.js`, which add their
- * handlers to `window.__MOCK_AREAS` before this file runs.
- *
- * Unanswered commands log `unmocked: <cmd> <args>` at debug level; the harness
- * reports those as warnings.
+ * Servers, Vault and Git answer from `mocks/<area>.js`, which add their handlers
+ * to `window.__MOCK_AREAS` before this file runs. A command nobody answers logs
+ * `unmocked: <cmd> <args>`.
  *
  * `QR_ROWS` holds each LAN URL's QR modules as hex rows (25 wide), generated with
  * the qrcode crate at EcLevel::M as the bridge renders them, so the codes scan.
  */
 (() => {
-  const shot = globalThis.__SHOT || {};
-  const theme = shot.theme || "dark";
+  const asked = Object.fromEntries(new URLSearchParams(location.search));
+  const shot = { gui: true, ...asked, ...globalThis.__SHOT };
+  const theme = shot.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const recording = shot.recording !== false;
   const insightsSite = shot.site || "acme";
 

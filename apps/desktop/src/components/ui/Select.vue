@@ -24,7 +24,7 @@ defineEmits<{ "update:modelValue": [T] }>();
     :aria-label="ariaLabel"
     :class="
       cn(
-        'h-8 rounded-md border border-input bg-background px-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+        'select-arrow h-8 cursor-pointer appearance-none truncate rounded-md border border-input bg-background pl-2.5 pr-8 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
         props.class,
       )
     "

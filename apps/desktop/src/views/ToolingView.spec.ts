@@ -385,9 +385,18 @@ describe("ToolingView", () => {
     expect(tileIds(wrapper)).toEqual(["bun"]);
   });
 
+  it("opens on what can be installed while nothing is", async () => {
+    stubIpc({ tools: [tool("bun")] });
+    const wrapper = await mountView();
+    expect(tabRadio(wrapper, "available").attributes("aria-checked")).toBe("true");
+    expect(tileIds(wrapper)).toEqual(["bun"]);
+    expect(wrapper.find('[data-testid="tooling-install-open"]').exists()).toBe(false);
+  });
+
   it("shows the Installed empty state, whose button opens Available", async () => {
     stubIpc({ tools: [tool("node"), tool("bun")] });
     const wrapper = await mountView();
+    await openTab(wrapper, "installed");
     const empty = wrapper.get('[data-testid="tooling-empty-installed"]');
     expect(empty.text()).toContain("No tools installed yet");
     await buttonIn(wrapper, "tooling-empty-installed", "Install tooling").trigger("click");

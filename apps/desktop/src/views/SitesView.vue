@@ -40,7 +40,7 @@ import {
   parentDir,
   siteAtPath,
   siteChips,
-  siteWarnings,
+  siteWarning,
   tildify,
 } from "@/lib/sites";
 import { useSitesGroupState } from "@/lib/sitesGroupState";
@@ -123,7 +123,7 @@ const rowBusy = ref<string | null>(null);
 const tld = useTld();
 const phpVersionList = computed(() => (report.value?.php ?? []).map((p) => p.version));
 const defaultPhp = computed(() => report.value?.default_php ?? "");
-const warnings = computed(() => siteWarnings(report.value));
+const warning = computed(() => siteWarning(report.value));
 
 // ── layout: list + inspector side by side when wide, table + drawer otherwise ──
 const wide = useWideLayout();
@@ -1176,7 +1176,7 @@ const inspectorProps = computed(() => {
       </template>
     </PageHeader>
 
-    <SitesWarningStrip v-for="w in warnings" :key="w.key" :warning="w" :compact="!wide" />
+    <SitesWarningStrip v-if="warning" :warning="warning" :compact="!wide" />
 
     <div class="min-h-0 flex-1">
       <AsyncState :loading="loading" :error="error" :empty="isEmpty" pad="py-16" @retry="load">

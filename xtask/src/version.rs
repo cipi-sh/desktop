@@ -90,6 +90,21 @@ pub fn set_json(content: &str, version: &str) -> Result<String> {
     Ok(rewrite_line(content, idx, &new_line))
 }
 
+/// Set both places where a `package-lock.json` repeats its package's version:
+/// at the top, and in the entry of the package itself.
+pub fn set_lock(content: &str, version: &str) -> Result<String> {
+    let out = set_json(content, version)?;
+    let own = out
+        .lines()
+        .enumerate()
+        .skip_while(|(_, line)| line.trim_end() != "    \"\": {")
+        .find(|(_, line)| line.trim_start().starts_with("\"version\""));
+    let (idx, line) = own.ok_or_else(|| anyhow::anyhow!("no entry for the package itself"))?;
+    let new_line = replace_last_string(line, version)
+        .ok_or_else(|| anyhow::anyhow!("malformed version line: {line:?}"))?;
+    Ok(rewrite_line(&out, idx, &new_line))
+}
+
 /// Read `[workspace.package].version` from a `Cargo.toml`.
 pub fn get_cargo(content: &str) -> Result<String> {
     let idx = cargo_version_idx(content)
@@ -177,6 +192,16 @@ mod tests {
         let out2 = set_json(PKG, "2.1.0").unwrap();
         assert!(out2.contains("  \"version\": \"2.1.0\","));
         assert_eq!(get_json(&out2).unwrap(), "2.1.0");
+    }
+
+    #[test]
+    fn a_lock_changes_its_own_version_and_no_other() {
+        let lock = "{\n  \"name\": \"a\",\n  \"version\": \"2.0.1\",\n  \"packages\": {\n    \"\": {\n      \"name\": \"a\",\n      \"version\": \"2.0.1\"\n    },\n    \"node_modules/b\": {\n      \"version\": \"2.0.1\"\n    }\n  }\n}\n";
+        let out = set_lock(lock, "2.1.0").unwrap();
+        assert_eq!(out.matches("2.1.0").count(), 2);
+        assert_eq!(out.matches("2.0.1").count(), 1);
+        assert!(out.contains("\"node_modules/b\": {\n      \"version\": \"2.0.1\""));
+        assert!(set_lock(PKG, "2.1.0").is_err());
     }
 
     #[test]

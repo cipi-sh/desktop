@@ -195,7 +195,7 @@ const ROW = "flex items-center justify-between gap-4 py-2 text-[13px]";
 
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <PageHeader :title="$t('nav.lan')" docs="/guide/lan">
+    <PageHeader :title="$t('nav.lan')" docs="/cli/lan">
       <template #actions>
         <Button
           variant="outline"

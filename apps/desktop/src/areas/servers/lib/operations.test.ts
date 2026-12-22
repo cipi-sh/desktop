@@ -76,7 +76,7 @@ describe("transfer", () => {
   });
   it("finds the SSH address of a server and leaves Node apps out", () => {
     expect([sshHost({ ip: "203.0.113.9", url: "https://x" }), sshHost({ ip: null, url: "https://web.example.com:8443" }), sshHost({ ip: null, url: "?" })]).toEqual(["203.0.113.9", "web.example.com", ""]);
-    expect([moves({ app: "a", kind: "node" }), moves({ app: "b", kind: "laravel" }), moves({ app: "c" })]).toEqual([false, true, true]);
+    expect([moves({ app: "a", node: true, framework: "astro" }), moves({ app: "b", node: true, framework: "laravel-rust" }), moves({ app: "c", engine: "mariadb" })]).toEqual([false, true, true]);
   });
   it("says before it starts what is replaced there", () => {
     expect(transferSummary(["shop"], false, true, true, "web-02")).toBe("shop to web-02, with databases and uploaded files. Apps that are already there are updated, and their databases and uploaded files there are replaced. The others are created. Nothing is removed or stopped on this server.");

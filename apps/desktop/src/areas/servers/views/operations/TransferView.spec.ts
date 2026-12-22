@@ -9,7 +9,11 @@ import { answering, button, fill, openPage, page, press, server, THERE, tick, ty
 import { resetIntroductions, useIntroductions } from "../../useIntroductions";
 import TransferView from "./TransferView.vue";
 
-const APPS = [{ app: "shop", domain: "shop.example.com", kind: "laravel" }, { app: "blog", domain: "blog.example.com", kind: "wordpress" }, { app: "docs", kind: "node" }];
+const APPS = [
+  { app: "shop", domain: "shop.example.com", engine: "mariadb", node: false, custom: false, framework: null },
+  { app: "orders", domain: "orders.example.com", node: true, node_mode: "ssr", framework: "laravel-go" },
+  { app: "docs", domain: "docs.example.com", node: true, node_mode: "static", framework: "astro" },
+];
 let wrapper: VueWrapper;
 let world: ReturnType<typeof answering>;
 
@@ -87,6 +91,13 @@ describe("a transfer", () => {
     await press("Take it out");
     expect(world.changes()).toEqual(["there DELETE /sync/trust"]);
     expect(page()).not.toContain("still trusts");
+  });
+
+  it("says why before anything is asked, when the token may not transfer", async () => {
+    await open({ "GET /sync/key": { code: "forbidden", message: "This token may not manage transfers.", errors: {} } });
+    expect(page()).toContain("This token may not manage transfers.");
+    expect(button("Check the connection")).toBeUndefined();
+    expect(button("Start transfer")).toBeUndefined();
   });
 
   it("does not touch a key that was trusted before", async () => {

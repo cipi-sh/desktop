@@ -12,7 +12,7 @@ import Select from "@/components/ui/Select.vue";
 import { answerOf, serverApi, toServerError } from "../../api";
 import { DESTINATION_RULES } from "../../lib/backups";
 import { isPort } from "../../lib/rules";
-import { moves, sshHost, transferSummary, verdict, type Check as Checked, type Movable } from "../../lib/transfer";
+import { moves, sshHost, transferSummary, verdict, type Check as Checked } from "../../lib/transfer";
 import Check from "../../ui/Check.vue";
 import CopyText from "../../ui/CopyText.vue";
 import Field from "../../ui/Field.vue";
@@ -23,14 +23,15 @@ import Status from "../../ui/Status.vue";
 import { useIntroductions, type Introduction } from "../../useIntroductions";
 import { useActions, useFormErrors, useServer, useServerData } from "../../useServer";
 import { useServers } from "../../useServers";
+import { previewOf, typeLabel, type App } from "../apps/app";
 
 /** Copies apps to another server. This one exports and sends: the app only
  *  introduces the two when it knows both. */
 const { id, server } = useServer();
 const { servers } = useServers();
 const { run, isBusy } = useActions();
-const apps = useServerData("sync/apps", async (api) => (await api.get<Movable[] | { apps?: Movable[] }>("/apps")) ?? []);
-const list = computed((): Movable[] => (Array.isArray(apps.data.value) ? apps.data.value : (apps.data.value?.apps ?? [])));
+const apps = useServerData("apps", (api) => api.get<App[]>("/apps"));
+const list = computed(() => apps.data.value ?? []);
 const movable = computed(() => list.value.filter(moves));
 const node = computed(() => list.value.filter((a) => !moves(a)));
 const key = useServerData("sync/key", (api) => api.get<{ key: string; fingerprint?: string }>("/sync/key"));
@@ -115,7 +116,7 @@ const ready = computed(() => answer.value?.ready === true && names.value.length 
       <Section title="What to send" flush>
         <template #actions><SegmentedControl v-model="scope" variant="plain" size="md" aria-label="What to send" :options="[{ value: 'all', label: `Every app (${movable.length})` }, { value: 'chosen', label: 'Some apps' }]" /></template>
         <div v-if="scope === 'chosen'" class="grid gap-x-6 gap-y-3 border-b p-5 sm:grid-cols-2 xl:grid-cols-3">
-          <Check v-for="a in list" :key="a.app" :model-value="chosen.includes(a.app)" :label="a.app" :hint="moves(a) ? a.domain : 'A Node app: it is not sent'" :disabled="!moves(a)" @update:model-value="pick(a.app, $event)" />
+          <Check v-for="a in list" :key="a.app" :model-value="chosen.includes(a.app)" :label="a.app" :hint="moves(a) ? [a.domain, previewOf(a) ? `preview of ${previewOf(a)}` : typeLabel(a)].filter(Boolean).join(', ') : 'A Node app: it is not sent'" :disabled="!moves(a)" @update:model-value="pick(a.app, $event)" />
         </div>
         <div class="grid gap-x-6 gap-y-3 p-5 sm:grid-cols-2">
           <Check v-model="withDb" label="With their databases" hint="Dumped here and restored there. An app that is already there has its database replaced." />
@@ -123,43 +124,45 @@ const ready = computed(() => answer.value?.ready === true && names.value.length 
         </div>
         <template v-if="node.length" #note>{{ node.map((a) => a.app).join(", ") }}: Node apps are not sent. Create them on the other server, their code comes from Git.</template>
       </Section>
-      <Section title="Where to" description="The address is the one this server reaches the other on, over SSH: its public address, or a private one they share.">
-        <form class="space-y-5" @submit.prevent="checkIt">
-          <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6.5rem]">
-            <Field v-slot="{ id: control }" label="Server"><Select :id="control" v-model="peerId" class="h-9 w-full" aria-label="Server" :options="[...others.map((s) => ({ value: s.id, label: s.name })), { value: OTHER, label: 'One that is not in this app' }]" /></Field>
-            <Field v-slot="{ id: control, invalid }" label="Address" :error="errors.fields.value.host ?? hostProblem"><Input :id="control" v-model="host" class="font-mono" placeholder="203.0.113.9" autocomplete="off" spellcheck="false" :aria-invalid="invalid" /></Field>
-            <Field v-slot="{ id: control, invalid }" label="SSH port" :error="errors.fields.value.port"><Input :id="control" v-model="port" type="number" class="font-mono" :aria-invalid="invalid" /></Field>
-          </div>
-          <template v-if="peer">
-            <p class="text-[13px] leading-relaxed text-muted-foreground">Checking adds the key of {{ server?.name }} to {{ peer.name }}, so that it may send there. It is taken out again when the transfer ends.</p>
-            <Check v-model="keep" :label="`Keep trusting ${server?.name ?? 'this server'} on ${peer.name}`" hint="For transfers you will repeat. Trusted means that its cipi user can sign in there." />
-          </template>
-          <div v-else-if="key.data.value" class="space-y-2 text-[13px] leading-relaxed">
-            <p>The other server has to trust this one first. On it, run <CopyText value="sudo cipi sync trust" label="command" /> and paste this key:</p>
-            <CopyText block label="key" :value="key.data.value.key" />
-            <p class="text-xs text-muted-foreground">Fingerprint {{ key.data.value.fingerprint }}. To take it back, there: sudo cipi sync untrust --key="…"</p>
-          </div>
-          <InfoBanner v-if="note" variant="warning">{{ note }}</InfoBanner>
-          <InfoBanner v-if="errors.message.value" variant="destructive">{{ errors.message.value }}</InfoBanner>
+      <Remote v-slot="{}" :from="key" what="The key this server sends with" height="280px">
+        <Section title="Where to" description="The address is the one this server reaches the other on, over SSH: its public address, or a private one they share.">
+          <form class="space-y-5" @submit.prevent="checkIt">
+            <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6.5rem]">
+              <Field v-slot="{ id: control }" label="Server"><Select :id="control" v-model="peerId" class="h-9 w-full" aria-label="Server" :options="[...others.map((s) => ({ value: s.id, label: s.name })), { value: OTHER, label: 'One that is not in this app' }]" /></Field>
+              <Field v-slot="{ id: control, invalid }" label="Address" :error="errors.fields.value.host ?? hostProblem"><Input :id="control" v-model="host" class="font-mono" placeholder="203.0.113.9" autocomplete="off" spellcheck="false" :aria-invalid="invalid" /></Field>
+              <Field v-slot="{ id: control, invalid }" label="SSH port" :error="errors.fields.value.port"><Input :id="control" v-model="port" type="number" class="font-mono" :aria-invalid="invalid" /></Field>
+            </div>
+            <template v-if="peer">
+              <p class="text-[13px] leading-relaxed text-muted-foreground">Checking adds the key of {{ server?.name }} to {{ peer.name }}, so that it may send there. It is taken out again when the transfer ends.</p>
+              <Check v-model="keep" :label="`Keep trusting ${server?.name ?? 'this server'} on ${peer.name}`" hint="For transfers you will repeat. Trusted means that its cipi user can sign in there." />
+            </template>
+            <div v-else-if="key.data.value" class="space-y-2 text-[13px] leading-relaxed">
+              <p>The other server has to trust this one first. On it, run <CopyText value="sudo cipi sync trust" label="command" /> and paste this key:</p>
+              <CopyText block label="key" :value="key.data.value.key" />
+              <p class="text-xs text-muted-foreground">Fingerprint {{ key.data.value.fingerprint }}. To take it back, there: sudo cipi sync untrust --key="…"</p>
+            </div>
+            <InfoBanner v-if="note" variant="warning">{{ note }}</InfoBanner>
+            <InfoBanner v-if="errors.message.value" variant="destructive">{{ errors.message.value }}</InfoBanner>
+            <div class="flex flex-wrap items-center gap-4">
+              <Button type="submit" variant="outline" :disabled="!host.trim() || !!hostProblem || !isPort(port) || isBusy('sync/check')"><PlugZap /> {{ isBusy("sync/check") ? "Checking…" : "Check the connection" }}</Button>
+              <Status v-if="answer" :tone="answer.tone" class="min-w-0 flex-1">{{ answer.text }}</Status>
+            </div>
+          </form>
+        </Section>
+        <Section title="Send" description="One archive, encrypted on this server before it leaves, over SSH. Its passphrase is made for this transfer only, goes straight to the other server, and is never shown or kept. The archive is deleted on both when it ends.">
           <div class="flex flex-wrap items-center gap-4">
-            <Button type="submit" variant="outline" :disabled="!host.trim() || !!hostProblem || !isPort(port) || isBusy('sync/check')"><PlugZap /> {{ isBusy("sync/check") ? "Checking…" : "Check the connection" }}</Button>
-            <Status v-if="answer" :tone="answer.tone" class="min-w-0 flex-1">{{ answer.text }}</Status>
+            <Button :disabled="!ready || isBusy('sync/push')" @click="start"><Upload /> Start transfer</Button>
+            <span class="text-[13px] text-muted-foreground">{{ !answer?.ready ? "Check the connection first." : names.length ? transferSummary(names, scope === "all", withDb, withStorage, target) : "Choose at least one app." }}</span>
           </div>
-        </form>
-      </Section>
-      <Section title="Send" description="One archive, encrypted on this server before it leaves, over SSH. Its passphrase is made for this transfer only, goes straight to the other server, and is never shown or kept. The archive is deleted on both when it ends.">
-        <div class="flex flex-wrap items-center gap-4">
-          <Button :disabled="!ready || isBusy('sync/push')" @click="start"><Upload /> Start transfer</Button>
-          <span class="text-[13px] text-muted-foreground">{{ !answer?.ready ? "Check the connection first." : names.length ? transferSummary(names, scope === "all", withDb, withStorage, target) : "Choose at least one app." }}</span>
-        </div>
-        <template v-if="!isBusy('sync/push')">
-          <div v-for="i in introduced" :key="i.to" class="mt-4 flex flex-wrap items-center gap-2 border-t pt-4 text-[13px]">
-            <span class="flex-1">{{ i.name }} still trusts the key of this server, added by a check.</span>
-            <Button variant="ghost" size="sm" @click="introductions.drop(i.to)">Leave it there</Button>
-            <Button variant="outline" size="sm" :disabled="isBusy('sync/trust')" @click="forget(i)">Take it out</Button>
-          </div>
-        </template>
-      </Section>
+          <template v-if="!isBusy('sync/push')">
+            <div v-for="i in introduced" :key="i.to" class="mt-4 flex flex-wrap items-center gap-2 border-t pt-4 text-[13px]">
+              <span class="flex-1">{{ i.name }} still trusts the key of this server, added by a check.</span>
+              <Button variant="ghost" size="sm" @click="introductions.drop(i.to)">Leave it there</Button>
+              <Button variant="outline" size="sm" :disabled="isBusy('sync/trust')" @click="forget(i)">Take it out</Button>
+            </div>
+          </template>
+        </Section>
+      </Remote>
       <Section title="After a transfer">
         <ul class="list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-muted-foreground">
           <li>Apps that were not there are created, with their user, PHP, nginx, workers, crons and deploy key. Those that were are updated.</li>

@@ -1,11 +1,7 @@
 import type { Tone } from "../ui/Status.vue";
+import { appType, type App } from "../views/apps/app";
 import { count } from "./format";
 
-export interface Movable {
-  app: string;
-  domain?: string;
-  kind?: string;
-}
 export interface Check {
   ok?: boolean;
   host?: string;
@@ -15,8 +11,9 @@ export interface Check {
   message?: string;
 }
 
-/** Node apps are not recreated by a transfer: their code comes from Git. */
-export const moves = (a: Movable): boolean => a.kind !== "node";
+/** A plain Node app is not recreated by a transfer: its code comes from Git.
+ *  A Laravel one in Rust or Go is, though it runs beside Node. */
+export const moves = (app: App): boolean => appType(app) !== "node";
 
 /** Where the target answers SSH: its address when it told one, else its name. */
 export function sshHost(server: { ip: string | null; url: string }): string {

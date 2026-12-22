@@ -78,7 +78,8 @@
       apps = [...apps, app(body.user, { domain: body.domain, repository: body.repository ?? "", env: body.env, php: body.php ?? null, custom: !!body.custom })];
       deploys[body.user] = null;
       return job([`Creating the user ${body.user}…`, "Creating the database…", "Writing the nginx site…", "Requesting the certificate…", "✓ App created"], {
-        app: body.user, domain: body.domain, ssh_user: body.user, ssh_password: "tR9wq-Lm2xZ-8vKpa", db_name: body.user, db_user: body.user, db_password: "h7Yt2mQpX4sVb9",
+        app: body.user, domain: body.domain, ssh: { user: body.user, password: "tR9wq-Lm2xZ-8vKpa" }, database: { user: body.user, password: "h7Yt2mQpX4sVb9" },
+        deploy_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGl4Zm9yIGV4YW1wbGUgb25seSBub3QgYSBrZXk newshop@cipi", webhook: `https://${body.domain}/cipi/webhook`, webhook_token: "9f2c41d7a86b",
       });
     },
     "PUT /apps/:app": ({ params, body }) => (change(params.app, body), job(["Changing the app…", "✓ App updated"])),
@@ -90,5 +91,58 @@
     "POST /apps/:app/suspend": ({ params }) => (change(params.app, { suspended: true }), job(["✓ App suspended"])),
     "POST /apps/:app/unsuspend": ({ params }) => (change(params.app, { suspended: false }), job(["✓ App resumed"])),
     "POST /apps/:app/deploy": ({ params }) => job([`Deploying ${params.app}`, "task deploy:update_code", "task deploy:vendors", "task artisan:migrate", "task deploy:publish", "✓ Release 215 is live"]),
+    "GET /apps/:app/node": ({ params }) => {
+      const a = one(params.app);
+      return a.node ? { app: a.app, node: true, mode: a.node_mode, framework: a.framework, version: a.node_version, build: "npm run build", start: a.node_mode === "ssr" ? "npx next start -H 127.0.0.1" : null, output: a.node_mode === "ssr" ? null : "dist", health_path: "/" } : { app: a.app, node: false, version: a.node_version };
+    },
+    "GET /apps/:app/deploy/status": ({ params, query }) => {
+      old();
+      const state = (params.app === "shop" && shot.deploying) || "idle";
+      const current = state === "idle" ? null : { trigger: "webhook", branch: "main", from_release: "214", started_at: iso(0, "11:02:28"), elapsed: state === "running" ? 52 : null, pids: [2201] };
+      return {
+        app: params.app, state, running: state === "running", phase: state === "running" ? "deploy" : null, queued: state === "queued", locked: state !== "idle",
+        paused_commit: shot.paused ? "8d1f0c3be0a94c7e6a51d2b7c4a0e98f11223344" : null, current, last: deploys[params.app] ?? null, log: `/home/${params.app}/logs/deploy.log`,
+        tail: query.tail ? ["===== deploy start app=shop trigger=webhook branch=main from-release=214 =====", "➤ Executing task deploy:update_code", "✔ Ok", "➤ Executing task deploy:vendors", "Installing dependencies from lock file", "  - Installing symfony/polyfill-php85 (v1.33.0)", "✔ Ok", "➤ Executing task cipi:node_build", "vite v7.1.3 building for production..."] : undefined,
+      };
+    },
+    "POST /apps/:app/deploy/rollback": ({ params }) => job([`Rolling ${params.app} back`, "task rollback", "✓ Release 213 is live"]),
+    "POST /apps/:app/deploy/unlock": () => job(["✓ Deploy unlocked"]),
+    "POST /apps/:app/clone": ({ params, body }) => {
+      apps = [...apps, { ...one(params.app), app: body.name, domain: body.domain, env: body.env, aliases: [] }];
+      return job([`Copying ${params.app}`, "✓ App cloned"], { app: body.name, ssh: { user: body.name, password: "pQ7m-Xc3v-Lk29" } });
+    },
+    "GET /apps/:app/health": ({ params }) => (params.app === "shop" ? { enabled: true, url: "https://shop.example.com/up", expect: 200, state: "ok", failcount: 0 } : params.app === "docs" ? { enabled: true, url: "https://docs.example.com/", expect: 200, state: "fail", failcount: 4 } : { enabled: false, url: null, expect: null, state: null, failcount: 0 }),
+    "PUT /apps/:app/health": ({ body }) => ({ enabled: true, url: body.url, expect: body.expect, state: null, failcount: 0 }),
+    "POST /apps/:app/health/check": ({ params }) => ({ app: params.app, url: "", expect: 200, got: params.app === "docs" ? "502" : "200", ok: params.app !== "docs" }),
+    "GET /apps/:app/status": ({ params }) => {
+      old();
+      const a = one(params.app);
+      const good = params.app !== "shop";
+      return {
+        app: a.app, checked_at: iso(0, "11:02:50"),
+        scheduler: good ? { enabled: false, state: "n/a" } : { enabled: true, state: "late", last_run: iso(0, "10:48:00"), last_exit: 0, age_seconds: 900 },
+        processes: good ? [] : [{ name: "shop-worker-default_00", role: "worker", state: "RUNNING" }, { name: "shop-horizon", role: "horizon", state: "RUNNING" }, { name: "shop-octane", role: "octane", state: "RUNNING" }, { name: "shop-worker-mail_00", role: "worker", state: "FATAL" }],
+        databases: good ? [] : [{ name: "shop", engine: "mariadb", bytes: 1482563584, tables: 86 }, { name: "shop_reports", engine: "pgsql", bytes: 94371840, tables: 12 }],
+        valkey: good ? null : { target: "shared", port: 6379, used_memory: 48234496, maxmemory: 268435456, keys: 18423, reachable: true },
+        checks: good ? [] : [{ level: "warn", check: "scheduler", message: "The scheduler has not run for 15 minutes." }, { level: "crit", check: "app_debug", message: "APP_DEBUG is true on a production app: an error page shows the code and the .env to whoever meets it." }, { level: "info", check: "queue", message: "QUEUE_CONNECTION is redis and Horizon runs the queues." }],
+        summary: good ? { crit: 0, warn: 0 } : { crit: 1, warn: 1 },
+      };
+    },
+    "GET /search": () => ({ installed: true, running: true, version: "1.12.0", apps: { shop: { uid: "x", prefix: "shop-" } } }),
+    "POST /apps/:app/search/enable": ({ params }) => ({ app: params.app, enabled: true }),
+    "POST /apps/:app/search/disable": ({ params }) => ({ app: params.app, enabled: false }),
+    "GET /apps/:app/aliases": ({ params }) => one(params.app).aliases,
+    "POST /apps/:app/aliases/:alias": ({ params }) => (change(params.app, { aliases: [...one(params.app).aliases, params.alias] }), job(["✓ Alias added"])),
+    "DELETE /apps/:app/aliases/:alias": ({ params }) => (change(params.app, { aliases: one(params.app).aliases.filter((a) => a !== params.alias) }), job(["✓ Alias removed"])),
+    "GET /apps/:app/www": ({ params }) => {
+      const a = one(params.app);
+      const apex = a.domain.replace(/^www\./, "");
+      return { app: a.app, primary: a.domain, apex, www: `www.${apex}`, redirect: a.www_redirect };
+    },
+    "POST /apps/:app/www/force-to-root": ({ params }) => (change(params.app, { www_redirect: "to-root" }), job(["✓ Done"])),
+    "POST /apps/:app/www/force-from-root": ({ params }) => (change(params.app, { www_redirect: "from-root" }), job(["✓ Done"])),
+    "POST /apps/:app/www/clear": ({ params }) => (change(params.app, { www_redirect: null }), job(["✓ Done"])),
+    "GET /apps/:app/ssl/custom": ({ params }) => (old(), params.app === "crm" ? { installed: true, active: true, names: ["crm.example.com"], issuer: "Example Corporate CA", self_signed: false, expires_at: "2026-12-14T23:59:59Z", days_left: 17, chain_length: 1 } : { installed: false, active: false }),
+    "GET /ssl/dns": () => (shot.noDns ? [] : [{ account: "default", provider: "cloudflare", certificates: ["orders.example.com"] }]),
   });
 })();

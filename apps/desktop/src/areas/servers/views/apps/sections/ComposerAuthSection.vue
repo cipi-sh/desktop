@@ -23,9 +23,9 @@ const auth = useServerData<{ content: Record<string, unknown> | null }>(data("au
   try {
     return { content: (await api.get<{ content?: Record<string, unknown> }>(path("auth"))).content ?? {} };
   } catch (e) {
-    // The API says 404 both for "no file yet" and for "no such route".
+    // "No file yet" is an error of the API, in one of several words.
     const error = toServerError(e);
-    if (error.status === 404 && !error.unsupported) return { content: null };
+    if (error.code !== "needs_newer_cipi" && !/\broute\b/i.test(error.message) && (error.status === 404 || /not found|does not exist|no such file/i.test(error.message))) return { content: null };
     throw e;
   }
 });

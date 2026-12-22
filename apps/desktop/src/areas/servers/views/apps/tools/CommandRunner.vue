@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Play, Plus, X } from "lucide-vue-next";
+import { Play, Plus, TriangleAlert, X } from "lucide-vue-next";
 import { computed, nextTick, ref } from "vue";
 
 import Button from "@/components/ui/Button.vue";
@@ -13,7 +13,7 @@ import Terminal from "../../../ui/Terminal.vue";
 import { useActions, useServer } from "../../../useServer";
 import { isProduction } from "../app";
 import { useApp } from "../useApp";
-import { useStored } from "../useStored";
+import { useStored } from "../../../useStored";
 import { clean, commandProblem, EXAMPLES, isRisky, MAX_PRESETS, PRESETS, type Kind } from "./presets";
 import { runsOf } from "./runs";
 
@@ -44,7 +44,7 @@ async function start(): Promise<void> {
   const errors = { message: refused, fields: ref({}), set: (error: { message: string }) => void (refused.value = error.message), clear: () => void (refused.value = null) };
   await run(`${route}/${name}`, (api) => api.post(path(route), { command: line }), {
     label: `${props.kind === "artisan" ? "artisan " : ""}${line}`,
-    confirm: isRisky(line) ? { title: `Run ${line.length > 40 ? "this command" : line} on ${name}?`, body: `It throws data away or takes the site down${isProduction(app.value) ? ", and this is a production app" : ""}. There is no undo.`, action: "Run it" } : undefined,
+    confirm: isRisky(line) ? { title: `Run ${line.length > 40 ? "this command" : line} on ${name}?`, body: `It throws data away or takes the site down${isProduction(app.value) ? ", and this is a production app" : ""}. There is no undo.`, action: "Run it", icon: TriangleAlert } : undefined,
     form: errors,
     accepted: (reply) => {
       if (!reply.job_id) return;

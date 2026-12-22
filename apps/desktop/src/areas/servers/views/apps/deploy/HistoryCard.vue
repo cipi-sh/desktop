@@ -19,7 +19,7 @@ import { useServer, useServerData } from "../../../useServer";
 import { triggerLabel } from "../app";
 import { useApp } from "../useApp";
 import { useAppActions } from "../useAppActions";
-import { useStored } from "../useStored";
+import { useStored } from "../../../useStored";
 import { useDeploy } from "./data";
 import { deploysOf, match, partsOf, times, type AuditRecord, type Deploy, type Run } from "./log";
 

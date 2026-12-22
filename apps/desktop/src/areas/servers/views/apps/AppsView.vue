@@ -23,7 +23,7 @@ import AppStatus from "./AppStatus.vue";
 import CreateAppDialog from "./create/CreateAppDialog.vue";
 import EnvTag from "./EnvTag.vue";
 import { groupApps, searchApps, sortApps, typeCounts, type Sort, type SortKey } from "./list";
-import { useStored } from "./useStored";
+import { useStored } from "../../useStored";
 import { useAppActions } from "./useAppActions";
 
 /** The apps of a server: found by type and by any word of theirs, with their

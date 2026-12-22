@@ -24,7 +24,7 @@ import ServerPage from "../../ui/ServerPage.vue";
 import type { Column } from "../../ui/table";
 import { useActions, useServer, useServerData } from "../../useServer";
 import { engineLabel, type Engine } from "../apps/app";
-import { useStored } from "../apps/useStored";
+import { useStored } from "../../useStored";
 import { lastBackup, rememberBackup } from "./backups";
 import CreateDatabaseDialog from "./CreateDatabaseDialog.vue";
 import { keyOf, pick, realOnes, type By, type Database } from "./dbs";
@@ -119,8 +119,8 @@ function refresh(): void {
         <InfoBanner v-if="error" variant="warning">Showing what was read before. {{ error.message }}</InfoBanner>
         <div class="flex items-start gap-3">
           <FilterChips class="min-w-0 flex-1" :chips="chips" :model-value="chosen" label="Filter by engine" @update:model-value="engine = $event" />
-          <SegmentedControl v-model="by" variant="plain" size="sm" :options="[{ value: 'name', label: 'By name' }, { value: 'size', label: 'Largest first' }]" />
-          <div class="relative w-56 shrink-0">
+          <SegmentedControl v-model="by" aria-label="Order by" variant="plain" size="sm" :options="[{ value: 'name', label: 'Name' }, { value: 'size', label: 'Size' }]" />
+          <div class="relative w-44 shrink-0 lg:w-56">
             <Search class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-faint" aria-hidden="true" />
             <Input v-model="search" class="h-7 bg-card pl-8 text-[13px]" placeholder="Name, user, app" aria-label="Search the databases" />
           </div>

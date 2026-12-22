@@ -1,0 +1,64 @@
+//! Daemon connection + one-shot request/response exchange.
+//!
+//! The socket path is derived **identically to the daemon**
+//! (`<runtime>/cipi.sock`, where `<runtime>` comes from
+//! `cipi_platform::Paths::resolve`) so client and server always agree,
+//! including the `/tmp/cipi-$UID` fallback when `XDG_RUNTIME_DIR` is unset.
+
+use crate::error::ClientError;
+use cipi_ipc::{Request, Response};
+
+/// Resolve the daemon socket path and exchange one request/response.
+///
+/// On non-Unix targets this returns [`ClientError::DaemonUnreachable`]: the
+/// daemon's Windows pipe name is currently PID-based and not derivable by a
+/// client (tracked as a Phase-2 follow-up).
+#[cfg(unix)]
+pub async fn exchange(req: &Request) -> Result<Response, ClientError> {
+    exchange_at(&socket_path()?, req).await
+}
+
+/// The current user's daemon socket, `<runtime>/cipi.sock`. Unix only.
+#[cfg(unix)]
+pub fn socket_path() -> Result<std::path::PathBuf, ClientError> {
+    use cipi_platform::{ActivePaths, Paths};
+    Ok(ActivePaths::new().resolve()?.runtime.join("cipi.sock"))
+}
+
+/// Connect to the daemon at an explicit socket path and exchange one
+/// request/response. Factored out of [`exchange`] so integration tests can
+/// target a tempdir socket. Unix only.
+#[cfg(unix)]
+pub async fn exchange_at(sock: &std::path::Path, req: &Request) -> Result<Response, ClientError> {
+    use cipi_ipc::{read_message, write_message, FrameDecoder, DEFAULT_MAX_FRAME};
+    use interprocess::local_socket::tokio::Stream as IpcStream;
+    use interprocess::local_socket::traits::tokio::Stream as _;
+    use interprocess::local_socket::{GenericFilePath, ToFsName};
+
+    let name = sock
+        .to_fs_name::<GenericFilePath>()
+        .map_err(|e| ClientError::DaemonUnreachable(format!("{}: {e}", sock.display())))?;
+    let stream = IpcStream::connect(name)
+        .await
+        .map_err(|e| ClientError::DaemonUnreachable(format!("{}: {e}", sock.display())))?;
+
+    let (reader, writer) = stream.split();
+    let mut reader = reader;
+    let mut writer = writer;
+    write_message(&mut writer, req, DEFAULT_MAX_FRAME).await?;
+    let mut decoder = FrameDecoder::new();
+    match read_message::<_, Response>(&mut reader, &mut decoder).await? {
+        Some(resp) => Ok(resp),
+        None => Err(ClientError::ConnectionClosed(
+            "daemon closed the connection without responding".to_owned(),
+        )),
+    }
+}
+
+#[cfg(not(unix))]
+pub async fn exchange(_req: &Request) -> Result<Response, ClientError> {
+    Err(ClientError::DaemonUnreachable(
+        "the Windows IPC client is not yet supported (daemon pipe name is non-deterministic)"
+            .to_owned(),
+    ))
+}

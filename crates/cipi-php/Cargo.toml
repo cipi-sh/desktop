@@ -1,0 +1,31 @@
+[package]
+name                   = "cipi-php"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+publish.workspace      = true
+description            = "PHP-FPM pool supervision and version management for Cipi."
+
+[dependencies]
+cipi-core      = { path = "../cipi-core" }
+cipi-platform  = { path = "../cipi-platform" }
+cipi-supervise = { path = "../cipi-supervise" }
+thiserror      = { workspace = true }
+async-trait    = { workspace = true }
+tracing        = { workspace = true }
+serde          = { workspace = true }
+serde_json     = { workspace = true }
+tempfile       = { workspace = true }
+tokio          = { workspace = true, features = ["process", "net", "rt", "time", "io-util", "macros", "sync"] }
+
+[target.'cfg(unix)'.dependencies]
+nix            = { workspace = true }
+
+[dev-dependencies]
+tokio          = { workspace = true, features = ["macros", "rt-multi-thread", "net", "sync", "time"] }
+tempfile       = { workspace = true }
+cipi-depcheck  = { path = "../cipi-depcheck" }
+
+[lints]
+workspace = true

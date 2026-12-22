@@ -1,0 +1,26 @@
+[package]
+name                   = "cipi-tls"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+publish.workspace      = true
+description            = "Local CA and per-site leaf certificates for Cipi."
+readme                 = "README.md"
+
+# Internal deps: none. cipi-tls is a leaf in the workspace dep graph.
+
+[dependencies]
+pem              = { workspace = true }
+rcgen            = { workspace = true }
+rustls-pki-types = { workspace = true }
+sha2             = { workspace = true }
+thiserror        = { workspace = true }
+time             = { workspace = true }
+x509-parser      = { workspace = true }
+
+[dev-dependencies]
+cipi-depcheck = { path = "../cipi-depcheck" }
+
+[lints]
+workspace = true

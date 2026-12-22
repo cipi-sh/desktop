@@ -1,0 +1,253 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Cipi's typefaces (cipi.sh/docs/brand): Schibsted Grotesk for headings and
+ * text, JetBrains Mono for anything typed in a terminal. Both are bundled.
+ */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  /*
+   * Cipi's palette (cipi.sh/docs/brand), the same roles cipi/gui gives it.
+   * Ink, Paper and Lime carry the brand; the others support them. Lime is a
+   * signal: the primary button and whatever is live, always with Ink on it.
+   * `--brand` is the accent for text, icons and focus: Lime ink on light, Lime
+   * bright on dark, never plain Lime as text on light.
+   */
+  :root {
+    /* Native controls (number spinners, selects) follow the theme. */
+    color-scheme: light;
+    --background: 100 12% 95.1%;
+    --foreground: 150 23.1% 10.2%;
+    --card: 0 0% 100%;
+    --card-foreground: 150 23.1% 10.2%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 150 23.1% 10.2%;
+    --primary: 83.7 80.5% 44.3%;
+    --primary-foreground: 150 23.1% 10.2%;
+    --secondary: 108 11.1% 91.2%;
+    --secondary-foreground: 150 23.1% 10.2%;
+    --muted: 108 11.1% 91.2%;
+    --muted-foreground: 140 6.2% 34%;
+    --accent: 82.1 57.6% 87.1%;
+    --accent-foreground: 150 23.1% 10.2%;
+    --destructive: 4.2 76.5% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 86.2 69% 22.7%;
+    --success-foreground: 0 0% 100%;
+    --warning: 22.7 82.5% 31.4%;
+    --warning-foreground: 0 0% 100%;
+    --info: 207.7 61.6% 29.6%;
+    --info-foreground: 0 0% 100%;
+    --brand: 86.2 69% 22.7%;
+    --brand-foreground: 0 0% 100%;
+    --live: 83.7 80.5% 44.3%;
+    --border: 112.5 9.8% 83.9%;
+    --input: 112.5 9.8% 78%;
+    --ring: 86.2 69% 22.7%;
+    --sidebar: 0 0% 100%;
+    --selected: 82.1 57.6% 87.1%;
+    --faint: 140 5% 44%;
+    --rail: 150 18.8% 6.3%;
+    --rail-foreground: 140 6.3% 62.7%;
+    --terminal: 150 18.8% 6.3%;
+    --terminal-foreground: 128.6 16.3% 91.6%;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 150 16.7% 7.1%;
+    --foreground: 128.6 16.3% 91.6%;
+    --card: 142.5 14.3% 11%;
+    --card-foreground: 128.6 16.3% 91.6%;
+    --popover: 142.5 14.3% 11%;
+    --popover-foreground: 128.6 16.3% 91.6%;
+    --primary: 83.7 80.5% 44.3%;
+    --primary-foreground: 150 23.1% 10.2%;
+    --secondary: 144 12.8% 15.3%;
+    --secondary-foreground: 128.6 16.3% 91.6%;
+    --muted: 140 13% 13.5%;
+    --muted-foreground: 140 6.3% 64%;
+    --accent: 104.2 23.5% 15.9%;
+    --accent-foreground: 128.6 16.3% 91.6%;
+    --destructive: 4.1 92.5% 68.8%;
+    --destructive-foreground: 150 23.1% 10.2%;
+    --success: 82.7 78% 55.5%;
+    --success-foreground: 150 23.1% 10.2%;
+    --warning: 43.3 96.4% 56.3%;
+    --warning-foreground: 150 23.1% 10.2%;
+    --info: 204.2 77% 71%;
+    --info-foreground: 150 23.1% 10.2%;
+    --brand: 82.7 78% 55.5%;
+    --brand-foreground: 150 23.1% 10.2%;
+    --live: 83.7 80.5% 44.3%;
+    --border: 141.8 11.6% 18.6%;
+    --input: 140 10.7% 25%;
+    --ring: 82.7 78% 55.5%;
+    --sidebar: 150 18.8% 6.3%;
+    --selected: 104.2 23.5% 15.9%;
+    --faint: 140 5% 52%;
+    --rail: 150 18.8% 4.6%;
+    --rail-foreground: 140 6.3% 62.7%;
+    --terminal: 150 18.8% 4.6%;
+    --terminal-foreground: 128.6 16.3% 91.6%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    /* Native desktop feel: text isn't selectable by default… */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  body {
+    /* The window is transparent (decorationless, see tauri.conf.json) so the
+       corners can be rounded by #app; keep the body itself unpainted or it
+       would fill those corners back in. */
+    @apply bg-transparent text-foreground font-sans antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    /* Grayscale antialiasing is the key legibility fix in a macOS WebView:
+       without it WebKit renders text with subpixel/heavier smoothing that looks
+       muddy on the translucent surface. `optimizeLegibility` turns on kerning +
+       ligatures to match native text rendering. */
+    text-rendering: optimizeLegibility;
+  }
+  /* The app fills the webview; the shell handles internal scrolling. */
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+  /* Stop the root rubber-banding when a scroll chains up to it, which slides the
+     whole rounded #app inside the transparent window (#392). Only takes effect
+     from Safari/WebKit 16.4 (macOS 13.3). */
+  html {
+    overscroll-behavior: none;
+  }
+  /* The opaque surface. The interface itself has Cipi's sharp corners; only the
+     window's own outline is rounded, and only on macOS, where every window is. */
+  :root {
+    --window-radius: 0px;
+  }
+  html[data-platform="macos"] {
+    --window-radius: 10px;
+  }
+  #app {
+    @apply overflow-hidden bg-background;
+    border-radius: var(--window-radius);
+  }
+  /* A maximized transparent window must meet the screen edges like a native
+     Windows/KDE window; retaining the normal rounded shell leaves visible
+     gaps at the corners. TitleBar toggles this class from the native window
+     maximized state. */
+  html.window-maximized {
+    --window-radius: 0px !important;
+  }
+
+  /* …but real inputs and value/code text stay selectable & copyable. */
+  input,
+  textarea,
+  [contenteditable="true"],
+  code,
+  .font-mono,
+  .selectable {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  /* No ghost-dragging images (e.g. the logo). */
+  img {
+    -webkit-user-drag: none;
+  }
+
+  /* Slim, square scrollbars in the theme's own neutrals. */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--input));
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--faint));
+  }
+  /* Slimmer variant for narrow chrome (the sidebar): a narrower 10px gutter than
+     the 12px main-content scrollbar, so the visible thumb reads thinner (~4px).
+     It inherits the base thumb's colour and 3px transparent inset border, so the
+     thumb still floats clear of the nav items; because that gutter only exists
+     while the list overflows, the inset gap shows only when there's actually a
+     scrollbar - it takes no space otherwise. */
+  .scrollbar-slim::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+@layer base {
+  ::selection {
+    background-color: hsl(var(--live) / 0.35);
+  }
+  /* One visible focus everywhere, square like the rest. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 1px;
+  }
+  /* Numbers that line up in lists and tables. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* A label above a group: small, tracked, uppercase, as in cipi/gui. */
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground;
+  }
+  /* A dark surface for output, code and one-time secrets. */
+  .terminal {
+    @apply bg-terminal font-mono text-[12px] leading-relaxed text-terminal-foreground;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

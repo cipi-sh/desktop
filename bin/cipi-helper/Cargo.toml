@@ -1,0 +1,36 @@
+[package]
+name                   = "cipi-helper"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+publish.workspace      = true
+description            = "Privileged one-shot for Cipi: CA install, resolver install, setcap, macOS port forwarder."
+readme                 = "README.md"
+
+[[bin]]
+name = "cipi-helper"
+path = "src/main.rs"
+
+[dependencies]
+cipi-core     = { path = "../../crates/cipi-core" }
+cipi-platform = { path = "../../crates/cipi-platform" }
+clap          = { workspace = true }
+thiserror     = { workspace = true }
+hex           = { workspace = true }
+pem           = { workspace = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+nix = { workspace = true, features = ["user", "fs"] }
+
+[dev-dependencies]
+tempfile      = { workspace = true }
+cipi-depcheck = { path = "../../crates/cipi-depcheck" }
+# Test-only: mint CAs (and the Validity timestamps they need) to exercise the
+# cipi-ownership guard. Not a runtime dep — keeps rcgen/ring out of the
+# privileged binary.
+cipi-tls      = { path = "../../crates/cipi-tls" }
+time          = { workspace = true }
+
+[lints]
+workspace = true

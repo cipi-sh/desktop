@@ -1,0 +1,27 @@
+[package]
+name                   = "cipi-forward"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+publish.workspace      = true
+description            = "Unprivileged TCP forwarder that launchd spawns to carry 80/443 to Cipi's rootless ports (macOS)."
+readme                 = "README.md"
+
+[[bin]]
+name = "cipi-forward"
+path = "src/main.rs"
+
+[dependencies]
+cipi-core = { path = "../../crates/cipi-core" }
+thiserror = { workspace = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+nix = { workspace = true, features = ["user"] }
+
+[dev-dependencies]
+cipi-depcheck = { path = "../../crates/cipi-depcheck" }
+cipi-platform = { path = "../../crates/cipi-platform" }
+
+[lints]
+workspace = true

@@ -12,7 +12,7 @@ import LogViewer from "../../../ui/LogViewer.vue";
 import { useServer } from "../../../useServer";
 import { appType } from "../app";
 import { useApp } from "../useApp";
-import { useStored } from "../useStored";
+import { useStored } from "../../../useStored";
 import { kinds, laravelFiles, linesOf, ownLog, shortName, whyMissing, type LogFile, type LogReply } from "./logs/logs";
 
 const EVERY = "";

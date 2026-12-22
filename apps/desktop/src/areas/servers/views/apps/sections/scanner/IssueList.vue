@@ -18,7 +18,7 @@ import Section from "../../../../ui/Section.vue";
 import Status from "../../../../ui/Status.vue";
 import { useActions } from "../../../../useServer";
 import { useApp } from "../../useApp";
-import { useStored } from "../../useStored";
+import { useStored } from "../../../../useStored";
 import { useRanged } from "../../../../useRanged";
 import { sentence, severityTone, STATUSES, type Issues } from "./read";
 

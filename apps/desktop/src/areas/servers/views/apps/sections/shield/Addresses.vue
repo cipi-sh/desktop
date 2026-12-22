@@ -35,7 +35,7 @@ const opened = (rule: IpRule): boolean => (rule.except ?? []).includes("/cipi/*"
           <span class="flex h-9 items-center text-[13px] text-muted-foreground max-lg:justify-end">on</span>
           <Input :model-value="rule.path" class="h-9 font-mono text-[12.5px]" :class="pathProblem(rule.path) ? 'border-destructive' : ''" aria-label="Path" placeholder="/admin/*" spellcheck="false" @update:model-value="set(i, { path: $event.trim() })" />
           <template v-if="rule.type === 'allow'">
-            <span class="flex h-9 items-center text-[13px] text-muted-foreground">Not on</span>
+            <span class="flex h-9 items-center text-[13px] text-muted-foreground max-lg:justify-end">Not on</span>
             <div class="lg:col-span-3">
               <TagInput :model-value="rule.except ?? []" label="Paths that stay open to everyone" placeholder="/admin/health" :check="pathProblem" @update:model-value="set(i, { except: $event })" />
               <p v-if="rule.path === '/*' && !opened(rule)" class="mt-1.5 text-xs leading-relaxed text-muted-foreground">

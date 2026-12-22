@@ -19,7 +19,7 @@ import Remote from "../../../ui/Remote.vue";
 import Section from "../../../ui/Section.vue";
 import { useServer } from "../../../useServer";
 import { useApp } from "../useApp";
-import { useStored } from "../useStored";
+import { useStored } from "../../../useStored";
 import { agentName, answers, milliseconds, number } from "./parts/numbers";
 import ServerLink from "./parts/ServerLink.vue";
 import { useRanged } from "../../../useRanged";

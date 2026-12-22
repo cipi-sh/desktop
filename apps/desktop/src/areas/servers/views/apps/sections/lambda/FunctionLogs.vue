@@ -5,7 +5,7 @@ import Select from "@/components/ui/Select.vue";
 import LogViewer from "../../../../ui/LogViewer.vue";
 import { useServer } from "../../../../useServer";
 import { useApp } from "../../useApp";
-import { useStored } from "../../useStored";
+import { useStored } from "../../../../useStored";
 import type { Lambda } from "./read";
 
 /** What the function wrote, as CloudWatch has it. */

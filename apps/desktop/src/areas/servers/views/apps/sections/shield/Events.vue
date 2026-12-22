@@ -15,7 +15,7 @@ import Remote from "../../../../ui/Remote.vue";
 import Section from "../../../../ui/Section.vue";
 import Status, { type Tone } from "../../../../ui/Status.vue";
 import { useApp } from "../../useApp";
-import { useStored } from "../../useStored";
+import { useStored } from "../../../../useStored";
 import { number } from "../parts/numbers";
 import { useRanged } from "../../../../useRanged";
 import { cause, isExcluded, pathOf, SUM, type Rules, type WafEvent, type WafTop } from "./rules";

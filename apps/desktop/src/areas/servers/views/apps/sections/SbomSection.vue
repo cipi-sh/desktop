@@ -20,7 +20,7 @@ import Section from "../../../ui/Section.vue";
 import { useServer } from "../../../useServer";
 import SectionLink from "../SectionLink.vue";
 import { useApp } from "../useApp";
-import { useStored } from "../useStored";
+import { useStored } from "../../../useStored";
 import { useRanged } from "../../../useRanged";
 import { ecosystemName, matching, rowsOf, type Sbom } from "./sbom/read";
 

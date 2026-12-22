@@ -20,7 +20,7 @@ import Section from "../../../ui/Section.vue";
 import Status from "../../../ui/Status.vue";
 import { useServerData } from "../../../useServer";
 import { useApp } from "../useApp";
-import { useStored } from "../useStored";
+import { useStored } from "../../../useStored";
 import { anyOf, lastOf, NAMES, statsOf, type Overview, type SeriesReply, type Uptime } from "./metrics/read";
 import { milliseconds } from "./parts/numbers";
 import ServerLink from "./parts/ServerLink.vue";

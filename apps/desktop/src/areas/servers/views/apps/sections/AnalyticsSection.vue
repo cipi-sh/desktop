@@ -19,7 +19,7 @@ import Remote from "../../../ui/Remote.vue";
 import Section from "../../../ui/Section.vue";
 import { useActions, useServerData } from "../../../useServer";
 import { useApp } from "../useApp";
-import { useStored } from "../useStored";
+import { useStored } from "../../../useStored";
 import KeptForm from "./analytics/KeptForm.vue";
 import KeptSection from "./analytics/KeptSection.vue";
 import { isDates, KEPT, PERIODS, periodQuery, series, type Counted, type Kept, type Report } from "./analytics/read";

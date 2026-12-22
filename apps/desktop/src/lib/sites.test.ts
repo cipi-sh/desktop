@@ -17,6 +17,7 @@ import {
   siteAtPath,
   siteChips,
   siteNameTaken,
+  siteWarning,
   siteWarnings,
   sourceDetail,
   tildify,
@@ -300,6 +301,27 @@ describe("groupNameAvailable", () => {
     ["side", "Client work", false],
   ] as const)("%j (renaming %j) is %s", (name, except, expected) => {
     expect(groupNameAvailable(name, order, except)).toBe(expected);
+  });
+});
+
+describe("siteWarning", () => {
+  const fellBack = {
+    http: { requested: 80, bound: 8080, fell_back: true },
+    https: { requested: 443, bound: 8443, fell_back: true },
+  };
+  const untrusted = { ca: { path: "", fingerprint: "", trusted_system: false } } as Partial<StatusReport>;
+
+  it("says both steps of an unfinished setup at once", () => {
+    const w = siteWarning(report({ ...fellBack, ...untrusted }));
+    expect(w).toMatchObject({ key: "setup", action: "Finish in Doctor" });
+    expect(w?.text).toContain(":8443");
+  });
+
+  it("says the one there is, and the ports first when they are taken", () => {
+    expect(siteWarning(report())).toBeNull();
+    expect(siteWarning(report(fellBack))?.key).toBe("ports");
+    expect(siteWarning(report(untrusted))?.key).toBe("ca");
+    expect(siteWarning(report({ ...fellBack, ...untrusted, foreign_web_listener: true }))?.key).toBe("ports");
   });
 });
 

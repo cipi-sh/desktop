@@ -544,7 +544,7 @@ function groupIndex(name: string): number {
       aria-hidden="true"
       data-testid="sites-hints"
     >
-      <span v-for="h in hints" :key="h.label" class="flex items-center gap-1.5">
+      <span v-for="h in hints" :key="h.label" class="flex items-center gap-1.5 whitespace-nowrap">
         <span class="font-mono text-muted-foreground">{{ h.keys }}</span> {{ h.label }}
       </span>
     </div>

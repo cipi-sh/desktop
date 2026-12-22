@@ -12,9 +12,11 @@
  * (the daemon keeps running), so a JS Quit would only duplicate Close. macOS
  * keeps a real Cmd+Q via its native menu.
  */
+import { Folder, FolderSymlink, Keyboard, Mail, RotateCw, Settings, SunMoon, TextSearch } from "lucide-vue-next";
 import type { Component, InjectionKey } from "vue";
 
 import { t } from "@/i18n";
+import { AREA_ICONS, PAGE_ICONS } from "@/lib/pageIcons";
 
 import type { Chord } from "./chord";
 import type { ViewActions } from "./useViewActions";
@@ -137,6 +139,7 @@ export function buildCommands(): Command[] {
     titleKey: "shortcuts.commands.goTo",
     titleParams: { page: v.titleKey },
     group: "Go to",
+    icon: PAGE_ICONS[v.path],
     ...(v.digit ? { chord: { mod: true, code: `Digit${v.digit}` } } : {}),
     scopes: ["main"],
     inPalette: true,
@@ -147,6 +150,7 @@ export function buildCommands(): Command[] {
     id: `area:${area.id}`,
     title: `Go to ${area.label}`,
     group: "Go to",
+    icon: AREA_ICONS[area.id],
     chord: { mod: true, alt: true, code: `Digit${i + 1}` },
     scopes: ["main"],
     inPalette: true,
@@ -166,6 +170,7 @@ export function buildCommands(): Command[] {
       id: "cheatsheet",
       titleKey: "shortcuts.commands.cheatsheet",
       group: "General",
+      icon: Keyboard,
       chord: { mod: true, key: "/" },
       scopes: ["main"],
       inPalette: true,
@@ -175,6 +180,7 @@ export function buildCommands(): Command[] {
       id: "settings",
       titleKey: "shortcuts.commands.settings",
       group: "General",
+      icon: Settings,
       chord: { mod: true, key: "," },
       scopes: ["main"],
       inPalette: true,
@@ -184,6 +190,7 @@ export function buildCommands(): Command[] {
       id: "restart-daemon",
       titleKey: "shortcuts.commands.restartDaemon",
       group: "Actions",
+      icon: RotateCw,
       chord: { mod: true, shift: true, key: "r" },
       scopes: ["main"],
       inPalette: true,
@@ -193,6 +200,7 @@ export function buildCommands(): Command[] {
       id: "toggle-theme",
       titleKey: "shortcuts.commands.toggleTheme",
       group: "Actions",
+      icon: SunMoon,
       chord: { mod: true, shift: true, key: "l" },
       scopes: ALL,
       inPalette: true,
@@ -202,6 +210,7 @@ export function buildCommands(): Command[] {
       id: "open-mail",
       titleKey: "shortcuts.commands.openMail",
       group: "Actions",
+      icon: Mail,
       chord: { mod: true, shift: true, key: "m" },
       scopes: ["main"],
       inPalette: true,
@@ -211,6 +220,7 @@ export function buildCommands(): Command[] {
       id: "open-dumps",
       titleKey: "shortcuts.commands.openDumps",
       group: "Actions",
+      icon: TextSearch,
       chord: { mod: true, shift: true, key: "d" },
       scopes: ["main"],
       inPalette: true,
@@ -220,6 +230,7 @@ export function buildCommands(): Command[] {
       id: "link-site",
       titleKey: "shortcuts.commands.linkSite",
       group: "Sites",
+      icon: FolderSymlink,
       chord: { mod: true, shift: true, key: "n" },
       scopes: ["main"],
       inPalette: true,
@@ -229,6 +240,7 @@ export function buildCommands(): Command[] {
       id: "park-folder",
       titleKey: "shortcuts.commands.parkFolder",
       group: "Sites",
+      icon: Folder,
       chord: { mod: true, shift: true, key: "p" },
       scopes: ["main"],
       inPalette: true,

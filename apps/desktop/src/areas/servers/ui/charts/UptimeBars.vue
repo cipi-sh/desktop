@@ -9,7 +9,7 @@ import { dayText, percentText, uptimeTone, type UptimeDay, type UptimeTone } fro
  * so nothing has to be hovered to know when it was down; pointing at a bar or
  * the arrow keys read out any other day.
  */
-const props = withDefaults(defineProps<{ days: readonly UptimeDay[]; label?: string; height?: number }>(), { label: "Uptime by day", height: 36 });
+const props = withDefaults(defineProps<{ days: readonly UptimeDay[]; label?: string; height?: number }>(), { label: "Uptime by day", height: 30 });
 
 const LOOK: Record<UptimeTone, string> = { ok: "background: var(--chart-green)", warn: "background: hsl(var(--warning))", bad: "background: var(--chart-bad)", none: "background: hsl(var(--secondary))" };
 const at = ref(-1);

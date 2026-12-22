@@ -20,7 +20,7 @@ export interface Series {
   /** Bars of several series stand on each other. */
   as?: "line" | "area" | "bar";
   points: readonly Point[];
-  /** What the third number of a point is called: "peak". */
+  /** What the third number of a point is called, "highest": it is drawn as a band only when it has a name. */
   peak?: string;
 }
 
@@ -130,7 +130,7 @@ export function highest(series: readonly Series[]): number {
   for (const s of series) {
     for (const [time, value, peak] of s.points) {
       if (s.as === "bar") piles.set(time, (piles.get(time) ?? 0) + (value ?? 0));
-      else top = Math.max(top, value ?? 0, peak ?? 0);
+      else top = Math.max(top, value ?? 0, (s.peak && peak) || 0);
     }
   }
   return Math.max(top, ...piles.values());

@@ -62,7 +62,7 @@ const to = computed(() => {
 
 const ticks = computed(() => valueTicks(Math.max(highest(props.series), props.threshold?.value ?? 0), props.steps, props.yMax));
 const tickLabel = (value: number): string => (props.tick ?? props.format)(value);
-const gutter = computed(() => Math.max(24, ...ticks.value.map((t) => tickLabel(t).length * 6.3 + 10)));
+const gutter = computed(() => Math.max(24, ...ticks.value.map((t) => tickLabel(t).length * 6.9 + 12)));
 const right = 8;
 const floor = computed(() => props.height - AXIS);
 
@@ -77,6 +77,7 @@ const timeAxis = computed(() => {
 const line = (points: readonly Point[], at: (p: Point) => number): string => points.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(at(p)).toFixed(1)}`).join("");
 const average = (p: Point): number => p[1] ?? 0;
 const peak = (p: Point): number => Math.max(p[2] ?? 0, average(p));
+const topOf = (s: Series, p: Point): number => (s.peak ? peak(p) : average(p));
 
 const drawn = computed(() =>
   lines.value.map((s) => ({
@@ -85,7 +86,7 @@ const drawn = computed(() =>
       run,
       stroke: line(run, average),
       wash: s.as === "line" ? null : `${line(run, average)}L${x(run[run.length - 1][0]).toFixed(1)} ${floor.value}L${x(run[0][0]).toFixed(1)} ${floor.value}Z`,
-      band: run.some((p) => p[2] != null) ? `${line(run, peak)}${line([...run].reverse(), average).replace("M", "L")}Z` : null,
+      band: s.peak && run.some((p) => p[2] != null) ? `${line(run, peak)}${line([...run].reverse(), average).replace("M", "L")}Z` : null,
     })),
   })),
 );
@@ -103,7 +104,7 @@ const columns = computed(() => {
       const top = y(under + value);
       const height = y(under) - top;
       const seam = under > 0 && height > 3 ? 1 : 0;
-      return [{ key: `${s.key}-${time}`, ink: INK[s.ink], x: x(time) + (slot.value - wide) / 2, y: top, width: wide, height: Math.max(value > 0 ? 1 : 0, height - seam) }];
+      return [{ key: `${s.key}-${time}`, ink: INK[s.ink], x: x(time) + (slot.value - wide) / 2, y: Math.min(top, y(under) - 1.5), width: wide, height: Math.max(1.5, height - seam) }];
     }),
   );
 });
@@ -151,7 +152,7 @@ const aside = computed(() => {
   if (props.series.length !== 1) return "";
   const known = props.series[0].points.filter((p) => p[1] !== null);
   if (!known.length) return "";
-  const top = props.format(Math.max(...known.map(peak)));
+  const top = props.format(Math.max(...known.map((p) => topOf(props.series[0], p))));
   return bars.value.length ? `highest ${top}` : `now ${props.format(average(known[known.length - 1]))}, highest ${top}`;
 });
 
@@ -245,7 +246,7 @@ const table = computed(() => (asTable.value ? [...times.value].reverse() : []));
       @blur="leave"
       @keydown="move"
     >
-      <svg :width="width" :height="height" class="block" aria-hidden="true">
+      <svg :width="width" :height="height" class="absolute left-0 top-0" aria-hidden="true">
         <g class="text-[11px]">
           <template v-for="tick in ticks" :key="tick">
             <line :x1="gutter" :x2="width - right" :y1="Math.round(y(tick)) + 0.5" :y2="Math.round(y(tick)) + 0.5" :stroke="tick === 0 ? 'hsl(var(--input))' : 'hsl(var(--border))'" />

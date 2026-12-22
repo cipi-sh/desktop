@@ -52,7 +52,7 @@ vi.mock("./useSsh", () => ({
 
 const ssh = useSessions();
 const flush = async (): Promise<void> => {
-  for (let i = 0; i < 12; i++) await Promise.resolve();
+  await vi.dynamicImportSettled();
   await nextTick();
 };
 const pane = (i: number): FakePane => panes[i] as FakePane;

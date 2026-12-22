@@ -6,7 +6,7 @@ import { sshConnect, sshDisconnect, sshDisconnectAll, type ShellEnd, type SshSou
 import { useAttempt, type Attempt, type AttemptHandle } from "./attempt";
 import { createFiles, type FilesStore } from "./files";
 import { address, lineCount, sentence, uid } from "./lib";
-import { createPane, type Pane } from "./terminal";
+import type { Pane } from "./terminal";
 import { useSsh } from "./useSsh";
 
 export type SessionView = "terminal" | "files";
@@ -52,6 +52,9 @@ const sessions = ref<Session[]>([]) as Ref<Session[]>;
 const pasteAsk = ref<PasteAsk | null>(null) as Ref<PasteAsk | null>;
 const handles = new Map<string, AttemptHandle<string>>();
 let started = false;
+/** Loaded with the first connection, before any session is open: the terminal
+ *  is too much to bring along for whoever only counts the sessions. */
+let createPane!: (typeof import("./terminal"))["createPane"];
 
 const panesOf = (session: Session): Pane[] => session.columns.flat();
 
@@ -160,8 +163,12 @@ async function trust(session: Session): Promise<void> {
   await settle(session, () => handles.get(session.key)?.trust());
 }
 
+async function loadTerminal(): Promise<void> {
+  ({ createPane } = await import("./terminal"));
+}
+
 async function settle(session: Session, dial: () => Promise<string | null> | undefined): Promise<void> {
-  const id = await dial();
+  const [id] = await Promise.all([dial(), loadTerminal()]);
   if (!id) return;
   if (!find(session.key)) {
     void sshDisconnect(id).catch(() => {});

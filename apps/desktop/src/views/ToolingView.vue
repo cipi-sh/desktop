@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { CheckCircle2, Download, Folder, RefreshCw, Search, Trash2, Wrench, X } from "lucide-vue-next";
 
@@ -58,11 +58,21 @@ watch(error, (e) => {
 
 const all = computed<ToolStatus[]>(() => data.value ?? []);
 
-/** Not persisted: every visit opens on Installed. */
+/** Not persisted: every visit opens on Installed, or on what there is to
+ *  install while nothing is. */
 const tab = ref<ToolTab>("installed");
 const query = ref("");
 const counts = computed(() => tabCounts(all.value));
 const sections = computed(() => toolSections(all.value, tab.value, query.value));
+const stopOpening = watch(
+  data,
+  (tools) => {
+    if (!tools) return;
+    if (counts.value.installed === 0 && counts.value.available > 0) tab.value = "available";
+    void nextTick(() => stopOpening());
+  },
+  { immediate: true },
+);
 const tabOptions = computed(() => [
   { value: "installed", label: t("tooling.tabs.installed"), count: counts.value.installed },
   {
@@ -350,7 +360,7 @@ onUnmounted(registerViewActions({ refresh: () => void reload({ force: true }) })
           <span v-if="checkedAt" class="text-xs text-faint" data-testid="tooling-checked-at">
             · {{ humaniseAgo(checkedAt) }}
           </span>
-          <Button size="sm" data-testid="tooling-install-open" @click="showAvailable">
+          <Button v-if="tab === 'installed' && counts.installed > 0" size="sm" data-testid="tooling-install-open" @click="showAvailable">
             <Download class="!size-3.5" /> {{ $t("tooling.view.installTooling") }}
           </Button>
         </div>

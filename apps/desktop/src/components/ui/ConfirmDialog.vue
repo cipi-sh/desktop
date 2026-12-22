@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { Component } from "vue";
 import {
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -15,21 +14,29 @@ import Button from "@/components/ui/Button.vue";
 import { cn } from "@/lib/utils";
 
 /**
- * A confirmation dialog as drawn in the "Cipi App" draft: a tinted icon tile
- * beside the title and body, over a footer band holding Cancel and the action.
- * Built on reka-ui's AlertDialog for the focus trap, Escape and `alertdialog`
- * role. The body text goes in the default slot.
+ * A confirmation dialog: a tinted icon tile beside the title and body, over a
+ * footer band holding Cancel and the action. Built on reka-ui's AlertDialog
+ * for the focus trap, Escape and `alertdialog` role. The body text goes in the
+ * default slot.
+ *
+ * `confirm` always comes before the closing, so whoever listens to both can
+ * take a closing without it as a no.
  */
 defineProps<{
   open: boolean;
   title: string;
   confirmLabel: string;
-  /** `danger` paints the tile and action red; `primary` uses the brand blue. */
+  /** `danger` paints the tile and action red; `primary` uses the brand lime. */
   tone: "danger" | "primary";
   icon: Component;
 }>();
 
 const emit = defineEmits<{ "update:open": [boolean]; confirm: [] }>();
+
+function confirm(): void {
+  emit("confirm");
+  emit("update:open", false);
+}
 </script>
 
 <template>
@@ -65,12 +72,10 @@ const emit = defineEmits<{ "update:open": [boolean]; confirm: [] }>();
           <AlertDialogCancel as-child>
             <Button variant="outline">{{ $t("common.cancel") }}</Button>
           </AlertDialogCancel>
-          <AlertDialogAction as-child>
-            <Button :variant="tone === 'danger' ? 'destructive' : 'default'" @click="emit('confirm')">
-              <component :is="icon" aria-hidden="true" />
-              {{ confirmLabel }}
-            </Button>
-          </AlertDialogAction>
+          <Button :variant="tone === 'danger' ? 'destructive' : 'default'" @click="confirm">
+            <component :is="icon" aria-hidden="true" />
+            {{ confirmLabel }}
+          </Button>
         </div>
       </AlertDialogContent>
     </AlertDialogPortal>

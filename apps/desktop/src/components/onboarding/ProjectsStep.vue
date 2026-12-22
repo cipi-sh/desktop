@@ -2,6 +2,7 @@
 import { Folder, FolderPlus } from "lucide-vue-next";
 import { onMounted, ref } from "vue";
 
+import PreviousSites from "@/components/onboarding/PreviousSites.vue";
 import Button from "@/components/ui/Button.vue";
 import Spinner from "@/components/ui/Spinner.vue";
 import { useDaemon } from "@/composables/useDaemon";
@@ -27,6 +28,10 @@ async function load(): Promise<void> {
   folders.value = found.parked;
   sites.value = found.sites.map((site) => site.name).sort();
   if (folders.value.length) emit("parked");
+}
+
+async function reload(): Promise<void> {
+  await Promise.all([load(), refresh()]).catch(() => {});
 }
 
 async function choose(): Promise<void> {
@@ -55,6 +60,8 @@ onMounted(() => load().catch(() => {}));
       <span class="font-mono text-foreground">shop.{{ tld }}</span
       >. Nothing is moved or changed.
     </p>
+
+    <PreviousSites class="mt-6" @brought="reload" />
 
     <div v-if="folders.length" class="mt-6 border bg-card" data-testid="setup-sites">
       <p v-for="folder in folders" :key="folder" class="flex items-center gap-2.5 border-b px-4 py-3 font-mono text-[13px]">

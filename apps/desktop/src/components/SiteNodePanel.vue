@@ -59,6 +59,11 @@ const installing = computed(() =>
 
 const noneInstalled = computed(() => releases.value !== null && releases.value.length === 0);
 
+/** No Node here and none asked for, which is how most PHP projects are: an
+ *  offer to install it, not an error. */
+const unused = computed(
+  () => noneInstalled.value && !status.value?.missing && !status.value?.preference && !status.value?.project_file,
+);
 
 /** Installed releases, plus the saved preference when it is not one of them
  *  (a partial selector such as `22`, or a release since removed). */
@@ -241,8 +246,11 @@ const subtitle = computed(() => {
       </div>
       <div class="flex shrink-0 items-center gap-2">
         <Spinner v-if="loading || busy" class="size-4" />
+        <Button v-if="unused" variant="outline" size="sm" data-testid="site-node-add" @click="router.push('/node')">
+          {{ $t("siteNode.installAny") }}
+        </Button>
         <Select
-          v-if="useSelect"
+          v-else-if="useSelect"
           :key="selectKey"
           :model-value="status?.preference ?? ''"
           :options="options"
@@ -264,7 +272,7 @@ const subtitle = computed(() => {
     </div>
 
     <div
-      v-if="shadowed || status?.error"
+      v-if="!unused && (shadowed || status?.error)"
       class="mt-2 space-y-2"
     >
       <InfoBanner v-if="shadowed" variant="warning" data-testid="site-node-precedence">

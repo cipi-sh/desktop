@@ -2,7 +2,7 @@
 //!
 //! The CLI runs as root **only to orchestrate**: it fetches read-only facts
 //! from the invoking user's running daemon (over that user's socket, located
-//! from `SUDO_UID`), then spawns the audited `cipi-helper` for each privileged
+//! from `SUDO_UID`), then spawns `cipi-helper` for each privileged
 //! operation. The helper independently re-validates every argument; this module
 //! additionally (a) derives the `cipid` binary from its own trusted
 //! `current_exe` sibling - never from the daemon - and (b) owner-checks the CA
@@ -31,7 +31,7 @@ pub async fn run_tld_change(_action: &crate::cli::TldAction) -> std::process::Ex
 pub use unix_impl::run_tld_change;
 
 // Small Unix helpers reused by `crate::uninstall` (root detection, the invoking
-// user's uid under sudo, sibling-binary resolution, and the audited helper
+// user's uid under sudo, sibling-binary resolution, and the helper
 // spawn) so the full-uninstall flow can revert the elevated system changes
 // without a running daemon.
 #[cfg(unix)]

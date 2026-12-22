@@ -70,10 +70,27 @@ export function hasActionable(ds: readonly Diagnosis[]): boolean {
   return ds.some((d) => d.severity === "warn" || d.severity === "fail");
 }
 
-/** The first problem or warning to select, or `null` so the all-clear state shows. */
-export function defaultSelection(groups: readonly FindingGroup[]): string | null {
-  const first = groups.find((g) => g.severity !== "ok");
-  return first?.items[0]?.key ?? null;
+/** The command that grants a permission, for who prefers a terminal. */
+export function elevateCommand(target: ElevateTarget): string {
+  return `sudo cipi-local elevate ${target}`;
+}
+
+/**
+ * The findings that a system permission does not already show. The daemon also
+ * reports a missing permission as a warning whose remedy is to grant it: said
+ * once is enough, where the button that fixes it is.
+ */
+export function withoutPermissions(ds: readonly Diagnosis[], items: readonly PrivilegeItem[]): Diagnosis[] {
+  const shown = new Set(items.filter((i) => i.fixable).map((i) => elevateCommand(i.target)));
+  return ds.filter((d) => !d.remedy || !shown.has(d.remedy));
+}
+
+/** What to open on: the first problem, else what waits for the password, else
+ *  the first warning, else `null` so the all-clear state shows. */
+export function defaultSelection(groups: readonly FindingGroup[], items: readonly PrivilegeItem[] = []): string | null {
+  const first = (severity: Severity) => groups.find((g) => g.severity === severity)?.items[0]?.key;
+  const waiting = items.find((i) => i.fixable);
+  return first("fail") ?? (waiting ? permissionKey(waiting.target) : undefined) ?? first("warn") ?? null;
 }
 
 /** The list and selection key of a system permission row. */

@@ -1,21 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import {
-  ArrowLeftRight,
-  CodeXml,
-  Database,
-  Gauge,
-  Globe,
-  Hexagon,
-  Inbox,
-  LayoutDashboard,
-  Share2,
-  Stethoscope,
-  Wifi,
-  Wrench,
-} from "lucide-vue-next";
-
 import OperationsIndicator from "@/components/OperationsIndicator.vue";
 import NavGroup from "@/components/shell/NavGroup.vue";
 import NavPanel from "@/components/shell/NavPanel.vue";
@@ -25,6 +10,7 @@ import { loadPlatform, usePlatform } from "@/composables/usePlatform";
 import { useResource } from "@/composables/useResource";
 import { insightsStatus, listPhp, showMailsWindow } from "@/ipc/client";
 import { needsElevation } from "@/lib/elevation";
+import { PAGE_ICONS } from "@/lib/pageIcons";
 
 // The Local area's sidebar: the environment's status under the title, then its
 // pages in three groups (what you serve, what it runs on, what it does) with
@@ -82,37 +68,37 @@ onMounted(() => {
 });
 
 const sites = computed<NavItem[]>(() => [
-  { to: "/overview", label: t("nav.overview"), icon: LayoutDashboard },
-  { to: "/sites", label: t("nav.sites"), icon: Globe, badge: siteCount.value },
-  { to: "/proxies", label: t("nav.proxies"), icon: ArrowLeftRight },
-  { to: "/integrations", label: t("nav.share"), icon: Share2, badge: sharedSites.value },
-  { to: "/lan", label: t("nav.lan"), icon: Wifi, state: lanOn.value ? "on" : undefined },
+  { to: "/overview", label: t("nav.overview"), icon: PAGE_ICONS["/overview"] },
+  { to: "/sites", label: t("nav.sites"), icon: PAGE_ICONS["/sites"], badge: siteCount.value },
+  { to: "/proxies", label: t("nav.proxies"), icon: PAGE_ICONS["/proxies"] },
+  { to: "/integrations", label: t("nav.share"), icon: PAGE_ICONS["/integrations"], badge: sharedSites.value },
+  { to: "/lan", label: t("nav.lan"), icon: PAGE_ICONS["/lan"], state: lanOn.value ? "on" : undefined },
 ]);
 
 const stack = computed<NavItem[]>(() => [
-  { to: "/php", label: t("nav.php"), icon: CodeXml, badge: phpUpdates.value },
-  { to: "/node", label: t("nav.node"), icon: Hexagon, badge: nodeUpdates.value },
-  { to: "/services", label: t("nav.services"), icon: Database },
-  { to: "/tooling", label: t("nav.tooling"), icon: Wrench, badge: toolUpdates.value },
+  { to: "/php", label: t("nav.php"), icon: PAGE_ICONS["/php"], badge: phpUpdates.value },
+  { to: "/node", label: t("nav.node"), icon: PAGE_ICONS["/node"], badge: nodeUpdates.value },
+  { to: "/services", label: t("nav.services"), icon: PAGE_ICONS["/services"] },
+  { to: "/tooling", label: t("nav.tooling"), icon: PAGE_ICONS["/tooling"], badge: toolUpdates.value },
 ]);
 
 const activity = computed<NavItem[]>(() => [
   {
     to: "/mail",
     label: t("nav.mail"),
-    icon: Inbox,
+    icon: PAGE_ICONS["/mail"],
     badge: unread.value,
     onBadgeClick: () => void showMailsWindow(),
     badgeTitle: t("sideNav.openMailViewer"),
   },
-  { to: "/insights", label: t("nav.insights"), icon: Gauge, badge: openIssues.value },
+  { to: "/insights", label: t("nav.insights"), icon: PAGE_ICONS["/insights"], badge: openIssues.value },
 ]);
 
 const pinned = computed<NavItem[]>(() => [
   {
     to: "/doctor",
     label: t("nav.doctor"),
-    icon: Stethoscope,
+    icon: PAGE_ICONS["/doctor"],
     warn: unelevated.value,
     warnTitle: t("sideNav.needsElevation"),
   },

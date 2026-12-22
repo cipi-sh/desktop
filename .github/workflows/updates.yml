@@ -1,0 +1,63 @@
+name: Updates
+
+# What the installed apps read to learn of a new version: the signed
+# latest.json and releases.json, and the notes of each release, all attached to
+# one rolling prerelease called `updates`. Made again whenever a release is
+# published, changed or taken back.
+on:
+  release:
+    types: [published, edited, unpublished, deleted, prereleased, released]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: updates
+  cancel-in-progress: false
+
+jobs:
+  updates:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Write the manifests
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/${GH_REPO}/releases" | jq 'add | map(select(.draft | not))' > releases-api.json
+          echo '[]' > mirrored.json
+          cargo run -q -p xtask -- cdn-manifests --releases-json releases-api.json --cdn-listing mirrored.json \
+            --cdn-base "https://github.com/${GH_REPO}/releases/download/updates" --out-dir updates
+          cargo run -q -p xtask -- cdn-release-notes --releases-json releases-api.json --out-dir notes
+          for f in notes/*.json; do mv "$f" "updates/release-notes-$(basename "$f")"; done
+
+      - name: Sign them
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y minisign
+          (cd apps/desktop && npm ci --ignore-scripts)
+          scripts/sign-update.sh updates/latest.json updates/releases.json
+          rm updates/*.sig
+
+      - name: Publish them
+        run: |
+          set -euo pipefail
+          gh release view updates > /dev/null 2>&1 ||
+            gh release create updates --prerelease --target "$GITHUB_SHA" --title "Update information" \
+              --notes "Read by installed copies of Cipi to learn of new versions. There is nothing to download here: see the latest release."
+          gh release upload updates updates/* --clobber

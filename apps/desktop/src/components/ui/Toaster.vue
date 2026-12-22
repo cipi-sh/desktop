@@ -44,7 +44,7 @@ const accent = {
           :class="{
             'text-success': t.kind === 'success',
             'text-destructive': t.kind === 'error',
-            'text-primary': t.kind === 'info',
+            'text-brand': t.kind === 'info',
           }"
         />
         <div class="min-w-0 flex-1">

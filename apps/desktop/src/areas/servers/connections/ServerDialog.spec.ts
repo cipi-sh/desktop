@@ -27,11 +27,11 @@ function field(label: string): HTMLInputElement {
   const found = [...document.querySelectorAll("label")].find((l) => l.textContent?.startsWith(label));
   return document.getElementById(found?.getAttribute("for") ?? "") as HTMLInputElement;
 }
-function type(label: string, value: string): Promise<void> {
+async function type(label: string, value: string): Promise<void> {
   const input = field(label);
   input.value = value;
   input.dispatchEvent(new Event("input"));
-  return flushPromises();
+  await flushPromises();
 }
 const button = (text: string): HTMLButtonElement | undefined => [...document.querySelectorAll("button")].find((b) => b.textContent?.includes(text));
 async function submit(): Promise<void> {

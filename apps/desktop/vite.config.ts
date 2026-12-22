@@ -1,16 +1,37 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
+
+import vue from "@vitejs/plugin-vue";
+import { defineConfig, type Plugin } from "vite";
 
 // `vitest/config` augments Vite's `UserConfig` with the `test` field, so the
 // single config file serves both `vite build` and `vitest`.
 
 const host = process.env.TAURI_DEV_HOST;
 
+/** `npm run demo`: the interface in a browser, with the app behind it played by
+ *  `scripts/screenshots`. Never part of a build. */
+function demo(): Plugin {
+  const folder = new URL("../../scripts/screenshots/", import.meta.url);
+  const areas = new URL("mocks/", folder);
+  return {
+    name: "cipi-demo",
+    apply: (_, { command, mode }) => command === "serve" && mode === "demo",
+    transformIndexHtml: () => {
+      const files = readdirSync(areas).sort().map((file) => new URL(file, areas));
+      return [...files, new URL("mock.js", folder)].map((file) => ({
+        tag: "script",
+        children: readFileSync(file, "utf8"),
+        injectTo: "head-prepend",
+      }));
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), demo()],
   // vue-i18n esm-bundler feature flags: Composition API only, no devtools in
   // production builds.
   define: {

@@ -669,7 +669,7 @@ fn write_unit() -> Result<(), GuiError> {
 // ── macOS: launchd LaunchAgent ───────────────────────────────────────────────
 
 #[cfg(target_os = "macos")]
-fn uid() -> u32 {
+pub(crate) fn uid() -> u32 {
     // SAFETY: `getuid` is a libc syscall with no preconditions or memory effects.
     unsafe { libc::getuid() }
 }

@@ -5,6 +5,7 @@ import { useToast } from "@/composables/useToast";
 
 import { serverApi, toServerError, type Reply, type Server, type ServerApi, type ServerError } from "./api";
 import { useJobs, type Job } from "./jobs/useJobs";
+import { confirm, type Question } from "./ui/confirm";
 import { useServers } from "./useServers";
 
 /** The server a page is about. `ServerView` provides it to every page below. */
@@ -91,6 +92,8 @@ export function useFormErrors(known: readonly string[] = []): FormErrors {
 export interface ActionOptions {
   /** What it does, for the job's name and for the error: "Restart nginx". */
   label: string;
+  /** Asked first, when it is worth a question. */
+  confirm?: Question;
   /** The toast of a good end. Without one, the change on the page is enough. */
   done?: string;
   /** What to read again when it ends; the names given to {@link useServerData}. */
@@ -135,6 +138,7 @@ export function useActions(context: { id: string; api: ServerApi } = useServer()
   };
 
   async function run(key: string, call: (api: ServerApi) => Promise<Reply<unknown>>, options: ActionOptions): Promise<boolean> {
+    if (options.confirm && !(await confirm(options.confirm))) return false;
     mark(key, 1);
     options.form?.clear();
     let reply: Reply;

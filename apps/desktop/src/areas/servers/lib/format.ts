@@ -35,6 +35,14 @@ export function size(bytes: number | null | undefined): string {
 export const sizeKb = (kb: number | null | undefined): string => size(kb == null ? null : kb * 1024);
 export const sizeMb = (mb: number | null | undefined): string => size(mb == null ? null : mb * 1024 * 1024);
 
+/** `5.1 / 7.8 GB`: a part of a whole, short enough for a narrow column. */
+export function sizeOf(usedMb: number | null, totalMb: number | null): string {
+  if (usedMb === null || totalMb === null) return "";
+  const [used, total] = [sizeMb(usedMb), sizeMb(totalMb)];
+  const unit = total.slice(total.indexOf(" "));
+  return used.endsWith(unit) ? `${used.slice(0, -unit.length)} / ${total}` : `${used} / ${total}`;
+}
+
 export function count(n: number, word: string, plural = `${word}s`): string {
   return `${n.toLocaleString("en-US")} ${n === 1 ? word : plural}`;
 }

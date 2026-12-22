@@ -1187,6 +1187,7 @@ const inspectorProps = computed(() => {
             @park="onPark"
             @create="openCreate()"
             @link="openLink"
+            @brought="load"
           />
         </template>
 

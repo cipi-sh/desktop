@@ -1,0 +1,28 @@
+[package]
+name              = "cipi-secrets"
+version.workspace = true
+edition.workspace = true
+rust-version      = "1.85"
+license.workspace = true
+publish.workspace = true
+description       = "Where Cipi keeps secrets: the macOS Keychain, the Secret Service on Linux, or a private file."
+
+[dependencies]
+thiserror  = { workspace = true }
+serde_json = { workspace = true }
+tracing    = { workspace = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+hex = { workspace = true }
+
+# The Secret Service (GNOME Keyring, KWallet) over D-Bus in pure Rust. The
+# async-io runtime on purpose: zbus's tokio feature would make every other zbus
+# user in the app need a tokio context.
+[target.'cfg(target_os = "linux")'.dependencies]
+secret-service = { version = "5", default-features = false, features = ["rt-async-io-crypto-rust"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

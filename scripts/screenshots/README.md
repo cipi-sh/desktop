@@ -1,0 +1,24 @@
+# The interface on made-up data
+
+`mock.js` and the files in `mocks/` play the app behind the interface, so it runs
+in a plain browser: no daemon, no Tauri build, and nothing on your computer is
+touched. It is the quickest way to work on a page.
+
+```bash
+cd apps/desktop && npm run demo
+```
+
+The address takes options before the `#`: `?theme=dark`, `?daemon=down` for a
+service that does not answer, `?onboarding=true` for the first run. A command that
+nothing answers yet is logged in the console as `unmocked`; add it to the file of
+its area.
+
+## Pictures
+
+```bash
+NODE_PATH="$(npm root --global)" node scripts/screenshots/shoot.mjs
+```
+
+It takes every picture in `shots.mjs`, light and dark, into `docs/screenshots`.
+Name some to take only those. It needs [Playwright](https://playwright.dev) with
+its Chromium. The committed ones are reduced to 256 colours, which keeps them small.

@@ -1,0 +1,39 @@
+[package]
+name                   = "cipi-platform"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+publish.workspace      = true
+description            = "OS abstraction layer for Cipi (paths, trust store, resolver, port binder)."
+readme                 = "README.md"
+
+[dependencies]
+cipi-core   = { path = "../cipi-core" }
+cipi-tls    = { path = "../cipi-tls" }
+thiserror   = { workspace = true }
+directories = { workspace = true }
+sha2        = { workspace = true }
+hex         = { workspace = true }
+pem         = { workspace = true }
+x509-parser = { workspace = true }
+serde_json  = { workspace = true }
+# Reading a project's `Cargo.toml` for Laravel Rust detection.
+toml        = { workspace = true }
+
+# `killpg`/`kill` for `ProcessTable` (orphan reaping).
+[target.'cfg(unix)'.dependencies]
+nix         = { workspace = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = { workspace = true }
+
+[dev-dependencies]
+tempfile      = { workspace = true }
+cipi-depcheck = { path = "../cipi-depcheck" }
+# Minting test CAs (via cipi-tls, already a normal dep) needs a Validity, which
+# is built from `time` timestamps.
+time          = { workspace = true }
+
+[lints]
+workspace = true

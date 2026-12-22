@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "externalBin": ["binaries/cipi-local", "binaries/cipid", "binaries/cipi-helper"],
+    "linux": {
+      "deb": {
+        "depends": ["libcap2-bin"],
+        "postInstallScript": "deb/postinst.sh",
+        "postRemoveScript": "deb/postrm.sh"
+      }
+    }
+  }
+}

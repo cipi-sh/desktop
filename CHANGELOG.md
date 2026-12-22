@@ -1,18 +1,51 @@
 # Changelog
 
-What changes in each version of Cipi for Mac. The section of a version is also
-the release notes of its GitHub release and what the app shows when it offers
-the update. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+What changes in each version of Cipi for desktop. The section of a version is
+also the text of its GitHub release, and its first sentences are what the app
+shows under *What's new*. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.0.0] - unreleased
 
-### Fixed
+Cipi for desktop is rebuilt: a complete local environment, now on Linux too, next
+to your Cipi servers, your repositories and an encrypted vault with a terminal and
+a database client. See [Coming from Cipi for Mac 2](https://github.com/cipi-sh/desktop/blob/main/docs/guide/upgrading-from-cipi-2.md).
 
-- **Local → Set up** no longer stops at "SecTrustSettingsSetTrustSettings:
-  The authorization was denied since no user interaction was possible": the
-  certificate authority is trusted for your user, and macOS asks you to
-  confirm it in its own dialog. A setup run again picks up where it stopped.
+### Added
+
+- **Linux**: packages for Debian and Ubuntu, Fedora and Arch, and a headless
+  install for computers without a screen.
+- **A new local environment**, based on [Yerd](https://github.com/forjedio/yerd).
+  Many PHP versions side by side with Xdebug and coverage, Node per site, seven
+  database, cache, search and storage engines, reverse proxies, wildcard domains,
+  site processes, Laravel Rust and Laravel Go, mail capture, and new projects from
+  a wizard.
+- **Insights**: slow queries, N+1 and failed requests of each site, with its dumps,
+  jobs and logs as they arrive.
+- **Share** a site on a public address through Cloudflare, ngrok or zrok, or **on
+  your network** with a QR code for the phone.
+- **Doctor** says what is wrong with the local environment and fixes it.
+- **`cipi-local`**, a command for everything the local environment does, and an MCP
+  server for AI agents.
+- **Vault**: passwords, each with one or more one-time codes (TOTP), tokens, notes,
+  SSH connections and databases, in projects, encrypted on this computer. Import
+  from other password managers, and export.
+- **SSH**: a terminal in the app, files over SFTP, keys, and jump hosts.
+- **Databases**: browse, edit, query, import and export MySQL, MariaDB, PostgreSQL,
+  SQLite and Redis, here or on a server, through an SSH tunnel when it takes one.
+- **Passwords a server says once** go into the vault with a click, as SSH and database
+  connections that open.
+- **A command palette** (⌘K) over everything: pages, sites, servers, passwords.
+
+### Changed
+
+- **A new window**: four areas, Local, Servers, Vault and Git, in Cipi's own
+  colours, light and dark.
+- The first run asks what you came for, and sets this computer up from one click.
+- Folders and sites of Cipi 2 are offered for the new local environment. Its
+  databases stay where they are, and the guide says how to export them.
+- The command of the local environment is `cipi-local`, in place of
+  `cipi-cli local`.
 
 ## [2.0.0] — 2026-12-08
 
@@ -101,5 +134,5 @@ The first version: cipi/gui as a Mac app for one operator, on Electron.
 - Tokens encrypted with a key in the macOS Keychain; import and export of
   connections without the tokens.
 
-[Unreleased]: https://github.com/cipi-sh/desktop/compare/v2.0.0...HEAD
+[3.0.0]: https://github.com/cipi-sh/desktop/releases/tag/v3.0.0
 [2.0.0]: https://github.com/cipi-sh/desktop/releases/tag/v2.0.0

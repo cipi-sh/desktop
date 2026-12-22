@@ -1,0 +1,100 @@
+[package]
+name                   = "cipid"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+publish.workspace      = true
+description            = "Cipi unprivileged daemon — wires every Phase-1 library together."
+
+[features]
+# Build the daemon for the Arch package: flips `cipi_update::PkgFormat::current()`
+# to `Pacman` so self-update selects the `.pkg.tar.zst` and installs via `pacman -U`.
+# Enabled ONLY by the Arch CI build (`--features cipid/pacman`); default off → `.deb`.
+pacman = ["cipi-update/pacman"]
+# Build the daemon for the Fedora package: flips `PkgFormat::current()` to `Rpm` so
+# self-update selects the `.rpm` and installs via `rpm -U`. Enabled ONLY by the
+# Fedora CI build (`--features cipid/rpm`); mutually exclusive with `pacman`.
+rpm = ["cipi-update/rpm"]
+
+[[bin]]
+name = "cipid"
+path = "src/main.rs"
+
+[lib]
+name = "cipid"
+path = "src/lib.rs"
+
+[dependencies]
+cipi-core      = { path = "../../crates/cipi-core" }
+cipi-config    = { path = "../../crates/cipi-config", features = ["import"] }
+cipi-ipc       = { path = "../../crates/cipi-ipc", features = ["transport"] }
+cipi-tls       = { path = "../../crates/cipi-tls" }
+cipi-platform  = { path = "../../crates/cipi-platform" }
+cipi-dns       = { path = "../../crates/cipi-dns" }
+cipi-php       = { path = "../../crates/cipi-php" }
+cipi-services  = { path = "../../crates/cipi-services" }
+cipi-supervise = { path = "../../crates/cipi-supervise" }
+cipi-tunnel    = { path = "../../crates/cipi-tunnel" }
+cipi-proxy     = { path = "../../crates/cipi-proxy" }
+cipi-doctor    = { path = "../../crates/cipi-doctor" }
+cipi-i18n      = { path = "../../crates/cipi-i18n" }
+cipi-mail      = { path = "../../crates/cipi-mail" }
+cipi-insights  = { path = "../../crates/cipi-insights" }
+cipi-update    = { path = "../../crates/cipi-update" }
+cipi-release-manifest = { path = "../../crates/cipi-release-manifest" }
+thiserror      = { workspace = true }
+semver         = { workspace = true }
+serde          = { workspace = true }
+serde_json     = { workspace = true }
+sha2           = { workspace = true }
+hex            = { workspace = true }
+rand           = { workspace = true }
+async-trait    = { workspace = true }
+clap           = { workspace = true }
+tokio          = { workspace = true, features = ["net", "rt-multi-thread", "macros", "signal", "time", "io-util", "sync", "process", "fs"] }
+tracing        = { workspace = true }
+tracing-subscriber = { workspace = true }
+tracing-appender = { workspace = true }
+interprocess   = { workspace = true }
+fs4            = { workspace = true }
+rustls         = { workspace = true, features = ["ring"] }
+rustls-pki-types = { workspace = true, features = ["alloc", "std"] }
+tokio-rustls   = { workspace = true }
+webpki-roots   = { workspace = true }
+# LAN remote-setup bootstrap endpoint (hyper service + constant-time code compare).
+hyper          = { workspace = true }
+hyper-util     = { workspace = true }
+http-body-util = { workspace = true }
+subtle         = { workspace = true }
+time           = { workspace = true }
+# PHP install path: fetch (rustls, no OpenSSL) + unpack prebuilt builds.
+reqwest        = { workspace = true }
+flate2         = { workspace = true }
+tar            = { workspace = true }
+# The Laravel CLI (create Laravel Rust sites) ships only as `.tar.xz`.
+lzma-rs        = { workspace = true }
+# Bun ships only a .zip. `deflate` selects flate2's pure-Rust `rust_backend`
+# (miniz_oxide) and also pulls `zopfli` (a compressor we don't use); both are
+# pure-Rust so there are no bzip2/zstd/lzma C deps. A decompress-only path that
+# drops zopfli isn't available without switching to a C zlib backend, so we keep
+# `deflate`. Version pinned to 2.x in the workspace (zip >= 4 needs
+# edition2024/MSRV 1.88; see the workspace Cargo.toml pin block).
+zip            = { workspace = true, features = ["deflate"] }
+notify-debouncer-mini = "0.4"
+
+# Site creation streams `laravel new` output and process-group-kills it on
+# cancel/timeout (Unix); `killpg` lives in `nix`.
+[target.'cfg(unix)'.dependencies]
+# `user` adds `User::from_uid`/`getuid` — resolve the invoking user's login shell
+# when `$SHELL` is absent (launchd/systemd service env) for external-tool detection.
+nix            = { workspace = true, features = ["user"] }
+
+[dev-dependencies]
+tempfile       = { workspace = true }
+minisign       = { workspace = true }
+tokio          = { workspace = true, features = ["macros", "rt-multi-thread", "net", "io-util", "sync", "time", "test-util"] }
+cipi-depcheck  = { path = "../../crates/cipi-depcheck" }
+
+[lints]
+workspace = true

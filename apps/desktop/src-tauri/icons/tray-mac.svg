@@ -1,0 +1,8 @@
+<svg width="44" height="44" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cipi">
+  <title>Cipi</title>
+  <!-- The menu-bar template icon: Cipi's four cells, the prompt cut out of the
+       top right one. macOS uses only the alpha channel and tints it. -->
+  <defs><mask id="prompt"><path fill="#fff" d="M0 0h44v44H0z"/><path d="M26 9l5 4.5-5 4.5" fill="none" stroke="#000" stroke-width="2.6"/><path fill="#000" d="M32 16.6h5V19h-5z"/></mask></defs>
+  <path d="M4 4h17v17H4zM4 23h17v17H4zM23 23h17v17H23z"/>
+  <path d="M23 4h17v17H23z" mask="url(#prompt)"/>
+</svg>

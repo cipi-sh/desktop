@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "externalBin": [
+      "binaries/cipi-local",
+      "binaries/cipid",
+      "binaries/cipi-helper",
+      "binaries/cipi-forward"
+    ],
+    "macOS": {
+      "files": {
+        "Library/LaunchAgents/sh.cipi.daemon.plist": "launchagents/sh.cipi.daemon.plist"
+      }
+    }
+  }
+}

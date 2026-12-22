@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!--
+  Cipi DMG installer background — source for background.png / background@2x.png.
+
+  This is a browser-rendered source because the caption uses the GUI's own
+  face, which librsvg can't resolve without it being installed as a system
+  font. A real browser loads the @font-face below directly (run `npm ci` in
+  apps/desktop first, the font comes from node_modules).
+
+  The Cipi.app and Applications icons are placed on top by `appdmg` (headless,
+  no Finder/AppleScript — see ../scripts/build-macos-dmg.sh), at the positions
+  configured in ./appdmg.json (contents[].x/y): this art is everything else.
+  Keep this file's 660x420 canvas and the arrow's position in sync with
+  appdmg.json's window.size and icon x/y — there is no single technical
+  source of truth for that geometry, just this comment. See README.md for how
+  to regenerate the PNGs.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cipi DMG Background</title>
+<style>
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  src: url('../../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: #000; }
+.canvas {
+  position: relative;
+  width: 660px;
+  height: 420px;
+  background: #0F1512;
+  overflow: hidden;
+  font-family: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+  zoom: 2; /* render at 2x; downsample 50% for the @1x PNG, see README.md */
+}
+.logo-row { position: absolute; top: 40px; left: 0; right: 0; text-align: center; }
+.logo-row img { width: 132px; height: auto; }
+
+/* Sized/positioned to sit in the 170px gap between the two icon-cards
+   (245px-415px, see .icon-card) with a 15px margin on each side, so it never
+   overlaps either card. */
+.arrow { position: absolute; left: 260px; top: 191px; }
+
+.caption { position: absolute; left: 0; right: 0; top: 336px; text-align: center; font-size: 15px; color: #a3a3a3; }
+
+
+/* Finder always renders the Cipi.app/Applications item-name labels in black
+   (this is not configurable via appdmg or any .DS_Store key — confirmed, it's
+   a hard Finder limitation for picture-background windows), so a plain black
+   label sits unreadably on this dark canvas. A white card behind each
+   icon+label (icon top at content-relative y=157, label measured empirically
+   at y≈274-284, for icon-size 96 centred at y=205) fixes that and reads as a
+   deliberate tile rather than a patch. */
+.icon-card {
+  position: absolute; top: 145px; width: 140px; height: 155px;
+  transform: translateX(-50%);
+  background: #fbfbfb;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="icon-card" style="left: 175px;"></div>
+  <div class="icon-card" style="left: 485px;"></div>
+
+  <div class="logo-row"><img src="../../src/assets/cipi-logo-dark.svg" alt="Cipi"></div>
+
+  <svg class="arrow" width="140" height="36" viewBox="0 0 140 36" fill="none">
+    <line x1="4" y1="18" x2="104" y2="18" stroke="#84CC16" stroke-width="9"/>
+    <path d="M100 2 L136 18 L100 34 Z" fill="#84CC16"/>
+  </svg>
+
+  <div class="caption">Drag Cipi into the Applications folder</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,23 @@
+import type { Component } from "vue";
+
+import SideNav from "@/components/SideNav.vue";
+import { AREA_ICONS } from "@/lib/pageIcons";
+
+import { gitArea } from "./git";
+import { serversArea } from "./servers";
+import type { Area } from "./types";
+import { vaultArea } from "./vault";
+
+/** The local environment. Its routes predate areas and stay in `router.ts`. */
+export const localArea: Area = {
+  id: "local",
+  label: "Local",
+  icon: AREA_ICONS.local as Component,
+  home: "/overview",
+  hint: "Your .test sites, PHP, databases and mail",
+  routes: [],
+  nav: SideNav,
+};
+
+/** The rail, top to bottom. */
+export const AREAS: readonly Area[] = [localArea, serversArea, vaultArea, gitArea];

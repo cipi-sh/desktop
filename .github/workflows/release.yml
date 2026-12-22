@@ -1,134 +1,152 @@
 name: Release
 
-# Push a tag (npm version patch && git push --follow-tags): the app is built
-# for Apple silicon, signed with the Developer ID certificate, notarized by
-# Apple and attached to a draft GitHub release — with the signed update
-# archive and latest.json. Publishing the draft is what offers the update to
-# installed apps (they read releases/latest/download/latest.json). See
-# docs/SIGNING.md.
-
+# Push a tag (scripts/release.sh does) and this builds Cipi for macOS and Linux,
+# signs everything and leaves a DRAFT release on GitHub. Nothing reaches anyone
+# until the draft is published: updates.yml then offers it to the installed
+# apps. See docs/SIGNING.md.
 on:
   push:
-    tags: ['v*']
-  workflow_dispatch:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
 
 permissions:
   contents: write
 
-jobs:
-  mac:
-    runs-on: macos-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v5
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
-      - uses: actions/setup-node@v5
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: version and notes
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: The tag matches the manifests
+        run: cargo run -p xtask -- version-check "${GITHUB_REF_NAME}"
+      - name: The changelog says what is new
+        run: node scripts/release-notes.mjs --version "${GITHUB_REF_NAME#v}" --check
+      - name: The update key is set
+        env:
+          HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && vars.TAURI_UPDATER_PUBKEY != '' }}
+        run: |
+          [ "$HAS_KEY" = true ] || { echo "::error::Set the secret TAURI_SIGNING_PRIVATE_KEY and the variable TAURI_UPDATER_PUBKEY (docs/SIGNING.md)"; exit 1; }
+      - id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.check.outputs.version }}
+      targets: >-
+        [
+          {"id":"macos","runner":"macos-latest","container":"","kind":"gui"},
+          {"id":"linux-x86_64","runner":"ubuntu-22.04","container":"","kind":"gui"},
+          {"id":"linux-arm64","runner":"ubuntu-22.04-arm","container":"","kind":"gui"},
+          {"id":"arch-x86_64","runner":"ubuntu-22.04","container":"archlinux:base-devel","kind":"arch"},
+          {"id":"fedora-x86_64","runner":"ubuntu-22.04","container":"","kind":"fedora"},
+          {"id":"fedora-arm64","runner":"ubuntu-22.04-arm","container":"","kind":"fedora"}
+        ]
+    secrets: inherit
+
+  fedora:
+    name: installs on Fedora
+    needs: build
+    runs-on: ubuntu-22.04
+    container: fedora:42
+    steps:
+      - run: dnf -y install findutils
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-fedora-x86_64
+          path: rpm
+      - name: Install the package and ask the daemon what it is
+        run: |
+          set -euo pipefail
+          dnf install -y "$(find rpm -name '*.rpm' | head -n1)"
+          [ "$(cipid --pkg-format)" = rpm ] || { echo "::error::the packaged cipid does not update itself as an rpm"; exit 1; }
+
+  draft:
+    name: draft release
+    needs: [check, build, fedora]
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: actions/setup-go@v5
+      - uses: actions/download-artifact@v4
         with:
-          go-version: "1.24"
-          cache-dependency-path: daemon/go.sum
-      - uses: shivammathur/setup-php@v2 # composer, for the connectors bundled in the app
-        with:
-          php-version: "8.4"
-          tools: composer
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin
+          pattern: build-*
+          path: artifacts
+          merge-multiple: true
 
-      - run: npm ci || npm install
-      - run: npm run check && npm test
-
-      - name: Version, notes and update key
-        env:
-          TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
-          HAS_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+      # The updater finds its file by these names (crates/cipi-update). Dots
+      # leave the version, or GitHub and package tools read part of it as an
+      # extension.
+      - name: Name the files
         run: |
-          VERSION=$(node -p "require('./package.json').version")
-          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
-            echo "::error::The tag is $GITHUB_REF_NAME but package.json says $VERSION"; exit 1
-          fi
-          node scripts/update-manifest.mjs --check --version "$VERSION"
-          # The public key of the update signatures: the repository variable,
-          # else the one in tauri.conf.json. Installed apps check every update
-          # against it, so a release without it could never update itself.
-          PUBKEY="${TAURI_UPDATER_PUBKEY:-$(node -p "require('./src-tauri/tauri.conf.json').plugins.updater.pubkey")}"
-          if [ -z "$PUBKEY" ] || [ "$HAS_PRIVATE_KEY" != true ]; then
-            echo "::error::Set the variable TAURI_UPDATER_PUBKEY and the secret TAURI_SIGNING_PRIVATE_KEY (docs/SIGNING.md → Updates)"; exit 1
-          fi
-          node -e 'const [k] = process.argv.slice(1); process.stdout.write(JSON.stringify({ bundle: { createUpdaterArtifacts: true }, plugins: { updater: { pubkey: k } } }))' "$PUBKEY" > "$RUNNER_TEMP/release.conf.json"
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          set -euo pipefail
+          mkdir dist
+          ver="v$(printf '%s' "$VERSION" | tr . -)"
+          find artifacts -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.dmg' -o -name '*.pkg.tar.zst' -o -name '*.tar.gz' \) -print0 |
+            while IFS= read -r -d '' f; do
+              name=$(basename "$f")
+              case "$name" in
+                *.headless.tar.gz) ext=headless.tar.gz ;;
+                *.app.tar.gz) ext=app.tar.gz ;;
+                *.pkg.tar.zst) ext=pkg.tar.zst ;;
+                *) ext="${name##*.}" ;;
+              esac
+              case "$name" in
+                *.dmg | *.app.tar.gz | *MacOS*) where=MacOS_AppleSilicon ;;
+                *aarch64* | *arm64*) where=Linux_Arm64 ;;
+                *x86_64* | *amd64*) where=Linux_x86_64 ;;
+                *) echo "::error::which computer is $name for?"; exit 1 ;;
+              esac
+              mv -- "$f" "dist/Cipi_${where}_${ver}.${ext}"
+            done
+          ls -l dist
 
-      - name: Notarization credentials
+      - name: Sign for the updater
         env:
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
-          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
-          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
-        # Either an Apple ID with an app-specific password, or an App Store
-        # Connect API key. Tauri picks the Apple ID whenever its variables
-        # exist, even empty: only the configured method reaches the build.
-        run: |
-          if [ -n "$APPLE_ID" ] && [ -n "$APPLE_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
-            {
-              echo "APPLE_ID=$APPLE_ID"
-              echo "APPLE_PASSWORD=$APPLE_PASSWORD"
-              echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
-            } >> "$GITHUB_ENV"
-            echo "Notarization with the Apple ID and an app-specific password"
-          elif [ -n "$APPLE_API_KEY_P8" ] && [ -n "$APPLE_API_KEY_ID" ] && [ -n "$APPLE_API_ISSUER" ]; then
-            mkdir -p "$RUNNER_TEMP/keys"
-            printf '%s' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey.p8"
-            {
-              echo "APPLE_API_KEY=$APPLE_API_KEY_ID"
-              echo "APPLE_API_ISSUER=$APPLE_API_ISSUER"
-              echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/keys/AuthKey.p8"
-            } >> "$GITHUB_ENV"
-            echo "Notarization with an App Store Connect API key"
-          else
-            echo "::error::Notarization needs the secrets APPLE_ID, APPLE_PASSWORD and APPLE_TEAM_ID — or APPLE_API_KEY_P8, APPLE_API_KEY_ID and APPLE_API_ISSUER (docs/SIGNING.md)"
-            exit 1
-          fi
-
-      - name: Build, sign and notarize
-        env:
-          APPLE_CERTIFICATE: ${{ secrets.MAC_CERTIFICATE_P12 }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.MAC_SIGNING_IDENTITY }}
-          # The notarization credentials come from the step above.
-          # Signs the update archive (Cipi.app.tar.gz.sig).
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: npm run dist -- --config "$RUNNER_TEMP/release.conf.json"
-
-      - name: Check the signature and the notarization
+          TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
         run: |
-          APP=src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Cipi.app
-          codesign --verify --deep --strict --verbose=2 "$APP"
-          spctl --assess --type execute --verbose "$APP"
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y minisign
+          (cd apps/desktop && npm ci --ignore-scripts)
+          shopt -s nullglob
+          scripts/sign-update.sh dist/*.app.tar.gz dist/*.headless.tar.gz dist/*.deb dist/*.rpm dist/*.pkg.tar.zst
 
-      - name: Update archive and latest.json
+      - name: Notes, checksums and what Cipi 2 reads
         run: |
-          BUNDLE=src-tauri/target/aarch64-apple-darwin/release/bundle
-          mkdir -p dist
-          cp "$BUNDLE/macos/Cipi.app.tar.gz" "dist/Cipi_${VERSION}_aarch64.app.tar.gz"
-          cp "$BUNDLE/macos/Cipi.app.tar.gz.sig" "dist/Cipi_${VERSION}_aarch64.app.tar.gz.sig"
-          cp "$BUNDLE"/dmg/*.dmg dist/
-          node scripts/update-manifest.mjs --version "$VERSION" \
-            --archive "dist/Cipi_${VERSION}_aarch64.app.tar.gz" \
-            --url "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/Cipi_${VERSION}_aarch64.app.tar.gz" \
-            --out dist
-          cat dist/latest.json
+          set -euo pipefail
+          archive="Cipi_MacOS_AppleSilicon_v$(printf '%s' "$VERSION" | tr . -).app.tar.gz"
+          node scripts/release-notes.mjs --version "$VERSION" --out dist --archive "dist/$archive" \
+            --url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/${archive}"
+          mv dist/notes.md notes.md
+          rm dist/*.sig
+          (cd dist && sha256sum -- *.dmg *.app.tar.gz *.headless.tar.gz *.deb *.rpm *.pkg.tar.zst > SHA256SUMS && cat SHA256SUMS)
 
-      - name: Draft release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Draft
         run: |
-          gh release create "v${VERSION}" --draft --title "Cipi for Mac ${VERSION}" --notes-file dist/notes.md \
-            dist/*.dmg "dist/Cipi_${VERSION}_aarch64.app.tar.gz" "dist/Cipi_${VERSION}_aarch64.app.tar.gz.sig" dist/latest.json
-
-      - if: always()
-        run: rm -rf "$RUNNER_TEMP/keys"
+          set -euo pipefail
+          pre=(); case "$GITHUB_REF_NAME" in *-*) pre=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" --draft "${pre[@]}" --verify-tag \
+            --title "Cipi for desktop $VERSION" --notes-file notes.md dist/*

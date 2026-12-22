@@ -1,0 +1,176 @@
+[workspace]
+resolver = "2"
+members  = ["crates/cipi-core", "crates/cipi-ipc", "crates/cipi-config", "crates/cipi-tls", "crates/cipi-platform", "crates/cipi-dns", "crates/cipi-supervise", "crates/cipi-php", "crates/cipi-services", "crates/cipi-tunnel", "crates/cipi-proxy", "crates/cipi-doctor", "crates/cipi-i18n", "crates/cipi-mail", "crates/cipi-mcp", "crates/cipi-insights", "crates/cipi-update", "crates/cipi-release-manifest", "crates/cipi-service-ctl", "crates/cipi-depcheck", "crates/cipi-secrets", "crates/cipi-vault", "crates/cipi-git", "crates/cipi-connectors", "crates/cipi-remote", "crates/cipi-ssh", "crates/cipi-dbclient", "bin/cipi-helper", "bin/cipi-forward", "bin/cipid", "bin/cipi-local", "apps/desktop/src-tauri", "xtask"]
+
+[workspace.package]
+version      = "3.0.0"
+edition      = "2021"
+rust-version = "1.77"
+license      = "MIT"
+publish      = false
+
+[workspace.dependencies]
+serde       = { version = "1", features = ["derive"] }
+thiserror   = "1"
+serde_json  = "1"
+serde_test  = "1"
+toml        = "0.8"
+semver      = "1"
+minisign-verify = "0.2"
+minisign    = "0.7"
+tokio       = { version = "1", default-features = false, features = ["io-util"] }
+tempfile    = "=3.10.1"
+rcgen            = { version = "=0.13.2", default-features = false, features = ["pem", "crypto", "ring", "x509-parser"] }
+sha2             = { version = "0.10", default-features = false }
+# SigV4 signing (HMAC-SHA256) and S3 XML replies for the local S3 gateway admin.
+hmac             = "0.12"
+quick-xml        = { version = "0.38", default-features = false }
+flate2           = { version = "1" }
+tar              = { version = "0.4" }
+# Pure-Rust, decode-side use only: the Laravel CLI ships only `.tar.xz` archives.
+lzma-rs          = { version = "0.3" }
+zip              = { version = "2", default-features = false }
+time             = { version = "=0.3.36", default-features = false, features = ["std"] }
+x509-parser      = { version = "0.16", default-features = false }
+pem              = "3"
+rustls-pki-types = "1"
+directories        = "5"
+hex                = { version = "0.4", default-features = false, features = ["alloc"] }
+rand               = "0.8"
+subtle             = { version = "2", default-features = false }
+security-framework = "2"
+clap               = { version = "=4.5.20", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+anyhow             = "1"
+hickory-proto      = "=0.24.4"
+hickory-server     = { version = "=0.24.4", default-features = false }
+hickory-client     = "=0.24.4"
+async-trait        = "0.1"
+nix                = { version = "0.29", default-features = false, features = ["fs", "process", "signal"] }
+# Keep Mozilla roots and also trust locally installed CAs (for example corporate
+# HTTPS proxies). Certificate and hostname verification remain enabled.
+reqwest            = { version = "0.12", default-features = false, features = ["rustls-tls", "rustls-tls-native-roots"] }
+hyper              = { version = "1", default-features = false, features = ["http1", "server", "client"] }
+hyper-util         = { version = "0.1", default-features = false, features = ["http1", "server", "client", "tokio"] }
+http-body          = "1"
+http-body-util     = "0.1"
+bytes              = "1"
+tokio-rustls       = "0.26"
+rustls             = "0.23"
+# Mozilla trust anchors for the daemon's reverse-proxy client verifier (public
+# https upstreams). Kept out of cipi-proxy's runtime graph (see its
+# no_runtime_deps guard); the daemon builds the ClientConfig and injects it.
+webpki-roots       = "0.26"
+tracing            = { version = "0.1", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["std", "fmt", "registry"] }
+tracing-appender   = { version = "0.2", default-features = false }
+http               = "1"
+interprocess       = { version = "2", features = ["tokio"] }
+fs4                = { version = "0.13", default-features = false, features = ["sync"] }
+# Pure-Rust MIME parser for the mail-capture viewer. `full_encoding` pulls
+# `encoding_rs` for non-UTF-8 charsets; the `serde` feature is deliberately off.
+mail-parser        = { version = "0.11", default-features = false, features = ["full_encoding"] }
+# Mozilla Public Suffix List (ICANN + private sections) compiled into a pure,
+# no_std lookup, used to strip `.com` / `.co.uk` / `.github.io` style suffixes
+# from folder-derived site names. A patch release ships each list update, so
+# refresh it with `cargo update -p psl`.
+psl                = "2.1"
+# Project Fluent for the Rust-side translation catalogs (`cipi-i18n`).
+# `fluent-syntax` is only used by the catalog completeness tests to walk the
+# AST. unic-langid's default features (macros, serde) are not needed.
+fluent-bundle      = "0.16"
+fluent-syntax      = "0.12"
+unic-langid        = { version = "0.9", default-features = false }
+# QR codes for LAN and share URLs: a terminal render in the CLI and an SVG in
+# the desktop app. Default features pull in `image`; only `svg` is needed, and
+# with it the crate has no dependencies.
+qrcode             = { version = "0.14", default-features = false, features = ["svg"] }
+# Read-only YAML for importing Herd and Lerd settings (cipi-config's optional
+# `import` feature, enabled only by cipid). Exact pin: the crate ships breaking
+# majors often. `include`/`include_fs` must stay off so a parsed file can never
+# pull in another file. MSRV 1.89 / edition 2024, acceptable because only the
+# daemon binary (built with the pinned toolchain) turns the feature on.
+serde-saphyr       = { version = "=3.1.0", default-features = false, features = ["deserialize"] }
+# The vault's cryptography, all RustCrypto: XChaCha20-Poly1305 for the contents
+# and Argon2id for the master password.
+base64             = "0.22"
+zeroize            = { version = "1", features = ["derive"] }
+chacha20poly1305   = "0.10"
+argon2             = "0.5"
+
+[workspace.lints.rust]
+unsafe_code  = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+unwrap_used      = "deny"
+expect_used      = "deny"
+panic            = "deny"
+todo             = "deny"
+dbg_macro        = "deny"
+indexing_slicing = "deny"
+pedantic                 = { level = "warn", priority = -1 }
+module_name_repetitions  = "allow"
+missing_errors_doc       = "allow"
+missing_panics_doc       = "allow"
+must_use_candidate       = "allow"
+cast_possible_truncation = "allow"
+needless_pass_by_value   = "allow"
+
+# Strip symbols from release binaries so the packaged .deb stays small (debug
+# cipid is ~139 MB). Trade-off: shipped panic backtraces lose symbol names —
+# acceptable given the no-panic/unwrap rule. Use "debuginfo" if names are wanted.
+[profile.release]
+strip = "symbols"
+
+# Deriving a key from the master password takes seconds without optimisation.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
+
+# Consolidated MSRV-driven pins (all relax when MSRV moves past 1.85 / edition2024):
+#
+#   * indexmap 2.14+ requires edition2024; Cargo.lock pins indexmap via
+#     `cargo update -p indexmap --precise 2.13.0` (lockfile is the source of
+#     truth; the resolver may currently sit at an older 2.x).
+#   * time 0.3.37+ pulls time-core 0.1.8 which requires edition2024; pinned to
+#     =0.3.36 above so the resolved time-core is 0.1.2.
+#   * idna_adapter 1.2+ requires edition2024 (rust-version 1.86); Cargo.lock
+#     pins it to 1.0.0 via `cargo update -p idna_adapter --precise 1.0.0`.
+#     Pulled transitively by hickory-proto via idna; without this pin, fresh
+#     checkouts fail to parse the manifest under cargo 1.77.
+#   * jobserver 0.1.34+ pulls a newer getrandom 0.3 → wasi 0.14 → wasip2 →
+#     wit-bindgen 0.57 chain whose manifest requires edition2024. Cargo.lock
+#     pins jobserver to 0.1.32 via
+#     `cargo update -p jobserver --precise 0.1.32`. The full chain comes in
+#     via `cc -> ring -> rustls/rcgen`, so any crate using rustls or rcgen
+#     transitively triggers the trap without this pin.
+#   * rcgen is patch-pinned to =0.13.2 not for MSRV but to convert silent
+#     additions to `rcgen::Error` (it is `#[non_exhaustive]` upstream) into a
+#     deliberate version bump that flips the `rcgen_error_detail_table_is_current`
+#     tripwire in cipi-tls.
+#   * hickory-proto/server/client are patch-pinned to =0.24.4 for the same
+#     reason (`ProtoErrorKind`, `RData` are #[non_exhaustive] upstream).
+#   * hyper-rustls 0.27.6+ requires rustc 1.85 (edition2024 in a transitive
+#     dep); Cargo.lock pins it to 0.27.5 via
+#     `cargo update -p hyper-rustls --precise 0.27.5`. Pulled by `reqwest`,
+#     which is only activated by cipi-php's optional `download` feature — so
+#     this trap is invisible to the default build and only bites
+#     `--all-features`.
+#   * security-framework 3.7+ requires rustc 1.85; native Reqwest roots pull
+#     the 3.x line on macOS. Cargo.lock pins it to 3.6.0 via
+#     `cargo update -p security-framework@3.7.0 --precise 3.6.0` to preserve
+#     the library MSRV.
+#   * tinystr 0.8.1+ requires rustc 1.81+; it comes in via
+#     `fluent-bundle -> unic-langid -> unic-langid-impl` (cipi-i18n). Cargo.lock
+#     pins it to 0.8.0 (rust-version 1.71.1) via
+#     `cargo update -p tinystr --precise 0.8.0` to preserve the library MSRV.
+#   * zip (bin/cipid, for Bun's archive) is held at 2.x: zip 4+ requires
+#     edition2024 / rust-version 1.88. The `version = "2"` req keeps the resolver
+#     on the 2.x line; do not bump to 4 until MSRV moves past edition2024. Built
+#     with `default-features = false, features = ["deflate"]`: pure-Rust deflate
+#     via flate2's `rust_backend` (miniz_oxide). That `deflate` umbrella also
+#     drags in `zopfli` (a compressor we never call) — unavoidable here without
+#     switching to a C zlib backend — but everything stays pure-Rust with no
+#     bzip2/zstd/lzma C deps.

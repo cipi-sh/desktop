@@ -1,0 +1,784 @@
+# Services & Databases
+
+Cipi installs and supervises local **database, cache, search, and S3 storage** engines as native,
+per-user processes - the way [DBngin](https://dbngin.com) does, but folded into
+the same [`cipid` daemon](daemon.md) that already runs your sites, PHP, HTTPS, and
+DNS. No Docker, no containers, no VM. A single `cipi-local status` shows the whole
+stack.
+
+The seven engines:
+
+| Service | `id` | Kind | Default port |
+|---|---|---|---|
+| Redis (Valkey) | `redis` | Cache / key-value | 6379 |
+| MySQL | `mysql` | SQL database | 3306 |
+| MariaDB | `mariadb` | SQL database | 3306 |
+| PostgreSQL | `postgres` | SQL database | 5432 |
+| MongoDB | `mongodb` | Document database | 27017 |
+| Meilisearch | `meilisearch` | Search index | 7700 |
+| S3 (versitygw) | `versitygw` | S3-compatible object storage | 7070 |
+
+> [!NOTE]
+> **Redis is served by Valkey**
+>
+> The `redis` slot is filled by **Valkey**, the BSD-licensed fork, because recent
+> Redis releases are no longer cleanly redistributable. It is wire-compatible, so
+> your Redis clients work unchanged. Cipi shows it as `Redis (Valkey)`.
+
+> [!TIP]
+> **Engine availability**
+>
+> All seven engines are implemented end-to-end. Whether a specific engine/version
+> installs depends on whether a prebuilt build is published for your platform in
+> [Forjed's public releases](https://github.com/forjedio/yerd-services/releases) (or, for MongoDB, in
+> [MongoDB's own downloads](#mongodb)) - run `cipi-local service available` to see what
+> you can install right now. MySQL/MariaDB share port 3306, so only one can be
+> enabled on it at a time.
+
+## How it works
+
+Service support follows the same model as [PHP versions](php-versions.md):
+
+- **Native processes, not Docker.** Prebuilt binaries are downloaded on demand
+  from [Forjed's public releases](https://github.com/forjedio/yerd-services/releases), then run as your user on loopback.
+  MongoDB is the exception: Cipi downloads MongoDB's official builds straight
+  from MongoDB (see [MongoDB](#mongodb)).
+- **Supervised.** `cipid` runs one process per enabled service, restarts it on
+  crash with backoff, and reports health - the same supervision substrate the PHP
+  pools use (`cipi-supervise`).
+- **Rootless.** Everything runs as your user with no elevation. See the
+  [privilege model](elevation.md).
+- **Local-dev posture.** Engines bind to loopback only, and the database and
+  cache engines accept passwordless connections from your user. S3 storage is
+  the exception: S3 requires signed requests, so it uses
+  [generated access keys](#access-keys). This is convenient for local
+  development and is not meant to be exposed to a network.
+
+## In the desktop app
+
+The [desktop app](desktop-app.md) surfaces every engine on its **Services** page
+in the sidebar.
+
+**Add service** opens a one-step
+dialog: pick a tile (installed engines read *Added*), then the version (or, for
+Reverb, the Laravel site), the port (the next free one is filled in) and whether
+it starts with Cipi. The daemon auto-starts every engine set to start with Cipi,
+so what you install stays running across reboots.
+
+The list groups services under **Databases**, **Cache & search**, **Storage**
+and **Per-site**, each row showing its version, state, port and (for a running
+SQL engine) how many databases it holds, or (for running S3 storage) how many
+buckets. Selecting one opens its inspector:
+
+- **Logs** opens a live tail of the service log (the last 500 lines, refreshed
+  every two seconds, with Copy). **Start**, **Restart** and **Stop** appear when
+  they apply.
+
+  
+
+- The `···` menu holds **Uninstall** for an engine, with an *Also delete the
+  stored data* option (without it your data stays on disk for a reinstall), or
+  **Remove this instance** for a per-site Reverb.
+- The facts strip shows the **Address** with **Edit port** (applies on next
+  start), the **Version** with **Change** or, for Reverb, the **Site** with
+  **Open**, and the **Start with Cipi** switch. **Change** installs the chosen
+  version, restarts the engine onto it and removes the old binaries. It
+  preselects the newest version newer than the one you run, and won't move
+  MySQL, MariaDB or PostgreSQL to an older version, since an older engine can't
+  read data a newer one wrote. MySQL, MariaDB and Redis keep their data across
+  the change, as does PostgreSQL within one major. A new PostgreSQL major starts
+  with an empty cluster: the old major's databases stay on disk (each major has
+  its own data directory) and come back if you switch back to that major.
+  MongoDB works the same way per release line (`8.0`, `8.2`, ...): each line
+  has its own data directory (empty the first time you use that line), and the
+  old line's data comes back if you switch back to it, so **Change** can move MongoDB to an
+  older release line too. Meilisearch indexes don't carry over; rebuild them with
+  Laravel Scout.
+
+  
+
+- **Databases** (SQL engines): **New database**, **Import**, a filter, and
+  **Hide test copies**, which folds Laravel's parallel-testing copies
+  (`app_test_1`, …) under the database they came from. Click a
+  database to [browse its tables](databases.md). Each row's `···` menu
+  offers **Back up to file…**, **Restore from file…**, **Snapshots…**, **Use in
+  Connect**, **Open in Adminer** (once [Adminer](tooling.md#adminer) is
+  installed: opens the database in your browser, already signed in) and
+  **Delete database**; delete and restore confirm in the row itself. Restore saves a snapshot of the database's current state, then drops
+  and recreates it before replaying the file.
+  **Import** picks a `.sql` or `.sql.gz` file and asks which database to load it
+  into, creating it when missing. **Snapshots…** (with the database's snapshot count)
+  opens a dialog to take a snapshot (optionally named), restore or delete one, and set how many
+  unnamed snapshots to keep. Imports and snapshots show their progress with a
+  **Cancel** button, and the other database actions wait until they finish.
+
+  
+
+  
+
+- **Connect a Laravel app**: the ready-made `.env` block for the engine, with a
+  database picker that fills in `DB_DATABASE` for SQL engines, and **Copy for
+  .env**. MongoDB shows a fixed block (see [MongoDB](#mongodb)). A Reverb instance shows its server and browser (Echo) halves side by
+  side.
+
+  
+
+- **Config overrides**: your own engine config directives (config-backed engines
+  only; see [below](#service-configuration-overrides)). They apply on the next
+  restart.
+- **Buckets** and **Credentials** (S3 storage only; see
+  [S3 storage (versitygw)](#s3-storage-versitygw)).
+
+In a narrow window the list becomes a table (version, port, status, details)
+and the inspector slides in as a drawer when you click a row.
+
+## From the command line
+
+### Managing services
+
+```sh
+cipi-local service available            # versions installable for your platform
+cipi-local service install redis 8      # download, install, and start
+cipi-local service install postgres 17-full  # PostGIS build (see below)
+cipi-local services                     # list everything: version, state, port
+
+cipi-local service start redis        # start it now
+cipi-local service stop redis         # stop now (auto-start unchanged; see set-autostart)
+cipi-local service restart redis
+
+cipi-local service set-port redis 6380   # change the loopback port (next start)
+cipi-local service logs redis --lines 50 # tail the service log
+
+cipi-local service set mysql max_allowed_packet 256M  # engine config directive (next start)
+cipi-local service unset mysql max_allowed_packet     # drop it again
+cipi-local service overrides mysql                    # what's currently set
+
+cipi-local service change-version redis 8.1   # upgrade in place, keep data
+cipi-local service uninstall redis 8          # remove binaries, keep data
+cipi-local service uninstall redis 8 --purge  # remove binaries AND data
+```
+
+See the [Services CLI reference](../cli/services.md) for every flag.
+
+### Managing databases
+
+For the SQL engines (`mysql`, `mariadb`, `postgres`), Cipi can create, drop, list,
+back up, restore, import, and snapshot databases without you reaching for a
+separate client. The engine must be running.
+
+```sh
+cipi-local db create mysql my_app
+cipi-local db list mysql
+cipi-local db backup mysql my_app ./my_app.sql.gz   # gzip dump (plain SQL without .gz)
+cipi-local db restore mysql my_app ./my_app.sql.gz  # snapshot, drop, recreate, replay (asks first)
+cipi-local db import mysql other ./dump.sql         # create if missing, never drops
+cipi-local db snapshot create mysql my_app before-upgrade
+cipi-local db snapshot list mysql my_app
+cipi-local db drop mysql my_app
+```
+
+Database names are validated to a strict allowlist (letters, digits, and
+underscores; must start with a letter or `_`; at most 63 characters) so the
+generated SQL is injection-proof. Engine-internal databases are protected and
+can't be dropped. `backup` writes to a temp file and atomically renames it, so a
+failed dump never clobbers an existing one. `restore` replaces the database, so it
+confirms first (pass `--yes` in scripts) and saves the current state as an
+unnamed snapshot before dropping anything (`--no-snapshot` skips it). `import` never drops the database, but
+the file's own `DROP` or `CREATE` statements still run. Snapshots are gzip dumps
+stored under `<data>/snapshots/<service>/<database>/` (a name with characters other than
+lowercase letters, digits and `_` is stored hex-encoded as `x-<hex>`, or as
+`h-<sha256>` when that would be too long); the 10 newest unnamed snapshots of
+each database are kept (configurable, and a restore's safety snapshot counts
+toward them), named ones are never pruned, and a restore never prunes the
+snapshot it restores from. See the
+[Databases CLI reference](../cli/db.md) for details.
+
+**Browse data** at the top of a running MySQL, MariaDB, PostgreSQL or Redis
+opens it in [Cipi's own database client](databases.md).
+
+To browse a database in [Adminer](tooling.md#adminer), run
+`cipi-local adminer open mysql my_app`: it opens your browser already signed in.
+
+## S3 storage (versitygw)
+
+The `versitygw` service is a local, S3-compatible object store for code that
+talks to Amazon S3 - Laravel's `s3` filesystem disk, the AWS SDKs, or any other
+S3 client. It runs the [Versity S3 Gateway](https://github.com/versity/versitygw)
+with its POSIX backend: every bucket is a plain folder and every object a plain
+file under the service's data directory.
+
+```sh
+cipi-local service available                  # find the published versitygw version
+cipi-local service install versitygw 1.7.0    # download, generate keys, start
+cipi-local s3 create-bucket user-uploads
+cipi-local s3 creds --show-secret             # endpoint + keys for your .env
+```
+
+| | |
+|---|---|
+| Endpoint | `http://127.0.0.1:7070` (change it with `cipi-local service set-port versitygw <port>`) |
+| Region | `us-east-1` |
+| Addressing | Path-style (`http://127.0.0.1:7070/<bucket>/<key>`) |
+| Buckets on disk | `<data>/services/versitygw/data/<bucket>/` |
+| Access keys | `<state>/services/versitygw/credentials` |
+
+`<data>` is `~/Library/Application Support/sh.cipi.Cipi` on macOS and
+`~/.local/share/cipi` on Linux; `<state>` is `~/Library/Application
+Support/sh.cipi.Cipi` on macOS and `~/.local/state/cipi` on Linux. The gateway
+binds to `127.0.0.1` only and serves no web UI or admin port.
+
+### Access keys
+
+Cipi generates one access key (`cipi_` followed by 10 letters and digits) and a
+40-character secret key the first time it starts the gateway, or the first time
+you ask for them with `cipi-local s3 creds`. They are written to the `credentials`
+file above, readable only by your user (mode `0600`), and are handed to the
+gateway through its environment - they never appear in `cipi.toml`, on a
+process command line, or in a log. The same pair is reused on every start,
+restart and version change.
+
+`cipi-local s3 creds` prints the endpoint and access key; add `--show-secret` to
+include the secret. If you edit the file by hand and break it, Cipi refuses to
+start the gateway and names the file rather than silently rotating the keys:
+delete it and restart `versitygw` to generate a new pair.
+
+### Connect a Laravel app
+
+Laravel's S3 driver needs the Flysystem adapter:
+
+```sh
+composer require league/flysystem-aws-s3-v3 "^3.0"
+```
+
+Then point the `s3` disk at Cipi:
+
+```ini
+FILESYSTEM_DISK=s3
+AWS_ACCESS_KEY_ID=cipi_7Kq2XH9PmA
+AWS_SECRET_ACCESS_KEY=your_secret_key
+AWS_DEFAULT_REGION=us-east-1
+AWS_BUCKET=user-uploads
+AWS_ENDPOINT=http://127.0.0.1:7070
+AWS_USE_PATH_STYLE_ENDPOINT=true
+```
+
+`AWS_USE_PATH_STYLE_ENDPOINT=true` is required: a `<bucket>.127.0.0.1` host does
+not resolve. Cipi does not create buckets for you, so create the one you name
+in `AWS_BUCKET` first.
+
+### Managing buckets
+
+The [`cipi-local s3`](../cli/s3.md) commands list, create and delete buckets
+and show a bucket's object count and size. They talk to the gateway over the S3
+API, so versitygw must be **running**; a stopped gateway gets
+`start S3 (versitygw) first`. Deleting a bucket deletes every object in it first,
+one at a time, so a bucket with many objects takes a while.
+
+In the desktop app, the S3 inspector holds three cards:
+
+- **Buckets**: **New bucket** (the name is checked as you type), a filter, and
+  one row per bucket with its object count and size, plus a total in the
+  footer. Each row's `···` menu offers **Use in Connect** and **Delete bucket**,
+  which confirms in the row itself. When the gateway is stopped the card says
+  so and offers **Start S3**; your buckets stay on disk.
+- **Connect a Laravel app**: the `.env` block above with a bucket picker. The
+  secret is masked on screen; **Copy for .env** copies it in full.
+- **Credentials**: the endpoint, access key and secret key, each with a copy
+  button. The secret stays masked until you reveal it.
+
+### Uninstalling
+
+`cipi-local service uninstall versitygw <version>` (or **Uninstall** in the inspector)
+removes the binary and keeps your buckets and access keys, so reinstalling picks
+both back up. `--purge` (*Also delete the stored buckets* in the app) also
+deletes every bucket and the `credentials` file; the next install generates new
+keys, so update any `.env` that used the old ones. If another installed version
+of versitygw still uses the same buckets, the purge is refused and nothing is
+removed.
+
+> [!NOTE]
+> **Filesystem requirements**
+>
+> The POSIX backend stores object metadata in extended attributes, so the data
+> directory must be on a filesystem that supports user xattrs (APFS, ext4, btrfs
+> and XFS all do; some tmpfs and network mounts don't). If it doesn't, the gateway
+> fails to start and `cipi-local service logs versitygw` shows why.
+
+## Client commands on your PATH
+
+When an engine is installed, Cipi puts the command-line clients its build ships
+in `{data}/bin`, the same directory as the managed `php` and `composer` commands:
+
+| Service | Commands |
+|---|---|
+| MySQL | `mysql`, `mysqldump` |
+| MariaDB | `mariadb`, `mariadb-dump` |
+| PostgreSQL | `psql`, `pg_dump`, `pg_dumpall`, `pg_restore`, `createdb` |
+| Redis (Valkey) | `valkey-cli` |
+| MongoDB | `mongosh` |
+
+Each command runs the client from the version Cipi runs: the configured version
+if it is installed, otherwise the newest installed version. Changing or
+upgrading a service's version needs no relinking, and uninstalling an engine's
+last version removes its commands. Run `cipi-local path install` once to add
+`{data}/bin` to your `PATH`.
+
+The clients connect to Cipi's instance by default:
+
+- **MySQL / MariaDB** connect over Cipi's Unix socket (the shim sets
+  `MYSQL_UNIX_PORT`), so they work on any port.
+- **PostgreSQL** gets `PGHOST=127.0.0.1`, `PGPORT` set to the service's port,
+  and `PGUSER=postgres` (the superuser Cipi creates), unless you name a host
+  yourself (`-h`, a `host=` or `service=` connection string, a URI with a
+  host, or `PGHOST`/`PGHOSTADDR`/`PGSERVICE` in your environment), in which
+  case none of them is added.
+- **Valkey** gets `-p <port>` when the service is not on the default 6379.
+- **mongosh** gets `--port <port>` when the service is not on the default
+  27017, unless you name a server yourself (`--host`, `--port`, or a
+  `mongodb://` URI, `mongodb+srv://` URI or `host:port/db` address as the
+  first argument that isn't a flag or a `.js`/`.mongodb` script). The
+  value after a flag such as `--eval`, `--file` or `--password` is never read
+  as an address, so `mongosh --eval 'db.t.find({a: 1})'` still reaches Cipi's
+  port. `--nodb` also turns the port off. It also
+  gets Cipi's [outbound proxy](corporate-networks.md) settings, since it can reach
+  remote servers.
+
+Your own settings always win: an explicit `-h`, `-S`, or `--protocol` flag, a
+`[client]` `host` or `socket` in `~/.my.cnf`, a Postgres `-U`/`--username` or
+a user in a connection string or URI, or your own `MYSQL_UNIX_PORT`, `PGHOST`,
+`PGPORT`, or `PGUSER`. Note that pointing a MySQL/MariaDB client at TCP (with
+`-h` or `MYSQL_HOST`) disables the socket default, so a non-default port then
+also needs `-P` or `MYSQL_TCP_PORT`.
+
+Passwords are never injected. MySQL and MariaDB take the user as usual, while
+Postgres connects to Cipi's instance as the `postgres` superuser unless you pass
+`-U` or set `PGUSER`:
+
+```sh
+mysql -u root my_app
+mysqldump -u root my_app > my_app.sql
+psql my_app
+valkey-cli ping
+mongosh --eval 'db.runCommand({ ping: 1 })'
+```
+
+If you created a Postgres role matching your OS username and relied on
+connecting as it by default, export `PGUSER` with that name to keep doing so.
+
+> [!WARNING]
+> **Shadowing other clients**
+>
+> Once `{data}/bin` is on your `PATH`, Cipi's `mysql`, `psql`, and friends take
+> precedence over clients installed another way (for example with Homebrew)
+> wherever `{data}/bin` comes first.
+
+## Configuration
+
+Installed services are recorded in your [config file](../configuration.md)
+under per-service `[services.<id>]` tables, each carrying the pinned `version`,
+the `port`, and an `enabled` flag (whether the daemon starts it on boot; see
+`cipi-local service set-autostart`):
+
+```toml
+[services.redis]
+version = "8"
+port = 6379
+enabled = true
+```
+
+You normally don't hand-edit this - drive it through the CLI (or the
+[desktop app](desktop-app.md)), which keeps the config and the running processes in
+sync. Your own engine directives live alongside it in a `[services.<id>.overrides]`
+sub-table; see [Service configuration overrides](#service-configuration-overrides)
+below.
+
+### Auto-start on boot
+
+The daemon auto-starts **every service whose auto-start (`enabled`) is on** when
+it starts (in the background, so a slow database cold-boot never delays the proxy
+or DNS). An engine's auto-start is on by default as soon as Cipi saves settings for it
+(adding or installing it, a first start, or a port or override change), unless
+you added it with `cipi-local service add --autostart off`. Per-site app servers
+default to off when added, but a first start (or any other saved setting) on one
+with no saved entry turns it on. `stop` leaves the setting unchanged: a stopped
+service returns on the next daemon start only if its auto-start is on. To keep
+one off, run `cipi-local service set-autostart <id> off`.
+
+> [!TIP]
+> **MySQL and MariaDB share port 3306**
+>
+> Only one can listen on `3306` at a time. If both are installed, whichever binds
+> first wins and the other logs a non-fatal "port in use" and stays down. Run a
+> single SQL engine, or give one a different `port`.
+
+## Service configuration overrides
+
+Cipi owns each config-backed engine's config file and **regenerates it on every
+start** - that is what keeps the port, the data directory, the socket, the log
+path, and the loopback-only binding in step with the rest of Cipi. The cost used
+to be that any directive you added to that file by hand vanished the next time
+the service started.
+
+It doesn't any more. Every engine that has a config file now reads two extra
+files from a `conf.d/` directory beside it, and both are read **after** Cipi's own
+settings:
+
+```text
+<state>/services/mysql/
+├─ mysql.conf                # generated by Cipi on every start - don't edit
+└─ conf.d/
+   ├─ 10-cipi.cnf            # your `cipi-local service set` overrides - regenerated on every start
+   └─ 50-local.cnf           # yours - created once, never rewritten
+```
+
+`<state>` is `~/Library/Application Support/sh.cipi.Cipi` on macOS and
+`~/.local/state/cipi` on Linux. The extension is `.cnf` for MySQL/MariaDB and
+`.conf` for PostgreSQL and Redis, because MySQL's include directive reads only
+`*.cnf`.
+
+The generated config ends with the engine's own native include: `!includedir` for
+MySQL/MariaDB, `include_dir` for PostgreSQL, and - since Redis/Valkey has no
+directory form - two explicit `include` lines naming both files in order. Every
+one of those reads its files last and in name order, which is where the
+precedence comes from.
+
+**Precedence:** `50-local` beats `10-cipi-local`, which beats Cipi's own defaults.
+
+> [!NOTE]
+> **Which engines support this**
+>
+> `mysql`, `mariadb`, `postgres`, and `redis`. Meilisearch, MongoDB and S3
+> (versitygw) take their settings from command-line flags and environment
+> variables rather than a config file, so they refuse with `does not support configuration overrides` (the same goes for
+> per-site app servers such as Reverb). In the desktop app the **Config
+> overrides** card simply doesn't appear for them.
+
+### Setting an override
+
+The common case - matching the settings of the production MySQL server your app
+actually runs against:
+
+```sh
+cipi-local service set mysql max_allowed_packet 256M
+cipi-local service set mysql max_connections 500
+cipi-local service set mysql sql_mode STRICT_TRANS_TABLES,NO_ZERO_DATE
+
+cipi-local service overrides mysql
+#   max_allowed_packet = 256M
+#   max_connections = 500
+#   sql_mode = STRICT_TRANS_TABLES,NO_ZERO_DATE
+
+cipi-local service restart mysql
+```
+
+`cipi-local service unset mysql sql_mode` drops one again. Each override is stored in
+`cipi.toml` (so it survives a restart, an upgrade, and a `change-version`) and
+rendered into `10-cipi.cnf` on every start. The desktop app has the same thing
+in the **Config overrides** card of a service's inspector.
+
+> [!WARNING]
+> **Restart to apply**
+>
+> Setting an override never restarts anything, exactly like
+> `cipi-local service set-port`. The engine picks it up the next time it starts - run
+> `cipi-local service restart <service>` when you're ready.
+
+### Which file should I edit?
+
+| What you want | Where it goes |
+|---|---|
+| A directive with a name and a value - `max_connections`, `maxmemory`, `work_mem` | `cipi-local service set`, which renders it into `10-cipi.<ext>` |
+| Comments, grouped stanzas, long blocks, or anything you want to keep formatted your way | your editor, in `conf.d/50-local.<ext>` |
+| The port, data directory, socket, pid file, log path, or the loopback binding | nowhere - Cipi manages these (use `cipi-local service set-port` for the port) |
+
+`50-local.<ext>` is created once, as an all-comments stub explaining the rules,
+and **never rewritten** - it is yours, so what you put there survives every
+restart. It is read last, so it also wins over anything set with
+`cipi-local service set`. If you delete it, Cipi recreates the stub on the next start.
+
+Directives Cipi manages itself are rejected when you set them through
+`cipi-local service set` or the desktop app, with a hint naming the command that does
+own them:
+
+```sh
+cipi-local service set mysql port 3307
+# error: port is managed by Cipi: the port is managed with `cipi-local service set-port <service>`
+```
+
+The check folds letter case in every engine, and `-` against `_` for
+MySQL/MariaDB, so `Bind_Address` is caught just as `bind-address` is - the engines
+themselves are that lenient, and an override that slipped through could unpin the
+loopback-only binding.
+
+`50-local.<ext>` is a different matter. Cipi never rewrites that file and the
+engine reads it directly, so nothing can *refuse* what you put there: a reserved
+directive in it does take effect. `cipi-local doctor` is the safety net, reporting each
+one with the file, the line, and the same hint:
+
+```sh
+cipi-local doctor
+# ⚠ Service override needs attention
+#     …/services/mysql/conf.d/50-local.cnf line 20: bind-address - this directive
+#     is managed by Cipi: Cipi pins this service to loopback
+```
+
+Run it after hand-editing. It is a warning, not a block, so a directive that
+unpins the loopback binding will stay in effect until you remove it and restart.
+
+> [!TIP]
+> **Some directives accumulate rather than replace**
+>
+> Last-wins holds for ordinary scalar directives. A few are additive: MySQL's
+> `plugin-load-add` and Redis' `save` / `client-output-buffer-limit` **append** to
+> Cipi's value instead of replacing it. And in PostgreSQL, anything written by
+> `ALTER SYSTEM` lands in `postgresql.auto.conf`, which is read after every include
+> and therefore outranks both files. The stub comments in `50-local.<ext>` repeat
+> the caveat for the engine you're looking at.
+
+### Getting a directive wrong
+
+Cipi checks the **shape** of a name and value - a name starts with a letter or
+`_` and uses only letters, digits, `.`, `_`, `-`; a value carries no control
+characters, `;` or `#`, and stays under 512 bytes. It does not check the meaning:
+Cipi holds no table of every directive of every engine, so a well-formed
+directive the engine doesn't recognise is accepted here and rejected there.
+
+Most engines refuse to start at all on an unknown option, and they say so while
+parsing the file. So if a restart fails after an override, the error carries the
+tail of the engine's own log and the path of the hand-edit file:
+
+```sh
+cipi-local service restart mysql
+# error: mysql crashed repeatedly (last exit: exit status 1)
+# last lines of the service log:
+# [ERROR] [MY-000067] unknown variable 'max_allowd_packet=256M'
+# check ~/Library/Application Support/sh.cipi.Cipi/services/mysql/conf.d/50-local.cnf and `cipi-local service logs mysql`
+```
+
+The message always names the hand-edit file, since that is the one Cipi can't
+inspect for you. If the offending line came from `cipi-local service set` instead,
+`cipi-local service overrides mysql` lists what's set; drop it with
+`cipi-local service unset` and restart again.
+
+`cipi-local doctor` also reads `50-local.<ext>` for every override-capable engine and
+raises a warning per line that names a directive Cipi manages or that isn't a
+directive at all, with the file and line number. It never edits the file - that
+one is yours, which is the whole point of it.
+
+## MongoDB
+
+The `mongodb` service runs **MongoDB Community Server** on `127.0.0.1:27017`,
+with the `mongosh` shell on your PATH.
+
+```sh
+cipi-local service available               # MongoDB's current patch of each release line
+cipi-local service install mongodb 8.0.38  # download, verify, install and start
+mongosh                              # connects to Cipi's instance
+```
+
+> [!NOTE]
+> **Licensing: SSPL, downloaded from MongoDB**
+>
+> MongoDB Community Server is licensed by MongoDB, Inc. under the
+> [Server Side Public License (SSPL)](https://www.mongodb.com/legal/licensing/server-side-public-license).
+> Cipi hosts and redistributes nothing for it: every install downloads MongoDB's
+> official, unmodified archives directly from MongoDB's servers
+> (`fastdl.mongodb.org` for the server, `downloads.mongodb.com` for `mongosh`),
+> through Cipi's [outbound proxy](corporate-networks.md) settings, and checks each
+> one against the SHA-256 MongoDB publishes before unpacking it. If the newest
+> `mongosh` fails that check (MongoDB's feed has listed a wrong digest for a new
+> release before), Cipi tries up to two older `mongosh` releases instead of
+> skipping the check; a server archive that fails it stops the install. A one-line
+> notice says so when you install MongoDB: the CLI prints it for `install`,
+> `change-version` and `add`, the desktop app shows it in the **Add service**
+> dialog, and `cipi-local init` adds it to the apply output.
+
+### Versions
+
+The version list comes from MongoDB's downloads feed, which lists only the
+**current patch of each release line** (for example `8.0.38`, `7.0.48`). Once
+MongoDB ships `8.0.39`, `8.0.38` can no longer be newly installed. A copy you
+already have keeps running, and still satisfies a `.cipi.toml` pin that matches
+it, because installed versions are checked before the feed. On the CLI,
+`install`, `change-version` and `add` take an exact version from
+`cipi-local service available`; a prefix such as `8` is not resolved there. In
+[`.cipi.toml`](project-file.md), pin a prefix instead:
+
+```toml
+[services]
+mongodb = "8"   # or "8.0"
+```
+
+When nothing matching is installed, it resolves to the newest matching version
+the feed offers. Release lines without a build for your platform are left out (for example,
+MongoDB 6.0 has no macOS build in the feed).
+
+### Which build Cipi picks
+
+- **macOS**: the `arm64` or `x86_64` build for your Mac.
+- **Linux**: Cipi reads `/etc/os-release` and uses MongoDB's build for your
+  distribution and release when the feed has one: Ubuntu, Debian, RHEL and its
+  rebuilds (CentOS, Rocky, AlmaLinux, Oracle Linux), Amazon Linux and SUSE.
+  For RHEL-family hosts it picks the closest `rhel` build that isn't newer than
+  your minor release. If every `rhel` build for your major is newer than your
+  minor (for example only `rhel93` on a RHEL 9.1 host), it takes the lowest one
+  for that major, which may expect newer system libraries than you have. On Ubuntu 22.04 or later and Debian 12 or later with no
+  build of their own, on derivatives such as Linux Mint, and on any other
+  distribution (Arch, Fedora, ...), it falls back to the **Ubuntu 22.04
+  build**, or the oldest newer Ubuntu build the release line offers.
+- **No fallback**: RHEL and its rebuilds, Amazon Linux, SUSE, Ubuntu before
+  22.04 and Debian before 12 never get the Ubuntu build, since it needs a newer
+  glibc and OpenSSL 3 than they ship. A release line MongoDB doesn't build for
+  your release is simply not offered.
+
+> [!WARNING]
+> **The Ubuntu fallback needs OpenSSL 3 and libcurl**
+>
+> MongoDB's Linux builds link against the system's OpenSSL and libcurl. The
+> Ubuntu fallback needs **OpenSSL 3** (`libssl.so.3`) and **libcurl** installed.
+> If they are missing, the install succeeds but `mongod` fails to start, and
+> `cipi-local service logs mongodb` shows the loader error.
+
+MongoDB's own hardware requirements apply too: MongoDB 5.0 and later need a CPU
+with AVX on x86_64, and ARMv8.2-A on aarch64 (a Raspberry Pi 4 can't run it).
+
+On Linux the shell is the self-contained `mongosh` build, so it runs whichever
+server build was picked.
+
+### Data and version changes
+
+Data lives in one directory per release line (`data-8.0`, `data-8.2`,
+`data-7.0`, ... under `<data>/services/mongodb/`), because a MongoDB data
+directory is tied to its release line. Switching to another release line, newer
+or older, uses that line's own data directory, which is empty unless you have
+run that line before; the old line's data stays on disk and comes back if you switch back to that line, and the CLI and the
+desktop app both say so when you switch. Cipi doesn't migrate data between
+release lines or touch `featureCompatibilityVersion`; use `mongodump` and
+`mongorestore` (MongoDB Database Tools, installed separately) to carry data
+across. A newer patch of the same line keeps the data.
+
+`cipi-local service uninstall mongodb <version>` keeps the data directory;
+`--purge` deletes that release line's data directory, unless another installed
+version of the same release line still uses it, in which case the purge is
+refused and nothing is removed.
+
+MongoDB has no SQL databases, so the `cipi-local db` commands and the desktop app's
+**Databases** card don't apply to it: MongoDB creates a database the first time
+you write to it. There is no authentication; `mongod` binds to `127.0.0.1`
+only, like every other engine.
+
+### Connect a Laravel app
+
+Laravel talks to MongoDB through the
+[`mongodb/laravel-mongodb`](https://www.mongodb.com/docs/drivers/php/laravel-mongodb/)
+package, which needs the `mongodb` PHP extension. Cipi doesn't bundle that
+extension: build or install `mongodb.so` (for example with PECL) and load it
+into a PHP version with [`cipi-local php ext add`](php-versions.md#custom-extensions):
+
+```sh
+cipi-local php ext add 8.4 /path/to/mongodb.so
+composer require mongodb/laravel-mongodb
+```
+
+Laravel's default `config/database.php` has no `mongodb` connection, so add
+one that reads the two variables below:
+
+```php
+'connections' => [
+    // ...
+    'mongodb' => [
+        'driver' => 'mongodb',
+        'dsn' => env('MONGODB_URI', 'mongodb://127.0.0.1:27017'),
+        'database' => env('MONGODB_DATABASE', 'laravel'),
+    ],
+],
+```
+
+Then point Laravel at Cipi's instance (the desktop app's **Connect** card shows
+this block with your port):
+
+```ini
+DB_CONNECTION=mongodb
+MONGODB_URI=mongodb://127.0.0.1:27017
+MONGODB_DATABASE=your_database
+```
+
+## PostgreSQL: base and PostGIS (`full`) builds
+
+PostgreSQL ships in **two flavours**, and you choose which one you install by its
+version label. `full` is the PostGIS variant, appended to the version as a
+`<version>-full` label:
+
+| Label | What you get | Compressed size | License |
+|---|---|---|---|
+| `17` | The lean base build. | ≈ 6.5 MB | 100% PostgreSQL License (permissive) |
+| `17-full` | The base plus **PostGIS** and its geospatial stack. | ≈ 60-64 MB | GPL-encumbered (see below) |
+
+```sh
+cipi-local service install postgres 17        # lean base
+cipi-local service install postgres 17-full   # PostGIS build
+```
+
+Both show up as distinct installable versions in `cipi-local service available` and in
+the desktop app's version picker. The build is downloaded once per install and
+cached.
+
+### What each build bundles
+
+Both builds ship the standard contrib extensions - `pg_stat_statements`,
+`pg_trgm`, `citext`, `unaccent`, `hstore`, `ltree`, `btree_gin`, `btree_gist`,
+`fuzzystrmatch`, `tablefunc`, `intarray`, `cube`, `earthdistance`,
+`postgres_fdw`, `dblink`, `pageinspect`, `amcheck`, `pgstattuple`,
+`pg_buffercache` - plus **`pgvector`** (Linux and macOS).
+
+The **`full`** build adds the geospatial and crypto stack on top:
+
+- **PostGIS** with raster and topology: `postgis`, `postgis_raster`,
+  `postgis_topology`, `postgis_tiger_geocoder`, `address_standardizer`.
+- `pgcrypto`, `uuid-ossp`, `sslinfo`, and `xml2`.
+
+### Base and `full` share one datadir - switch between them freely
+
+`17` and `17-full` are separate *installs* but **share a single data directory**
+(Postgres datadirs are pinned to the major version, and the `full` variant maps to
+the same major). So you can install the base build, create databases, then switch
+with `cipi-local service change-version postgres 17-full` (or back) **without losing your
+data** - the databases carry across the switch.
+
+One caveat: PostGIS objects created while running `full` need the PostGIS `.so` to
+be *used*. The base build still starts against the shared datadir and your regular
+tables are fine, but queries that touch PostGIS types or functions only work while
+`full` is running - so enable `full` before you start using PostGIS.
+
+Because both flavours share the datadir, `cipi-local service uninstall postgres <label>
+--purge` is refused while the other flavour (or another version of that major) is
+still installed, so its databases are never deleted from under it. Uninstall the
+other one first, or uninstall without `--purge` to keep the data.
+
+> [!WARNING]
+> **`full` is GPL-encumbered**
+>
+> The base build stays **100% PostgreSQL License** (permissive). The `full` build
+> bundles GPL/LGPL components - **PostGIS** is GPLv2 and **GEOS** is LGPL-2.1 (PROJ,
+> GDAL, json-c, and protobuf-c are permissive). Install `full` only if that
+> licensing suits your project. Each component's notice ships inside the downloaded
+> tarball (`LICENSE-postgis`, `LICENSE-geos`, `LICENSE-proj`, `LICENSE-gdal`, and
+> friends).
+
+Backup and restore are unchanged - both builds ship the same `pg_dump` /
+`pg_restore` / `psql` tools, so [`cipi-local db backup` / `restore`](../cli/db.md)
+work identically. A dump that uses PostGIS objects only restores into a `full`
+target, because those objects need the PostGIS `.so`.
+
+## Windows and Redis licensing
+
+Windows service support is still on the roadmap
+alongside the rest of the Windows platform work. On macOS and Linux every
+engine runs today (subject to a published build for your architecture).
+
+## See also
+
+- [Services CLI reference](../cli/services.md), [Databases CLI reference](../cli/db.md) and [S3 CLI reference](../cli/s3.md)
+- [PHP Versions](php-versions.md) - the supervision model services share
+- [Configuration Reference](../configuration.md) - the `[services.<id>]` tables
+- cipi-services and cipi-supervise - the crates behind this

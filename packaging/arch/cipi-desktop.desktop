@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Cipi
+GenericName=PHP development environment
+Comment=Local PHP sites, Cipi servers, passwords and SSH
+Exec=cipi-desktop
+Icon=cipi-desktop
+Terminal=false
+Categories=Development;Utility;
+# Must equal the window's runtime WM_CLASS so the dock binds it to this launcher;
+# the GUI sets prgname "cipi-desktop" (apps/desktop/src-tauri/src/main.rs).
+StartupWMClass=cipi-desktop
+StartupNotify=true

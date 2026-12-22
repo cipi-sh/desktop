@@ -1,0 +1,22 @@
+/*
+ * The inks of the charts, checked for colour blindness and contrast on the
+ * card of each theme. Lime itself is too light for a line on white, so the
+ * first ink is a darker step of it. Errors (`bad`) sit next to blue, never
+ * next to green, which some eyes cannot tell from red.
+ */
+:root {
+  --chart-green: #5f9a10;
+  --chart-blue: #2a78c2;
+  --chart-orange: #d6741a;
+  --chart-violet: #7a55c7;
+  --chart-bad: #b42318;
+  --chart-quiet: hsl(var(--faint));
+}
+
+.dark {
+  --chart-green: #6ca41b;
+  --chart-blue: #3f8fd6;
+  --chart-orange: #d97f22;
+  --chart-violet: #9a78dc;
+  --chart-bad: #e5534b;
+}

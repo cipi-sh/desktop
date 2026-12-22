@@ -1,4 +1,4 @@
-import { Activity, Bell, Boxes, Braces, Cog, Container, Database, DatabaseZap, Gauge, Hexagon, Globe, LayoutGrid, Mail, Newspaper, Route, Split } from "lucide-vue-next";
+import { Activity, BadgeCheck, Bell, Boxes, BrickWall, Braces, Cog, Container, Database, DatabaseZap, Gauge, Hexagon, Globe, KeyRound, LayoutGrid, Mail, Newspaper, Route, ScrollText, ShieldCheck, Split } from "lucide-vue-next";
 import type { Component } from "vue";
 import type { RouteRecordRaw } from "vue-router";
 
@@ -67,6 +67,11 @@ export const SERVER_PAGES: readonly ServerPageDef[] = [
     view: () => import("./views/stack/StorageView.vue"),
     below: [{ path: "storage/:bucket", name: "server-bucket", component: () => import("./views/stack/BucketView.vue"), props: true }],
   },
+  { path: "firewall", label: "Firewall", icon: BrickWall, group: "Security", keywords: "ports ufw block ban fail2ban crowdsec cloudflare real ip http2 http3", view: () => import("./views/security/FirewallView.vue") },
+  { path: "protection", label: "Protection", icon: ShieldCheck, group: "Security", keywords: "shield waf scanner vulnerabilities wpscan encryption luks", view: () => import("./views/security/ProtectionView.vue") },
+  { path: "certificates", label: "Certificates", icon: BadgeCheck, group: "Security", keywords: "ssl tls https acme lets encrypt ca trust wildcard dns", view: () => import("./views/security/CertificatesView.vue") },
+  { path: "access", label: "Access", icon: KeyRound, group: "Security", keywords: "ssh keys port whitelist ip api zero trust tailscale netbird cloudflare tunnel", view: () => import("./views/security/AccessView.vue") },
+  { path: "audit", label: "Audit trail", icon: ScrollText, group: "Security", keywords: "history who log compliance", view: () => import("./views/security/AuditView.vue") },
 ];
 
 /** `overview`, `apps`…: the route is `server-<name>`. */

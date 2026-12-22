@@ -2,7 +2,7 @@
  *
  * What their API answers is in `__MOCK_SERVER_API`, by "METHOD /path" with
  * `:name` for a segment. A handler gets `{ server, params, query, body }` and
- * returns the `data`, or throws `fail(status, code, message, errors)`. A change
+ * returns the `data` (or a whole reply, with its `meta`), or throws `fail(status, code, message, errors)`. A change
  * without a handler starts a job that ends by itself. Other files add theirs:
  *   Object.assign((globalThis.__MOCK_SERVER_API ??= {}), { "GET /apps": () => [...] })
  */
@@ -52,8 +52,18 @@
     return null;
   };
 
+  const trail = api["GET /audit-log"];
+  api["GET /audit-log"] = (call) => {
+    const { query } = call;
+    const old = call.server.name !== "web-01";
+    const data = trail(call).filter((r) => (!query.source || query.source === "all" || r.source === query.source) && !(old && r.source === "server") && (!query.event || (r.event ?? "cli.action") === query.event) && (!query.app || r.app === query.app));
+    const sources = { api: { available: true }, server: old ? { available: false, reason: "The server's own trail needs Cipi 6.1.0." } : { available: true } };
+    return { data, meta: { total: data.length * 3, per_page: 50, page: Number(query.page ?? 1), days: Number(query.days ?? 30), truncated: null, sources } };
+  };
+
   globalThis.__MOCK_AREAS = {
     ...globalThis.__MOCK_AREAS,
+    secret_store: () => "keychain",
     servers_list: () => servers,
     servers_test: () => ({ data: { hostname: "web-03", system: { cipi: "6.1.0" } } }),
     servers_importable: () => [
@@ -66,7 +76,7 @@
       const found = find(method, path);
       if (found) {
         const data = found.handler({ server: at, params: found.params, query: query ?? {}, body: body ?? {} });
-        return data && typeof data === "object" && "job_id" in data ? data : { data };
+        return data && typeof data === "object" && ("job_id" in data || "meta" in data) ? data : { data };
       }
       console.debug(`unmocked: ${method} ${path} ${JSON.stringify(query ?? body ?? {})}`);
       if (method === "GET") throw fail(404, "needs_newer_cipi", "This server's Cipi does not have this yet.");

@@ -4,7 +4,7 @@ import type { App } from "./app";
 import { memoryOf, objectState, pagesProblem, parsePages, parsePaths, pathsProblem } from "./cache/rules";
 import { formOf, payloadOf, stepsProblems } from "./deploy/steps";
 import { expiry, pemProblems } from "./domains/certificate";
-import { changes, consequences, editOf, editProblems } from "./edit/form";
+import { changes, consequences, copyOf, editOf, editProblems } from "./edit/form";
 import { pathProblem, proxyProblems, targetProblem } from "./routing/rules";
 
 const shop: App = { app: "shop", type: "laravel", domain: "shop.example.com", env: "production", php: "8.4", branch: "main", repository: "git@github.com:acme/shop.git", shared_dirs: [] } as App;
@@ -26,6 +26,11 @@ describe("a change of an app", () => {
     const odd = { ...shop, branch: "wip..old" } as App;
     expect(editProblems(odd, editOf(odd, null), [])).toEqual({});
     expect(editProblems(shop, { ...editOf(shop, null), domain: "blog.example.com" }, [{ app: "blog", domain: "blog.example.com" } as App]).domain).toContain("blog");
+  });
+
+  it("suggests a copy nobody has yet", () => {
+    expect(copyOf(shop, [shop])).toEqual({ name: "shopstaging", domain: "staging.shop.example.com" });
+    expect(copyOf(shop, [shop, { app: "shopstaging" } as App, { app: "blog", aliases: ["test.shop.example.com"] } as App])).toEqual({ name: "shopcopy", domain: "copy.shop.example.com" });
   });
 
   it("says what follows", () => {

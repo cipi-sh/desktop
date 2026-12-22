@@ -15,9 +15,9 @@ pub mod vault;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use cipi_secrets::SecretStore;
+use cipi_secrets::{SecretStore, StoreKind};
 use cipi_vault::{FileStorage, Vault, VaultError};
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 
 use crate::error::GuiError;
 
@@ -52,6 +52,17 @@ impl Areas {
             self.secrets
                 .get_or_init(|| cipi_secrets::system(&self.dir.join("secrets.json"))),
         )
+    }
+
+    /// Where the secrets of this computer are: `keychain`, `secret_service`,
+    /// `file` or `memory`. May block: call it in [`blocking`].
+    pub fn key_store(&self) -> &'static str {
+        match self.secrets().kind() {
+            StoreKind::Keychain => "keychain",
+            StoreKind::SecretService => "secret_service",
+            StoreKind::File => "file",
+            StoreKind::Memory => "memory",
+        }
     }
 
     fn guard(&self) -> MutexGuard<'_, Option<Vault>> {
@@ -96,6 +107,13 @@ impl Areas {
         let _ = app.emit(VAULT_CHANGED, ());
         Ok(out)
     }
+}
+
+/// Where a token given to the app would be kept, for the forms that ask for
+/// one to say so.
+#[tauri::command]
+pub async fn secret_store(app: AppHandle) -> Result<&'static str, GuiError> {
+    blocking(move || Ok(app.state::<Areas>().key_store())).await
 }
 
 impl From<VaultError> for GuiError {

@@ -393,6 +393,7 @@ fn main() {
             areas::connectors::connectors_remove,
             areas::connectors::connectors_ask,
             areas::connectors::connectors_servers,
+            areas::secret_store,
             areas::servers::servers_list,
             areas::servers::servers_test,
             areas::servers::servers_add,

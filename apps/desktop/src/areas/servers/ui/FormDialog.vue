@@ -56,7 +56,7 @@ function submit(): void {
     <template #footer>
       <Button variant="outline" :disabled="busy" @click="emit('update:open', false)">Cancel</Button>
       <Button type="submit" :form="form" :variant="danger ? 'destructive' : 'default'" :disabled="busy || disabled">
-        <Spinner v-if="busy" class="size-4" />
+        <Spinner v-if="busy" class="size-4 text-current" />
         {{ action }}
       </Button>
     </template>

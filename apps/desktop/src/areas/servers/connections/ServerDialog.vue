@@ -6,6 +6,7 @@ import { useRouter } from "vue-router";
 import Button from "@/components/ui/Button.vue";
 import InfoBanner from "@/components/ui/InfoBanner.vue";
 import Input from "@/components/ui/Input.vue";
+import SecretsNote from "@/components/SecretsNote.vue";
 import { useToast } from "@/composables/useToast";
 
 import { addServer, editServer, testServer, toServerError, type Draft, type Server, type ServerError } from "../api";
@@ -141,6 +142,7 @@ function importInstead(): void {
           <template v-if="moved">The address is another one, so the token is asked again. </template>Run this on the server to make one. It is shown once.
         </p>
         <CopyText :value="TOKEN_COMMAND" label="the command" block />
+        <SecretsNote class="mt-2" what="The token" />
       </template>
     </Field>
 

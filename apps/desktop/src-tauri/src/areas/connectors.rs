@@ -10,10 +10,10 @@ use std::time::Duration;
 
 use cipi_connectors::{
     installed, is_package, Account, Ask, Connectors, ConnectorsError, Draft, PhpLauncher, Pool,
-    Registry,
+    Registry, Shown,
 };
 use serde::Serialize;
-use serde_json::{Map, Value};
+use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use super::{blocking, now, Areas};
@@ -158,7 +158,7 @@ pub async fn connectors_sections(app: AppHandle, connector: String) -> Result<Va
 
 /// What of an account can be shown again, to edit it.
 #[tauri::command]
-pub async fn connectors_values(app: AppHandle, id: String) -> Result<Map<String, Value>, GuiError> {
+pub async fn connectors_values(app: AppHandle, id: String) -> Result<Shown, GuiError> {
     with(app, move |c| c.values(&id)).await
 }
 

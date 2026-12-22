@@ -20,6 +20,15 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 - [`.cipi.toml`, a project's file](guide/project-file.md), and [all its settings](project-file.md)
 - [Coming from Herd, Valet and others](guide/importing-from-other-tools.md)
 
+## Servers, Vault and Git
+
+- [Your servers](guide/servers.md): connect them, their apps, deploys, what runs where
+- [Providers](guide/providers.md): Cloudflare, Hetzner, AWS and 26 more
+- [The vault](guide/vault.md): passwords, one-time codes, projects, import and export
+- [SSH](guide/ssh.md): terminals, files, keys and tunnels
+- [Databases](guide/databases.md): a client for SQL and Redis
+- [Git](guide/git.md): your repositories, and the servers that run them
+
 ## Below the surface
 
 - [The background service](guide/daemon.md), [what needs your password](guide/elevation.md), [without a screen](guide/headless.md)

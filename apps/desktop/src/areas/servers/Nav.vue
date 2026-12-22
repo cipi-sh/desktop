@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CloudCog, LayoutDashboard, Plus } from "lucide-vue-next";
-import { computed } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 
 import NavGroup from "@/components/shell/NavGroup.vue";
 import NavPanel from "@/components/shell/NavPanel.vue";
@@ -41,6 +42,16 @@ const groups = computed(() => {
   return [...byLabel].map(([label, items]) => ({ label, items }));
 });
 const hasDock = computed(() => jobs.value.some((job) => job.state !== "done"));
+
+/** A page opened from elsewhere may have its link below the fold. */
+const route = useRoute();
+const links = ref<HTMLElement | null>(null);
+async function showCurrent(): Promise<void> {
+  await nextTick();
+  links.value?.querySelector<HTMLElement>("[aria-current='page']")?.scrollIntoView?.({ block: "nearest" });
+}
+onMounted(showCurrent);
+watch(() => [route.path, groups.value.length], showCurrent);
 </script>
 
 <template>
@@ -56,11 +67,13 @@ const hasDock = computed(() => jobs.value.some((job) => job.state !== "done"));
         <Plus class="size-4" />
       </button>
     </template>
-    <NavGroup :items="top" />
-    <template v-if="servers.length">
-      <ServerSwitcher />
-      <NavGroup v-for="group in groups" :key="group.label" :label="group.label || undefined" :items="group.items" />
-    </template>
+    <div ref="links">
+      <NavGroup :items="top" />
+      <template v-if="servers.length">
+        <ServerSwitcher class="sticky top-0 z-10 bg-sidebar" />
+        <NavGroup v-for="group in groups" :key="group.label" :label="group.label || undefined" :items="group.items" />
+      </template>
+    </div>
     <template v-if="hasDock" #footer><JobDock /></template>
   </NavPanel>
   <JobDialog />

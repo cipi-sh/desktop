@@ -7,7 +7,7 @@ export type Kind = "artisan" | AppType;
 export const PRESETS: Record<Kind, readonly string[]> = {
   artisan: ["about", "migrate:status", "migrate --force", "optimize", "optimize:clear", "cache:clear", "config:cache", "queue:restart", "schedule:list", "storage:link"],
   laravel: ["composer install --no-dev --no-interaction", "composer dump-autoload --optimize", "npm ci", "npm run build", "ls -al", "du -sh ."],
-  wordpress: ["wp core version", "wp plugin list", "wp theme list", "wp cache flush", "wp rewrite flush", "wp cron event list", "wp core verify-checksums", "wp db check", "du -sh ."],
+  wordpress: ["wp core version", "wp plugin list", "wp theme list", "wp cache flush", "wp rewrite flush", "wp cron event list", "wp core verify-checksums", "wp db check", "composer install --no-dev --no-interaction", "du -sh ."],
   symfony: ["php bin/console about", "php bin/console cache:clear", "php bin/console cache:warmup", "php bin/console doctrine:migrations:status", "php bin/console doctrine:migrations:migrate --no-interaction", "php bin/console messenger:stats", "php bin/console debug:router", "composer install --no-dev --no-interaction", "npm ci", "npm run build", "du -sh ."],
   "laravel-rust": ["npm ci", "npm run build", "ls -al bin", "du -sh ."],
   "laravel-go": ["npm ci", "npm run build", "ls -al bin", "du -sh ."],

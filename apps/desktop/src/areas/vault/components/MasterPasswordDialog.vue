@@ -118,7 +118,7 @@ async function submit(): Promise<void> {
         <input v-model="understood" type="checkbox" class="mt-0.5 size-4 accent-brand" data-testid="understood" />
         <span class="text-[13px] leading-relaxed">
           If I forget it, <strong class="font-semibold">everything in the vault is lost</strong>. Nobody can reset it, not
-          even who makes Cipi.
+          even the people who make Cipi.
         </span>
       </label>
       <InfoBanner v-if="failure && !wrong" variant="destructive">{{ failure }}</InfoBanner>

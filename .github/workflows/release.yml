@@ -4,6 +4,9 @@ name: Release
 # signs everything and leaves a DRAFT release on GitHub. Nothing reaches anyone
 # until the draft is published: updates.yml then offers it to the installed
 # apps. See docs/SIGNING.md.
+#
+# Publishing a release made with scripts/release-mac.sh pushes its tag too. That
+# version is already out, so there is nothing to build.
 on:
   push:
     tags:
@@ -26,7 +29,19 @@ jobs:
     runs-on: ubuntu-22.04
     outputs:
       version: ${{ steps.version.outputs.version }}
+      published: ${{ steps.published.outputs.published }}
     steps:
+      - name: It is not published yet
+        id: published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          draft="$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2> /dev/null || true)"
+          if [ "$draft" = false ]; then
+            echo "::notice::$GITHUB_REF_NAME is already published: nothing to build"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -44,6 +59,7 @@ jobs:
 
   build:
     needs: check
+    if: needs.check.outputs.published != 'true'
     uses: ./.github/workflows/build.yml
     with:
       version: ${{ needs.check.outputs.version }}

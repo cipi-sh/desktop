@@ -194,9 +194,66 @@ spctl -a -t exec -vv target/release/bundle/macos/Cipi.app
 
 The last one must say `accepted` and `source=Notarized Developer ID`. The `.dmg` is signed but not notarized itself: the app inside is what macOS checks.
 
-### 5. Sign the releases on GitHub
+### 5. Publish it from your Mac
 
-[`release.yml`](.github/workflows/release.yml) does all this by itself once the repository has your certificate. In Keychain Access → My Certificates, export **Developer ID Application** as a `.p12` with a password, then:
+`scripts/release-mac.sh` does steps 3 and 4 by itself, then leaves a **draft** release on GitHub with the `.dmg` and the files that installed copies update from. It finds the certificate and the password in the keychain: there is nothing to export.
+
+Besides what step 3 needs, it uses the [GitHub command line](https://cli.github.com), with `gh auth login` done once, and minisign:
+
+```bash
+brew install gh minisign
+```
+
+**Once, the key that signs updates.** It has nothing to do with Apple: an installed copy takes no update signed with another. If the repository has one already, from Cipi 2 for example, keep it: put it in `~/.tauri/cipi-updater.key` and skip these commands.
+
+```bash
+(cd apps/desktop && npm ci && npx tauri signer generate -w ~/.tauri/cipi-updater.key)
+```
+
+```bash
+gh variable set TAURI_UPDATER_PUBKEY --repo cipi-sh/desktop < ~/.tauri/cipi-updater.key.pub
+```
+
+```bash
+gh secret set TAURI_SIGNING_PRIVATE_KEY --repo cipi-sh/desktop < ~/.tauri/cipi-updater.key
+```
+
+```bash
+gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD --repo cipi-sh/desktop
+```
+
+The last one asks for the password you gave the key. Skip it if you gave none. Keep a copy of the key and of its password somewhere safe.
+
+**For each version**, on `main`: write what is new in `CHANGELOG.md` under `## [3.0.0] - unreleased`, commit it, then set the version and its date. This pushes to `main`:
+
+```bash
+scripts/release.sh --version 3.0.0 --no-tag
+```
+
+See if anything is missing. This builds nothing:
+
+```bash
+scripts/release-mac.sh --check
+```
+
+Then build it, and leave the draft:
+
+```bash
+scripts/release-mac.sh
+```
+
+Download the `.dmg` from the draft and try it, better on another Mac. Publishing it offers it to everyone:
+
+```bash
+gh release edit v3.0.0 --repo cipi-sh/desktop --draft=false
+```
+
+> [!NOTE]
+> This makes **the Mac app only**. Copies on Linux, and those without the app, hear of the version but find nothing to install. Once people use those, release from GitHub.
+
+### 6. Or let GitHub do it, for Linux too
+
+[`release.yml`](.github/workflows/release.yml) builds and signs everything once the repository has your certificate. In Keychain Access → My Certificates, export **Developer ID Application** as a `.p12` with a password, then:
 
 ```bash
 base64 -i DeveloperID.p12 | gh secret set MAC_CERTIFICATE_P12
@@ -212,7 +269,7 @@ gh secret set MAC_SIGNING_IDENTITY
 
 The same goes for `APPLE_ID`, `APPLE_PASSWORD` and `APPLE_TEAM_ID`. Each command asks for its value. Then delete the `.p12`, or keep it with your passwords: whoever has it and its password can sign as you.
 
-Updates are signed too, with a key that has nothing to do with Apple. [docs/SIGNING.md](docs/SIGNING.md) says how to make it, and how to publish a release.
+It needs the key that signs updates too, as in step 5. Then `scripts/release.sh --version 3.0.0`, without `--no-tag`, starts it: [docs/SIGNING.md](docs/SIGNING.md) has the rest.
 
 ### If it does not work
 

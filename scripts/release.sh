@@ -7,6 +7,7 @@
 #   ./scripts/release.sh --version 2.0.3
 #   ./scripts/release.sh --version v2.0.3 --dry-run     # print, change nothing
 #   ./scripts/release.sh --version v2.0.3 --tag-only    # push only the tag, not the branch
+#   ./scripts/release.sh --version v2.0.3 --no-tag      # push only the branch: release-mac.sh does the rest
 #
 # The version is normalised to canonical semver: a leading `v` is stripped and
 # the result must match  MAJOR.MINOR.PATCH[-prerelease]  — the exact shape the
@@ -42,6 +43,7 @@ RAW_VERSION=""
 REMOTE="origin"
 DRY_RUN=0
 TAG_ONLY=0
+NO_TAG=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -51,12 +53,14 @@ while [ $# -gt 0 ]; do
     --remote=*)  REMOTE="${1#*=}"; shift ;;
     --dry-run)   DRY_RUN=1; shift ;;
     --tag-only)  TAG_ONLY=1; shift ;;
+    --no-tag)    NO_TAG=1; shift ;;
     -h|--help)   usage 0 ;;
     *)           die "unknown argument: $1  (try --help)" ;;
   esac
 done
 
 [ -n "$RAW_VERSION" ] || die "--version is required  (e.g. --version v2.0.2-rc.5)"
+[ "$TAG_ONLY" -eq 0 ] || [ "$NO_TAG" -eq 0 ] || die "--tag-only and --no-tag leave nothing to do"
 
 # Strip a single leading `v`, then validate canonical semver.
 VERSION="${RAW_VERSION#v}"
@@ -106,7 +110,11 @@ step "Releasing ${BOLD}${TAG}${RST}"
 info "version : ${VERSION}"
 info "branch  : ${BRANCH}"
 info "remote  : ${REMOTE}"
-info "push    : $( [ "$TAG_ONLY" -eq 1 ] && echo 'tag only' || echo 'branch + tag' )"
+if [ "$NO_TAG" -eq 1 ]; then
+  info "push    : branch only"
+else
+  info "push    : $( [ "$TAG_ONLY" -eq 1 ] && echo 'tag only' || echo 'branch + tag' )"
+fi
 
 if [ "$DRY_RUN" -eq 1 ]; then
   warn "--dry-run: no files, commits, tags, or pushes will be created"
@@ -115,7 +123,11 @@ if [ "$DRY_RUN" -eq 1 ]; then
   step "Would run: cargo run -p xtask -- version-check ${TAG}"
   step "Would date the ${VERSION} section of CHANGELOG.md"
   step "Would commit version bump as: Release: ${TAG}"
-  step "Would tag ${TAG} and push to ${REMOTE}"
+  if [ "$NO_TAG" -eq 1 ]; then
+    step "Would push ${BRANCH} to ${REMOTE}, with no tag"
+  else
+    step "Would tag ${TAG} and push to ${REMOTE}"
+  fi
   ok "dry run complete"
   exit 0
 fi
@@ -155,10 +167,19 @@ MANIFESTS=(
 git add -- "${MANIFESTS[@]}"
 
 if git diff --cached --quiet; then
-  ok "already at ${VERSION}: tagging the current commit"
+  ok "already at ${VERSION}: nothing to commit"
 else
   git commit -m "Release: ${TAG}" >/dev/null
   ok "committed: Release: ${TAG}"
+fi
+
+# Publishing the release made on a Mac is what creates the tag. Pushed now, it
+# would start release.yml.
+if [ "$NO_TAG" -eq 1 ]; then
+  step "Pushing ${BRANCH} to ${REMOTE}"
+  git push "$REMOTE" "$BRANCH"
+  ok "${TAG} is ready to build: scripts/release-mac.sh"
+  exit 0
 fi
 
 # ---------------------------------------------------------------------------

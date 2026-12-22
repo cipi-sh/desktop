@@ -222,6 +222,8 @@
     { id: "20261120-031502", what: "plugins", reason: "before update", at: iso(7 * DAY), version: "6.8.2", paths: ["wp-content/plugins"], db_bytes: 18400000, files_bytes: 61200000 },
     { id: "20261106-031455", what: "core", reason: "before update", at: iso(21 * DAY), version: "6.8.1", paths: ["wp-admin", "wp-includes", "*.php"], db_bytes: 18100000, files_bytes: 24800000 },
   ];
+  delete api["GET /apps/blog/wordpress"];
+  delete api["GET /apps/blog/wordpress/snapshots"];
   Object.assign(api, {
     "GET /apps/:app/wordpress": ({ params }) => {
       if (state === "error") throw fail(422, "invalid", `'${params.app}' does not run WordPress`);

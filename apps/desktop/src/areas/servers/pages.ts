@@ -28,7 +28,7 @@ export const SERVER_PAGES: readonly ServerPageDef[] = [
     group: "",
     keywords: "sites deploy laravel node",
     view: () => import("./views/apps/AppsView.vue"),
-    below: [{ path: "apps/:app", name: "server-app", component: () => import("./views/apps/AppView.vue"), props: true }],
+    below: [{ path: "apps/:app/:section?", name: "server-app", component: () => import("./views/apps/AppView.vue"), props: true }],
   },
   {
     path: "databases",

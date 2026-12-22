@@ -10,7 +10,7 @@ import { newestFirst, phpChoices } from "./rules";
 export function useRuntimes() {
   const phpData = useServerData<Record<string, unknown>>("php", (api) => api.get("/php"), { immediate: false });
   const nodeData = useServerData<unknown>("node", (api) => api.get("/node"), { immediate: false });
-  const engineData = useServerData<{ engines?: Engine[] }>("engines", (api) => api.get("/dbs/engines"), { immediate: false });
+  const engineData = useServerData<{ engines?: Engine[] }>("dbs/engines", (api) => api.get("/dbs/engines"), { immediate: false });
 
   const php = computed(() => ({ ...phpChoices(phpData.data.value ?? null), standard: str(phpData.data.value?.default) }));
   const node = computed(() => {

@@ -33,7 +33,7 @@ const router = useRouter();
 const actions = useAppActions();
 const apps = useServerData<App[]>("apps", (api) => api.get("/apps"));
 const deploys = useServerData<Record<string, LastDeploy | null>>("deploys", (api) => api.get("/deploys/last"));
-const engines = useServerData<{ engines?: Engine[] }>("engines", (api) => api.get("/dbs/engines"));
+const engines = useServerData<{ engines?: Engine[] }>("dbs/engines", (api) => api.get("/dbs/engines"));
 
 const search = ref("");
 const type = useStored<string>("apps.type", "all");

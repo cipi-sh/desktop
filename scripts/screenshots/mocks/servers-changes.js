@@ -11,6 +11,8 @@
     { id: "mx", status: "ok", title: "MX", record: null, detail: "replies and bounces go to mx.example.net" },
   ];
   Object.assign(api, {
+    "GET /nginx/wildcards": ({ server }) => ({ active: true, file: "/etc/nginx/sites-available/~cipi-wildcard-guard", names: server.name === "web-01" ? [{ name: "crm.example.com", wildcard: "*.example.com", app: "console", wildcard_app: "shop", https: true, http3: false, sockets: ["tcp4", "tcp6"] }] : [] }),
+    "GET /ssl/dns": () => [{ account: "default", provider: "cloudflare", certificates: ["*.shop.example.com"] }, { account: "example-org", provider: "cloudflare", certificates: [] }],
     "GET /mailer/domains/:domain": ({ params }) => ({ domain: params.domain, selector: "cipi2026", limit: 2000, users: [], records: records(params.domain, "cipi2026", false) }),
     "POST /mailer/domains": ({ body }) => ({ domain: body.domain, selector: "cipi2026", limit: body.limit, records: records(body.domain, "cipi2026", true), user: { user: `noreply@${body.domain}`, password: "EF4cZCJob39CkS6uKzycLFT9", ...HOST } }),
     "POST /mailer/domains/:domain/rotate": ({ params }) => ({ domain: params.domain, selector: "cipi261127", previous_selector: "cipi2026", records: records(params.domain, "cipi261127", true) }),

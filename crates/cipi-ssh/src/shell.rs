@@ -70,6 +70,10 @@ pub struct ShellOutput {
     exited: bool,
 }
 
+/// Offered to the server as `ssh` offers the user's own: a shell without one
+/// garbles whatever is not ASCII.
+const LOCALE: &str = "C.UTF-8";
+
 impl Connection {
     /// Opens a terminal with the user's own shell.
     pub async fn shell(&self, options: &ShellOptions) -> Result<Shell, SshError> {
@@ -87,6 +91,7 @@ impl Connection {
             )
             .await?;
         granted(&mut read, "a terminal").await?;
+        write.set_env(false, "LANG", LOCALE).await?;
         match enter(&options.directory) {
             Some(command) => write.exec(true, command).await?,
             None => write.request_shell(true).await?,

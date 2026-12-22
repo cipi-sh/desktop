@@ -347,7 +347,7 @@ async fn host_keys_are_judged_by_known_hosts() {
 #[tokio::test]
 #[ignore = "needs OpenSSH"]
 async fn a_terminal_is_a_real_one() {
-    let server = OpenSsh::start("");
+    let server = OpenSsh::start("AcceptEnv LANG LC_*");
     let connection = server.connect().await;
     let folder = server.at("it's a folder");
     fs::create_dir(&folder).unwrap();
@@ -362,7 +362,7 @@ async fn a_terminal_is_a_real_one() {
     shell.input.resize(120, 40).await.unwrap();
     shell
         .input
-        .write("echo \"$TERM $(stty size) $(pwd)\"; exit 7\n")
+        .write("echo \"$TERM $LANG $(stty size) $(pwd)\"; exit 7\n")
         .await
         .unwrap();
     let mut seen = Vec::new();
@@ -378,7 +378,7 @@ async fn a_terminal_is_a_real_one() {
         }
     };
     let seen = String::from_utf8_lossy(&seen);
-    let expected = format!("xterm-256color 40 120 {}", folder.display());
+    let expected = format!("xterm-256color C.UTF-8 40 120 {}", folder.display());
     assert!(seen.contains(&expected), "{seen}");
     assert_eq!(status, Some(7));
 }

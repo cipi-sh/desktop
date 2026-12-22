@@ -1,4 +1,4 @@
-use std::fmt;
+use std::fmt::{self, Write as _};
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -83,6 +83,55 @@ impl Options {
     }
 }
 
+/// Text as part of a URL.
+fn encoded(text: &str) -> String {
+    text.bytes().fold(String::new(), |mut out, b| {
+        if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
+            out.push(char::from(b));
+        } else {
+            let _ = write!(out, "%{b:02X}");
+        }
+        out
+    })
+}
+
+impl Options {
+    /// The connection as a URL that other tools read too. The password is only
+    /// in it when asked for.
+    #[must_use]
+    pub fn link(&self, with_password: bool) -> String {
+        let scheme = match self.engine {
+            Engine::Mysql => "mysql",
+            Engine::Mariadb => "mariadb",
+            Engine::Postgres => "postgresql",
+            Engine::Sqlite => return format!("sqlite://{}", self.path.display()),
+            Engine::Redis if self.tls == Tls::Verify => "rediss",
+            Engine::Redis => "redis",
+        };
+        let mut user = encoded(&self.username);
+        if with_password && !self.password.is_empty() {
+            let _ = write!(user, ":{}", encoded(&self.password));
+        }
+        if !user.is_empty() {
+            user.push('@');
+        }
+        let host = if self.host.contains(':') {
+            format!("[{}]", self.host)
+        } else {
+            self.host.clone()
+        };
+        let tls = match (self.engine, self.tls) {
+            (Engine::Redis, _) | (_, Tls::Prefer) => "",
+            (Engine::Postgres, Tls::Off) => "?sslmode=disable",
+            (Engine::Postgres, Tls::Verify) => "?sslmode=verify-full",
+            (_, Tls::Off) => "?ssl-mode=DISABLED",
+            (_, Tls::Verify) => "?ssl-mode=VERIFY_IDENTITY",
+        };
+        let database = encoded(&self.database);
+        format!("{scheme}://{user}{host}:{}/{database}{tls}", self.port)
+    }
+}
+
 impl fmt::Debug for Options {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Options")
@@ -107,5 +156,25 @@ mod tests {
         let mut options = Options::new(Engine::Mysql);
         options.password = Zeroizing::new("hunter2".to_owned());
         assert!(!format!("{options:?}").contains("hunter2"));
+    }
+
+    #[test]
+    fn a_link_has_the_password_only_when_asked() {
+        let mut options = Options::new(Engine::Postgres);
+        options.host = "db.example.com".to_owned();
+        options.port = 5432;
+        options.username = "shop".to_owned();
+        options.password = Zeroizing::new("p@ss/word".to_owned());
+        options.database = "shop live".to_owned();
+        options.tls = Tls::Verify;
+        assert_eq!(
+            options.link(false),
+            "postgresql://shop@db.example.com:5432/shop%20live?sslmode=verify-full"
+        );
+        options.engine = Engine::Redis;
+        options.host = "::1".to_owned();
+        options.username = String::new();
+        options.database = "2".to_owned();
+        assert_eq!(options.link(true), "rediss://:p%40ss%2Fword@[::1]:5432/2");
     }
 }

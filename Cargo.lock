@@ -893,8 +893,10 @@ dependencies = [
 name = "cipi-desktop"
 version = "3.0.0"
 dependencies = [
+ "async-trait",
  "block2 0.6.2",
  "cipi-core",
+ "cipi-dbclient",
  "cipi-i18n",
  "cipi-ipc",
  "cipi-platform",

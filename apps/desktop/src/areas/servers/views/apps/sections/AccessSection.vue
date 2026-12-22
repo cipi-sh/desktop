@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Ban, Lock, LockOpen } from "lucide-vue-next";
 import { computed, reactive, ref } from "vue";
 
 import Button from "@/components/ui/Button.vue";
@@ -66,7 +67,7 @@ async function enable(): Promise<void> {
 const disable = (): Promise<boolean> =>
   run("basicauth", (api) => api.post(path("basicauth", "disable"), undefined, { timeout: 90 }), {
     label: "Open the site",
-    confirm: { title: `Open ${name} to everyone?`, body: `${str(app.value.domain)} no longer asks for a password.`, action: "Open the site" },
+    confirm: { title: `Open ${name} to everyone?`, body: `${str(app.value.domain)} no longer asks for a password.`, action: "Open the site", icon: LockOpen },
     done: "The site is open",
     refresh: [data("basicauth"), ...again],
     after: () => void (made.value = null),
@@ -75,7 +76,7 @@ const agent = computed(() => auth.data.value?.agent ?? null);
 const setAgent = (open: boolean): Promise<boolean> =>
   run("basicauth/agent", (api) => api.put(path("basicauth", "agent"), { mode: open ? "public" : "protected" }), {
     label: "Change what asks for the password",
-    confirm: open ? undefined : { title: "Ask the webhook for the password too?", body: "Git providers and AI agents cannot send it, so pushes stop deploying and agents are refused.", action: "Ask it too" },
+    confirm: open ? undefined : { title: "Ask the webhook for the password too?", body: "Git providers and AI agents cannot send it, so pushes stop deploying and agents are refused.", action: "Ask it too", icon: Lock },
     done: open ? "The webhook gets in without the password" : "Everything asks for the password",
     refresh: [data("basicauth")],
   });
@@ -99,6 +100,7 @@ const block = (list: string[]): Promise<boolean> =>
       title: `Block ${count(list.length, "function")} for ${name}?`,
       body: `${list.includes("proc_open") ? "proc_open is what Symfony Process uses, so image optimizers, Browsershot and sendmail stop working in web requests. " : ""}PHP restarts, and every app on the same version stops answering for a moment. Allowing one again takes a command on the server.`,
       action: "Block them",
+      icon: Ban,
     },
     done: "The functions are blocked",
     form: fnErrors,

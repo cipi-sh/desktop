@@ -82,15 +82,10 @@ async function restore(): Promise<void> {
   if (!file) return;
   emit("close");
   // Nothing to read when the person stopped it; the rest is said wherever they are now.
-  const said = {
-    ...useFormErrorsOnToast((error) => {
-      if (error.code !== "cancelled") toast.error(`${database.name} was not restored`, error.message);
-    }),
+  const set = (error: ServerError): void => {
+    if (error.code !== "cancelled") toast.error(`${database.name} was not restored`, error.message);
   };
-  await run(key, async (api) => api.post(call, { upload_id: await sendDump(id, database.name, file), engine }), { ...common, form: said });
-}
-function useFormErrorsOnToast(set: (error: ServerError) => void): typeof errors {
-  return { ...errors, set, clear: () => undefined };
+  await run(key, async (api) => api.post(call, { upload_id: await sendDump(id, database.name, file), engine }), { ...common, form: { ...errors, set, clear: () => undefined } });
 }
 </script>
 
@@ -100,6 +95,7 @@ function useFormErrorsOnToast(set: (error: ServerError) => void): typeof errors 
     <SegmentedControl
       v-if="uploads"
       v-model="from"
+      variant="plain"
       :options="[
         { value: 'here', label: 'A file of this computer' },
         { value: 'server', label: 'A dump on the server' },

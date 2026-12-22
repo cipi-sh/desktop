@@ -87,10 +87,10 @@ const visit = (row: Preview): Promise<boolean> => toastOnError("Could not open t
   <Section title="Previews" description="A branch of the repository on an address of its own, with its own database. It deploys at every push, and goes when the branch is deleted." flush :count="rows.length || undefined">
     <template #actions><Button variant="outline" size="sm" :disabled="!domain" @click="start"><Plus /> New preview</Button></template>
     <Remote :from="previews" what="Previews" height="12rem" bare>
-      <EmptyState v-if="!domain && rows.length === 0" :icon="GitBranch" title="Previews need a domain of the server" description="Such as *.example.com, with a wildcard DNS record that points here. Each preview gets a name under it.">
+      <EmptyState class="!border-0" v-if="!domain && rows.length === 0" :icon="GitBranch" title="Previews need a domain of the server" description="Such as *.example.com, with a wildcard DNS record that points here. Each preview gets a name under it.">
         <RouterLink v-slot="{ navigate }" :to="`/servers/${id}/domain`" custom><Button variant="outline" size="sm" @click="navigate">Set the domain</Button></RouterLink>
       </EmptyState>
-      <EmptyState v-else-if="rows.length === 0" :icon="GitBranch" title="No previews" :description="`Make one from a branch, to see it before it is merged. It answers on ${name}-branch-xxxxx.${domain}.`">
+      <EmptyState class="!border-0" v-else-if="rows.length === 0" :icon="GitBranch" title="No previews" :description="`Make one from a branch, to see it before it is merged. It answers on ${name}-branch-xxxxx.${domain}.`">
         <Button variant="outline" size="sm" @click="start"><Plus /> New preview</Button>
       </EmptyState>
       <ul v-else>

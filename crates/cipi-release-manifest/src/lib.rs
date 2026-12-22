@@ -410,9 +410,9 @@ fn heading_section(line: &str) -> Option<Section> {
     if let Some(rest) = line.strip_prefix("###") {
         let name = rest.trim().to_ascii_lowercase();
         return Some(match name.as_str() {
-            "features" => Section::Features,
-            "fixes" => Section::Fixes,
-            "others" => Section::Others,
+            "features" | "added" => Section::Features,
+            "fixes" | "fixed" | "security" => Section::Fixes,
+            "others" | "changed" | "deprecated" | "removed" => Section::Others,
             _ => Section::Skip,
         });
     }
@@ -464,32 +464,65 @@ fn note_item(entry: &str) -> NoteItem {
 
 /// Split a GitHub release body into `(features, fixes, others)`.
 ///
-/// Handles both shapes the releases have used: the grouped body written by
-/// `group-release-notes.sh` (`### Features` / `### Fixes` / `### Others`) and
-/// GitHub's raw `## What's Changed` list, where `[Feat]` and `[Fix]` items are
-/// routed and stripped and everything else lands in others. `[Docs]` and
-/// `[Meta]` items are dropped in every section. Indented lines (sub-bullets,
-/// wrapped continuations) are ignored. Any other heading, or a plain paragraph
+/// The body is a section of `CHANGELOG.md` (`### Added` / `### Changed` /
+/// `### Fixed` / ...), or GitHub's raw `## What's Changed` list, where `[Feat]`
+/// and `[Fix]` items are routed and stripped and everything else lands in
+/// others. `[Docs]` and `[Meta]` items are dropped in every section. An item
+/// wrapped over several lines is joined and cut to its first sentence, without
+/// its markup; sub-bullets are ignored. Any other heading, or a plain paragraph
 /// line, ends collection until the next recognised heading.
 #[must_use]
 pub fn parse_notes_body(body: &str) -> (Vec<NoteItem>, Vec<NoteItem>, Vec<NoteItem>) {
-    let mut features = Vec::new();
-    let mut fixes = Vec::new();
-    let mut others = Vec::new();
+    let mut entries: Vec<(Section, String)> = Vec::new();
     let mut section = Section::Skip;
+    let mut open = false;
 
     for raw in body.lines() {
-        let Some(entry) = section_entry(raw.trim_end(), &mut section) else {
+        let line = raw.trim_end();
+        if open && line.starts_with(char::is_whitespace) {
+            let text = line.trim_start();
+            if is_bullet(text) {
+                open = false;
+            } else if let Some((_, entry)) = entries.last_mut() {
+                entry.push(' ');
+                entry.push_str(text);
+            }
             continue;
-        };
-        match routed(section, entry) {
-            (Section::Features, text) => features.push(note_item(text)),
-            (Section::Fixes, text) => fixes.push(note_item(text)),
-            (_, text) => others.push(note_item(text)),
+        }
+        open = false;
+        if let Some(entry) = section_entry(line, &mut section) {
+            entries.push((section, entry.to_string()));
+            open = true;
         }
     }
 
+    let mut features = Vec::new();
+    let mut fixes = Vec::new();
+    let mut others = Vec::new();
+    for (section, entry) in &entries {
+        let (section, text) = routed(*section, entry);
+        let mut item = note_item(text);
+        item.title = headline(&item.title);
+        match section {
+            Section::Features => features.push(item),
+            Section::Fixes => fixes.push(item),
+            _ => others.push(item),
+        }
+    }
     (features, fixes, others)
+}
+
+fn is_bullet(text: &str) -> bool {
+    text.starts_with("- ") || text.starts_with("* ")
+}
+
+/// The first sentence of an item, without the markup of bold and code.
+fn headline(text: &str) -> String {
+    let plain = text.replace("**", "").replace('`', "");
+    match plain.split_once(". ") {
+        Some((first, _)) => first.to_string(),
+        None => plain.strip_suffix('.').unwrap_or(&plain).to_string(),
+    }
 }
 
 /// The bullet text of `line` when it is a kept item of `section`. Headings
@@ -1128,6 +1161,24 @@ mod notes_tests {
                 "{body:?}"
             );
         }
+    }
+
+    #[test]
+    fn a_section_of_the_changelog_becomes_headlines() {
+        let body = "Cipi 3 is new.\n\n### Added\n\n- **Vault**: passwords and\n  connections, in projects. Encrypted on\n  this computer.\n  - With `import` too.\n  - And export.\n- The `cipi-local` command.\n\n### Changed\n\n- English only\n\n### Fixed\n\n- A site named `v1.2` opens\n";
+        let (features, fixes, others) = parse_notes_body(body);
+        let titles = |items: &[NoteItem]| -> Vec<String> {
+            items.iter().map(|item| item.title.clone()).collect()
+        };
+        assert_eq!(
+            titles(&features),
+            [
+                "Vault: passwords and connections, in projects",
+                "The cipi-local command"
+            ]
+        );
+        assert_eq!(titles(&others), ["English only"]);
+        assert_eq!(titles(&fixes), ["A site named v1.2 opens"]);
     }
 
     #[test]

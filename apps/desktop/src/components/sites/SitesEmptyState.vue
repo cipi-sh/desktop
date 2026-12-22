@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronRight, FolderPlus, FolderOpen, Globe, Link2, Sparkles } from "lucide-vue-next";
 
+import PreviousSites from "@/components/onboarding/PreviousSites.vue";
 import Button from "@/components/ui/Button.vue";
 
 /**
@@ -9,7 +10,7 @@ import Button from "@/components/ui/Button.vue";
  */
 defineProps<{ tld: string; parking?: boolean }>();
 
-const emit = defineEmits<{ park: []; create: []; link: [] }>();
+const emit = defineEmits<{ park: []; create: []; link: []; brought: [] }>();
 </script>
 
 <template>
@@ -21,6 +22,8 @@ const emit = defineEmits<{ park: []; create: []; link: [] }>();
     <p class="mt-2 text-sm text-muted-foreground">
       {{ $t("sites.empty.subtitle", { tld }) }}
     </p>
+
+    <PreviousSites class="mt-7 w-full max-w-[760px] text-left" @brought="emit('brought')" />
 
     <div class="mt-9 grid w-full max-w-[760px] gap-4 text-left sm:grid-cols-[1fr_1.05fr]">
       <div

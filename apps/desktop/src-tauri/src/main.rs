@@ -18,6 +18,7 @@ mod mac_trust;
 #[cfg(target_os = "macos")]
 mod mac_zoom;
 mod mail_window;
+mod previous;
 #[cfg(target_os = "macos")]
 mod smappservice;
 mod tray;
@@ -317,6 +318,7 @@ fn main() {
             logging::gui_log,
             logging::get_gui_logs,
             logging::get_diagnostics,
+            previous::previous_setup,
             areas::vault::vault_status,
             areas::vault::vault_unlock,
             areas::vault::vault_lock,
@@ -405,6 +407,7 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             use std::sync::atomic::Ordering;
             use tauri::Emitter;
 
+            previous::retire_agent(autostart::uid());
             autostart::migrate_gui_login_if_needed();
             autostart::DAEMON_SELF_REPAIR_BUSY.store(true, Ordering::SeqCst);
             let _ = app_handle.emit("daemon-self-repair", true);

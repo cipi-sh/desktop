@@ -57,6 +57,7 @@ import type {
   S3Credentials,
   PhpExtInfo,
   PhpVersion,
+  PreviousSetup,
   PhpVersionsResponse,
   LaravelRustStatus,
   LaravelGoStatus,
@@ -155,6 +156,11 @@ export async function listSites(): Promise<SiteEntry[]> {
 
 export async function park(path: string): Promise<void> {
   ensureOk(await call<Response>("park", { path }));
+}
+
+/** The local sites of Cipi 2, the app's previous version, or null. */
+export async function previousSetup(): Promise<PreviousSetup | null> {
+  return call<PreviousSetup | null>("previous_setup");
 }
 
 /** The registered parked roots, including empty ones (no derived sites). */

@@ -164,8 +164,10 @@
     deployed_at: iso(3 * DAY), php: "8.5", arch: "arm64", functions: { web: "cipi-shop-web", artisan: "cipi-shop-artisan" }, env: { synced_at: iso(3 * DAY), ssm: 21, inline: 14 }, primary: null,
   };
   if (state === "primary") {
-    Object.assign(lambda, { mode: "primary", timeout: 28, routes: [], in_sync: true, release: "129", primary: { domains: ["shop.example.com"], origin: "origin.example.com", assets: ["/build/", "/css/"], routes_vps: ["/ws/"], api_endpoint: "https://a1b2c3.execute-api.eu-south-1.amazonaws.com", cert_status: "PENDING_VALIDATION", cert_records: [{ type: "CNAME", name: "_a1b2.shop.example.com", value: "_c3d4.acm-validations.aws" }], distribution_domain: "d111abcdef8.cloudfront.net", live: false, cutover_at: null, failback_at: null } });
+    Object.assign(lambda, { mode: "primary", timeout: 28, routes: [], in_sync: true, release: "129", primary: { domains: ["shop.example.com"], origin: "origin.example.com", assets: ["build", "favicon.ico"], routes_vps: ["/ws/"], api_endpoint: "https://a1b2c3.execute-api.eu-south-1.amazonaws.com", cert_status: "PENDING_VALIDATION", cert_records: [{ type: "CNAME", name: "_a1b2.shop.example.com", value: "_c3d4.acm-validations.aws" }], distribution_domain: "d111abcdef8.cloudfront.net", live: false, cutover_at: null, failback_at: null } });
   }
+  if (state === "primary" && shot.certificate) Object.assign(lambda.primary, { cert_status: "ISSUED", cert_records: [] });
+  else if (lambda.primary) lambda.primary.distribution_domain = null;
   if (state === "off") {
     Object.assign(aws, { user: null, key_id: null, mail: null, storage: null, database: null, cache: null, queues: null });
     Object.assign(lambda, { enabled: false, version: null, release: null });

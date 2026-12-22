@@ -7,21 +7,23 @@ import Input from "@/components/ui/Input.vue";
 
 import Check from "../../../../ui/Check.vue";
 import CopyText from "../../../../ui/CopyText.vue";
-import DataTable from "../../../../ui/DataTable.vue";
 import Field from "../../../../ui/Field.vue";
 import Status from "../../../../ui/Status.vue";
+import { useApp } from "../../useApp";
+import DnsRecords from "../parts/DnsRecords.vue";
 import Kept from "./Kept.vue";
 import { domainProblem, type AppAws } from "./read";
 import { useAws } from "./useAws";
 
-const props = defineProps<{ aws: AppAws; suggested: string }>();
+const props = defineProps<{ aws: AppAws }>();
+const { app } = useApp();
 const { name, busy, set, unset } = useAws();
 const mail = computed(() => props.aws.mail ?? null);
 
 const domain = ref("");
 const force = ref(false);
 const tried = ref(false);
-watch(() => mail.value?.domain, (now) => (domain.value = now ?? props.suggested), { immediate: true });
+watch(() => mail.value?.domain, (now) => (domain.value = now ?? app.value.domain ?? ""), { immediate: true });
 const typed = computed(() => domain.value.trim().toLowerCase());
 async function turnOn(): Promise<void> {
   tried.value = true;
@@ -35,11 +37,6 @@ const turnOff = (): Promise<boolean> =>
     action: "Turn it off",
     calm: true,
   });
-const COLUMNS = [
-  { key: "type", label: "Type", mono: true },
-  { key: "name", label: "Name", mono: true },
-  { key: "value", label: "Value", mono: true },
-];
 </script>
 
 <template>
@@ -52,13 +49,7 @@ const COLUMNS = [
     </p>
     <div v-if="!mail.verified && mail.records?.length" class="space-y-2">
       <p class="text-[13px]">Add these records where the domain's DNS is. SES then verifies it by itself.</p>
-      <div class="border">
-        <DataTable :rows="mail.records" :columns="COLUMNS" :row-key="(r) => `${r.type}${r.name}`" label="DNS records">
-          <template #type="{ row }">{{ row.type ?? "CNAME" }}</template>
-          <template #name="{ row }"><CopyText :value="row.name ?? ''" label="the name" /></template>
-          <template #value="{ row }"><CopyText :value="row.value ?? ''" label="the value" /></template>
-        </DataTable>
-      </div>
+      <DnsRecords :records="mail.records" />
     </div>
     <InfoBanner v-if="mail.sandbox" variant="warning">The AWS account is in the sandbox of SES, so mail only reaches addresses verified there. Ask AWS for production access, in the SES console of {{ aws.region ?? "its region" }}.</InfoBanner>
     <Button variant="outline" size="sm" :disabled="busy()" @click="turnOff">Turn it off</Button>

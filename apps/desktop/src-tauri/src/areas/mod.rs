@@ -7,6 +7,7 @@
 //! areas share (the secret store and the vault) and their Tauri commands.
 
 pub mod connectors;
+pub mod db;
 pub mod git;
 pub mod servers;
 pub mod ssh;

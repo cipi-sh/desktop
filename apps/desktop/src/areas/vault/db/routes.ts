@@ -7,4 +7,10 @@ export const databaseRoutes: RouteRecordRaw[] = [
     meta: { area: "vault" },
     component: () => import("./DatabasesView.vue"),
   },
+  {
+    path: "/vault/databases/:id",
+    name: "vault-database",
+    meta: { area: "vault" },
+    component: () => import("./WorkspaceView.vue"),
+  },
 ];

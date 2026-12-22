@@ -1,0 +1,58 @@
+# Databases
+
+**Vault** → **Databases** is a client for MySQL, MariaDB, PostgreSQL, SQLite and Redis or Valkey: the ones on your servers, and the ones on your computer.
+
+## Connect
+
+The databases of [Local](services.md) are at the top of the list, ready to open. For the others, **New connection**.
+
+Paste a connection URL, or the `.env` of a Laravel project, and the form fills itself. **Test connection** goes one step at a time (find the server, connect, encrypt, sign in), so you see where it stops and what to do.
+
+- **Way there** goes through one of your [SSH connections](ssh.md), for a server that is not open to the internet.
+- **Encryption** is used when the server offers it. *Always, verified* also checks the certificate.
+- **Read-only** lets you look, search and export. Whatever would change something is refused.
+- Mark the **environment**. On a production connection every change asks first, and says where it is about to happen.
+
+A connection is an item of [the vault](vault.md), password included. The password goes from there to the server, and is never shown unless you edit the connection.
+
+## Look at a table, and change it
+
+One click looks at a table, a double click keeps its tab. Tabs stay open while you are elsewhere in Cipi, and come back the next time.
+
+- Click a column to sort. **Filter** takes conditions, or a piece of SQL.
+- Double-click a cell to edit it, or just type. <kbd>Delete</kbd> on a row marks it for deletion.
+- Nothing is saved until **Review and save**, which shows the SQL. Either all of it is saved, or nothing is.
+- <kbd>Space</kbd> opens the whole row, for long texts and JSON.
+- Right-click to copy as CSV, JSON, `INSERT` or a Markdown table, or to follow a foreign key.
+
+**Structure** shows and changes columns, indexes and foreign keys. Every change is shown as SQL first.
+
+## Write SQL
+
+**New query** completes the names of your tables and columns.
+
+| | |
+|---|---|
+| <kbd>⌘</kbd> <kbd>↵</kbd> | runs the statement at the cursor, or what is selected |
+| <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>↵</kbd> | runs everything, with a result for each statement |
+| <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>T</kbd> | brings back the last tab you closed |
+
+On Linux, use <kbd>Ctrl</kbd> in place of <kbd>⌘</kbd>.
+
+**Stop** ends a slow statement on the server too. The arrow beside **Run** has **Explain**, which says how the server would run it. **Save** keeps a query in the vault, for this connection or for all of them.
+
+A statement that takes something away for good, such as `DROP` or a `DELETE` without `WHERE`, asks before it runs.
+
+> **History** and the text of open tabs are kept on this computer, and not encrypted. Statements that set a password are left out of the history.
+
+## Redis
+
+Search keys by name or pattern, and read each one in the shape of its type. You can create, edit, rename and delete keys, and choose when they expire. **Console** takes any command. **Server** says how much memory is used and how often a key is found.
+
+## Take data in and out
+
+- **Export** a table or a result as CSV, JSON or SQL, or a whole database as `.sql` or `.sql.gz`.
+- **Import** an SQL dump, or a CSV into a table. Cipi first says how the file starts and what it would drop.
+- **Copy to another database** sends tables from one connection to another of the same kind (MySQL and MariaDB are one).
+
+They go on while you do something else.

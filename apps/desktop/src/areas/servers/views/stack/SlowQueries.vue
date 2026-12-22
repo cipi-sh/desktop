@@ -59,7 +59,7 @@ function edit(): void {
   editing.value = true;
 }
 const save = (): void =>
-  void run("slowlog", (api) => api.put("/dbs/slowlog", { seconds: Number(seconds.value), no_index: noIndex.value }), {
+  void run("slowlog", (api) => api.put("/dbs/slowlog", { seconds: seconds.value, no_index: noIndex.value }), {
     label: "Log slow queries",
     done: `Queries over ${seconds.value} s are logged`,
     form: errors,
@@ -120,7 +120,7 @@ const empty = (): void =>
     </Section>
   </Remote>
 
-  <FormDialog v-model:open="editing" title="Log slow queries" :action="log.data.value?.enabled ? 'Save' : 'Turn on'" :busy="busy" :errors="errors" :disabled="!(Number(seconds) > 0)" @submit="save">
+  <FormDialog v-model:open="editing" title="Log slow queries" :action="log.data.value?.enabled ? 'Save' : 'Turn on'" :busy="busy" :errors="errors" :disabled="!/^\d{1,3}(\.\d{1,2})?$/.test(seconds) || Number(seconds) === 0" @submit="save">
     <Field v-slot="{ id, invalid }" label="Log queries that take longer than" hint="In seconds. 1 is a good start; 0.2 for an app that should be fast." :error="errors.fields.value.seconds">
       <Input :id="id" v-model="seconds" type="number" min="0.1" step="0.1" class="w-32" :aria-invalid="invalid" />
     </Field>

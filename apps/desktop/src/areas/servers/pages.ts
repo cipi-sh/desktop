@@ -1,4 +1,4 @@
-import { Activity, Bell, Braces, Cog, Database, DatabaseZap, Gauge, Hexagon, LayoutGrid } from "lucide-vue-next";
+import { Activity, Bell, Braces, Cog, Database, DatabaseZap, Gauge, Hexagon, Globe, LayoutGrid, Newspaper, Route, Split } from "lucide-vue-next";
 import type { Component } from "vue";
 import type { RouteRecordRaw } from "vue-router";
 
@@ -40,6 +40,18 @@ export const SERVER_PAGES: readonly ServerPageDef[] = [
   },
   { path: "monitoring", label: "Monitoring", icon: Activity, group: "Health", keywords: "metrics cpu memory load network disk space checks uptime heartbeat retention", view: () => import("./views/health/MonitoringView.vue") },
   { path: "notifications", label: "Notifications", icon: Bell, group: "Health", keywords: "alerts slack email smtp telegram discord ntfy webhook events", view: () => import("./views/health/NotificationsView.vue") },
+  { path: "traffic", label: "Traffic", icon: Route, group: "Web", keywords: "requests analytics visitors countries geoip optimizer redirects njs slow", view: () => import("./views/web/TrafficView.vue") },
+  { path: "domain", label: "Domain", icon: Globe, group: "Web", keywords: "wildcard dns webhooks previews", view: () => import("./views/web/DomainView.vue") },
+  {
+    path: "balancers",
+    label: "Balancers",
+    icon: Split,
+    group: "Web",
+    keywords: "load balancer haproxy backends canary upstream",
+    view: () => import("./views/web/BalancersView.vue"),
+    below: [{ path: "balancers/:balancer", name: "server-balancer", component: () => import("./views/web/BalancerView.vue"), props: true }],
+  },
+  { path: "wordpress", label: "WordPress", icon: Newspaper, group: "Web", keywords: "wp core plugins updates", view: () => import("./views/web/WordpressView.vue") },
   { path: "php", label: "PHP", icon: Braces, group: "Stack", keywords: "fpm version php.ini memory_limit upload opcache", view: () => import("./views/stack/PhpView.vue") },
   { path: "runtimes", label: "Node, Rust and Go", icon: Hexagon, group: "Stack", keywords: "node npm cargo toolchain runtime", view: () => import("./views/stack/RuntimesView.vue") },
   { path: "engines", label: "Database engines", icon: DatabaseZap, group: "Stack", keywords: "mariadb mysql postgresql install slow queries point in time recovery", view: () => import("./views/stack/EnginesView.vue") },

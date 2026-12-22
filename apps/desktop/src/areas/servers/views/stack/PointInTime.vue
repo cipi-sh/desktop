@@ -70,7 +70,7 @@ const mode = ref("ago");
 const back = ref("15m");
 const at = ref("");
 const as = ref("");
-const valid = computed(() => (mode.value === "ago" ? /^[1-9]\d*[smhd]$/.test(back.value.trim()) : at.value !== ""));
+const valid = computed(() => (mode.value === "ago" ? /^[1-9]\d{0,4}[mhd]$/.test(back.value.trim()) : at.value !== ""));
 
 function open(db: Recoverable): void {
   errors.clear();
@@ -164,7 +164,7 @@ function recover(): void {
         { value: 'to', label: 'At a date and time' },
       ]"
     />
-    <Field v-if="mode === 'ago'" v-slot="{ id, invalid }" label="How long ago" hint="90s, 15m, 2h or 1d: just before the mistake." :error="errors.fields.value.ago">
+    <Field v-if="mode === 'ago'" v-slot="{ id, invalid }" label="How long ago" hint="15m, 2h or 1d: just before the mistake." :error="errors.fields.value.ago">
       <Input :id="id" v-model="back" class="font-mono" :aria-invalid="invalid" />
     </Field>
     <Field v-else v-slot="{ id, invalid }" label="At" hint="In the server's time, which is UTC." :error="errors.fields.value.to">

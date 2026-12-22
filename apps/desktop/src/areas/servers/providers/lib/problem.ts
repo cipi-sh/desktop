@@ -11,7 +11,3 @@ export function problemOf(error: unknown): Problem {
     message: error instanceof Error ? error.message : String(error),
   };
 }
-
-/** Whether it is about this computer (PHP, the package) and not the provider. */
-export const isLocal = (problem: Problem): boolean =>
-  ["not_bundled", "no_php", "stopped", "secret", "io", "internal"].includes(problem.code);

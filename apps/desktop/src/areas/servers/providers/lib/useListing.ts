@@ -1,7 +1,7 @@
-import { ref, shallowRef, watch, type Ref, type ShallowRef } from "vue";
+import { onBeforeUnmount, onMounted, ref, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
 import { askList, type Listing, type Scope } from "../api";
-import { keepListing, keptListing } from "./listings";
+import { FRESH_MS, keepListing, keptListing } from "./listings";
 import { problemOf, type Problem } from "./problem";
 
 export interface Target {
@@ -18,7 +18,12 @@ export interface List {
   /** When what is shown was read. */
   at: Ref<number | null>;
   refresh: () => Promise<void>;
+  /** Reads it now and once more a little later: a provider often says yes
+   *  before the machine has started or stopped. */
+  changed: () => Promise<void>;
 }
+
+const LATER_MS = 6_000;
 
 /** The list of a section: at once when it was read lately, and again from the
  *  provider when that is a while ago. */
@@ -64,5 +69,25 @@ export function useListing(target: Ref<Target | null>): List {
     { immediate: true },
   );
 
-  return { listing, problem, busy, at, refresh };
+  let later: ReturnType<typeof setTimeout> | undefined;
+  async function changed(): Promise<void> {
+    clearTimeout(later);
+    const about = JSON.stringify(target.value);
+    later = setTimeout(() => {
+      if (JSON.stringify(target.value) === about) void refresh();
+    }, LATER_MS);
+    await refresh();
+  }
+
+  /** Coming back to the window after a while reads the list again. */
+  function onFocus(): void {
+    if (at.value !== null && Date.now() - at.value > FRESH_MS && !busy.value) void refresh();
+  }
+  onMounted(() => window.addEventListener("focus", onFocus));
+  onBeforeUnmount(() => {
+    clearTimeout(later);
+    window.removeEventListener("focus", onFocus);
+  });
+
+  return { listing, problem, busy, at, refresh, changed };
 }

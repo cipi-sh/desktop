@@ -4,6 +4,7 @@ import type { Command } from "@/lib/shortcuts/registry";
 
 import { addingServer, editingServer, importingServers } from "./connections/dialogs";
 import { pagePath, SERVER_PAGES } from "./pages";
+import { providerCommands } from "./providers/commands";
 import { useServers } from "./useServers";
 
 const GROUP = "Servers";
@@ -87,5 +88,5 @@ export function commands(): Command[] {
       },
     });
   }
-  return list;
+  return [...list, ...providerCommands()];
 }

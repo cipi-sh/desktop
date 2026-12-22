@@ -1,7 +1,6 @@
 import { computed, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from "vue";
 
-import { call } from "@/ipc/client";
-
+import { listServers } from "../api";
 import {
   providerSections,
   providersCatalog,
@@ -18,6 +17,7 @@ import {
 } from "./api";
 import { forgetListings } from "./lib/listings";
 import { problemOf, type Problem } from "./lib/problem";
+import { rewordConnector, rewordSection } from "./lib/wording";
 
 const state = shallowRef<State | null>(null);
 const catalog = shallowRef<Connector[] | null>(null);
@@ -28,10 +28,19 @@ let loading: Promise<void> | null = null;
 async function read(): Promise<void> {
   try {
     state.value = await providersState();
-    if (state.value.bundled && state.value.php && !catalog.value) catalog.value = await providersCatalog();
+    if (state.value.bundled && state.value.php && !catalog.value) catalog.value = (await providersCatalog()).map(rewordConnector);
     problem.value = null;
   } catch (e) {
     problem.value = problemOf(e);
+  }
+}
+
+/** Only the accounts: no PHP starts for it. */
+async function loadState(): Promise<void> {
+  try {
+    state.value = await providersState();
+  } catch {
+    return;
   }
 }
 
@@ -46,7 +55,7 @@ function load(): Promise<void> {
 function sectionsOf(connector: string): Promise<Section[]> {
   let known = sections.get(connector);
   if (!known) {
-    known = providerSections(connector);
+    known = providerSections(connector).then((all) => all.map(rewordSection));
     sections.set(connector, known);
     known.catch(() => sections.delete(connector));
   }
@@ -82,7 +91,7 @@ async function remove(id: string): Promise<void> {
  *  the list of the Servers area. Without one, addresses are typed. */
 async function shareServers(): Promise<void> {
   try {
-    const servers = await call<{ name: string; ip?: string | null }[]>("servers_list");
+    const servers = await listServers();
     await tellServers(Object.fromEntries(servers.flatMap((s) => (s.ip ? [[s.name, s.ip]] : []))));
   } catch {
     return;
@@ -95,6 +104,7 @@ export interface Providers {
   problem: Ref<Problem | null>;
   accounts: ComputedRef<Account[]>;
   load: () => Promise<void>;
+  loadState: () => Promise<void>;
   connectorOf: (key: string) => Connector | undefined;
   sectionsOf: (connector: string) => Promise<Section[]>;
   save: (draft: Draft) => Promise<Account>;
@@ -113,6 +123,7 @@ export function useProviders(): Providers {
     problem,
     accounts,
     load,
+    loadState,
     connectorOf: (key) => catalog.value?.find((c) => c.key === key),
     sectionsOf,
     save,

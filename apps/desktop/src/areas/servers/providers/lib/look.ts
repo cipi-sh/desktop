@@ -68,7 +68,8 @@ import {
 } from "lucide-vue-next";
 import type { Component } from "vue";
 
-import type { Action, Cell, Column, Section } from "../api";
+import type { Tone } from "../../ui/Status.vue";
+import type { Account, Action, Cell, Column, Connector, Row, Section } from "../api";
 
 /** The connectors name the icons of cipi/gui (Heroicons). */
 const ICONS: Record<string, Component> = {
@@ -158,25 +159,64 @@ export const CATEGORIES: readonly { key: string; label: string }[] = [
   { key: "security", label: "Security" },
 ];
 
-const TONES: Record<string, string> = {
-  green: "bg-live",
-  red: "bg-destructive",
-  yellow: "bg-warning",
-  amber: "bg-warning",
-  orange: "bg-warning",
-  blue: "bg-foreground/60",
-  sky: "bg-foreground/60",
-};
+const TONES: Record<string, Tone> = { green: "ok", red: "bad", yellow: "warn", amber: "warn", orange: "warn" };
 
 /** The square of a status cell. */
-export function toneOf(column: Column, cell: Cell): string {
-  if (column.format === "bool") return cell.text === "yes" ? "bg-live" : "bg-faint/50";
-  return TONES[cell.color] ?? "bg-faint/50";
+export function toneOf(column: Column, cell: Cell | undefined): Tone {
+  if (!cell) return "idle";
+  if (column.format === "bool") return cell.text === "yes" ? "ok" : "idle";
+  return TONES[cell.color] ?? "idle";
 }
 
-/** What names a row: its first cell that says something. */
-export const nameOfRow = (section: Section, cells: Record<string, Cell>): string =>
-  section.columns.map((c) => cells[c.name]?.text ?? "").find((text) => text !== "") ?? "";
+/** How an account is, and what its provider said: "ok" and who it is, or why
+ *  it was refused. */
+export function accountState(account: Account): { tone: Tone; word: string; detail: string } {
+  const detail = account.status.replace(/^ok\b[ ·]*/, "");
+  if (account.healthy) return { tone: "ok", word: "Connected", detail };
+  return account.status ? { tone: "bad", word: "Refused", detail } : { tone: "idle", word: "Not checked", detail };
+}
+
+/** Whether what was typed finds a connector. */
+export function finds(connector: Connector, typed: string): boolean {
+  const text = [connector.label, connector.key, connector.description, ...Object.values(connector.also_in)].join(" ").toLowerCase();
+  return typed.toLowerCase().split(/\s+/).every((word) => text.includes(word));
+}
+
+/** Whether it is in a group, by itself or for a part of it. */
+export const isIn = (connector: Connector, category: string): boolean =>
+  connector.category === category || category in connector.also_in;
+
+const said = (row: Row, column: Column): string => row.cells[column.name]?.text ?? "";
+/** A word for a state or a kind names nothing. */
+const names = (column: Column): boolean => column.format === "text" || column.format === "mono";
+
+/** What names a row: its first cell that says something of its own. A DNS
+ *  record says its type too, as a name has several. */
+export function nameOfRow(section: Section, row: Row): string {
+  const name = section.columns.filter(names).map((c) => said(row, c)).find((text) => text !== "") ?? "";
+  const [first] = section.columns;
+  const kind = first?.format === "badge" && /type$/i.test(first.name) ? said(row, first) : "";
+  return [kind, name].filter(Boolean).join(" ") || row.id;
+}
+
+/** Its name, and what sets it apart when another row has the same: two mail
+ *  servers of one domain. */
+export function nameAmong(section: Section, row: Row, rows: readonly Row[]): string {
+  const name = nameOfRow(section, row);
+  const same = rows.filter((r) => r.id !== row.id && nameOfRow(section, r) === name);
+  if (!same.length) return name;
+  const apart = section.columns.find((c) => names(c) && said(row, c) !== "" && same.every((r) => said(r, c) !== said(row, c)));
+  return apart ? `${name} (${said(row, apart)})` : name;
+}
+
+/** The badges of a list that are only words, as the type of a DNS record: with
+ *  no colour among them there is no state to show. */
+export const plainBadges = (section: Section, rows: readonly Row[]): ReadonlySet<string> =>
+  new Set(
+    section.columns
+      .filter((c) => c.format === "badge" && rows.every((r) => toneOf(c, r.cells[c.name]) === "idle"))
+      .map((c) => c.name),
+  );
 
 /** What the provider keeps in such a section holds data of its own. */
 const HOLDS_DATA = new Set(["server", "server-stack", "circle-stack", "archive-box", "globe", "globe-alt", "globe-europe-africa"]);
@@ -191,9 +231,10 @@ export function isIrreversible(section: Section, action: Action): boolean {
   return HOLDS_DATA.has(section.icon) || section.actions.some((a) => a.opens !== null);
 }
 
-/** The columns that fit `width` px beside the actions, the first always. */
+/** How many columns fit `width` px beside the actions, the first always. The
+ *  rest is in the details of a row. */
 export function columnsThatFit(columns: readonly Column[], width: number, actionsWidth: number): number {
   if (width === 0) return columns.length;
   const room = width - actionsWidth - 210;
-  return Math.max(1, Math.min(columns.length, 1 + Math.floor(room / 128)));
+  return Math.max(1, Math.min(columns.length, 1 + Math.floor(room / 124)));
 }

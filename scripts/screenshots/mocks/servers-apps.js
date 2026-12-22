@@ -55,6 +55,28 @@
     apps = apps.map((a) => (a.app === name ? { ...a, ...more } : a));
     return one(name);
   };
+  const HOUR = 3600;
+  const at = (seconds) => new Date(Date.UTC(2026, 10, 27, 11, 3, 20) + seconds * 1000).toISOString();
+  const deploysOf = (name) => name === "crm" ? [] : [
+    { ago: 1420 * HOUR, took: 61, event: "published", release: "38", commit: "0c4e1f7a9b", subject: "Upgrade to Laravel 12", origin: "cipi-cli", trigger: "cli", operator: "andrea", ip: "203.0.113.7" },
+    { ago: 700 * HOUR, took: 58, event: "published", release: "39", commit: "b51d02c8e4", subject: "Show stock on the product page", origin: "webhook", trigger: "webhook", claimed: { actor: "kim", source: "github" } },
+    { ago: 320 * HOUR, took: 60, event: "published", release: "40", commit: "77a90e3d15", subject: "New checkout, step two of three: addresses with a postcode lookup and the choice of a pick-up point", origin: "webhook", trigger: "webhook", claimed: { actor: "kim", source: "github" } },
+    { ago: 318 * HOUR, took: 4, event: "rollback", release: "39", commit: "b51d02c8e4", subject: "Show stock on the product page", origin: "panel", trigger: "rollback", operator: "", ip: "198.51.100.20" },
+    { ago: 98 * HOUR, took: 57, event: "published", release: "41", commit: "5fe8c1a207", subject: "Fix the postcode lookup for Northern Ireland", origin: "webhook", trigger: "webhook", claimed: { actor: "andrea", source: "github" } },
+    { ago: 27 * HOUR, took: 33, event: "failed", release: "42", commit: "91bd44e0ff", subject: "Add VAT id to customers", origin: "webhook", trigger: "webhook", claimed: { actor: "kim", source: "github" } },
+    { ago: 2.2 * HOUR, took: 54, event: "published", release: "42", commit: "3f9c2ab1d0", subject: "Fix the invoice totals", origin: "webhook", trigger: "webhook", claimed: { actor: "kim", source: "github" } },
+  ];
+  const hookOf = (name) => name === "orders"
+    ? { app: name, available: false, public: true, mode: "none" }
+    : { app: name, available: true, mode: name === "shop" ? "server" : "agent", url: name === "shop" ? "https://webhooks.web-01.example.com/shop" : `https://${one(name).domain}/cipi/webhook`, token: "whsec_9f2c41d7a86b", branch: one(name).branch ?? "main", auto: one(name).webhook_auto !== false, ready: true, provider: "github", registered: name === "shop", in_sync: true };
+  const keyOf = (name) => ({ app: name, public_key: `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGl4Zm9yIGV4YW1wbGUgb25seSBub3QgYSBrZXk ${name}@cipi`, type: "ED25519", fingerprint: "SHA256:p8Yk1sT5uX7zB3cD9eF4gH6jK8lN0pR2tV4wqWm2v0r", repository: one(name).repository, branch: one(name).branch ?? "main", needed: true, provider: "github", provider_label: "GitHub", token: name === "shop", registered: name === "shop", title: `cipi ${name} web-01`, where: name === "shop" ? [] : ["GitHub: Settings, Deploy keys, Add deploy key. Leave Allow write access off."] });
+  const envs = new Map();
+  const ENV = [
+    'APP_NAME="Acme shop"', "APP_ENV=production", "APP_KEY=base64:2fLk9QmZ8yT1vXc4R7uJ0pNsWbE5hGdA3iKoYqVtMxU=", "APP_DEBUG=false", "APP_URL=https://shop.example.com", "",
+    "# Database", "DB_CONNECTION=mariadb", "DB_HOST=127.0.0.1", "DB_PORT=3306", "DB_DATABASE=shop", "DB_USERNAME=shop", "DB_PASSWORD=J7rT2mQ9xW4v", "",
+    "# Valkey of its own", "REDIS_HOST=127.0.0.1", "REDIS_PORT=6401", "REDIS_PASSWORD=pX3cK8nV5s", "CACHE_STORE=redis", "SESSION_DRIVER=redis", "QUEUE_CONNECTION=redis", "",
+    "MAIL_MAILER=smtp", "MAIL_HOST=smtp.example.com", "MAIL_PORT=587", 'MAIL_FROM_NAME="${APP_NAME}"', "STRIPE_KEY=pk_live_0000", "STRIPE_SECRET=sk_example_1111", ...(shot.badEnv ? ["MAIL_PORT=465", "COMPANY=Acme Ltd", "this line is lost"] : []), "",
+  ].join("\n");
   const redirectsOf = (name) => ({ app: name, redirect: one(name).redirect, redirects: one(name).redirects });
   const caches = new Map();
   const cacheOf = (name) => caches.get(name) ?? {
@@ -176,5 +198,36 @@
     "PUT /apps/:app/cache/object": ({ body }) => ({ supported: true, wordpress: true, enabled: body.enabled, memory: body.memory ?? "64mb", config: { state: body.enabled ? "on" : "none" }, dropin: "none", instance: "running", keys: 0 }),
     "GET /valkey": () => ({ shared_port: 6379, apps: [{ app: "shop", uses: "own", port: 6401, instance: "running", memory: "46.2M", keys: 18423 }, { app: "shopstaging", uses: "shared" }], shared: ["shopstaging", "oldshop"], isolated: 1 }),
     "GET /apps/:app/octane": () => ({ php: "8.5", octane_php: shot.octane === "mismatch" ? "8.4.14" : "8.5.4", build: "1.14.0-php8.5.4-1a2b3c4d", frankenphp: "1.14.0", state: shot.octane ?? "ok", restart_pending: false, available_php: ["8.5", "8.4"], fix: shot.octane === "mismatch" ? { command: "cipi frankenphp php shop 8.5", why: "" } : null }),
+    "GET /apps/:app/deploy/audit": ({ params }) => ({ app: params.app, records: deploysOf(params.app).map((d, i) => ({ seq: 40 + i, ts: at(-d.ago + d.took), app: params.app, event: d.event, release: d.release, commit: d.commit, subject: d.subject, origin: d.origin, trigger: d.trigger, operator: d.operator, ip: d.ip, claimed: d.claimed })) }),
+    "GET /apps/:app/deploy/history": ({ params }) => ({ app: params.app, runs: deploysOf(params.app).toReversed().map((d) => ({ result: d.event === "failed" ? "failed" : "ok", kind: d.event === "rollback" ? "rollback" : "deploy", release: d.event === "failed" ? "41" : d.release, duration: d.took, trigger: d.trigger, branch: "main", finished_at: at(-d.ago + d.took) })) }),
+    "GET /apps/:app/logs": ({ params, query }) => {
+      if (query?.type !== "deploy") return { app: params.app, type: query?.type, files: [] };
+      const lines = deploysOf(params.app).slice(-3).flatMap((d) => [
+        `[${at(-d.ago)}] ===== deploy start  app=${params.app} trigger=${d.trigger} branch=main from-release=41 =====`, "task deploy:info", `info deploying main to ${params.app} (release ${d.release})`, "task deploy:update_code", "task deploy:vendors", "  - Installing laravel/framework (v12.40.2): Extracting archive", "task artisan:migrate", ...(d.event === "failed" ? ["  2026_11_20_091200_add_vat_id_to_customers ...... FAIL", "ERROR: SQLSTATE[42S21]: Column already exists: 1060 Duplicate column name 'vat_id'"] : ["  INFO  Nothing to migrate.", "task deploy:symlink", "✔ successfully deployed"]),
+        `[${at(-d.ago + d.took)}] ===== deploy ${d.event === "rollback" ? "ROLLBACK " : ""}${d.event === "failed" ? "FAILED" : "OK"}  app=${params.app} release=${d.event === "failed" ? "41" : d.release} duration=${d.took}s exit=${d.event === "failed" ? 1 : 0} =====`,
+      ]);
+      if (shot.deploying) lines.push(`[${at(-41)}] ===== deploy start  app=${params.app} trigger=webhook branch=main from-release=42 =====`, "task deploy:info", "task deploy:update_code", "task deploy:vendors", "  - Installing symfony/http-kernel (v7.3.4): Extracting archive", "task npm:build", "vite v7.1.9 building for production...");
+      return { app: params.app, type: "deploy", files: [{ path: `/home/${params.app}/logs/deploy.log`, total_lines: lines.length, page: 1, total_pages: 1, lines }] };
+    },
+    "GET /apps/:app/webhook": ({ params }) => hookOf(params.app),
+    "PUT /apps/:app/webhook/auto": ({ params, body }) => (change(params.app, { webhook_auto: body.auto }), hookOf(params.app)),
+    "POST /apps/:app/webhook/rotate": ({ params }) => ({ data: { ...hookOf(params.app), token: "whsec_4d8f1c0a72e9" }, message: "New secret", registered: params.app === "shop" }),
+    "GET /apps/:app/deploy-key": ({ params }) => keyOf(params.app),
+    "POST /apps/:app/deploy-key/regenerate": ({ params, body }) => {
+      if (shot.keyRefused && !body.manual) throw fail(422, "invalid", "GitHub did not take the new key: the token has no access to the keys of this repository (403).", { forge_refused: [] });
+      return { ...keyOf(params.app), registered: !body.manual, fingerprint: "SHA256:qWm2v0r8Yk1sT5uX7zB3cD9eF4gH6jK8lN0pR2tV4w", previous_fingerprint: keyOf(params.app).fingerprint, previous_removed: !body.manual, repository_access: body.manual ? "denied" : "ok" };
+    },
+    "GET /apps/:app/deploy-config": ({ params }) => {
+      if (params.app === "docs") throw fail(503, "needs_newer_cipi", "This needs a newer Cipi on the server.");
+      return { app: params.app, keep_releases: 5, build_timeout: 1800, step_timeout: 300, migrate: true, optimize: true, storage_link: true, queue_restart: true, horizon_terminate: true, predeploy_snapshot: false, node_build: "npm ci && npm run build", extra_artisan: ["scout:sync-index-settings"] };
+    },
+    "PUT /apps/:app/deploy-config": ({ params, body }) => ({ app: params.app, ...body }),
+    "GET /apps/:app/env/raw": ({ params }) => {
+      if (shot.oldServer) throw fail(501, "needs_newer_cipi", "This needs a newer Cipi on the server.");
+      return { app: params.app, text: envs.get(params.app) ?? ENV.replace("shop", params.app) };
+    },
+    "PUT /apps/:app/env/raw": ({ params, body }) => (envs.set(params.app, body.text), { app: params.app, text: body.text }),
+    "GET /apps/:app/env": ({ params }) => ({ app: params.app, vars: { APP_NAME: "Shop", APP_ENV: "production", APP_KEY: "base64:Zm9v", DB_PASSWORD: "x" } }),
+    "PUT /apps/:app/env": ({ params, body }) => ({ app: params.app, vars: { APP_NAME: "Shop", ...body.set } }),
   });
 })();

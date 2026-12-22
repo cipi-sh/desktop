@@ -17,7 +17,7 @@
   const MIN = 60;
   const HOUR = 3600;
   const DAY = 86400;
-  const clone = (value) => structuredClone(value);
+  const clone = (value) => (value === undefined ? value : JSON.parse(JSON.stringify(value)));
   const hex = (text) => [...text].map((c) => c.codePointAt(0).toString(16).padStart(2, "0")).join("");
   const id = (name) => hex(name).slice(0, 32).padEnd(32, "0");
 

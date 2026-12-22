@@ -5,6 +5,8 @@ export interface NavItem {
   to: string;
   label: string;
   icon?: Component;
+  /** How many things the page lists, said quietly. */
+  count?: number;
   badge?: number;
   onBadgeClick?: () => void;
   badgeTitle?: string;

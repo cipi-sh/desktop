@@ -149,6 +149,7 @@ async function mountSites() {
         DialogPortal: Pass,
         AlertDialogPortal: Pass,
         ComboboxPortal: Pass,
+        DropdownMenuPortal: Pass,
       },
     },
   });
@@ -171,6 +172,19 @@ function button(w: Sites, text: string) {
   const b = w.findAll("button").find((x) => x.text().includes(text));
   if (!b) throw new Error(`no "${text}" button`);
   return b;
+}
+
+async function openAddMenu(w: Sites): Promise<void> {
+  await w.get('[data-testid="sites-add-menu"]').trigger("keydown", { key: "Enter" });
+  await new Promise((resolve) => setTimeout(resolve));
+  await flushPromises();
+}
+
+/** Opens the "Add existing" menu and picks one of its items. */
+async function add(w: Sites, id: string): Promise<void> {
+  await openAddMenu(w);
+  document.querySelector<HTMLElement>(`[data-testid="${id}"]`)?.click();
+  await flushPromises();
 }
 
 async function filter(w: Sites, query: string) {
@@ -310,22 +324,12 @@ describe("SitesView list", () => {
     expect(w.find('[data-testid="row-node"]').exists()).toBe(false);
   });
 
-  it("shows the bulk import button as an icon with a label in compact width", async () => {
+  it("keeps the other ways to add sites in one menu", async () => {
     serve(world());
     const w = await mountSites();
-    const button = w.get('[data-testid="bulk-import-open"]');
-    expect(button.text()).toBe("");
-    expect(button.attributes("aria-label")).toBeTruthy();
-    expect(button.attributes("title")).toBe(button.attributes("aria-label"));
-  });
-
-  it("shows the bulk import button with its text when wide", async () => {
-    setWide(true);
-    serve(world());
-    const w = await mountSites();
-    const button = w.get('[data-testid="bulk-import-open"]');
-    expect(button.text()).not.toBe("");
-    expect(button.attributes("aria-label")).toBeUndefined();
+    await openAddMenu(w);
+    const items = Array.from(document.querySelectorAll('[role="menuitem"]')).map((e) => e.getAttribute("data-testid"));
+    expect(items).toEqual(["park-folder-open", "link-open", "bulk-import-open", "group-open"]);
   });
 });
 
@@ -678,8 +682,8 @@ describe("SitesView inspector wiring", () => {
     const w = await mountSites();
     await openDrawer(w, "alpha");
     const cls = row(w, "alpha").classes();
-    expect(cls).not.toContain("bg-brand/25");
-    expect(cls).toContain("group-focus-visible/list:bg-brand/25");
+    expect(cls).not.toContain("bg-live/25");
+    expect(cls).toContain("group-focus-visible/list:bg-live/25");
   });
 
   it("refetches the Node column when the inspector changes a site's Node", async () => {
@@ -717,8 +721,7 @@ describe("SitesView inspector wiring", () => {
       routes: { create_group: () => ({ type: "ok" }) },
     });
     const w = await mountSites();
-    const newGroup = w.findAll("button").find((b) => b.text().includes("New group"));
-    await newGroup?.trigger("click");
+    await add(w, "group-open");
     await flushPromises();
     const input = () => w.get("#newgroupname");
     const create = () => w.findAll("button").find((b) => b.text() === "Create");
@@ -1233,7 +1236,7 @@ describe("SitesView settings from other tools", () => {
   it("offers the bulk import after a park when the tool's setup was found", async () => {
     parkWorld(["lerd"]);
     const w = await mountSites();
-    await button(w, "Park folder").trigger("click");
+    await add(w, "park-folder-open");
     await flushPromises();
     const found = useToast().toasts.value.find((t) => t.title.includes("have settings from Lerd"));
     expect(found?.action?.label).toBe("Import…");
@@ -1243,7 +1246,7 @@ describe("SitesView settings from other tools", () => {
   it("points to each site's menu after a park when no setup was found", async () => {
     parkWorld([]);
     const w = await mountSites();
-    await button(w, "Park folder").trigger("click");
+    await add(w, "park-folder-open");
     await flushPromises();
     const found = useToast().toasts.value.find((t) => t.title.includes("have settings from Lerd"));
     expect(found?.action).toBeUndefined();

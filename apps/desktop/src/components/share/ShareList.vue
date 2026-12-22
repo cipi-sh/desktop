@@ -91,7 +91,7 @@ const TABLE_COLS = "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)_
           :class="
             cn(
               'flex h-[58px] w-full items-center gap-3 rounded-lg border px-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-              selected === item.key ? 'border-brand/45 bg-brand/[0.14]' : 'border-transparent hover:bg-accent/60',
+              selected === item.key ? 'border-brand/45 bg-selected' : 'border-transparent hover:bg-accent/60',
             )
           "
           @click="emit('select', item.key)"
@@ -126,7 +126,7 @@ const TABLE_COLS = "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)_
           :class="
             cn(
               TABLE_COLS,
-              'h-[50px] w-full rounded-lg px-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-brand/25 focus-visible:outline-none',
+              'h-[50px] w-full rounded-lg px-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-live/25 focus-visible:outline-none',
             )
           "
           @click="emit('select', item.key)"

@@ -63,7 +63,7 @@ function pillClass(key: K): string {
   return cn(
     "flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
     props.modelValue === key
-      ? "border-brand/60 bg-brand/15 font-semibold text-foreground"
+      ? "border-brand/60 bg-selected font-semibold text-foreground"
       : "text-muted-foreground hover:text-foreground",
   );
 }
@@ -86,7 +86,7 @@ function pillClass(key: K): string {
       <DropdownMenuTrigger as-child>
         <button
           type="button"
-          :class="cn(pillClass(active.key), 'border-brand/60 bg-brand/15')"
+          :class="cn(pillClass(active.key), 'border-brand/60 bg-selected')"
           :aria-label="label"
           data-testid="chips-dropdown"
         >

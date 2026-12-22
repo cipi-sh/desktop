@@ -46,7 +46,7 @@ const emit = defineEmits<{ "update:open": [boolean]; confirm: [] }>();
                 'flex size-10 shrink-0 items-center justify-center rounded-full ring-1',
                 tone === 'danger'
                   ? 'bg-destructive/10 text-destructive ring-destructive/30'
-                  : 'bg-brand/10 text-brand ring-brand/30',
+                  : 'bg-selected text-brand ring-brand/30',
               )
             "
           >

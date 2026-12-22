@@ -311,7 +311,7 @@ function changePort(): void {
       :description="$t('insights.view.waitingBody', { domain: `${site}.${tld}` })"
     >
       <span
-        class="inline-flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-[13px] font-medium text-brand"
+        class="inline-flex items-center gap-2 rounded-full bg-selected px-3 py-1 text-[13px] font-medium text-brand"
         data-testid="waiting-listening"
       >
         <span class="size-1.5 animate-pulse rounded-full bg-current" aria-hidden="true" />

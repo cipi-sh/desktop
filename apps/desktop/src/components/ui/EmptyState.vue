@@ -18,7 +18,7 @@ defineProps<{ icon?: Component; title: string; description?: string; page?: bool
 <template>
   <div v-if="page" class="flex flex-1 items-center justify-center px-6 pb-16">
     <div class="flex max-w-md flex-col items-center text-center">
-      <span v-if="icon" class="grid size-12 place-items-center rounded-xl bg-brand/15 text-brand">
+      <span v-if="icon" class="grid size-12 place-items-center rounded-xl bg-selected text-brand">
         <component :is="icon" class="size-6" aria-hidden="true" />
       </span>
       <h3 class="mt-5 text-base font-semibold">{{ title }}</h3>

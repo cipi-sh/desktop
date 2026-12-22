@@ -34,11 +34,11 @@ const tld = useTld();
 const SEVERITY_TILE: Record<Severity, { icon: Component; class: string }> = {
   fail: { icon: CircleX, class: "border-destructive/25 bg-destructive/10 text-destructive" },
   warn: { icon: TriangleAlert, class: "border-warning/25 bg-warning/10 text-warning" },
-  ok: { icon: Info, class: "border-brand/25 bg-brand/10 text-brand" },
+  ok: { icon: Info, class: "border-brand/25 bg-selected text-brand" },
 };
 
 function permissionTile(value: boolean | null): { icon: Component; class: string } {
-  if (value === true) return { icon: CircleCheck, class: "border-success/25 bg-success/10 text-success" };
+  if (value === true) return { icon: CircleCheck, class: "border-success/25 bg-selected text-success" };
   if (value === false) return SEVERITY_TILE.warn;
   return { icon: CircleHelp, class: "bg-muted text-faint" };
 }
@@ -48,7 +48,7 @@ const ROW =
 const TILE = "flex size-8 shrink-0 items-center justify-center rounded-md border";
 
 function rowClass(selected: boolean): string {
-  return cn(ROW, selected ? "border-brand/45 bg-brand/[0.14]" : "border-transparent hover:bg-accent/60");
+  return cn(ROW, selected ? "border-brand/45 bg-selected" : "border-transparent hover:bg-accent/60");
 }
 </script>
 

@@ -22,7 +22,7 @@ describe("ComingSoon", () => {
 
 describe("StatusPill tri-state tones", () => {
   it.each([
-    ["ok", "bg-success"],
+    ["ok", "bg-live"],
     ["bad", "bg-destructive"],
     ["unknown", "bg-muted-foreground"],
   ] as const)("tone %s uses the %s dot", (tone, klass) => {

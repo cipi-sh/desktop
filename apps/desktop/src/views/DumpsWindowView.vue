@@ -108,7 +108,7 @@ const ICON_BUTTON =
         <DumpsCapturePill :status="status" compact />
         <button
           type="button"
-          :class="cn(ICON_BUTTON, alwaysOnTop && 'bg-brand/15 text-brand hover:bg-brand/20 hover:text-brand')"
+          :class="cn(ICON_BUTTON, alwaysOnTop && 'bg-selected text-brand hover:bg-live/20 hover:text-brand')"
           :aria-pressed="alwaysOnTop"
           :aria-label="alwaysOnTop ? $t('dumps.window.unpin') : $t('dumps.window.pin')"
           :title="alwaysOnTop ? $t('dumps.window.unpin') : $t('dumps.window.pin')"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, inject } from "vue";
-import { ArrowUpRight, Search } from "lucide-vue-next";
+import { BookOpen, Search } from "lucide-vue-next";
 
 import Button from "@/components/ui/Button.vue";
 import { usePlatform } from "@/composables/usePlatform";
@@ -28,7 +28,7 @@ import {
  * maximized state.
  *
  * `docs` is a path under the documentation site (e.g. "/guide/mail"); when set,
- * a Docs button opens that page in the user's browser.
+ * a book icon opens that page in the user's browser.
  */
 const props = defineProps<{ title: string; docs?: string }>();
 
@@ -75,9 +75,16 @@ function onDoubleClick(event: MouseEvent): void {
       >
     </button>
     <div class="flex min-w-max flex-1 basis-0 items-center justify-end gap-2">
-      <Button v-if="docs" variant="outline" size="sm" @click="openDocs">
-        {{ $t("pageHeader.docs") }}
-        <ArrowUpRight class="opacity-70" />
+      <Button
+        v-if="docs"
+        variant="ghost"
+        size="sm"
+        class="w-8 px-0 text-muted-foreground"
+        :aria-label="$t('pageHeader.docs')"
+        :title="$t('pageHeader.docs')"
+        @click="openDocs"
+      >
+        <BookOpen />
       </Button>
       <slot name="actions" />
     </div>

@@ -229,7 +229,7 @@ onMounted(load);
           :class="
             cn(
               'inline-flex h-5 shrink-0 items-center rounded px-2 text-[11px] font-medium',
-              result.ok ? 'bg-success/15 text-success' : 'bg-destructive/15 text-destructive',
+              result.ok ? 'bg-selected text-success' : 'bg-destructive/15 text-destructive',
             )
           "
         >

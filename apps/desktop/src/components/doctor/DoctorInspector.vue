@@ -59,7 +59,7 @@ const copy = computed(() => (props.item ? permissionCopy(props.item, tld.value) 
 
 const permissionTone = computed(() => {
   const v = props.item?.value;
-  if (v === true) return { chip: CHIP_TONE.success, tile: "bg-success/10 text-success", icon: ShieldCheck };
+  if (v === true) return { chip: CHIP_TONE.success, tile: "bg-selected text-success", icon: ShieldCheck };
   if (v === false) return { chip: CHIP_TONE.warning, tile: "bg-warning/10 text-warning", icon: KeyRound };
   return { chip: CHIP_TONE.neutral, tile: "bg-muted text-faint", icon: CircleHelp };
 });

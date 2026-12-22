@@ -12,6 +12,7 @@ import { humaniseBytes } from "@/lib/utils";
 
 import { dbInspect, dbPreviewCsv, dbTable, type CsvPreview, type Inspected, type NullText, type TableColumn, type Task } from "./api";
 import { ask } from "./ask";
+import { dropsText } from "./changes";
 import CheckRow from "./CheckRow.vue";
 import type { WorkspaceDialog } from "./dialogs";
 import { useJobs } from "./jobs";
@@ -179,7 +180,7 @@ const LABEL = "mb-1.5 block text-[13px] font-medium";
           <pre class="selectable max-h-36 overflow-auto whitespace-pre-wrap break-words border bg-background px-3 py-2 font-mono text-[12px] leading-relaxed">{{ inspected.first.join("\n") || "There is no statement in this file." }}</pre>
         </div>
         <InfoBanner v-if="inspected.drops.length" variant="warning">
-          It {{ inspected.drops.slice(0, 3).join(", ") }}{{ inspected.drops.length > 3 ? ` and ${inspected.drops.length - 3} more` : "" }}.
+          It {{ dropsText(inspected.drops) }}.
         </InfoBanner>
         <div class="space-y-2.5">
           <CheckRow v-if="inspected.database" v-model="form.stay" :label="`Put it in ${dialog.database}, not in ${inspected.database}`" hint="The file names a database of its own. Its CREATE DATABASE and USE lines are left out." />

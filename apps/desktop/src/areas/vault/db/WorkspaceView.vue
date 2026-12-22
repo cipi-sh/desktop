@@ -24,6 +24,7 @@ import { useJobs } from "./jobs";
 import OverviewTab from "./OverviewTab.vue";
 import { loadQueries } from "./queries";
 import QueryTab from "./QueryTab.vue";
+import { recall } from "./remember";
 import KeyList from "./redis/KeyList.vue";
 import KeysFileDialog from "./redis/KeysFileDialog.vue";
 import NewKeyDialog from "./redis/NewKeyDialog.vue";
@@ -67,8 +68,9 @@ watch(
 
 const editing = ref(false);
 async function onEdited(): Promise<void> {
-  await disconnect(ws.value);
-  await connect(ws.value);
+  const mine = ws.value;
+  await disconnect(mine);
+  await connect(mine);
 }
 
 // The keys of a workspace, and what the menu's Find, New and Refresh do
@@ -119,16 +121,26 @@ onBeforeUnmount(() => {
 
 // The tree's width
 
-const TREE_KEY = "cipi.db.tree";
-const kept = JSON.parse(localStorage.getItem(TREE_KEY) ?? "null") as { width: number; shown: boolean } | null;
-const width = ref(kept?.width ?? 236);
-const showTree = ref(kept?.shown ?? true);
-watch([width, showTree], () => localStorage.setItem(TREE_KEY, JSON.stringify({ width: width.value, shown: showTree.value })));
+// Names of keys are longer than names of tables, so each kind has its own.
+const treeKey = computed(() => (redis.value ? "cipi.db.keys" : "cipi.db.tree"));
+const usualWidth = computed(() => (redis.value ? 320 : 236));
+const width = ref(236);
+const showTree = ref(true);
+watch(
+  treeKey,
+  (key) => {
+    const kept = recall<{ width: number; shown: boolean }>(localStorage, key);
+    width.value = kept?.width ?? usualWidth.value;
+    showTree.value = kept?.shown ?? true;
+  },
+  { immediate: true },
+);
+watch([width, showTree], () => localStorage.setItem(treeKey.value, JSON.stringify({ width: width.value, shown: showTree.value })));
 function onResize(event: PointerEvent): void {
   const from = event.clientX;
   const before = width.value;
   const move = (e: PointerEvent): void => {
-    width.value = Math.min(460, Math.max(170, before + e.clientX - from));
+    width.value = Math.min(560, Math.max(170, before + e.clientX - from));
   };
   const up = (): void => {
     window.removeEventListener("pointermove", move);
@@ -139,9 +151,11 @@ function onResize(event: PointerEvent): void {
   window.addEventListener("pointerup", up);
 }
 
+/** The page goes first, and takes the id in the route with it. */
 async function leave(): Promise<void> {
+  const mine = ws.value;
   await router.push("/vault/databases");
-  await disconnect(ws.value);
+  await disconnect(mine);
 }
 const redisDatabase = computed(() => (ws.value.state === "open" && redis.value ? redisSpace(ws.value).database : 0));
 </script>
@@ -216,7 +230,7 @@ const redisDatabase = computed(() => (ws.value.state === "open" && redis.value ?
         <div v-if="showTree" class="relative shrink-0 border-r bg-background" :style="{ width: `${width}px` }">
           <KeyList v-if="redis" ref="tree" :key="`keys-${id}`" :ws="ws" @create="keyDialog = 'create'" @export="keyDialog = 'export'" @import="keyDialog = 'import'" />
           <SchemaTree v-else ref="tree" :key="id" :ws="ws" />
-          <div class="absolute -right-[3px] top-0 z-20 h-full w-[6px] cursor-col-resize hover:bg-brand/40" role="separator" aria-orientation="vertical" aria-label="Width of the list" @pointerdown="onResize" @dblclick="width = 236" />
+          <div class="absolute -right-[3px] top-0 z-20 h-full w-[6px] cursor-col-resize hover:bg-brand/40" role="separator" aria-orientation="vertical" aria-label="Width of the list" @pointerdown="onResize" @dblclick="width = usualWidth" />
         </div>
         <RedisPane v-if="redis" ref="pane" :key="`${id}-${redisDatabase}`" class="min-w-0 flex-1" :ws="ws" @create="keyDialog = 'create'" />
         <div v-else class="flex min-w-0 flex-1 flex-col">

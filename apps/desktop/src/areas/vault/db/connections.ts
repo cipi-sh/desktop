@@ -28,12 +28,12 @@ export function found(item: ItemSummary, project: string, { text, environment }:
 const inOrder = (a: ItemSummary, b: ItemSummary): number =>
   a.folder.localeCompare(b.folder) || (weight[a.environment] ?? 3) - (weight[b.environment] ?? 3) || a.name.localeCompare(b.name, "en", { numeric: true });
 
-/** Favorites first, then a group for each project, then what has none. */
+/** Favourites first, then a group for each project, then what has none. */
 export function groups(items: readonly ItemSummary[], projects: readonly Project[], search: Search): Group[] {
   const names = new Map(projects.map((p) => [p.id, p.name]));
   const mine = items.filter((i) => i.kind === "database" && found(i, names.get(i.project_id ?? "") ?? "", search));
   const all: Group[] = [
-    { id: "favorites", label: "Favorites", items: mine.filter((i) => i.favorite).sort(inOrder) },
+    { id: "favorites", label: "Favourites", items: mine.filter((i) => i.favorite).sort(inOrder) },
     ...[...projects]
       .sort((a, b) => a.name.localeCompare(b.name, "en"))
       .map((p) => ({ id: p.id, label: p.name, items: mine.filter((i) => !i.favorite && i.project_id === p.id).sort(inOrder) })),

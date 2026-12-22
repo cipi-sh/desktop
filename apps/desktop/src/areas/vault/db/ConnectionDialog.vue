@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
 import AsyncState from "@/components/ui/AsyncState.vue";
@@ -29,6 +29,7 @@ const router = useRouter();
 
 const draft = ref<ItemDraft | null>(null);
 const data = computed(() => draft.value?.data as DatabaseData);
+const form = ref<HTMLFormElement | null>(null);
 let loaded = "";
 const changed = computed(() => JSON.stringify(draft.value) !== loaded);
 const loadError = ref<string | null>(null);
@@ -49,7 +50,11 @@ async function load(): Promise<void> {
     loadError.value = (e as IpcError).message;
   }
 }
-onMounted(load);
+onMounted(async () => {
+  await load();
+  await nextTick();
+  if (!props.itemId) form.value?.querySelector("input")?.focus();
+});
 
 const project = computed({ get: () => draft.value?.project_id ?? "", set: (id: string) => (draft.value!.project_id = id || null) });
 const projectOptions = computed(() => [{ value: "", label: "No project" }, ...projects.value.map((p) => ({ value: p.id, label: p.name }))]);
@@ -123,7 +128,7 @@ const LABEL = "mb-1.5 block text-[13px] font-medium";
 <template>
   <DialogFrame :open="true" :title="itemId ? 'Edit the connection' : 'New database connection'" :locked="saving !== null" @update:open="emit('close')">
     <AsyncState :loading="!draft && !loadError" :error="loadError" @retry="load">
-      <form v-if="draft" id="connection-form" class="space-y-5" @submit.prevent="save(!itemId)">
+      <form v-if="draft" id="connection-form" ref="form" class="space-y-5" @submit.prevent="save(!itemId)">
         <DatabaseForm v-model="draft.data as DatabaseData" @name="draft.name ||= $event" />
         <div class="grid grid-cols-2 gap-3 border-t pt-5">
           <div>
@@ -140,7 +145,7 @@ const LABEL = "mb-1.5 block text-[13px] font-medium";
       </form>
     </AsyncState>
     <template #footer-start>
-      <Button variant="outline" :disabled="!complete || testing" @click="test"><Spinner v-if="testing" class="!size-3.5" /> Test connection</Button>
+      <Button variant="outline" class="text-foreground" :disabled="!complete || testing" @click="test"><Spinner v-if="testing" class="!size-3.5" /> Test connection</Button>
     </template>
     <template #footer>
       <Button v-if="!itemId" variant="outline" :disabled="!complete || saving !== null" @click="save(false)">Save</Button>

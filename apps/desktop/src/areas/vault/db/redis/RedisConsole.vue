@@ -71,7 +71,7 @@ const TONE: Record<ConsoleLine["kind"], string> = { nil: "opacity-55", status: "
       <div v-for="e in space.console" :key="e.id" class="mb-2">
         <p class="selectable break-all"><span class="select-none opacity-50">{{ e.database }}&gt; </span>{{ e.line }}</p>
         <p v-if="e.error" class="selectable whitespace-pre-wrap break-all text-[#ff8a7a]">{{ e.error }}</p>
-        <p v-for="(l, i) in e.answer ?? []" :key="i" :class="cn('selectable whitespace-pre-wrap break-all', TONE[l.kind])"><span v-if="l.place" class="select-none opacity-45">{{ l.place }} </span>{{ l.text }}</p>
+        <p v-for="(l, i) in e.answer ?? []" :key="i" :class="cn('selectable whitespace-pre-wrap break-all', TONE[l.kind])"><span v-if="l.place" class="mr-2 select-none opacity-45">{{ l.place }}</span>{{ l.text }}</p>
       </div>
     </div>
     <form class="shrink-0 border-t border-white/15 px-4 py-2.5" @submit.prevent="submit">

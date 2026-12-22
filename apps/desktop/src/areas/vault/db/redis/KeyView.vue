@@ -230,7 +230,7 @@ const TH = "h-8 border-b bg-background px-3 text-left font-sans text-[11.5px] fo
           <Button variant="ghost" class="h-7 px-2 text-[12px]" @click="expiring = false">Cancel</Button>
         </form>
         <button v-else type="button" class="flex items-center gap-1.5 hover:text-foreground disabled:pointer-events-none" :disabled="readOnly" :title="readOnly ? undefined : 'Change when it expires'" @click="startExpire">
-          <span v-if="key.ttl_ms !== null" class="size-2 bg-warning" aria-hidden="true" /><Clock v-else class="size-3.5" />
+          <Clock class="size-3.5" />
           {{ key.ttl_ms === null ? "Never expires" : `Gone in ${lifetime(key.ttl_ms)}` }}
         </button>
       </div>

@@ -235,6 +235,7 @@ export async function deleteKeys(ws: Workspace, keys: Input[]): Promise<boolean>
     ...(keys.length > 1 ? { lines: keys.slice(0, 50).map(nameOf), code: true } : {}),
     confirmLabel: keys.length === 1 ? "Delete the key" : `Delete ${keys.length} keys`,
     tone: "danger",
+    ...(production && keys.length > 1 ? { typeName: ws.opened!.name } : {}),
   });
   if (!yes) return false;
   try {
@@ -297,6 +298,14 @@ export function lifetime(ms: number | null): string {
   const days = Math.floor(s / 86_400);
   const hours = Math.floor((s % 86_400) / 3600);
   return `${days} ${days === 1 ? "day" : "days"}${hours && days < 7 ? ` ${hours} h` : ""}`;
+}
+
+/** The same in one unit, for a list. */
+export function shortLifetime(ms: number): string {
+  const s = Math.max(1, Math.round(ms / 1000));
+  if (s < 60) return `${s}s`;
+  if (s < 3600) return `${Math.floor(s / 60)}m`;
+  return s < 86_400 ? `${Math.floor(s / 3600)}h` : `${Math.floor(s / 86_400)}d`;
 }
 
 /** "90", "15m", "2h" or "7d" in milliseconds; null for something else. */

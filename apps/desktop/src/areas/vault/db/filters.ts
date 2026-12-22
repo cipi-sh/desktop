@@ -33,10 +33,10 @@ export function valueHint(op: Op, kind: Kind): string {
 }
 
 /** The filters that say something: one without its value is still being
- *  written. An empty value is a value for `is`. */
+ *  written, and looking for an empty value is `is empty`. */
 export function complete(filters: Filter[], columns: readonly Column[]): Filter[] {
   const names = new Set(columns.map((c) => c.name));
   return filters.filter(
-    (f) => names.has(f.column) && (!needsValue(f.op) || f.value !== "" || f.op === "is" || f.op === "is_not"),
+    (f) => names.has(f.column) && (!needsValue(f.op) || f.value !== ""),
   );
 }

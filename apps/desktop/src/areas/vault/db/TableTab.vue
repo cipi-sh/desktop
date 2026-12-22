@@ -131,7 +131,7 @@ function filterBy(column: string, cell: Cell): void {
   const value = inputOf(cell);
   if (value !== null && typeof value !== "string") return;
   props.tab.draft.open = true;
-  props.tab.draft.filters.push(value === null ? { column, op: "null", value: "" } : { column, op: "is", value });
+  props.tab.draft.filters.push({ column, op: value === null ? "null" : value === "" ? "empty" : "is", value: value ?? "" });
   apply();
 }
 
@@ -450,7 +450,7 @@ defineExpose({
         >
           <ChevronRight />
         </Button>
-        <span class="ml-1 truncate font-mono text-muted-foreground">{{ tab.page ? range : "" }}</span>
+        <span class="ml-1 truncate font-mono text-muted-foreground">{{ tab.page && !tab.error ? range : "" }}</span>
         <button
           v-if="tab.count?.capped"
           type="button"
@@ -464,7 +464,7 @@ defineExpose({
           :model-value="String(tab.query.limit)"
           :options="pageSizes"
           aria-label="Rows on a page"
-          class="ml-2 hidden h-7 w-[104px] text-[12px] sm:block"
+          :class="cn('ml-2 h-7 w-[104px] text-[12px]', counts.total > 0 && 'max-xl:hidden')"
           @update:model-value="setPageSize(ws, tab, Number($event))"
         />
         <span class="ml-auto" />

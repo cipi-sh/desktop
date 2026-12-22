@@ -14,6 +14,16 @@ const KIND: Record<TableKind, string> = {
 };
 export const kindLabel = (kind: TableKind): string => KIND[kind];
 
+/** What a script takes away, in a few words: "drops the tables a, b and 3 more". */
+export function dropsText(drops: string[]): string {
+  const TABLE = "drops the table ";
+  const tables = drops.every((d) => d.startsWith(TABLE));
+  const all = tables ? drops.map((d) => d.slice(TABLE.length)) : drops;
+  const named = all.length > 4 ? [...all.slice(0, 3), `${all.length - 3} more`] : all;
+  const list = named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}` : named.join("");
+  return tables ? `drops the ${drops.length === 1 ? "table" : "tables"} ${list}` : list;
+}
+
 interface Wording {
   question: Question | null;
   done: string;

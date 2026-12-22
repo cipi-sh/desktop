@@ -5,6 +5,7 @@
  */
 import { computed, effectScope, markRaw, reactive, shallowRef, watch, type ComputedRef } from "vue";
 
+import { useToast } from "@/composables/useToast";
 import type { IpcError } from "@/ipc/client";
 
 import { peekVault } from "../useVault";
@@ -677,7 +678,11 @@ export async function run(ws: Workspace, tab: QueryTab, statements: string[], of
 }
 
 export async function stopQuery(ws: Workspace, tab: QueryTab): Promise<void> {
-  await dbCancel(ws.id, laneOf(tab));
+  try {
+    await dbCancel(ws.id, laneOf(tab));
+  } catch (e) {
+    useToast().error("Couldn't stop it", (e as IpcError).message);
+  }
 }
 
 /** Runs statements of the app's own, such as a change to the structure, and

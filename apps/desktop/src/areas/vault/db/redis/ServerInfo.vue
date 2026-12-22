@@ -3,10 +3,11 @@ import { computed, onMounted, ref } from "vue";
 
 import AsyncState from "@/components/ui/AsyncState.vue";
 import type { IpcError } from "@/ipc/client";
-import { humaniseBytes, humaniseUptime } from "@/lib/utils";
+import { humaniseBytes } from "@/lib/utils";
 
 import { redisInfo } from "../api";
 import type { Workspace } from "../workspace";
+import { lifetime } from "./store";
 
 /** What the server says about itself: the few numbers one looks for, then all
  *  the rest. */
@@ -38,9 +39,9 @@ const facts = computed(() => {
     ["Memory", used === null ? "" : `${humaniseBytes(used)}${most ? ` of ${humaniseBytes(most)}` : ""}`],
     ["Clients", all.value.get("connected_clients") ?? ""],
     ["Commands a second", all.value.get("instantaneous_ops_per_sec") ?? ""],
-    ["Found in cache", looked ? `${Math.round((hits / looked) * 100)}%` : "no reads yet"],
+    ["Keys found", looked ? `${Math.round((hits / looked) * 100)}%` : "no reads yet"],
     ["Evicted keys", number("evicted_keys")?.toLocaleString("en-US") ?? ""],
-    ["Running for", uptime === null ? "" : humaniseUptime(uptime)],
+    ["Running for", uptime === null ? "" : lifetime(uptime * 1000)],
   ].filter(([, v]) => v !== "") as [string, string][];
 });
 const sections = computed(() => {

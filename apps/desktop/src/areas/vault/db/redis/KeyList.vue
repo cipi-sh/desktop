@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 import type { KeyInfo } from "../api";
 import type { Workspace } from "../workspace";
-import { chooseKeyspace, deleteKeys, KEY_KINDS, lifetime, loadKeyspaces, nameOf, openKey, redisSpace, sameName, scan } from "./store";
+import { chooseKeyspace, deleteKeys, KEY_KINDS, lifetime, shortLifetime, loadKeyspaces, nameOf, openKey, redisSpace, sameName, scan } from "./store";
 
 /** The keys of a database, looked for with SCAN: a server is never held up to
  *  list them all, so on a large one the list grows as it is asked to. */
@@ -90,6 +90,11 @@ function onKey(event: KeyboardEvent): void {
 
 const MARKS: Record<string, string> = { string: "str", hash: "hash", list: "list", set: "set", zset: "zset", stream: "strm" };
 const markOf = (key: KeyInfo): string => MARKS[key.kind] ?? key.kind.slice(0, 4);
+/** A long name loses its middle: keys with the same start differ at the end. */
+function halves(key: KeyInfo): [string, string] {
+  const name = nameOf(key.name);
+  return name.length > 16 ? [name.slice(0, -8), name.slice(-8)] : [name, ""];
+}
 const hint = (key: KeyInfo): string => `${nameOf(key.name)}, ${key.kind}${key.ttl_ms === null ? "" : `, gone in ${lifetime(key.ttl_ms)}`}`;
 
 defineExpose({
@@ -174,8 +179,8 @@ defineExpose({
           @click="openKey(ws, key.name)"
         >
           <span class="w-8 shrink-0 font-mono text-[10.5px] text-faint">{{ markOf(key) }}</span>
-          <span class="truncate font-mono text-[12.5px]">{{ nameOf(key.name) }}</span>
-          <span v-if="key.ttl_ms !== null" class="ml-auto size-1.5 shrink-0 bg-warning" aria-label="Expires" />
+          <span class="flex min-w-0 font-mono text-[12.5px]"><span class="truncate">{{ halves(key)[0] }}</span><span class="shrink-0 whitespace-pre">{{ halves(key)[1] }}</span></span>
+          <span v-if="key.ttl_ms !== null" class="ml-auto shrink-0 font-mono text-[10.5px] text-faint">{{ shortLifetime(key.ttl_ms) }}</span>
         </button>
       </div>
       <div v-if="space.keys.length" class="flex items-center justify-between gap-2 px-3 py-2 text-xs text-muted-foreground">

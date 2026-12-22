@@ -29,6 +29,7 @@ import EnvironmentMark from "./EnvironmentMark.vue";
 import JobsMenu from "./JobsMenu.vue";
 import { useLocalDatabases } from "./local";
 import { openDatabase, openLocalDatabase } from "./open";
+import { recall } from "./remember";
 import TestReport from "./TestReport.vue";
 import { disconnect, openWorkspaces } from "./workspace";
 
@@ -40,7 +41,7 @@ const { items, projects } = useVault();
 const { services } = useLocalDatabases();
 
 const SEARCH_KEY = "cipi.db.list";
-const kept = JSON.parse(sessionStorage.getItem(SEARCH_KEY) ?? "null") as { text: string; environment: string; selected: string } | null;
+const kept = recall<{ text: string; environment: string; selected: string }>(sessionStorage, SEARCH_KEY);
 const text = ref(kept?.text ?? "");
 const environment = ref(kept?.environment ?? "");
 const selected = ref(String(route.query["item"] ?? kept?.selected ?? ""));
@@ -283,7 +284,7 @@ const TOOL = "h-[34px] gap-1.5 px-3 text-[13px] font-semibold";
                   <span>{{ current.engine ? ENGINES[current.engine].label : "" }}</span>
                 </div>
               </div>
-              <Button variant="ghost" class="size-8 p-0" :title="current.favorite ? 'Remove from the favorites' : 'Add to the favorites'" :aria-label="current.favorite ? 'Remove from the favorites' : 'Add to the favorites'" :aria-pressed="current.favorite" @click="vaultSetFavorite(current.id, !current.favorite)">
+              <Button variant="ghost" class="size-8 p-0" :title="current.favorite ? 'Remove from favourites' : 'Add to favourites'" :aria-label="current.favorite ? 'Remove from favourites' : 'Add to favourites'" :aria-pressed="current.favorite" @click="vaultSetFavorite(current.id, !current.favorite)">
                 <Star :class="current.favorite && 'fill-current text-brand'" />
               </Button>
             </div>

@@ -67,14 +67,14 @@ const FIELD =
         :model-value="f.column"
         :options="columnOptions"
         aria-label="Column"
-        class="h-7 w-[150px] shrink bg-card font-mono text-[12px]"
+        class="h-7 w-[150px] shrink bg-card max-xl:w-[116px] font-mono text-[12px]"
         @update:model-value="f.column = $event"
       />
       <Select
         :model-value="f.op"
         :options="OPS"
         aria-label="Comparison"
-        class="h-7 w-[136px] shrink-0 bg-card text-[12px]"
+        class="h-7 w-[136px] shrink-0 bg-card max-xl:w-[100px] text-[12px]"
         @update:model-value="setOp(i, $event)"
       />
       <input

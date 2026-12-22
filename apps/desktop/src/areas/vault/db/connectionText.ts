@@ -49,12 +49,22 @@ function decode(text: string): string {
   }
 }
 
+const tlsWord = (params: URLSearchParams): string =>
+  (params.get("sslmode") ?? params.get("ssl-mode") ?? params.get("tls") ?? params.get("ssl") ?? "").toLowerCase();
+
 function tlsOf(params: URLSearchParams): TlsMode | null {
-  const word = (params.get("sslmode") ?? params.get("ssl-mode") ?? params.get("tls") ?? params.get("ssl") ?? "").toLowerCase();
+  const word = tlsWord(params);
   if (["disable", "disabled", "off", "false", "0"].includes(word)) return "off";
   if (["verify-full", "verify-ca", "verify_identity", "verify_ca", "verify", "strict"].includes(word)) return "verify";
   return word ? "prefer" : null;
 }
+
+/** Encryption that is required but not verified has no equal here, and what is
+ *  taken in its place would also connect without. */
+const tlsNote = (params: URLSearchParams): string[] =>
+  ["require", "required", "true", "1"].includes(tlsWord(params))
+    ? ['It requires encryption. "If available" would also connect without it: choose "Always, verified" if the server has a valid certificate.']
+    : [];
 
 /** Reads `scheme://user:password@host:port/database?options`. The last `@`
  *  ends the password, so one that was never encoded still works. */
@@ -64,7 +74,7 @@ function fromUrl(text: string): ReadConnection | null {
   const [scheme, ...via] = match[1]!.toLowerCase().split("+");
   const engine = SCHEMES[scheme!];
   if (!engine) return null;
-  const notes: string[] = [];
+  const notes = tlsNote(new URLSearchParams(splitOnce(match[2]!, "?")[1]));
   if (via.includes("ssh")) notes.push("The link goes through SSH: choose the SSH connection below.");
   const [rest, query = ""] = splitOnce(match[2]!, "?");
   const params = new URLSearchParams(query);
@@ -178,9 +188,10 @@ function fromEnv(text: string): ReadConnection[] {
         password: vars.get("DB_PASSWORD") ?? "",
         database: vars.get("DB_DATABASE") ?? "",
       };
-      const tls = tlsOf(new URLSearchParams({ sslmode: vars.get("DB_SSLMODE") ?? "" }));
+      const mode = new URLSearchParams({ sslmode: vars.get("DB_SSLMODE") ?? "" });
+      const tls = tlsOf(mode);
       if (tls) data.tls = tls;
-      found.push(label({ data, name: null, notes: [] }));
+      found.push(label({ data, name: null, notes: tlsNote(mode) }));
     }
   }
 

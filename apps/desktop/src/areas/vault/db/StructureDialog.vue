@@ -246,8 +246,6 @@ const SMALL = "h-8 px-2 font-mono text-[12px]";
 <template>
   <DialogFrame :open="true" :title="title" :width="d.type === 'create_table' ? 'xl' : 'lg'" :locked="busy" @update:open="emit('close')">
     <form id="structure-form" class="space-y-4" @submit.prevent="submit">
-      <datalist id="db-types"><option v-for="t in TYPES[engine]" :key="t" :value="t" /></datalist>
-
       <div v-if="d.type === 'create_table' || d.type === 'create_database' || d.type === 'create_schema' || d.type === 'rename_table'" class="flex gap-3">
         <div v-if="d.type === 'create_table' && (ws.objects?.schemas.length ?? 0) > 1" class="w-[180px]">
           <label :class="LABEL" for="structure-schema">Schema</label>
@@ -364,6 +362,7 @@ const SMALL = "h-8 px-2 font-mono text-[12px]";
         <span :class="LABEL">What runs</span>
         <pre class="selectable max-h-48 min-h-[60px] overflow-auto whitespace-pre-wrap break-words border bg-background px-3 py-2 font-mono text-[12px] leading-relaxed"><template v-if="plan.length">{{ plan.map((p) => `${p};`).join("\n") }}</template><span v-else class="text-faint">{{ d.type === "column" && d.column ? "Nothing is different yet." : "Fill in the form to see the SQL." }}</span></pre>
       </div>
+      <datalist id="db-types"><option v-for="t in TYPES[engine]" :key="t" :value="t" /></datalist>
     </form>
     <template #footer-start><span v-if="mysql && plan.length > 1">MySQL cannot undo these together if one fails.</span></template>
     <template #footer>

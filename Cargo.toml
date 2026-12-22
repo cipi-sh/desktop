@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members  = ["crates/cipi-core", "crates/cipi-ipc", "crates/cipi-config", "crates/cipi-tls", "crates/cipi-platform", "crates/cipi-dns", "crates/cipi-supervise", "crates/cipi-php", "crates/cipi-services", "crates/cipi-tunnel", "crates/cipi-proxy", "crates/cipi-doctor", "crates/cipi-i18n", "crates/cipi-mail", "crates/cipi-mcp", "crates/cipi-insights", "crates/cipi-update", "crates/cipi-release-manifest", "crates/cipi-service-ctl", "crates/cipi-depcheck", "crates/cipi-secrets", "crates/cipi-vault", "bin/cipi-helper", "bin/cipi-forward", "bin/cipid", "bin/cipi-local", "apps/desktop/src-tauri", "xtask"]
+members  = ["crates/cipi-core", "crates/cipi-ipc", "crates/cipi-config", "crates/cipi-tls", "crates/cipi-platform", "crates/cipi-dns", "crates/cipi-supervise", "crates/cipi-php", "crates/cipi-services", "crates/cipi-tunnel", "crates/cipi-proxy", "crates/cipi-doctor", "crates/cipi-i18n", "crates/cipi-mail", "crates/cipi-mcp", "crates/cipi-insights", "crates/cipi-update", "crates/cipi-release-manifest", "crates/cipi-service-ctl", "crates/cipi-depcheck", "crates/cipi-secrets", "crates/cipi-vault", "crates/cipi-git", "crates/cipi-connectors", "bin/cipi-helper", "bin/cipi-forward", "bin/cipid", "bin/cipi-local", "apps/desktop/src-tauri", "xtask"]
 
 [workspace.package]
 version      = "3.0.0"

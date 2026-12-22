@@ -26,6 +26,8 @@ cipi-vault    = { path = "../../../crates/cipi-vault" }
 # Copies secrets without passing them through the webview (areas/vault/).
 # Without `image-data`: only text is copied.
 arboard       = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
+cipi-git      = { path = "../../../crates/cipi-git" }
+cipi-connectors = { path = "../../../crates/cipi-connectors" }
 # The tray and native-menu message catalogs.
 cipi-i18n     = { path = "../../../crates/cipi-i18n" }
 # Pure `is_check_due` due-check for the launch-time auto-update trigger

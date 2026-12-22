@@ -95,6 +95,7 @@ function onUpdate(value: T | undefined | null): void {
           <Search class="size-4 shrink-0 text-muted-foreground" />
           <ComboboxInput
             auto-focus
+            :display-value="() => ''"
             :placeholder="searchPlaceholder ?? $t('ui.combobox.searchPlaceholder')"
             class="h-9 w-full bg-transparent py-2 text-sm outline-none placeholder:text-muted-foreground"
           />

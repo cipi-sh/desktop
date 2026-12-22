@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use cipi_secrets::SecretStore;
 use rand::RngCore;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
 use crate::catalog::{redact, secret_fields};
@@ -27,8 +27,17 @@ pub struct Draft {
     pub connector: String,
     /// What the user calls it.
     pub name: String,
-    /// The fields. A secret left empty keeps the stored one.
+    /// The fields. A secret left empty keeps the stored one; `null` forgets it.
     pub values: Fields,
+}
+
+/// What of an account can be shown again.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Shown {
+    /// The fields that are not secret.
+    pub values: Fields,
+    /// The names of the secrets that are stored.
+    pub stored: Vec<String>,
 }
 
 impl fmt::Debug for Draft {
@@ -114,6 +123,11 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Whether a field was left empty. The connectors take a missing one the same.
+fn blank(value: &Value) -> bool {
+    value.is_null() || value.as_str() == Some("")
+}
+
 fn new_id() -> String {
     let mut bytes = [0_u8; 8];
     rand::rngs::OsRng.fill_bytes(&mut bytes);
@@ -176,18 +190,21 @@ impl Connectors {
         Ok(self.registry.accounts()?)
     }
 
-    /// The fields of an account that are not secret, to edit it.
-    pub fn values(&self, id: &str) -> Result<Fields, ConnectorsError> {
+    /// The fields of an account, to edit it. Of its secrets only which there are.
+    pub fn values(&self, id: &str) -> Result<Shown, ConnectorsError> {
         let account = self.account(id)?;
         let mut values = match self.credentials(id) {
             Ok(values) => values,
             Err(ConnectorsError::NoCredentials) => Fields::new(),
             Err(error) => return Err(error),
         };
+        let mut stored = Vec::new();
         for name in secret_fields(&self.catalog()?, &account.connector) {
-            values.remove(&name);
+            if values.remove(&name).is_some_and(|v| !blank(&v)) {
+                stored.push(name);
+            }
         }
-        Ok(values)
+        Ok(Shown { values, stored })
     }
 
     /// Adds or changes an account, once its provider accepts the credentials.
@@ -213,11 +230,13 @@ impl Connectors {
         for (field, value) in stored {
             let empty = credentials
                 .get(&field)
-                .is_none_or(|v| v.is_null() || v.as_str() == Some(""));
+                .is_none_or(|v| v.as_str() == Some(""));
             if empty && secret.contains(&field) {
                 credentials.insert(field, value);
             }
         }
+
+        credentials.retain(|_, value| !blank(value));
 
         let status = self.verified(&connector, &credentials)?;
         let account = Account {

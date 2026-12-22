@@ -135,6 +135,7 @@ fn catalog() -> Value {
     json!([{ "key": "dns", "label": "DNS", "fields": [
         { "name": "email", "type": "text", "secret": false },
         { "name": "token", "type": "password", "secret": true },
+        { "name": "session", "type": "password", "secret": true },
     ] }])
 }
 
@@ -213,11 +214,12 @@ fn a_secret_left_empty_stays_and_is_never_given_back() {
         .save(draft(None, "Acme", "right-token"), 5)
         .unwrap()
         .id;
-    let values = b.connectors.values(&id).unwrap();
+    let shown = b.connectors.values(&id).unwrap();
     assert_eq!(
-        Value::Object(values),
+        Value::Object(shown.values),
         json!({ "email": "alex@example.com" })
     );
+    assert_eq!(shown.stored, ["token"]);
 
     let mut change = draft(Some(&id), "Acme 2", "");
     change
@@ -235,6 +237,22 @@ fn a_secret_left_empty_stays_and_is_never_given_back() {
         json!({ "email": "sam@example.com", "token": "right-token" })
     );
     assert_eq!(b.connectors.accounts().unwrap().len(), 1);
+}
+
+#[test]
+fn a_secret_can_be_forgotten() {
+    let b = Bench::new(provider);
+    let mut first = draft(None, "Acme", "right-token");
+    first
+        .values
+        .insert("session".to_owned(), "old-session".into());
+    let id = b.connectors.save(first, 5).unwrap().id;
+    let mut change = draft(Some(&id), "Acme", "");
+    change.values.insert("session".to_owned(), Value::Null);
+    b.connectors.save(change, 6).unwrap();
+    assert_eq!(b.connectors.values(&id).unwrap().stored, ["token"]);
+    let kept = b.secrets.get(CONNECTOR_SERVICE, &id).unwrap().unwrap();
+    assert!(!kept.contains("session"), "{kept}");
 }
 
 #[test]
@@ -278,7 +296,7 @@ fn a_check_says_when_credentials_stopped_working() {
         b.connectors.ask(&id, list()).unwrap_err().code(),
         "no_credentials"
     );
-    assert!(b.connectors.values(&id).unwrap().is_empty());
+    assert!(b.connectors.values(&id).unwrap().values.is_empty());
 }
 
 #[test]
@@ -420,7 +438,7 @@ fn hackly() -> String {
                 "/api/v1/targets" => (
                     "200 OK",
                     json!({ "data": [
-                    { "id": 4, "domain": "shop.example.com" },
+                    { "id": 9_007_199_254_740_993_u64, "domain": "shop.example.com", "created_at": "2026-01-02T03:04:05Z" },
                 ] }),
                 ),
                 _ => ("200 OK", json!({ "data": {} })),
@@ -436,13 +454,11 @@ fn hackly() -> String {
     url
 }
 
-/// Runs with `CIPI_CONNECTORS_DIR` set to the package with its dependencies,
-/// as `scripts/connectors.mjs` prepares it, and a `php` in the path.
-#[test]
-fn the_real_package_answers() {
-    let Some(package) = std::env::var_os("CIPI_CONNECTORS_DIR").map(PathBuf::from) else {
-        return;
-    };
+/// The real package, when `CIPI_CONNECTORS_DIR` says where it is with its
+/// dependencies, as `scripts/connectors.mjs` prepares it, and there is a `php`
+/// in the path.
+fn real() -> Option<(Connectors, Registry, Arc<MemoryStore>, tempfile::TempDir)> {
+    let package = PathBuf::from(std::env::var_os("CIPI_CONNECTORS_DIR")?);
     let dir = tempfile::tempdir().unwrap();
     let launcher = PhpLauncher {
         package,
@@ -455,15 +471,23 @@ fn the_real_package_answers() {
         }),
         authorities: Vec::new(),
     };
-    let secrets: Arc<dyn SecretStore> = Arc::new(MemoryStore::default());
+    let secrets = Arc::new(MemoryStore::default());
+    let store: Arc<dyn SecretStore> = Arc::<MemoryStore>::clone(&secrets);
     let registry = Registry::new(dir.path().join("connectors.json"));
-    let c = Connectors::new(
-        Pool::new(Box::new(launcher)),
-        registry.clone(),
-        Arc::clone(&secrets),
-    );
-    c.set_servers([("mozart".to_owned(), "203.0.113.10".to_owned())].into());
+    let c = Connectors::new(Pool::new(Box::new(launcher)), registry.clone(), store);
+    Some((c, registry, secrets, dir))
+}
 
+fn ask(c: &Connectors, id: &str, ask: Value) -> Result<Value, ConnectorsError> {
+    c.ask(id, serde_json::from_value(ask).unwrap())
+}
+
+#[test]
+fn the_real_package_describes_itself() {
+    let Some((c, registry, secrets, _dir)) = real() else {
+        return;
+    };
+    c.set_servers([("mozart".to_owned(), "203.0.113.10".to_owned())].into());
     let catalog = c.catalog().unwrap();
     assert_eq!(catalog.len(), 29);
     for entry in catalog.iter() {
@@ -473,36 +497,38 @@ fn the_real_package_answers() {
         }
     }
 
-    let account = json!({ "id": "00000000000000aa", "connector": "cloudflare", "name": "DNS" });
+    let id = "00000000000000aa";
+    let account = json!({ "id": id, "connector": "cloudflare", "name": "DNS" });
     registry
         .put(&serde_json::from_value(account).unwrap())
         .unwrap();
     secrets
-        .set(CONNECTOR_SERVICE, "00000000000000aa", r#"{"token":"none"}"#)
+        .set(CONNECTOR_SERVICE, id, r#"{"token":"none"}"#)
         .unwrap();
-    let ask = |id: &str, ask: Value| c.ask(id, serde_json::from_value(ask).unwrap());
-    let edit = ask(
-        "00000000000000aa",
-        json!({
-            "method": "defaults", "section": "records", "action": "edit",
-            "row": { "id": "1", "type": "A", "name": "www", "content": "203.0.113.10", "proxied": true },
-        }),
-    )
-    .unwrap();
+    let row = json!({ "id": "1", "type": "A", "name": "www", "content": "203.0.113.10", "proxied": true });
+    let place = json!({
+        "method": "defaults", "section": "records", "action": "edit", "row": row.to_string(),
+    });
+    let edit = ask(&c, id, place).unwrap();
     assert_eq!(
         (&edit["content"], &edit["proxied"]),
         (&json!("mozart"), &json!(true))
     );
-    let options = ask(
-        "00000000000000aa",
-        json!({
-            "method": "options", "section": "records", "action": "create", "toolbar": true,
-            "field": "content", "context": { "zone": "z" },
-        }),
-    )
-    .unwrap();
-    assert_eq!(options, json!({ "mozart": "mozart · 203.0.113.10" }));
+    let place = json!({
+        "method": "options", "section": "records", "action": "create", "toolbar": true,
+        "field": "content", "context": { "zone": "z" },
+    });
+    assert_eq!(
+        ask(&c, id, place).unwrap(),
+        json!([{ "value": "mozart", "label": "mozart · 203.0.113.10" }])
+    );
+}
 
+#[test]
+fn the_real_package_works_with_a_provider() {
+    let Some((c, _registry, _secrets, _dir)) = real() else {
+        return;
+    };
     let url = hackly();
     let draft = |token: &str| -> Draft {
         serde_json::from_value(json!({
@@ -512,23 +538,27 @@ fn the_real_package_answers() {
     };
     let refused = c.save(draft("wrong-token"), 1).unwrap_err();
     assert_eq!(refused.code(), "provider", "{refused}");
-    let scanner = c.save(draft("right-token"), 1).unwrap();
-    assert_eq!(scanner.status, "ok · alex@example.com");
-    let rows = ask(
-        &scanner.id,
-        json!({ "method": "list", "section": "targets" }),
-    )
-    .unwrap();
-    assert!(
-        rows["rows"][0]["cells"]
-            .to_string()
-            .contains("shop.example.com"),
-        "{rows}"
+    let id = c.save(draft("right-token"), 1).unwrap();
+    assert_eq!(id.status, "ok · alex@example.com");
+    let id = id.id;
+
+    let list = json!({ "method": "list", "section": "targets" });
+    let target = ask(&c, &id, list).unwrap()["rows"][0].clone();
+    assert_eq!(target["cells"]["domain"]["text"], "shop.example.com");
+    assert_eq!(
+        target["cells"]["created_at"]["title"],
+        "2026-01-02T03:04:05Z"
     );
-    let gone = ask(
-        &scanner.id,
-        json!({ "method": "list", "section": "nothing" }),
-    )
-    .unwrap_err();
-    assert_eq!(gone.code(), "refused", "{gone}");
+    assert!(target["row"].as_str().unwrap().contains("9007199254740993"));
+
+    let info = ask(&c, &id, json!({ "method": "list", "section": "overview" })).unwrap();
+    assert!(info["info"][0]["title"].is_string(), "{info}");
+    let open = json!({
+        "method": "run", "section": "targets", "action": "findings", "row": target["row"],
+    });
+    let opened = ask(&c, &id, open).unwrap();
+    assert_eq!(opened["opens"], "target-findings");
+    assert_eq!(opened["scope"]["target_id"], "9007199254740993");
+    let gone = json!({ "method": "list", "section": "nothing" });
+    assert_eq!(ask(&c, &id, gone).unwrap_err().code(), "refused");
 }

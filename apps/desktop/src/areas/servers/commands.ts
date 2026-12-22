@@ -6,6 +6,7 @@ import { addingServer, editingServer, importingServers } from "./connections/dia
 import { pagePath, SERVER_PAGES } from "./pages";
 import { providerCommands } from "./providers/commands";
 import { useServers } from "./useServers";
+import { appCommands } from "./views/apps/commands";
 
 const GROUP = "Servers";
 
@@ -88,5 +89,6 @@ export function commands(): Command[] {
       },
     });
   }
+  if (current.value && !current.value.paused) list.push(...appCommands(current.value));
   return [...list, ...providerCommands()];
 }

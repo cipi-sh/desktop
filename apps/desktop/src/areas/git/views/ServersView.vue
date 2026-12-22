@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { Cloud, ExternalLink, RefreshCw, Rocket, Server, SquareStack } from "lucide-vue-next";
 
 import AsyncState from "@/components/ui/AsyncState.vue";
@@ -15,7 +15,8 @@ import { humaniseAgo } from "@/lib/utils";
 import DeployDialog from "../components/DeployDialog.vue";
 import PromoteDialog from "../components/PromoteDialog.vue";
 import { problemOf } from "../lib/problem";
-import { createPreview, deploy, findTargets, type Target, type Targets } from "../lib/targets";
+import { remoteTip, standingOf, type Standing } from "../lib/standing";
+import { createPreview, deploy, findTargets, targetKey, type Target, type Targets } from "../lib/targets";
 import { useBranches } from "../lib/useBranches";
 import { short } from "../lib/words";
 import type { Repo } from "../useRepo";
@@ -25,6 +26,7 @@ import type { Repo } from "../useRepo";
  * the commit it serves, and what a deploy would put live.
  */
 const props = defineProps<{ repo: Repo }>();
+const route = useRoute();
 const router = useRouter();
 const toast = useToast();
 
@@ -38,38 +40,32 @@ const promoting = shallowRef<{ from: string; into: string } | null>(null);
 const { branches, local } = useBranches(props.repo);
 const remotes = computed(() => props.repo.snapshot.value?.remotes ?? []);
 const targets = computed(() => found.value?.targets ?? []);
-const key = (t: Target): string => `${t.server.id}/${t.app}`;
 
 async function load(): Promise<void> {
   loading.value = true;
   error.value = null;
   try {
     found.value = await findTargets(remotes.value);
+    reviewAsked();
   } catch (e) {
     error.value = problemOf(e).message;
   } finally {
     loading.value = false;
   }
 }
+
+/** A link may ask to review the deploy of one app, once. */
+function reviewAsked(): void {
+  const asked = route.query.deploy;
+  if (typeof asked !== "string") return;
+  comparing.value = targets.value.find((t) => targetKey(t) === asked) ?? null;
+  void router.replace({ query: { ...route.query, deploy: undefined } });
+}
 onMounted(() => void load());
 watch(() => JSON.stringify(remotes.value), () => void load());
 
-/** The tip of a branch where servers get it from. */
-function tipOf(branch: string): string | null {
-  const here = branches.value.find((b) => !b.remote && b.name === branch);
-  const there = branches.value.find((b) => b.remote && b.name === (here?.upstream ?? `${b.remote}/${branch}`));
-  if (there) return there.head;
-  return here?.upstream && !here.gone && !here.ahead && !here.behind ? here.head : null;
-}
-
-const serves = (live: string, tip: string): boolean => live.startsWith(tip) || tip.startsWith(live);
-function standing(t: Target): { square: string; text: string } {
-  if (t.problem) return { square: "bg-destructive", text: "Not known" };
-  if (!t.live) return { square: "bg-faint/50", text: "Never deployed" };
-  const tip = tipOf(t.branch);
-  if (!tip) return { square: "bg-faint/50", text: `${t.branch} is not on the remote` };
-  return serves(t.live.commit, tip) ? { square: "bg-live", text: "Up to date" } : { square: "bg-warning", text: "Behind its branch" };
-}
+const standing = (t: Target): Standing => standingOf(t, branches.value);
+const tipOf = (branch: string): string | null => remoteTip(branches.value, branch);
 
 function liveText({ subject, at }: NonNullable<Target["live"]>): string {
   const when = Date.parse(at);
@@ -100,7 +96,7 @@ async function run(id: string, work: () => Promise<void>, done: string, failed: 
 
 function start(t: Target): void {
   comparing.value = null;
-  void run(key(t), () => deploy(t), `${t.app} is deployed on ${t.server.name}`, `The deploy of ${t.app} failed`);
+  void run(targetKey(t), () => deploy(t), `${t.app} is deployed on ${t.server.name}`, `The deploy of ${t.app} failed`);
 }
 function preview(branch: string): void {
   const app = main.value;
@@ -142,7 +138,7 @@ function preview(branch: string): void {
             {{ found.silent.join(", ") }} did not answer, so {{ found.silent.length === 1 ? "its" : "their" }} apps are missing here.
           </InfoBanner>
           <ul class="mt-4 divide-y border bg-card">
-            <li v-for="t in targets" :key="key(t)" class="flex min-h-[64px] items-center gap-4 py-2.5 pl-4 pr-3" data-testid="target">
+            <li v-for="t in targets" :key="targetKey(t)" class="flex min-h-[64px] items-center gap-4 py-2.5 pl-4 pr-3" data-testid="target">
               <span class="size-2 shrink-0" :class="standing(t).square" aria-hidden="true" />
               <div class="min-w-0 flex-1">
                 <p class="flex items-center gap-2 text-[13px]">
@@ -175,9 +171,9 @@ function preview(branch: string): void {
                   <template v-else>{{ t.problem ?? "Nothing is live yet" }}</template>
                 </p>
               </div>
-              <Button variant="outline" size="sm" :disabled="working.has(key(t))" data-testid="review-deploy" @click="comparing = t">
-                <Spinner v-if="working.has(key(t))" class="text-current" /><Rocket v-else />
-                {{ working.has(key(t)) ? "Deploying" : "Deploy" }}
+              <Button variant="outline" size="sm" :disabled="working.has(targetKey(t))" data-testid="review-deploy" @click="comparing = t">
+                <Spinner v-if="working.has(targetKey(t))" class="text-current" /><Rocket v-else />
+                {{ working.has(targetKey(t)) ? "Deploying" : "Deploy" }}
               </Button>
             </li>
           </ul>

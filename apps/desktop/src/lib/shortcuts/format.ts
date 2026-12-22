@@ -22,7 +22,7 @@ function keyLabel(chord: Chord, isMac: boolean): string {
     if (chord.code === "Tab") return isMac ? "⇥" : "Tab";
     const mapped = KEY_LABELS[chord.code];
     if (mapped) return mapped;
-    return chord.code;
+    return chord.code.replace(/^Key(?=[A-Z]$)/, "");
   }
   const key = chord.key ?? "";
   if (key.length === 1) return key.toUpperCase();

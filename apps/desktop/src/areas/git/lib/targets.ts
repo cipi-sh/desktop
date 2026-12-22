@@ -21,6 +21,9 @@ export interface Target {
   problem: string | null;
 }
 
+/** Names a target in a list or an address. */
+export const targetKey = (t: Target): string => `${t.server.id}/${t.app}`;
+
 export interface Targets {
   targets: Target[];
   /** Servers that did not answer, by name. */

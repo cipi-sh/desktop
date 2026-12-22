@@ -24,15 +24,18 @@ const props = defineProps<{
   height?: string;
   /** Inside a card already: no border of its own. */
   bare?: boolean;
+  /** Nice to have: on a Cipi without it, nothing at all is shown. */
+  optional?: boolean;
 }>();
 
 const { id } = useServer();
 const data = computed(() => props.from.data.value);
 const error = computed(() => (props.from.error.value ? toServerError(props.from.error.value) : null));
+const absent = computed(() => error.value?.code === "needs_newer_cipi" || error.value?.code === "not_found");
 const story = computed(() => {
   const e = error.value;
   if (!e) return null;
-  if (e.code === "needs_newer_cipi" || e.code === "not_found") {
+  if (absent.value) {
     return { icon: ArrowUpCircle, title: `${props.what}: not on this server yet`, body: "The Cipi on this server does not have it. Update Cipi, then come back.", update: true };
   }
   if (e.code === "forbidden") {
@@ -44,6 +47,7 @@ const story = computed(() => {
 
 <template>
   <slot v-if="data !== null" :data="data as T" :error="error" />
+  <template v-else-if="optional && absent" />
   <div v-else-if="story" class="flex flex-col items-center justify-center gap-3 px-6 py-10 text-center" :class="bare ? '' : 'border bg-card'" :style="{ minHeight: height }">
     <component :is="story.icon" class="size-6 text-muted-foreground" aria-hidden="true" />
     <div>

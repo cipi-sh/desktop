@@ -125,7 +125,7 @@ const setFailure = (choice: string): void => {
           <DetailRow label="Version" :value="`Coraza ${data.coraza ?? '-'}, Core Rule Set ${data.crs ?? '-'}${data.upgrade ? '. A newer one is available' : ''}`" />
           <DetailRow label="Running since" :value="ago(data.started)" />
           <DetailRow label="If it does not answer">
-            <SegmentedControl :model-value="data.failure ?? 'open'" variant="plain" size="sm" aria-label="If it does not answer" :options="[{ value: 'open', label: 'Let requests pass' }, { value: 'closed', label: 'Refuse them' }]" @update:model-value="setFailure" />
+            <SegmentedControl :model-value="data.failure ?? 'open'" variant="plain" size="md" aria-label="If it does not answer" :options="[{ value: 'open', label: 'Let requests pass' }, { value: 'closed', label: 'Refuse them' }]" @update:model-value="setFailure" />
           </DetailRow>
         </template>
       </Details>

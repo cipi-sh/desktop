@@ -1,4 +1,4 @@
-import { Activity, BadgeCheck, Bell, Boxes, BrickWall, Braces, Cog, Container, Database, DatabaseZap, Gauge, Hexagon, Globe, KeyRound, LayoutGrid, Mail, Newspaper, Route, ScrollText, ShieldCheck, Split } from "lucide-vue-next";
+import { Activity, ArrowLeftRight, BadgeCheck, Bell, Boxes, BrickWall, Braces, Cloud, Cog, Container, Database, DatabaseBackup, DatabaseZap, Gauge, Hexagon, Globe, KeyRound, LayoutGrid, Mail, Newspaper, PackageCheck, Route, ScrollText, ShieldCheck, Split } from "lucide-vue-next";
 import type { Component } from "vue";
 import type { RouteRecordRaw } from "vue-router";
 
@@ -72,6 +72,10 @@ export const SERVER_PAGES: readonly ServerPageDef[] = [
   { path: "certificates", label: "Certificates", icon: BadgeCheck, group: "Security", keywords: "ssl tls https acme lets encrypt ca trust wildcard dns", view: () => import("./views/security/CertificatesView.vue") },
   { path: "access", label: "Access", icon: KeyRound, group: "Security", keywords: "ssh keys port whitelist ip api zero trust tailscale netbird cloudflare tunnel", view: () => import("./views/security/AccessView.vue") },
   { path: "audit", label: "Audit trail", icon: ScrollText, group: "Security", keywords: "history who log compliance", view: () => import("./views/security/AuditView.vue") },
+  { path: "backups", label: "Backups", icon: DatabaseBackup, group: "Operations", keywords: "restore snapshot s3 sftp bucket storage box retention encryption key", view: () => import("./views/operations/BackupsView.vue") },
+  { path: "transfer", label: "Transfer", icon: ArrowLeftRight, group: "Operations", keywords: "sync move migrate copy apps another server", view: () => import("./views/operations/TransferView.vue") },
+  { path: "updates", label: "Updates", icon: PackageCheck, group: "Operations", keywords: "upgrade cipi release signed delay self-update", view: () => import("./views/operations/UpdatesView.vue") },
+  { path: "cloud", label: "Cloud", icon: Cloud, group: "Operations", keywords: "aws amazon ec2 ses s3 rds elasticache sqs lambda serverless iam policy", view: () => import("./views/operations/CloudView.vue") },
 ];
 
 /** `overview`, `apps`…: the route is `server-<name>`. */

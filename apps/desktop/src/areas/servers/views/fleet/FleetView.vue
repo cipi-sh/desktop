@@ -116,9 +116,9 @@ function move(id: string, by: -1 | 1): void {
             label="To look at"
             :value="totals.asked ? totals.problems : null"
             :tone="totals.problems ? 'warn' : undefined"
-            :note="totals.problems ? 'Listed with their server' : 'Services, checks and disks are fine'"
+            :note="!totals.asked ? undefined : totals.problems ? 'Listed with their server' : 'Services, checks and disks are fine'"
           />
-          <Figure label="Apps" :value="totals.asked ? totals.apps : null" :note="`${totals.running} of ${totals.services} services running`" />
+          <Figure label="Apps" :value="totals.asked ? totals.apps : null" :note="totals.asked ? `${totals.running} of ${totals.services} services running` : undefined" />
           <Figure label="Newest Cipi" :value="newest || null" :note="totals.behind ? `${count(totals.behind, 'server')} behind` : 'Same on every server'" />
         </Figures>
 

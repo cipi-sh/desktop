@@ -41,7 +41,7 @@ const story = computed(() => {
   if (e.code === "forbidden") {
     return { icon: KeyRound, title: `${props.what}: the token may not see it`, body: `${e.message} Give the app a token with every ability to manage all of the server.`, update: false };
   }
-  return { icon: Unplug, title: `${props.what}: could not be read`, body: e.message, update: false };
+  return { icon: Unplug, title: `${props.what} could not be read`, body: e.message, update: false };
 });
 </script>
 

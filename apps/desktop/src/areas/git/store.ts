@@ -61,6 +61,8 @@ async function summarise(id: string): Promise<void> {
 }
 
 let round: Promise<void> | null = null;
+/** Every repository was asked about, so their sum means something. */
+const counted = ref(false);
 
 /** Asks git about every repository, a few at a time. Overlapping calls share
  *  one round. */
@@ -71,6 +73,7 @@ function summariseAll(): Promise<void> {
       for (let id = waiting.shift(); id; id = waiting.shift()) await summarise(id);
     };
     await Promise.all(Array.from({ length: AT_ONCE }, worker));
+    counted.value = true;
   })().finally(() => {
     round = null;
   });
@@ -128,7 +131,7 @@ export function useRepositories() {
  *  so it stays empty until the area was opened. */
 export function useGitSignal(): ComputedRef<AreaSignal | null> {
   return computed(() =>
-    unpushed.value
+    counted.value && unpushed.value
       ? {
           tone: "count",
           count: unpushed.value,
@@ -145,6 +148,7 @@ export function resetRepositories(): void {
   repositories.value = null;
   problem.value = null;
   withoutSites.value = false;
+  counted.value = false;
   summaries.clear();
   troubles.clear();
   current.value = null;

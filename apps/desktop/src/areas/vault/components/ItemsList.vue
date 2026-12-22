@@ -57,7 +57,7 @@ function onClick(event: MouseEvent, item: ItemSummary): void {
 
 function reveal(): void {
   if (!props.current) return;
-  list.value?.querySelector(`#item-${CSS.escape(props.current)}`)?.scrollIntoView?.({ block: "nearest" });
+  document.getElementById(`item-${props.current}`)?.scrollIntoView?.({ block: "nearest" });
 }
 watch(
   () => props.current,

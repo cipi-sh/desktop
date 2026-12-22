@@ -104,7 +104,8 @@ async function moveBy(id: string, by: number): Promise<void> {
   dragged.value = next;
   await saveOrder(next);
   await nextTick();
-  list.value?.querySelector<HTMLElement>(`[data-project="${CSS.escape(id)}"] a`)?.focus();
+  const rows = list.value?.querySelectorAll<HTMLElement>("[data-project]") ?? [];
+  [...rows].find((row) => row.dataset.project === id)?.querySelector("a")?.focus();
 }
 
 const DRAG_AFTER = 5;

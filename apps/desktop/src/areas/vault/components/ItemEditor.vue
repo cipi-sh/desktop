@@ -158,7 +158,7 @@ function cleaned(): ItemDraft {
 }
 
 async function save(): Promise<void> {
-  if (saving.value || loading.value) return;
+  if (saving.value || loading.value || problem.value) return;
   tagsInput.value?.flush();
   submitted.value = true;
   failure.value = "";
@@ -220,7 +220,7 @@ const title = computed(() => (props.id === null ? `New ${KINDS[data.value.kind].
     <div :class="PANE_BAR">
       <p class="min-w-0 flex-1 truncate text-[13px] font-semibold">{{ title }}</p>
       <Button variant="ghost" size="sm" data-testid="cancel-edit" @click="cancel">Cancel</Button>
-      <Button type="submit" size="sm" :disabled="saving || loading" :title="saveHint" data-testid="save-item">
+      <Button type="submit" size="sm" :disabled="saving || loading || !!problem" :title="saveHint" data-testid="save-item">
         <Spinner v-if="saving" class="!size-3.5" /> Save
       </Button>
     </div>

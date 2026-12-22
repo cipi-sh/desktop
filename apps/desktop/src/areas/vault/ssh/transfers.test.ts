@@ -59,6 +59,7 @@ describe("what a transfer says", () => {
     expect(end({ state: "done", files_done: 1 })).toBe("Uploaded 1 file");
     expect(end({ state: "done", files_done: 3, skipped: 1, failed: 2 })).toBe("Uploaded 3 files, 1 skipped, 2 failed");
     expect(end({ state: "cancelled", files_done: 2 })).toBe("Stopped after 2 files");
+    expect(outcome({ kind: "delete", progress: progress({ state: "done", files_done: 303 }) })).toBe("Deleted 303 items");
     expect(end({ state: "failed", problem: "The disk is full" })).toBe("The disk is full");
   });
 

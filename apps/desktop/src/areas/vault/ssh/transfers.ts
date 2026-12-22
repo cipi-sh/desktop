@@ -59,13 +59,16 @@ export function fraction(p: Progress): number {
   return p.files > 0 ? Math.min(1, p.files_done / p.files) : 0;
 }
 
+/** What a job counts: deleting takes folders one by one too. */
+export const unit = (kind: Job["kind"]): string => (kind === "delete" ? "item" : "file");
+
 /** How it ended, in a sentence. */
 export function outcome(t: Pick<Transfer, "kind" | "progress">): string {
   const p = t.progress;
   const verb = { upload: "Uploaded", download: "Downloaded", delete: "Deleted" }[t.kind];
   if (p.state === "failed") return p.problem ?? "It did not work.";
-  if (p.state === "cancelled") return `Stopped after ${plural(p.files_done, "file")}`;
-  const parts = [`${verb} ${plural(p.files_done, "file")}`];
+  if (p.state === "cancelled") return `Stopped after ${plural(p.files_done, unit(t.kind))}`;
+  const parts = [`${verb} ${plural(p.files_done, unit(t.kind))}`];
   if (p.skipped) parts.push(`${p.skipped} skipped`);
   if (p.failed) parts.push(`${p.failed} failed`);
   return parts.join(", ");

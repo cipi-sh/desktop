@@ -189,7 +189,7 @@ onUnmounted(() => forget());
                 @keydown="onListKey"
               />
             </div>
-            <FilterChips v-model="listFilter" :chips="chips" label="Filter connections" />
+            <FilterChips v-if="connections.length" v-model="listFilter" :chips="chips" label="Filter connections" />
           </div>
 
           <button
@@ -277,8 +277,11 @@ onUnmounted(() => forget());
                 </span>
               </div>
             </template>
+            <p v-if="!connections.length && !typed" class="mt-3 text-[13px] text-muted-foreground">
+              The connections you save are listed here.
+            </p>
             <EmptyState
-              v-if="!rows.length && !typed"
+              v-else-if="!rows.length && !typed"
               class="mt-4"
               :icon="SearchX"
               title="No connection matches"

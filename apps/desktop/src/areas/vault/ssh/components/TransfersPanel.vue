@@ -6,7 +6,7 @@ import { cn, humaniseBytes } from "@/lib/utils";
 
 import { joinPath, timeLeft } from "../lib";
 import type { Session } from "../sessions";
-import { fraction, outcome, useTransfers, type Transfer } from "../transfers";
+import { fraction, outcome, unit, useTransfers, type Transfer } from "../transfers";
 
 /** What is being copied, and what was: it stays until it is put away. */
 const props = defineProps<{ session: Session }>();
@@ -22,8 +22,8 @@ const ICONS = { upload: ArrowUpFromLine, download: ArrowDownToLine, delete: Tras
 function line(t: Transfer): string {
   const p = t.progress;
   if (p.state !== "running") return outcome(t);
-  if (!p.files) return "Counting files";
-  const files = p.files > 1 ? `${p.files_done} of ${p.files} files` : "";
+  if (!p.files) return `Counting ${unit(t.kind)}s`;
+  const files = p.files > 1 ? `${p.files_done} of ${p.files} ${unit(t.kind)}s` : "";
   if (t.kind === "delete") return files;
   const bytes = `${humaniseBytes(p.bytes_done)} of ${humaniseBytes(p.bytes)}`;
   const speed = t.speed > 0 ? `${humaniseBytes(Math.round(t.speed))}/s` : "";

@@ -282,12 +282,12 @@ onUnmounted(() => forget());
           data-testid="ssh-lost"
         >
           <Unplug class="size-4 shrink-0 text-destructive" aria-hidden="true" />
-          <p class="min-w-0 flex-1 text-[13px]">
+          <p class="min-w-0 text-[13px]">
             <span class="mr-1.5 font-semibold">The connection was lost.</span>
             <span class="text-muted-foreground">{{ session.lost }}</span>
           </p>
-          <span v-if="terminal" class="hidden text-xs text-muted-foreground md:block">Press Enter, or</span>
-          <Button size="sm" @click="ssh.connect(session)"><RotateCcw /> Reconnect</Button>
+          <Button size="sm" class="ml-2 shrink-0" @click="ssh.connect(session)"><RotateCcw /> Reconnect</Button>
+          <span v-if="terminal" class="hidden shrink-0 text-xs text-muted-foreground md:block">or press Enter</span>
         </div>
       </template>
     </div>

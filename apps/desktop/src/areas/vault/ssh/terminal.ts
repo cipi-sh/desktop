@@ -10,7 +10,7 @@ import { openInBrowser, type IpcError } from "@/ipc/client";
 import { isMac } from "@/lib/shortcuts/platform";
 
 import { sshShellAck, sshShellClose, sshShellOpen, sshShellResize, sshShellWrite, type ShellEnd } from "./api";
-import { hslToHex, pasteable, uid } from "./lib";
+import { hslToHex, pasteable, sentence, uid } from "./lib";
 import { copyOnSelect, fontSize, zoom } from "./settings";
 
 export interface PaneState {
@@ -361,7 +361,7 @@ export function createPane(hooks: PaneHooks): Pane {
 
 /** What is said under a terminal that is over. */
 export function ending(end: ShellEnd): string {
-  if (end.event === "lost") return end.reason;
+  if (end.event === "lost") return sentence(end.reason);
   if (end.signal) return `The shell was stopped by ${end.signal}.`;
   if (end.status === null || end.status === 0) return "The shell ended.";
   return `The shell ended with status ${end.status}.`;

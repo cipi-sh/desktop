@@ -5,7 +5,7 @@ import type { Environment } from "@/areas/vault/api";
 import { sshConnect, sshDisconnect, sshDisconnectAll, type ShellEnd, type SshSource } from "./api";
 import { useAttempt, type Attempt, type AttemptHandle } from "./attempt";
 import { createFiles, type FilesStore } from "./files";
-import { address, lineCount, uid } from "./lib";
+import { address, lineCount, sentence, uid } from "./lib";
 import { createPane, type Pane } from "./terminal";
 import { useSsh } from "./useSsh";
 
@@ -176,7 +176,7 @@ async function settle(session: Session, dial: () => Promise<string | null> | und
 
 function closed(session: Session, reason: string): void {
   session.id = null;
-  session.lost = reason;
+  session.lost = sentence(reason);
   session.state = "closed";
 }
 

@@ -3,6 +3,9 @@ import type { Environment, SshData } from "@/areas/vault/api";
 
 import type { FileEntry } from "./api";
 
+/** A reason on its own, as a sentence: errors use the same ones after a colon. */
+export const sentence = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** `deploy@web.example.com:2222`, leaving out what is empty or the default. */
 export function address(c: { username: string; host: string; port: number }): string {
   const user = c.username ? `${c.username}@` : "";

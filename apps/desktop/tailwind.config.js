@@ -6,6 +6,9 @@ export default {
   darkMode: ["class"],
   content: ["./index.html", "./src/**/*.{vue,ts}"],
   theme: {
+    // Tailwind's own steps plus the 80px the area rail takes, so a page folds
+    // when its own room runs out. Keep `xl` equal to `WIDE_QUERY`.
+    screens: { sm: "720px", md: "848px", lg: "1104px", xl: "1360px", "2xl": "1616px" },
     // Sharp corners and no shadows: the geometry of Cipi's mark. A menu or a
     // dialog is told by its border. `window` follows the native window's
     // outline and `circle` is for the few things that really are round.

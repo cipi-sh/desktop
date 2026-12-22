@@ -1,5 +1,4 @@
 import type {
-  Contributor,
   GroupsState,
   MailStatus,
   NodeRelease,
@@ -384,16 +383,6 @@ export function panelSummary(report: StatusReport): { running: number; stopped: 
     running: phpRunning + services.running + (mail?.listening ? 1 : 0),
     stopped: phpFailed + (services.rows.length - services.running) + (mail && !mail.listening ? 1 : 0),
   };
-}
-
-/** The contributor tiles to show and how many others the "+N more" tile counts. */
-export function contributorTiles(
-  list: readonly Contributor[],
-  total: number,
-  shown: number,
-): { shown: Contributor[]; more: number } {
-  const tiles = list.slice(0, shown);
-  return { shown: tiles, more: Math.max(0, total - tiles.length) };
 }
 
 /** The What's new summary line: a lead item and the faint "and N more" tail. */

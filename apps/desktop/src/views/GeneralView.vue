@@ -21,7 +21,7 @@ import SiteProcessDefaultsCard from "@/components/SiteProcessDefaultsCard.vue";
 import ConnectAgentDialog from "@/components/settings/ConnectAgentDialog.vue";
 import DiagnosticsDialog from "@/components/settings/DiagnosticsDialog.vue";
 import GuiLogsDialog from "@/components/settings/GuiLogsDialog.vue";
-import MadeByForjed from "@/components/settings/MadeByForjed.vue";
+import EngineCredit from "@/components/settings/EngineCredit.vue";
 import SettingRow from "@/components/settings/SettingRow.vue";
 import SettingsGroup from "@/components/settings/SettingsGroup.vue";
 import TldCard from "@/components/settings/TldCard.vue";
@@ -40,7 +40,6 @@ import { useTld } from "@/composables/useTld";
 import { useToast } from "@/composables/useToast";
 import { useAboutRequests, useUpdateCheck } from "@/composables/useUpdateCheck";
 import { useWideLayout } from "@/composables/useWideLayout";
-import { LANGUAGE_OPTIONS, parseLanguage, setLocale } from "@/i18n";
 import {
   cliPathStatus,
   daemonInfo,
@@ -56,7 +55,6 @@ import {
   setAutostartDaemon,
   setAutostartGui,
   setAutostartGuiMinimized,
-  setLanguage,
   setMcpEnabled,
   setPreferredIde,
   setStartDaemonWithApp,
@@ -68,7 +66,6 @@ import type {
   AppLifecycle,
   AutostartState,
   CliPathStatus,
-  Language,
   TitleBarStyle,
   TrayIconVariant,
 } from "@/ipc/types";
@@ -81,7 +78,7 @@ import { toastOnError } from "@/lib/toastActions";
 const { connected, report, refresh: refreshStatus } = useDaemon();
 const tld = useTld();
 const toast = useToast();
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const updates = useUpdateCheck();
 useAboutRequests(() => void updates.refreshCached());
 const { pref, setTheme } = useTheme();
@@ -117,25 +114,6 @@ const titleBarStyleOptions = computed(() => [
   { value: "linux" as const, label: "Linux" },
   { value: "windows" as const, label: "Windows" },
 ]);
-
-const languageBusy = ref(false);
-const selectedLanguage = computed(() => parseLanguage(locale.value));
-
-/** Persist the language in the daemon, then switch this window at once (the
- *  bridge also tells the other windows, the tray and the CLI follows the
- *  config). */
-async function setLanguagePref(next: Language): Promise<void> {
-  languageBusy.value = true;
-  try {
-    await setLanguage(next);
-    setLocale(next);
-    toast.success(t("settings.language.changed"));
-  } catch (e) {
-    toast.error(t("settings.language.failed"), (e as IpcError).message);
-  } finally {
-    languageBusy.value = false;
-  }
-}
 
 async function setTitleBarStylePref(next: TitleBarStyle): Promise<void> {
   try {
@@ -768,21 +746,6 @@ async function toggleStopOnQuit(on: boolean): Promise<void> {
         </SettingsGroup>
 
         <SettingsGroup :label="$t('settings.general.appearance')">
-          <SettingRow :label="$t('settings.language.label')">
-            <template #description>{{ $t("settings.language.description") }}</template>
-            <template #control>
-              <span :title="running ? undefined : $t('common.daemonNotRunning')">
-                <Select
-                  :model-value="selectedLanguage"
-                  :options="LANGUAGE_OPTIONS"
-                  :disabled="!running || languageBusy"
-                  :aria-label="$t('settings.language.label')"
-                  class="h-[34px] w-[200px]"
-                  @update:model-value="setLanguagePref"
-                />
-              </span>
-            </template>
-          </SettingRow>
           <SettingRow :label="$t('settings.general.theme.label')">
             <template #description>{{ $t("settings.general.theme.description") }}</template>
             <template #control>
@@ -991,7 +954,7 @@ async function toggleStopOnQuit(on: boolean): Promise<void> {
 
         <SiteProcessDefaultsCard v-if="running" />
 
-        <MadeByForjed v-if="!wide" class="pt-2 text-center" />
+        <EngineCredit v-if="!wide" class="pt-2 text-center" />
       </div>
 
       <aside
@@ -1004,7 +967,7 @@ async function toggleStopOnQuit(on: boolean): Promise<void> {
           @logs="logsOpen = true"
           @diagnostics="diagnosticsOpen = true"
         />
-        <MadeByForjed class="mt-auto pt-6" />
+        <EngineCredit class="mt-auto pt-6" />
       </aside>
     </div>
 

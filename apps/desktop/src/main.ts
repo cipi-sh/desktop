@@ -1,10 +1,8 @@
 import { createApp } from "vue";
 
-import { listen } from "@tauri-apps/api/event";
 
 import App from "./App.vue";
-import { i18n, initLanguage, LANGUAGE_CHANGED_EVENT } from "./i18n";
-import { clientLanguage } from "./ipc/client";
+import { i18n } from "./i18n";
 import { router } from "./router";
 import { initDesktopChrome } from "./lib/desktop";
 import { log } from "./lib/log";
@@ -40,7 +38,4 @@ window.addEventListener("unhandledrejection", (e) => logUncaught("unhandled reje
 
 const app = createApp(App);
 app.config.errorHandler = (err) => logUncaught("vue error", err);
-app.use(router).use(i18n);
-void initLanguage(clientLanguage, (apply) =>
-  listen<string>(LANGUAGE_CHANGED_EVENT, (event) => apply(event.payload)),
-).finally(() => app.mount("#app"));
+app.use(router).use(i18n).mount("#app");

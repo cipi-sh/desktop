@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   address,
@@ -46,7 +46,6 @@ import {
   versionChoices,
   versionLabel,
 } from "./services";
-import { setLocale } from "@/i18n";
 import type { ServiceStatus, SiteEntry, StatusReport } from "@/ipc/types";
 
 function svc(overrides: Partial<ServiceStatus> = {}): ServiceStatus {
@@ -198,17 +197,6 @@ describe("status copy", () => {
     [svc({ ...s3, state: "stopped" }), 6, "stopped · :7070"],
   ])("statusLine %#", (s, count, expected) => {
     expect(statusLine(s, count)).toBe(expected);
-  });
-
-  describe("in French", () => {
-    afterEach(() => setLocale("en"));
-
-    it("renders the state word and counts with French plurals", () => {
-      setLocale("fr");
-      expect(statusLine(svc(), 0)).toBe("actif · :3308 · 0 base de données");
-      expect(statusLine(svc(), 2)).toBe("actif · :3308 · 2 bases de données");
-      expect(statusLine(svc({ state: "stopped" }), 2)).toBe("arrêté · :3308");
-    });
   });
 
   it.each([

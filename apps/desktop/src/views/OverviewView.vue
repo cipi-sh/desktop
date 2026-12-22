@@ -18,7 +18,6 @@ import { useRouter } from "vue-router";
 
 import DaemonDownHero from "@/components/DaemonDownHero.vue";
 import PageHeader from "@/components/PageHeader.vue";
-import ContributorsCard from "@/components/overview/ContributorsCard.vue";
 import FavouritesCard from "@/components/overview/FavouritesCard.vue";
 import OverviewStatusCard from "@/components/overview/OverviewStatusCard.vue";
 import ReleaseNotesCard from "@/components/overview/ReleaseNotesCard.vue";
@@ -54,7 +53,7 @@ import { sharedSiteNames } from "@/lib/share";
 // The home/dashboard. It reads the shared daemon report (no poller of its own)
 // and shows the shared daemon-down hero, so it stays useful when the socket is
 // gone - the same surface that shows "N sites" becomes the start button.
-// Contributors and What's new load independently of the rest. The tool and
+// What's new loads independently of the rest. The tool and
 // Node lists behind the runtimes card load on mount, reconnect and refresh only.
 const { t } = useI18n();
 const { report, connected, lastError, refresh } = useDaemon();
@@ -328,7 +327,7 @@ const stopBody = computed(() =>
         <section
           v-if="connecting"
           data-testid="overview-skeleton"
-          class="rounded-xl border bg-muted px-5 py-4 dark:bg-card"
+          class="rounded-xl border bg-card px-5 py-4"
         >
           <div class="flex items-center gap-2">
             <LoaderCircle class="size-3.5 animate-spin text-brand" aria-hidden="true" />
@@ -336,8 +335,8 @@ const stopBody = computed(() =>
               {{ $t("overview.connecting") }}
             </span>
           </div>
-          <div class="mt-3 h-6 w-56 animate-pulse rounded-md bg-card dark:bg-background" />
-          <div class="mt-3 h-2.5 w-80 max-w-full animate-pulse rounded bg-card dark:bg-background" />
+          <div class="mt-3 h-6 w-56 animate-pulse rounded-md bg-background" />
+          <div class="mt-3 h-2.5 w-80 max-w-full animate-pulse rounded bg-background" />
         </section>
 
         <section
@@ -406,14 +405,14 @@ const stopBody = computed(() =>
           <section
             v-else
             data-testid="favourites-skeleton"
-            class="rounded-xl border bg-muted px-5 pb-6 pt-[18px] dark:bg-card"
+            class="rounded-xl border bg-card px-5 pb-6 pt-[18px]"
           >
-            <div class="h-3.5 w-28 animate-pulse rounded bg-card dark:bg-background" />
+            <div class="h-3.5 w-28 animate-pulse rounded bg-background" />
             <div v-for="i in 4" :key="i" class="mt-6 flex items-center gap-3">
-              <div class="size-3.5 animate-pulse rounded-sm bg-card dark:bg-background" />
+              <div class="size-3.5 animate-pulse rounded-sm bg-background" />
               <div class="flex-1 space-y-1.5">
-                <div class="h-2.5 w-44 animate-pulse rounded bg-card dark:bg-background" />
-                <div class="h-2 w-28 animate-pulse rounded bg-card dark:bg-background" />
+                <div class="h-2.5 w-44 animate-pulse rounded bg-background" />
+                <div class="h-2 w-28 animate-pulse rounded bg-background" />
               </div>
             </div>
           </section>
@@ -428,10 +427,8 @@ const stopBody = computed(() =>
               :tools="toolsData"
               :node="nodeData"
             />
-            <ContributorsCard :running="connected" />
           </div>
         </div>
-        <ContributorsCard v-else :running="connected" />
 
         <ReleaseNotesCard
           :running="connected"

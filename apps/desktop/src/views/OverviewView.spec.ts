@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
 
 import type {
-  Contributor,
   NodeRelease,
   PhpPoolStatus,
   ReleaseNotesEntry,
@@ -17,7 +16,6 @@ const mocks = vi.hoisted(() => ({
   sitesAndParked: vi.fn(),
   daemonVersionConflict: vi.fn(),
   releaseNotes: vi.fn(),
-  contributors: vi.fn(),
   stopDaemon: vi.fn(),
   restartDaemon: vi.fn(),
   openInBrowser: vi.fn(),
@@ -62,7 +60,6 @@ vi.mock("@/ipc/client", () => ({
   sitesAndParked: mocks.sitesAndParked,
   daemonVersionConflict: mocks.daemonVersionConflict,
   releaseNotes: mocks.releaseNotes,
-  contributors: mocks.contributors,
   stopDaemon: mocks.stopDaemon,
   restartDaemon: mocks.restartDaemon,
   openInBrowser: mocks.openInBrowser,
@@ -185,14 +182,6 @@ function release(tag: string, overrides: Partial<ReleaseNotesEntry> = {}): Relea
   };
 }
 
-function people(n: number): Contributor[] {
-  return Array.from({ length: n }, (_, i) => ({
-    login: `user${i}`,
-    avatar_url: `https://avatars.example/${i}`,
-    commits: n - i,
-  }));
-}
-
 const NO_GROUPS = { order: [], members: {} };
 
 let wrapper: VueWrapper | null = null;
@@ -263,7 +252,6 @@ beforeEach(() => {
     }),
     earlier: ["v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0"].map((t) => release(t)),
   });
-  mocks.contributors.mockResolvedValue({ type: "contributors", contributors: people(12), total: 12 });
   mocks.stopDaemon.mockResolvedValue(undefined);
   mocks.restartDaemon.mockResolvedValue(undefined);
   mocks.openInBrowser.mockResolvedValue(undefined);
@@ -345,12 +333,10 @@ describe("OverviewView states", () => {
     expect(w.text()).toContain("Cipi isn't running");
     expect(w.text()).toContain("Your sites and services come back once Cipi is running.");
     expect(w.text()).toContain("Release notes appear once Cipi is running.");
-    expect(w.text()).toContain("Contributors appear once Cipi is running.");
     expect(w.find('[data-testid="runtimes-card"]').exists()).toBe(false);
     expect(buttonByText(w, "New site").attributes("disabled")).toBeDefined();
     expect(buttonByText(w, "Add service").attributes("disabled")).toBeDefined();
     expect(mocks.releaseNotes).not.toHaveBeenCalled();
-    expect(mocks.contributors).not.toHaveBeenCalled();
     expect(mocks.sitesAndParked).not.toHaveBeenCalled();
     expect(mocks.tunnelStatus).not.toHaveBeenCalled();
     expect(mocks.listTools).not.toHaveBeenCalled();
@@ -896,64 +882,6 @@ describe("OverviewView runtimes card", () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-});
-
-describe("OverviewView contributors", () => {
-  it("shows five tiles and a more tile when compact, and collapses", async () => {
-    const w = await mountView();
-    const card = w.get('[data-testid="contributors-card"]');
-
-    expect(card.findAll('[data-testid="contributor"]')).toHaveLength(5);
-    expect(card.text()).toContain("12 people · by commits");
-    expect(card.findAll("button").some((b) => b.text().includes("GitHub"))).toBe(false);
-    await card.get('[data-testid="contributors-more"]').trigger("click");
-    expect(card.get('[data-testid="contributors-more"]').text()).toBe("+7 more contributors");
-    expect(mocks.openInBrowser).toHaveBeenCalledWith(
-      "https://github.com/cipi-sh/desktop/graphs/contributors",
-    );
-
-    await card.get('[data-testid="contributors-toggle"]').trigger("click");
-    expect(card.get('[data-testid="contributors-toggle"]').attributes("aria-expanded")).toBe("false");
-    expect(card.findAll('[data-testid="contributor"]')).toHaveLength(0);
-  });
-
-  it("remembers that it was collapsed", async () => {
-    const w = await mountView();
-
-    await w.get('[data-testid="contributors-toggle"]').trigger("click");
-    await flushPromises();
-    expect(storage.get("cipi.overview.contributors.expanded")).toBe("false");
-  });
-
-  it("starts collapsed when that was stored", async () => {
-    storage.set("cipi.overview.contributors.expanded", "false");
-    const w = await mountView();
-
-    expect(w.get('[data-testid="contributors-toggle"]').attributes("aria-expanded")).toBe("false");
-    expect(w.findAll('[data-testid="contributor"]')).toHaveLength(0);
-  });
-
-  it("shows three tiles on a wide window", async () => {
-    globalThis.matchMedia = vi.fn(() => ({
-      matches: true,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })) as unknown as typeof globalThis.matchMedia;
-    const w = await mountView();
-
-    expect(w.findAll('[data-testid="contributor"]')).toHaveLength(3);
-    expect(w.get('[data-testid="contributors-more"]').text()).toBe("+9 more contributors");
-  });
-
-  it("swaps a broken avatar for an initial and opens a profile", async () => {
-    const w = await mountView();
-    const tiles = w.findAll('[data-testid="contributor"]');
-
-    await tiles[0]?.get("img").trigger("error");
-    expect(tiles[0]?.get('[data-testid="contributor-initial"]').text()).toBe("U");
-    await tiles[2]?.trigger("click");
-    expect(mocks.openInBrowser).toHaveBeenCalledWith("https://github.com/user2");
   });
 });
 

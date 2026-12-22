@@ -58,12 +58,6 @@
     "settings": "Settings"
   },
   "settings": {
-    "language": {
-      "label": "Language",
-      "description": "Used by the app, the tray menu and the cipi CLI.",
-      "changed": "Language changed",
-      "failed": "Couldn't change the language"
-    },
     "banners": {
       "daemonApprovalTitle": "Approve the Cipi background daemon",
       "daemonApprovalBody": "Cipi is registered but waiting for you to enable it in System Settings › Login Items.",
@@ -102,7 +96,7 @@
       "copied": "Copied logs",
       "loadFailed": "Couldn't read logs"
     },
-    "madeBy": "Made by {brand}",
+    "madeBy": "The local engine is built on Yerd by {brand}.",
     "general": {
       "automatic": "Automatic",
       "openLoginItems": "Open Login Items",
@@ -263,7 +257,7 @@
   },
   "pageHeader": {
     "searchLabel": "Search or run a command",
-    "searchPlaceholder": "Search sites, services, or run a command…",
+    "searchPlaceholder": "Search or run a command…",
     "docs": "Docs"
   },
   "titleBar": {
@@ -275,13 +269,17 @@
   },
   "palette": {
     "label": "Command palette",
-    "placeholder": "Type a command or page…",
-    "empty": "No matching commands",
+    "placeholder": "Search sites, servers, passwords, or run a command…",
+    "empty": "Nothing matches “{query}”",
     "siteOpen": "Open {domain}",
     "siteSecure": "Secure {domain}",
     "siteUnsecure": "Unsecure {domain}",
     "siteUpdated": "Updated {name}",
-    "siteUpdateFailed": "Couldn't update site"
+    "siteUpdateFailed": "Couldn't update site",
+    "siteShow": "Show {domain}",
+    "hintMove": "to move",
+    "hintOpen": "to open",
+    "hintClose": "to close"
   },
   "trayPanel": {
     "filterPlaceholder": "Filter sites…",
@@ -751,18 +749,6 @@
       "parked": "Parked directory",
       "parkFailed": "Park failed",
       "rerun": "Re-run the full guided setup"
-    },
-    "contributors": {
-      "title": "Contributors",
-      "summary": "{count} person · by commits | {count} people · by commits",
-      "collapse": "Collapse contributors",
-      "expand": "Expand contributors",
-      "openProfile": "Open {login} on GitHub",
-      "commits": "{count} commit | {count} commits",
-      "more": "+{count} more contributor | +{count} more contributors",
-      "empty": "No contributors listed.",
-      "daemonDown": "Contributors appear once Cipi is running.",
-      "loadFailed": "Couldn't load contributors."
     },
     "favourites": {
       "pinned": "Pinned {count}",

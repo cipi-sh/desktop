@@ -1,0 +1,26 @@
+[package]
+name              = "cipi-vault"
+version.workspace = true
+edition.workspace = true
+rust-version      = "1.85"
+license.workspace = true
+publish.workspace = true
+description       = "Cipi's encrypted vault: projects, passwords, and SSH and database connections."
+
+[dependencies]
+cipi-secrets     = { path = "../cipi-secrets" }
+serde            = { workspace = true }
+serde_json       = { workspace = true }
+thiserror        = { workspace = true }
+rand             = { workspace = true }
+hex              = { workspace = true }
+base64           = { workspace = true }
+zeroize          = { workspace = true }
+chacha20poly1305 = { workspace = true }
+argon2           = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { openInBrowser } from "@/ipc/client";
 
-/** The "Made by Forjed" credit at the foot of Settings, linking to forjed.io. */
+/** The credit at the foot of Settings for the project the local engine comes from. */
 </script>
 
 <template>
@@ -10,8 +10,8 @@ import { openInBrowser } from "@/ipc/client";
       <template #brand>
         <button
           type="button"
-          class="ml-1 font-semibold text-brand hover:underline"
-          @click="openInBrowser('https://forjed.io')"
+          class="font-semibold text-foreground underline decoration-live decoration-2 underline-offset-2"
+          @click="openInBrowser('https://github.com/forjedio/yerd')"
         >
           Forjed
         </button>

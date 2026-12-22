@@ -12,7 +12,7 @@
  * (the daemon keeps running), so a JS Quit would only duplicate Close. macOS
  * keeps a real Cmd+Q via its native menu.
  */
-import type { InjectionKey } from "vue";
+import type { Component, InjectionKey } from "vue";
 
 import { t } from "@/i18n";
 
@@ -66,6 +66,14 @@ export interface Command {
   linuxOnly?: boolean;
   /** Listed in the command palette (navigation + global actions). */
   inPalette?: boolean;
+  /** Listed only once something is typed: one of the user's things (a site, a
+   *  server, a password), of which there can be hundreds. */
+  onSearch?: boolean;
+  /** Shown after the title, and searched: a host, a project, a username. */
+  detail?: string;
+  /** Searched but not shown. */
+  keywords?: string;
+  icon?: Component;
   run: (ctx: ShortcutCtx) => void;
 }
 

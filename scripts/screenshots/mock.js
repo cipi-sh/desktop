@@ -11,6 +11,9 @@
  * status errors (so App.vue skips its auto-start); `onboarding: true` keeps it
  * unreachable on a never-set-up machine until start_daemon is called.
  *
+ * The Servers, Vault and Git areas answer from `mocks/<area>.js`, which add their
+ * handlers to `window.__MOCK_AREAS` before this file runs.
+ *
  * Unanswered commands log `unmocked: <cmd> <args>` at debug level; the harness
  * reports those as warnings.
  *
@@ -38,7 +41,6 @@
     mail: { enabled: true, port: 1025, listening: true, count: 5, unread: 2 },
     shared_sites: 1,
     boot_id: 1, symlink_protection: true, mcp_enabled: false,
-    language: shot.lang ?? "en",
     ...(shot.lan ? { lan_enabled: true, lan_ip: "192.168.1.42", lan_setup_bound: true } : {}),
   };
   const site = (name, php, framework, extra = {}) => ({
@@ -754,7 +756,6 @@
       script_sha256: "9b1f0c4e7a2d58e3b6c1f0a94d27e85c3a6b0f1d9e4c27a85b3f6d0e1c9a4b72", expires_in_secs: 900,
     }),
     qr_svg: qrSvg,
-    client_language: () => shot.lang ?? "en",
     gui_log: noReply,
     setup_state: () => ({ onboarded: !shot.onboarding, isSetUp: !shot.onboarding }),
     start_daemon: () => {
@@ -896,6 +897,7 @@
     set_autostart_daemon: noReply,
     set_autostart_gui: noReply,
     set_gui_minimized: noReply,
+    ...globalThis.__MOCK_AREAS,
   }));
   let cbId = 0;
   const callbacks = {};

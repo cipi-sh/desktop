@@ -2,13 +2,12 @@ import { defineConfig, type PlaywrightTestProject } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./i18n";
-import { LANGS, THEMES, type Lang } from "./matrix";
+import { LANGS, THEMES } from "./matrix";
 
 const GUI = join(ROOT, "apps/desktop");
 const BASE_URL = "http://localhost:1430/";
 const MAC_USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Safari/537.36";
-const LOCALE: Record<Lang, string> = { en: "en-US", fr: "fr-FR", es: "es-ES", de: "de-DE", nl: "nl-NL", zh: "zh-CN" };
 
 if (!existsSync(join(GUI, "node_modules"))) {
   console.error("Run `npm ci` in apps/desktop first: the screenshots use its Vite dev server.");
@@ -21,7 +20,7 @@ const captures: PlaywrightTestProject[] = LANGS.flatMap((lang) =>
     testMatch: /capture\.spec\.ts/,
     dependencies: ["warmup"],
     metadata: { lang, theme },
-    use: { colorScheme: theme, locale: LOCALE[lang] },
+    use: { colorScheme: theme, locale: "en-US" },
   })),
 );
 

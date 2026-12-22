@@ -63,7 +63,7 @@ const IDLE = "text-rail-foreground hover:bg-white/[0.07] hover:text-[#E6EDE7]";
   <div class="flex h-full w-[76px] shrink-0 flex-col bg-rail text-[#F2F4F1] dark:border-r">
     <TitleBar variant="sidebar">
       <div class="flex justify-center pb-4 pt-1">
-        <CipiMark :size="30" />
+        <CipiMark :size="30" class="text-[#F2F4F1]" />
       </div>
     </TitleBar>
 

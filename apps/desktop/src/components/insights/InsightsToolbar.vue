@@ -155,7 +155,7 @@ function onPick(value: unknown): void {
             :aria-label="isRecording(s) ? $t('insights.toolbar.recording') : $t('insights.toolbar.paused')"
           />
           {{ s.name }}
-          <Star v-if="s.favourite" class="size-3 shrink-0 fill-current text-warning" :aria-label="$t('insights.toolbar.favourite')" />
+          <Star v-if="s.favourite" class="size-3 shrink-0 fill-current text-brand" :aria-label="$t('insights.toolbar.favourite')" />
         </button>
         <button
           type="button"
@@ -228,7 +228,7 @@ function onPick(value: unknown): void {
                   <span class="min-w-0 flex-1 truncate font-mono text-[13px]">{{ s.name }}</span>
                   <Star
                     v-if="s.favourite"
-                    class="size-3 shrink-0 fill-current text-warning"
+                    class="size-3 shrink-0 fill-current text-brand"
                     :aria-label="$t('insights.toolbar.favourite')"
                   />
                   <span class="shrink-0 text-xs text-faint">{{ sub(s) }}</span>

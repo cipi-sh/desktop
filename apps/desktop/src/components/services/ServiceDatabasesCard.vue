@@ -651,7 +651,7 @@ async function doImport(): Promise<void> {
             </button>
             <button
               type="button"
-              :class="cn(CONFIRM_BTN, 'bg-warning text-background hover:bg-warning/90')"
+              :class="cn(CONFIRM_BTN, 'bg-warning text-warning-foreground hover:bg-warning/90')"
               :disabled="locked"
               @click="doRestoreDb"
             >

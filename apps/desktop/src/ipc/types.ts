@@ -375,9 +375,6 @@ export interface StatusReport {
   /** Unix seconds of the last tool update check; absent if never checked since
    *  the daemon started. */
   tools_checked_at?: number | null;
-  /** The interface language the daemon renders in. Omitted by a daemon
-   *  predating the field, in which case the GUI keeps its own language. */
-  language?: Language;
   /** Whether LAN mode is configured on. Applied on the daemon's next start. */
   lan_enabled?: boolean;
   /** The host's LAN IPv4, present while LAN mode is active. */
@@ -385,9 +382,6 @@ export interface StatusReport {
   /** Whether the remote-setup listener bound. Omitted while LAN mode is off. */
   lan_setup_bound?: boolean;
 }
-
-/** An interface language Cipi ships. Mirrors `cipi_core::Language`. */
-export type Language = "en" | "fr" | "es" | "nl" | "de" | "zh";
 
 /** One apex-shadow relationship: `site`'s apex is claimed by `shadowed_by`. */
 export interface DomainShadow {
@@ -1666,7 +1660,6 @@ export type NodeVersionsResponse = Extract<Response, { type: "node_versions" }>;
 export type AvailableNodeResponse = Extract<Response, { type: "available_node" }>;
 export type NodeSiteResponse = Extract<Response, { type: "node_site" }>;
 export type ReleaseNotesResponse = Extract<Response, { type: "release_notes" }>;
-export type ContributorsResponse = Extract<Response, { type: "contributors" }>;
 
 /** How the daemon picks its outbound proxy. */
 export type OutboundProxyMode = "system" | "manual" | "off";

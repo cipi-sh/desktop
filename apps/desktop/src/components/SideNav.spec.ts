@@ -5,7 +5,6 @@ import { createMemoryHistory, createRouter, type Router } from "vue-router";
 import type { StatusReport } from "@/ipc/types";
 
 const mocks = vi.hoisted(() => ({
-  cachedUpdateStatus: vi.fn(),
   listPhp: vi.fn(),
   showMailsWindow: vi.fn(),
   insightsStatus: vi.fn(),
@@ -26,7 +25,6 @@ vi.mock("@/composables/useDaemon", async () => {
 });
 
 vi.mock("@/ipc/client", () => ({
-  cachedUpdateStatus: mocks.cachedUpdateStatus,
   listPhp: mocks.listPhp,
   showMailsWindow: mocks.showMailsWindow,
   insightsStatus: mocks.insightsStatus,
@@ -134,7 +132,6 @@ beforeEach(() => {
   daemon.connected.value = true;
   daemon.restarting.value = false;
   daemon.report.value = makeReport();
-  mocks.cachedUpdateStatus.mockResolvedValue({ available: false });
   mocks.listPhp.mockResolvedValue({ updates: [] });
   mocks.insightsStatus.mockResolvedValue({ open_issues: 0 });
   mocks.hostPlatform.mockResolvedValue("macos");
@@ -147,23 +144,23 @@ afterEach(() => {
 });
 
 describe("SideNav", () => {
-  it("lists the views in draft order with Doctor and Settings pinned", async () => {
+  it("groups the pages by what you serve, its stack and its activity, with Doctor pinned", async () => {
     const w = await mountNav();
 
     expect(labels(w, "nav-main")).toEqual([
       "Overview",
       "Sites",
       "Proxies",
-      "PHP",
-      "Node",
-      "Tooling",
-      "Services",
-      "Mail",
-      "Insights",
       "Share",
       "LAN",
+      "PHP",
+      "Node",
+      "Services",
+      "Tooling",
+      "Mail",
+      "Insights",
     ]);
-    expect(labels(w, "nav-pinned")).toEqual(["Doctor", "Settings"]);
+    expect(labels(w, "nav-pinned")).toEqual(["Doctor"]);
   });
 
   it("has no section headings", async () => {
@@ -251,13 +248,6 @@ describe("SideNav", () => {
     expect(row(w, "Tooling").get('[data-testid="nav-badge"]').text()).toBe("2");
   });
 
-  it("badges Settings when a Cipi update is available", async () => {
-    mocks.cachedUpdateStatus.mockResolvedValue({ available: true });
-    const w = await mountNav();
-
-    expect(row(w, "Settings").get('[data-testid="nav-badge"]').text()).toBe("1");
-  });
-
   it.each([
     [true, "Running"],
     [false, "Unreachable"],
@@ -276,12 +266,5 @@ describe("SideNav", () => {
     const w = await mountNav();
 
     expect(w.get('[data-testid="daemon-status"]').text()).toBe("Connecting…");
-  });
-
-  it("renders the window controls inside the sidebar", async () => {
-    const w = await mountNav();
-
-    expect(w.get("nav").find('button[aria-label="Close"]').exists()).toBe(true);
-    expect(w.get("nav").find('[data-tauri-drag-region="deep"]').exists()).toBe(true);
   });
 });

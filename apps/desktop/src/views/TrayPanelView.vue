@@ -267,7 +267,7 @@ onUnmounted(() => {
               "
               @click="toggleFavourite(site)"
             >
-              <Star :class="cn('size-3.5', site.favourite && 'fill-current text-warning')" />
+              <Star :class="cn('size-3.5', site.favourite && 'fill-current text-brand')" />
             </button>
           </li>
         </ul>

@@ -277,7 +277,7 @@ function controlButtonClass(kind: ControlKind): string {
     :data-tauri-drag-region="variant === 'sidebar' ? 'deep' : ''"
     :class="
       variant === 'bar'
-        ? 'relative flex h-8 w-full shrink-0 items-center border-b bg-muted px-3 text-foreground dark:bg-card'
+        ? 'relative flex h-8 w-full shrink-0 items-center border-b bg-card px-3 text-foreground'
         : 'flex shrink-0 flex-col text-foreground'
     "
     @mousedown="stopNativeZoomGesture"

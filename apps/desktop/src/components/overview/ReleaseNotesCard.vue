@@ -103,16 +103,16 @@ function openNotes(): void {
   <div
     v-if="skeleton"
     data-testid="release-notes-skeleton"
-    class="space-y-3 rounded-xl border bg-muted p-5 dark:bg-card"
+    class="space-y-3 rounded-xl border bg-card p-5"
   >
-    <div class="h-5 w-40 animate-pulse rounded bg-card dark:bg-background" />
-    <div class="h-3 w-2/3 animate-pulse rounded bg-card dark:bg-background" />
+    <div class="h-5 w-40 animate-pulse rounded bg-background" />
+    <div class="h-3 w-2/3 animate-pulse rounded bg-background" />
   </div>
 
   <section
     v-else-if="data"
     data-testid="release-notes"
-    class="grid grid-cols-[minmax(0,1fr)_220px] overflow-hidden rounded-xl border bg-muted text-card-foreground dark:bg-card xl:grid-cols-[minmax(0,1fr)_320px]"
+    class="grid grid-cols-[minmax(0,1fr)_220px] overflow-hidden rounded-xl border bg-card text-card-foreground xl:grid-cols-[minmax(0,1fr)_320px]"
   >
     <div data-testid="release-current" class="flex min-w-0 flex-col px-6 py-5">
       <div class="flex min-w-0 items-center gap-2.5">
@@ -257,13 +257,13 @@ function openNotes(): void {
 
   <p
     v-else-if="running === false"
-    class="rounded-xl border bg-muted px-5 py-4 text-[13px] text-muted-foreground dark:bg-card"
+    class="rounded-xl border bg-card px-5 py-4 text-[13px] text-muted-foreground"
   >
     {{ $t("overview.releases.daemonDown") }}
   </p>
   <p
     v-else-if="error"
-    class="rounded-xl border bg-muted px-5 py-4 text-[13px] text-muted-foreground dark:bg-card"
+    class="rounded-xl border bg-card px-5 py-4 text-[13px] text-muted-foreground"
   >
     {{ $t("overview.releases.loadFailed") }}
   </p>

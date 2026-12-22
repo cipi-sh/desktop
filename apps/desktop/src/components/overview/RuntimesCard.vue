@@ -118,7 +118,7 @@ const CHEVRON = cn(buttonVariants({ variant: "ghost", size: "sm" }), "size-6 px-
 <template>
   <section
     data-testid="runtimes-card"
-    class="rounded-xl border bg-muted px-5 pb-3 pt-4 text-card-foreground dark:bg-card"
+    class="rounded-xl border bg-card px-5 pb-3 pt-4 text-card-foreground"
   >
     <div class="flex items-center gap-3 pb-2">
       <h3 class="text-[15px] font-semibold">{{ $t("overview.runtimes.title") }}</h3>

@@ -86,7 +86,7 @@ function edit(site: SiteEntry): void {
 <template>
   <section
     data-testid="favourites-card"
-    class="flex min-w-0 flex-col rounded-xl border bg-muted px-5 pb-3 pt-4 text-card-foreground dark:bg-card"
+    class="flex min-w-0 flex-col rounded-xl border bg-card px-5 pb-3 pt-4 text-card-foreground"
   >
     <div class="flex items-center gap-3 pb-3">
       <SegmentedControl
@@ -125,7 +125,7 @@ function edit(site: SiteEntry): void {
           v-for="g in pinned.groups"
           :key="g.name"
           data-testid="pinned-group"
-          class="mb-2 overflow-hidden rounded-lg border bg-card dark:bg-background"
+          class="mb-2 overflow-hidden rounded-lg border bg-background"
         >
           <div class="flex h-9 items-center gap-2 border-b px-3">
             <Layers class="size-3.5 shrink-0 text-brand" aria-hidden="true" />

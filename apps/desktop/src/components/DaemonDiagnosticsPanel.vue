@@ -79,7 +79,7 @@ async function copy(): Promise<void> {
     <div
       v-if="excerpt.length"
       data-testid="diagnostics-excerpt"
-      class="mt-3 rounded-md bg-card px-3 py-2.5 font-mono text-xs dark:bg-background"
+      class="mt-3 rounded-md bg-background px-3 py-2.5 font-mono text-xs"
     >
       <p v-for="(line, i) in excerpt" :key="i" class="truncate text-destructive" :title="line">
         {{ line }}
@@ -110,7 +110,7 @@ async function copy(): Promise<void> {
           <div v-if="diagnostics.serviceStatus">
             <p class="text-xs font-medium text-muted-foreground">{{ $t("daemon.diagnostics.serviceStatus") }}</p>
             <pre
-              class="mt-1 max-h-40 overflow-auto rounded-md bg-card p-2 font-mono text-xs dark:bg-background"
+              class="mt-1 max-h-40 overflow-auto rounded-md bg-background p-2 font-mono text-xs"
             >{{ diagnostics.serviceStatus }}</pre>
           </div>
           <div v-if="diagnostics.logTail.length">
@@ -118,13 +118,13 @@ async function copy(): Promise<void> {
               {{ $t("daemon.diagnostics.daemonLog", { path: diagnostics.logPath }) }}
             </p>
             <pre
-              class="mt-1 max-h-40 overflow-auto rounded-md bg-card p-2 font-mono text-xs dark:bg-background"
+              class="mt-1 max-h-40 overflow-auto rounded-md bg-background p-2 font-mono text-xs"
             >{{ diagnostics.logTail.join("\n") }}</pre>
           </div>
           <div v-if="diagnostics.spawnLogTail.length">
             <p class="text-xs font-medium text-muted-foreground">{{ $t("daemon.diagnostics.spawnLog") }}</p>
             <pre
-              class="mt-1 max-h-40 overflow-auto rounded-md bg-card p-2 font-mono text-xs dark:bg-background"
+              class="mt-1 max-h-40 overflow-auto rounded-md bg-background p-2 font-mono text-xs"
             >{{ diagnostics.spawnLogTail.join("\n") }}</pre>
           </div>
           <div v-if="diagnostics.repairLogTail.length">
@@ -132,7 +132,7 @@ async function copy(): Promise<void> {
               {{ $t("daemon.diagnostics.repairLog") }}
             </p>
             <pre
-              class="mt-1 max-h-40 overflow-auto rounded-md bg-card p-2 font-mono text-xs dark:bg-background"
+              class="mt-1 max-h-40 overflow-auto rounded-md bg-background p-2 font-mono text-xs"
             >{{ diagnostics.repairLogTail.join("\n") }}</pre>
           </div>
         </div>

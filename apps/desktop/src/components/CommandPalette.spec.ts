@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import CommandPalette from "./CommandPalette.vue";
 import type { Chord } from "@/lib/shortcuts/chord";
@@ -27,6 +27,8 @@ function mountPalette(commands = FLAT, run = vi.fn()) {
   });
   return { wrapper, run };
 }
+
+beforeEach(() => localStorage.clear());
 
 describe("CommandPalette", () => {
   it("renders grouped sections with headers", () => {
@@ -67,6 +69,15 @@ describe("CommandPalette", () => {
     await wrapper.setProps({ commands: FLAT });
     await wrapper.find("input").trigger("keydown", { key: "Enter" });
     expect(run).toHaveBeenCalledWith(STATIC[0]);
+  });
+
+  it("lists what was run lately first the next time", async () => {
+    const first = mountPalette(STATIC);
+    await first.wrapper.find("input").setValue("settings");
+    await first.wrapper.find("input").trigger("keydown", { key: "Enter" });
+    const { wrapper } = mountPalette(STATIC);
+    expect(wrapper.text()).toContain("Recent");
+    expect(wrapper.findAll("li")[0]?.text()).toContain("Open Settings");
   });
 
   it("closes on Escape without running", async () => {

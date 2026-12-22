@@ -37,7 +37,6 @@ import type {
   InsightsThresholds,
   InfoResponse,
   JobProgressResponse,
-  Language,
   LanSite,
   MailDetail,
   MailSummary,
@@ -53,7 +52,6 @@ import type {
   NodeSiteResponse,
   ReleaseNotesResponse,
   RemoteSetupCode,
-  ContributorsResponse,
   OutboundProxyMode,
   AddableServiceType,
   S3Credentials,
@@ -1056,13 +1054,6 @@ export async function releaseNotes(): Promise<ReleaseNotesResponse> {
   return r;
 }
 
-/** The human contributors to the Cipi repository, most contributions first. */
-export async function contributors(): Promise<ContributorsResponse> {
-  const r = ensureOk(await call<Response>("contributors"));
-  if (r.type !== "contributors") throw new IpcError("unexpected response to contributors");
-  return r;
-}
-
 /**
  * Poll a job to completion, delivering each batch of new log lines via
  * `onLines`. Resolves with the latest {@link JobProgressResponse} - either the
@@ -1594,25 +1585,6 @@ export async function setSymlinkProtection(enabled: boolean): Promise<void> {
  *  started afterwards. */
 export async function setMcpEnabled(enabled: boolean): Promise<void> {
   ensureOk(await call<Response>("set_mcp_enabled", { enabled }));
-}
-
-/** Persist a new interface language in the daemon. The bridge then switches
- *  the tray, the native menus and every window to it. */
-export async function setLanguage(language: Language): Promise<void> {
-  ensureOk(await call<Response>("set_language", { language }));
-}
-
-/** Pick the interface language during first-run onboarding. Unlike
- *  {@link setLanguage} it also works before the daemon is running: the app
- *  switches at once and the bridge saves the choice when the daemon comes up. */
-export async function chooseLanguage(language: Language): Promise<void> {
-  await call<null>("choose_language", { language });
-}
-
-/** The language the desktop app is rendering in (from the daemon's config, or
- *  the OS locale before the daemon has ever run). */
-export async function clientLanguage(): Promise<string> {
-  return call<string>("client_language");
 }
 
 /** Read the outbound-proxy settings and the proxy they resolve to (redacted). */

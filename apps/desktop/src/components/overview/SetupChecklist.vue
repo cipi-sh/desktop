@@ -91,7 +91,7 @@ async function onPark(): Promise<void> {
       </template>
     </i18n-t>
 
-    <ol class="mt-3 overflow-hidden rounded-lg border bg-muted dark:bg-background">
+    <ol class="mt-3 overflow-hidden rounded-lg border bg-background">
       <li
         v-for="(step, i) in steps"
         :key="step.key"

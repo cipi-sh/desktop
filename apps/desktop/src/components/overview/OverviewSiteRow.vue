@@ -63,7 +63,7 @@ const ICON_BUTTON =
   <div data-testid="favourite-row" class="flex h-[52px] items-center gap-2 pl-1.5 pr-2">
     <button
       type="button"
-      :class="cn(ICON_BUTTON, starred ? 'text-warning hover:text-warning' : '', 'disabled:opacity-50')"
+      :class="cn(ICON_BUTTON, starred ? 'text-brand hover:text-brand' : '', 'disabled:opacity-50')"
       :disabled="busy"
       :aria-label="starred ? $t('overview.row.unfavourite', { host }) : $t('overview.row.favourite', { host })"
       :title="starred ? $t('overview.row.removeFavourite') : $t('overview.row.addFavourite')"

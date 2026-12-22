@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import type {
-  Contributor,
   MailStatus,
   NodeRelease,
   PhpPoolStatus,
@@ -14,7 +13,6 @@ import type {
 
 import {
   cappedList,
-  contributorTiles,
   formatReleaseDate,
   healthRows,
   mailRow,
@@ -479,21 +477,6 @@ describe("panelSummary", () => {
     ["disabled mail is not counted", { php: [], mail: mail(false, false) }, 0, 0],
   ] as const)("%s", (_name, overrides, running, stopped) => {
     expect(panelSummary(report(overrides as unknown as Partial<StatusReport>))).toEqual({ running, stopped });
-  });
-});
-
-describe("contributorTiles", () => {
-  const people = (n: number) =>
-    Array.from({ length: n }, (_, i) => ({ login: `u${i}`, avatar_url: "", commits: 1 }) as Contributor);
-
-  it("shows the first tiles and counts the rest", () => {
-    const out = contributorTiles(people(12), 12, 5);
-    expect(out.shown.map((c) => c.login)).toEqual(["u0", "u1", "u2", "u3", "u4"]);
-    expect(out.more).toBe(7);
-  });
-
-  it("has no more tile when everyone fits", () => {
-    expect(contributorTiles(people(2), 2, 3)).toEqual({ shown: people(2), more: 0 });
   });
 });
 

@@ -384,7 +384,7 @@ function groupIndex(name: string): number {
                 :class="
                   cn(
                     'shrink-0 rounded p-0.5 transition-colors',
-                    s.favourite ? 'text-warning' : 'text-faint/60 hover:text-foreground',
+                    s.favourite ? 'text-brand' : 'text-faint/60 hover:text-foreground',
                   )
                 "
                 :aria-pressed="s.favourite === true"
@@ -455,7 +455,7 @@ function groupIndex(name: string): number {
                   :class="
                     cn(
                       'shrink-0 rounded p-0.5 transition-colors',
-                      s.favourite ? 'text-warning' : 'text-faint/60 hover:text-foreground',
+                      s.favourite ? 'text-brand' : 'text-faint/60 hover:text-foreground',
                     )
                   "
                   :aria-pressed="s.favourite === true"

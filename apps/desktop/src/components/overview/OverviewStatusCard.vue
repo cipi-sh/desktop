@@ -43,7 +43,7 @@ const label = computed(() => {
 const bad = computed(() => kind.value === "not-serving");
 
 const CHIP_TONES = {
-  ok: "bg-card text-muted-foreground dark:bg-background",
+  ok: "bg-background text-muted-foreground",
   warn: "border-warning/40 bg-warning/10 text-warning",
   bad: "border-destructive/40 bg-destructive/10 text-destructive",
 } as const;
@@ -58,7 +58,7 @@ const LINK_TONES = {
 <template>
   <section
     data-testid="status-card"
-    class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-5 gap-y-3 rounded-xl border bg-muted px-5 py-4 text-card-foreground dark:bg-card xl:grid-cols-[auto_1px_minmax(0,1fr)_auto] xl:items-center"
+    class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-5 gap-y-3 rounded-xl border bg-card px-5 py-4 text-card-foreground xl:grid-cols-[auto_1px_minmax(0,1fr)_auto] xl:items-center"
   >
     <div class="col-start-1 row-start-1 min-w-0">
       <div class="flex items-center gap-2">

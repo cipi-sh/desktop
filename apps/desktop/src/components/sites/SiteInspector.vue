@@ -209,7 +209,7 @@ onMounted(() => {
             :class="
               cn(
                 'size-[34px]',
-                site.favourite && 'border-warning/60 bg-warning/15 text-warning hover:bg-warning/20 hover:text-warning',
+                site.favourite && 'border-brand/50 bg-selected text-brand hover:bg-selected hover:text-brand',
               )
             "
             :aria-pressed="site.favourite === true"

@@ -52,7 +52,6 @@ import {
   availableNode,
   clearMails,
   clearNodeVersion,
-  contributors,
   deleteMails,
   getMail,
   homeDirectory,
@@ -1108,20 +1107,6 @@ describe("node commands", () => {
     expect(r.earlier[0].features[0].author).toBe("dev");
     invokeMock.mockResolvedValue({ type: "ok" });
     await expect(releaseNotes()).rejects.toBeInstanceOf(IpcError);
-  });
-
-  it("contributors returns the list and total and rejects an unexpected reply", async () => {
-    invokeMock.mockResolvedValue({
-      type: "contributors",
-      contributors: [{ login: "totov", avatar_url: "https://a.test/1", commits: 12 }],
-      total: 1,
-    });
-    const r = await contributors();
-    expect(invokeMock).toHaveBeenCalledWith("contributors", undefined);
-    expect(r.total).toBe(1);
-    expect(r.contributors[0].login).toBe("totov");
-    invokeMock.mockResolvedValue({ type: "ok" });
-    await expect(contributors()).rejects.toBeInstanceOf(IpcError);
   });
 
   it("listNode rejects an unexpected response type", async () => {

@@ -281,7 +281,7 @@ const TABLE_COLS =
         </div>
         <button
           type="button"
-          class="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-warning px-3 text-xs font-semibold text-black transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+          class="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-warning px-3 text-xs font-semibold text-warning-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
           :disabled="bannerBusy"
           data-testid="banner-update"
           @click="emit('update', banner.target)"

@@ -1,7 +1,7 @@
 import { onUnmounted, ref, type Ref } from "vue";
 
-/** The width at which list screens put the inspector beside the list. */
-export const WIDE_QUERY = "(min-width: 1280px)";
+/** The width at which list screens put the inspector beside the list: Tailwind's `xl`. */
+export const WIDE_QUERY = "(min-width: 1360px)";
 
 /**
  * Whether the window is wide enough for a list screen's list + inspector layout

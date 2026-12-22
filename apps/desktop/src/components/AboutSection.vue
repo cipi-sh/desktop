@@ -14,7 +14,7 @@ import {
 import { computed, onMounted, ref, watch, type Component } from "vue";
 import { useI18n } from "vue-i18n";
 
-import logoUrl from "@/assets/logo.svg";
+import CipiLogo from "@/components/CipiLogo.vue";
 import UpdateActions from "@/components/settings/UpdateActions.vue";
 import Button from "@/components/ui/Button.vue";
 import { SECTION_LABEL } from "@/components/ui/styles";
@@ -105,13 +105,8 @@ watch(running, (up) => {
 
 <template>
   <div v-if="layout === 'column'" data-testid="about-column">
-    <div class="flex items-center gap-3.5">
-      <img :src="logoUrl" alt="" class="size-11 shrink-0" />
-      <div class="min-w-0">
-        <p class="font-display text-[27px] font-bold leading-none tracking-tight">CIPI</p>
-        <p class="mt-1 text-[12.5px] text-muted-foreground">{{ $t("about.tagline") }}</p>
-      </div>
-    </div>
+    <CipiLogo :width="132" />
+    <p class="mt-3 text-[13px] text-muted-foreground">{{ $t("about.tagline") }}</p>
 
     <dl class="mt-5 grid grid-cols-[110px_1fr] gap-y-2 text-[12.5px]">
       <dt class="text-muted-foreground">{{ $t("about.app") }}</dt>
@@ -193,12 +188,9 @@ watch(running, (up) => {
 
   <div v-else class="overflow-hidden border bg-card" data-testid="about-card">
     <div class="flex flex-wrap items-center gap-4 px-[18px] py-4">
-      <img :src="logoUrl" alt="" class="size-11 shrink-0" />
+      <CipiLogo :width="104" />
       <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-        <div class="flex items-baseline gap-3">
-          <p class="font-display text-[20px] font-bold leading-none tracking-tight">CIPI</p>
-          <p class="text-[12.5px] text-muted-foreground">{{ $t("about.tagline") }}</p>
-        </div>
+        <p class="text-[12.5px] text-muted-foreground">{{ $t("about.tagline") }}</p>
         <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
           <span class="rounded border bg-background px-2 py-0.5">
             <span class="text-faint">{{ $t("about.app") }}</span>

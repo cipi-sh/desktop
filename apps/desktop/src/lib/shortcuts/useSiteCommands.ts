@@ -1,8 +1,7 @@
 /**
- * Dynamic command-palette entries for the user's sites: per site an "Open
- * {domain}" and a "Secure/Unsecure {domain}" action, grouped by domain and
- * ordered by name descending. These carry no key chord and are appended after
- * the static commands, so they sit at the bottom of the palette.
+ * Dynamic command-palette entries for the user's sites: per site "Open
+ * {domain}", "Show {domain}" and "Secure/Unsecure {domain}". The palette lists
+ * them once something is typed.
  *
  * The list is fetched lazily when the palette opens (sites aren't in the daemon
  * report, only counts), and falls back to empty when the daemon is unreachable.
@@ -12,7 +11,9 @@
  * depending on it directly would churn the list and reset the palette selection
  * while it is open.
  */
-import { computed, watch, type Ref } from "vue";
+import { ExternalLink, Globe, Lock, LockOpen } from "lucide-vue-next";
+import { computed, watch, type Component, type Ref } from "vue";
+import { useRouter } from "vue-router";
 
 import { useDaemon } from "@/composables/useDaemon";
 import { useResource } from "@/composables/useResource";
@@ -23,42 +24,44 @@ import { IpcError, openInBrowser, setSecure, sitesAndParked } from "@/ipc/client
 import { siteUrl } from "@/lib/siteUrl";
 import type { Site, SiteEntry } from "@/ipc/types";
 import type { Command } from "./registry";
+import { sitesSelectIntent } from "./sitesIntent";
 
 export interface SiteCommandHandlers {
   onOpen: (site: Site) => void;
+  onShow: (site: Site) => void;
   onToggleSecure: (site: Site) => void;
 }
 
-/** Pure: build the per-site palette commands. Sorted by name descending. Labels
- *  and groups by the site's primary domain (its customised address), falling back
- *  to the default `{name}.{tld}` apex. */
+/** Pure: build the per-site palette commands, by name. Titles use the site's
+ *  primary domain (its customised address), falling back to the default
+ *  `{name}.{tld}` apex. */
 export function buildSiteCommands(
   sites: SiteEntry[],
   tld: string,
   handlers: SiteCommandHandlers,
 ): Command[] {
-  const ordered = [...sites].sort((a, b) => b.name.localeCompare(a.name));
+  const ordered = [...sites].sort((a, b) => a.name.localeCompare(b.name));
   return ordered.flatMap((s): Command[] => {
     const domain = s.primary_domain ?? `${s.name}.${tld}`;
+    const entry = (id: string, titleKey: string, icon: Component, run: () => void): Command => ({
+      id: `site-${id}:${s.name}`,
+      titleKey,
+      titleArgs: { domain },
+      detail: `PHP ${s.php}`,
+      keywords: `${s.name} ${s.document_root}`,
+      group: "Sites",
+      icon,
+      scopes: ["main"],
+      inPalette: true,
+      onSearch: true,
+      run,
+    });
     return [
-      {
-        id: `site-open:${s.name}`,
-        titleKey: "palette.siteOpen",
-        titleArgs: { domain },
-        group: domain,
-        scopes: ["main"],
-        inPalette: true,
-        run: () => handlers.onOpen(s),
-      },
-      {
-        id: `site-secure:${s.name}`,
-        titleKey: s.secure ? "palette.siteUnsecure" : "palette.siteSecure",
-        titleArgs: { domain },
-        group: domain,
-        scopes: ["main"],
-        inPalette: true,
-        run: () => handlers.onToggleSecure(s),
-      },
+      entry("open", "palette.siteOpen", ExternalLink, () => handlers.onOpen(s)),
+      entry("show", "palette.siteShow", Globe, () => handlers.onShow(s)),
+      s.secure
+        ? entry("secure", "palette.siteUnsecure", LockOpen, () => handlers.onToggleSecure(s))
+        : entry("secure", "palette.siteSecure", Lock, () => handlers.onToggleSecure(s)),
     ];
   });
 }
@@ -74,6 +77,7 @@ export function buildSiteCommands(
 export function useSiteCommands(paletteOpen: Ref<boolean>): Ref<Command[]> {
   const { report, refresh } = useDaemon();
   const toast = useToast();
+  const router = useRouter();
   const { data, refresh: reloadSites } = useResource("sites", sitesAndParked, {
     immediate: false,
   });
@@ -85,6 +89,10 @@ export function useSiteCommands(paletteOpen: Ref<boolean>): Ref<Command[]> {
 
   const handlers: SiteCommandHandlers = {
     onOpen: (s) => void openInBrowser(siteUrl(s, report.value)),
+    onShow: (s) => {
+      sitesSelectIntent.value = s.name;
+      void router.push("/sites");
+    },
     onToggleSecure: async (s) => {
       try {
         await setSecure(s.name, !s.secure);

@@ -14,6 +14,7 @@
 mod crypto;
 mod error;
 mod generate;
+mod guard;
 mod key_text;
 mod model;
 mod ops;
@@ -27,6 +28,7 @@ mod view;
 pub use crypto::{KdfParams, Protection};
 pub use error::VaultError;
 pub use generate::{generate, Generated, Recipe};
+pub use guard::{Clipboard, Copies, Watch};
 pub use key_text::{key_facts, public_key_facts, KeyFacts};
 pub use model::{
     new_id, CustomField, DatabaseConnection, Engine, Environment, Id, Item, ItemData, KnownHost,

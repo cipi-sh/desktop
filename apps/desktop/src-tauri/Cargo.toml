@@ -23,6 +23,9 @@ cipi-platform = { path = "../../../crates/cipi-platform" }
 # The areas beyond the local environment (areas/).
 cipi-secrets  = { path = "../../../crates/cipi-secrets" }
 cipi-vault    = { path = "../../../crates/cipi-vault" }
+# Copies secrets without passing them through the webview (areas/vault/).
+# Without `image-data`: only text is copied.
+arboard       = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
 # The tray and native-menu message catalogs.
 cipi-i18n     = { path = "../../../crates/cipi-i18n" }
 # Pure `is_check_due` due-check for the launch-time auto-update trigger
@@ -78,6 +81,9 @@ webkit2gtk = "=2.0.2"
 # independent of our tokio runtime - re-check this if a future version bump
 # ever pulls zbus's `tokio` feature in.
 dark-light = "2"
+# Hears the screen lock, to lock the vault with it (areas/vault/screen.rs).
+# Already resolved by the Tauri plugins, with the same features.
+zbus       = "5"
 
 # macOS: re-apply the Dock icon after an activation-policy change (dev builds have
 # no .app bundle, so the recreated Dock tile would otherwise show the generic

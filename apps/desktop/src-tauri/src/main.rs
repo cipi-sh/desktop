@@ -332,6 +332,39 @@ fn main() {
             areas::vault::vault_trash_items,
             areas::vault::vault_restore_items,
             areas::vault::vault_purge_items,
+            areas::vault::vault_exists,
+            areas::vault::vault_active,
+            areas::vault::vault_view,
+            areas::vault::vault_copy,
+            areas::vault::vault_copy_secret,
+            areas::vault::vault_reveal,
+            areas::vault::vault_touch,
+            areas::vault::vault_code,
+            areas::vault::vault_copy_code,
+            areas::vault::vault_check_totp,
+            areas::vault::vault_generate,
+            areas::vault::vault_strength,
+            areas::vault::vault_key_facts,
+            areas::vault::vault_read_key,
+            areas::vault::vault_move_items,
+            areas::vault::vault_tag_items,
+            areas::vault::vault_rename_folder,
+            areas::vault::vault_save_project,
+            areas::vault::vault_order_projects,
+            areas::vault::vault_remove_project,
+            areas::vault::vault_settings,
+            areas::vault::vault_save_settings,
+            areas::vault::transfer::vault_import_open,
+            areas::vault::transfer::vault_import_state,
+            areas::vault::transfer::vault_import_passphrase,
+            areas::vault::transfer::vault_import_columns,
+            areas::vault::transfer::vault_import_arrange,
+            areas::vault::transfer::vault_import_choose,
+            areas::vault::transfer::vault_import_apply,
+            areas::vault::transfer::vault_import_cancel,
+            areas::vault::transfer::vault_import_delete_file,
+            areas::vault::transfer::vault_export_backup,
+            areas::vault::transfer::vault_export_plain,
         ])
         .setup(setup_app)
         // Cmd+W and Cmd+M on a borderless/transparent window: AppKit's
@@ -380,8 +413,9 @@ fn main() {
             eprintln!("cipi-desktop: fatal error while running: {e}");
             std::process::exit(1);
         })
-        .run(|_app, event| {
+        .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
+                areas::vault::stop(app);
                 daemon::stop_on_exit();
             }
         });
@@ -392,6 +426,7 @@ fn main() {
 fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     set_main_window_icon(app);
     app.manage(areas::Areas::new(areas_dir(app)?));
+    areas::vault::start(app.handle());
     #[cfg(target_os = "linux")]
     disable_webview_zoom(app);
     #[cfg(target_os = "macos")]

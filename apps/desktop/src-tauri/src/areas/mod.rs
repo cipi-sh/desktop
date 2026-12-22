@@ -69,6 +69,17 @@ impl Areas {
         }
     }
 
+    /// Runs `f` with the vault if it was opened already. It never reads the
+    /// file or the secret store, so it can run on its own, in the background.
+    pub fn peek_vault<T>(&self, f: impl FnOnce(&mut Vault) -> T) -> Option<T> {
+        self.guard().as_mut().map(f)
+    }
+
+    /// Whether there is a vault to open. Asks nobody for anything.
+    pub fn has_vault(&self) -> bool {
+        self.guard().is_some() || self.dir.join("vault.json").exists()
+    }
+
     /// Like [`Areas::with_vault`], then tells every window.
     pub fn change_vault<T>(
         &self,

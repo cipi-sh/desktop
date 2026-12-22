@@ -23,6 +23,28 @@ Read the draft on GitHub, try the files, then **publish** it. Publishing starts
 apps are offered the version. A version such as `3.1.0-rc.1` is a prerelease,
 offered only to those who chose that channel in Settings.
 
+### From a Mac
+
+When GitHub has no Mac to build on, or you would rather not give it your
+certificate:
+
+```bash
+scripts/release.sh --version 3.1.0 --no-tag
+scripts/release-mac.sh
+```
+
+The first pushes the version without a tag, so `release.yml` does not start. The
+second builds, signs and notarizes on your Mac, checks the result as the Mac of
+whoever downloads it would, and leaves the draft. Publishing it creates the tag:
+`release.yml` sees that the version is out and builds nothing, and `updates.yml`
+runs as usual. `--check` says what is missing without building.
+
+The draft has the Mac app only, with no Linux packages and no headless archives.
+Copies installed from those hear of the version but find nothing to install.
+
+The [README](../README.md#5-publish-it-from-your-mac) goes through it from the
+start.
+
 ## What the repository needs
 
 Settings → Secrets and variables → Actions. They are the same as for Cipi 2.
@@ -58,10 +80,14 @@ The content of `cipi-updater.key` is the secret `TAURI_SIGNING_PRIVATE_KEY`, and
 that of `cipi-updater.key.pub` the variable `TAURI_UPDATER_PUBKEY`. If they were
 set for Cipi 2, **keep them**: that is what lets it update itself to Cipi 3.
 
+Keep the file where it is on the Mac you release from: `scripts/release-mac.sh`
+reads it there.
+
 **Keep the private key safe and backed up.** The public one is compiled into
 every build, and an installed app takes no update signed by any other: without
 the private key, people would have to download new versions by hand. A build made
-without `TAURI_UPDATER_PUBKEY`, such as any local one, takes no update at all.
+without `TAURI_UPDATER_PUBKEY`, as `scripts/build-mac.sh` does unless you set it,
+takes no update at all.
 
 ## What a release publishes
 

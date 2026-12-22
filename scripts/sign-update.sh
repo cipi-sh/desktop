@@ -20,7 +20,8 @@ key="$(printf '%s' "$TAURI_UPDATER_PUBKEY" | base64 --decode | tail -n 1)"
 
 for file in "$@"; do
   file="$(cd "$(dirname "$file")" && pwd)/$(basename "$file")"
-  (cd "$root/apps/desktop" && npx --no-install tauri signer sign "$file" > /dev/null)
+  # `|| exit`: in the bash 3.2 of macOS, `set -e` lets a failed subshell go by.
+  (cd "$root/apps/desktop" && npx --no-install tauri signer sign "$file" > /dev/null) || exit 1
   base64 --decode < "$file.sig" > "$file.minisig"
   minisign -V -H -P "$key" -m "$file" -x "$file.minisig" > /dev/null \
     || { echo "::error::The signature of $(basename "$file") does not match TAURI_UPDATER_PUBKEY: the secret and the variable are not a pair"; exit 1; }

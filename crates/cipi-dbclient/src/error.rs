@@ -136,12 +136,29 @@ impl DbError {
         }
     }
 
+    /// The code of a failure that ends once the user looks at the key of the
+    /// SSH server on the way, which a [`crate::Dialer`] reports as it is.
+    #[must_use]
+    pub fn host_key(&self) -> Option<&str> {
+        match self {
+            Self::Connect { code, .. }
+                if matches!(code.as_str(), "host_key_unknown" | "host_key_changed") =>
+            {
+                Some(code)
+            }
+            _ => None,
+        }
+    }
+
     /// What the user can try, for the failures that have a usual cause.
     #[must_use]
     pub fn advice(&self, through_ssh: bool) -> Option<&'static str> {
         let Self::Connect { stage, code, .. } = self else {
             return None;
         };
+        if self.host_key().is_some() {
+            return None;
+        }
         match (stage, code.as_str()) {
             (Stage::Find, _) if through_ssh => Some("Open the SSH connection on its own first: once that works, the database can go through it."),
             (Stage::Find, _) => Some("Check the host for a typo. A name that only the server knows needs an SSH tunnel."),

@@ -11,7 +11,7 @@ use cipi_dbclient::transfer::{
     self, CsvOptions, CsvPreview, DumpOptions, Format, Inspected, LoadOptions, Problem, Progress,
     Reporter,
 };
-use cipi_dbclient::{expand_home, DbError};
+use cipi_dbclient::{classify, expand_home, DbError};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::watch;
@@ -90,8 +90,9 @@ pub struct Failure {
 /// What came of a job.
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct Outcome {
-    /// Rows, statements or keys, by the kind of job.
     count: u64,
+    /// What was counted: `row`, `statement` or `key`.
+    unit: &'static str,
     /// Statements that were not run on purpose, and why.
     skipped: Vec<String>,
     failed: u64,
@@ -330,9 +331,12 @@ impl Work {
 
     async fn perform(&self, task: Task, mut reporter: Reporter) -> Result<Outcome, DbError> {
         let reporter = &mut reporter;
-        let counted = |count| Outcome {
-            count,
-            ..Outcome::default()
+        let counted = |unit| {
+            move |count| Outcome {
+                count,
+                unit,
+                ..Outcome::default()
+            }
         };
         if let Kind::Redis(client) = &self.from.engine {
             let database = self.database.parse().unwrap_or_default();
@@ -342,7 +346,7 @@ impl Work {
                     let path = expand_home(&path);
                     redis::export(client, database, &pattern, &path, reporter, stop)
                         .await
-                        .map(counted)
+                        .map(counted("key"))
                 }
                 Task::ImportKeys { path, replace } => {
                     let path = expand_home(&path);
@@ -350,6 +354,7 @@ impl Work {
                     let done = done.await?;
                     Ok(Outcome {
                         count: done.keys,
+                        unit: "key",
                         skipped: kept(done.kept),
                         ..Outcome::default()
                     })
@@ -375,18 +380,23 @@ impl Work {
                 let path = expand_home(&path);
                 transfer::export(lane, dialect, &sql, &params, &format, &path, reporter)
                     .await
-                    .map(counted)
+                    .map(counted("row"))
             }
             Task::ExportResult { sql, format, path } => {
+                if classify(dialect, &sql).writes() {
+                    return Err(DbError::Unsupported(
+                        "An export runs the statement again, and this one changes something. Copy the rows from the result instead.".to_owned(),
+                    ));
+                }
                 let path = expand_home(&path);
                 transfer::export(lane, dialect, &sql, &[], &format, &path, reporter)
                     .await
-                    .map(counted)
+                    .map(counted("row"))
             }
             Task::Dump { options, path } => {
                 transfer::dump(lane, dialect, &options, &expand_home(&path), reporter)
                     .await
-                    .map(counted)
+                    .map(counted("row"))
             }
             Task::Copy {
                 options,
@@ -410,13 +420,14 @@ impl Work {
                 let mut to = target.lane(&self.lane, &to_database).await?;
                 transfer::copy(lane, &mut to, dialect, &options, reporter)
                     .await
-                    .map(counted)
+                    .map(counted("row"))
             }
             Task::Load { path, options } => {
                 let path = expand_home(&path);
                 let loaded = transfer::load(lane, dialect, &path, options, reporter).await?;
                 Ok(Outcome {
                     count: loaded.statements,
+                    unit: "statement",
                     skipped: loaded.skipped,
                     failed: loaded.failed,
                     problems: loaded.problems,
@@ -432,7 +443,7 @@ impl Work {
                 let path = expand_home(&path);
                 transfer::load_csv(lane, dialect, &table, &path, &options, reporter)
                     .await
-                    .map(counted)
+                    .map(counted("row"))
             }
             Task::ExportKeys { .. } | Task::ImportKeys { .. } => Err(wrong_engine()),
         }

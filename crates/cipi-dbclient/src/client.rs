@@ -431,6 +431,8 @@ pub struct Report {
     pub server: Option<Server>,
     /// What to try, when one failed.
     pub advice: Option<String>,
+    /// The code of an SSH host key to look at, when that is what failed.
+    pub host_key: Option<String>,
     /// How long all of it took, in milliseconds.
     pub took_ms: u64,
 }
@@ -441,8 +443,8 @@ pub async fn test(options: &Options, dialer: &dyn Dialer, through_ssh: bool) -> 
     let started = Instant::now();
     let mut steps = Vec::new();
     let outcome = probe(options, dialer, through_ssh, &mut steps).await;
-    let (server, advice) = match outcome {
-        Ok(server) => (Some(server), None),
+    let (server, advice, host_key) = match outcome {
+        Ok(server) => (Some(server), None, None),
         Err(error) => {
             let stage = match &error {
                 DbError::Connect { stage, .. } => *stage,
@@ -459,13 +461,15 @@ pub async fn test(options: &Options, dialer: &dyn Dialer, through_ssh: bool) -> 
                 ok: false,
                 detail: error.to_string(),
             });
-            (None, error.advice(through_ssh).map(str::to_owned))
+            let advice = error.advice(through_ssh).map(str::to_owned);
+            (None, advice, error.host_key().map(str::to_owned))
         }
     };
     Report {
         steps,
         server,
         advice,
+        host_key,
         took_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
     }
 }

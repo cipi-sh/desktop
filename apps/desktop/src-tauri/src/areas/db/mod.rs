@@ -74,7 +74,7 @@ fn explained(error: &DbError, through_ssh: bool) -> GuiError {
     if let Some(advice) = error.advice(through_ssh) {
         message = format!("{}. {advice}", message.trim_end_matches('.'));
     }
-    GuiError::daemon(error.code(), message)
+    GuiError::daemon(error.host_key().unwrap_or(error.code()), message)
 }
 
 impl From<DbError> for GuiError {
@@ -285,6 +285,13 @@ pub async fn db_test(
     Ok(cipi_dbclient::test(&options(&data), &*dialer, data.ssh_id.is_some()).await)
 }
 
+/// The SSH connection a database is reached through, for the page that shows
+/// its host key.
+#[tauri::command]
+pub async fn db_ssh(app: AppHandle, connection: Connection) -> Result<Option<Id>, GuiError> {
+    Ok(session(&app, &connection).await?.data.ssh_id.clone())
+}
+
 /// The connection as a URL. The password is only in it when the user asked.
 #[tauri::command]
 pub async fn db_link(
@@ -361,6 +368,19 @@ mod tests {
         for id in ["9f8e", "local:oracle:1", "local:mysql:", "local:mysql:x"] {
             assert!(local(id).is_none(), "{id}");
         }
+    }
+
+    #[test]
+    fn a_host_key_to_check_is_told_apart() {
+        let stopped = |code: &str| DbError::Connect {
+            stage: cipi_dbclient::Stage::Find,
+            message: "The server showed a key nobody has seen before.".to_owned(),
+            code: code.to_owned(),
+        };
+        let error = explained(&stopped("host_key_unknown"), true);
+        assert_eq!(error.code, "host_key_unknown");
+        assert!(error.message.ends_with("seen before."), "{}", error.message);
+        assert_eq!(explained(&stopped("auth_failed"), true).code, "connect");
     }
 
     #[test]

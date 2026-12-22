@@ -336,6 +336,7 @@ fn main() {
             areas::db::db_close,
             areas::db::db_test,
             areas::db::db_link,
+            areas::db::db_ssh,
             areas::db::db_queries,
             areas::db::db_save_query,
             areas::db::db_delete_query,

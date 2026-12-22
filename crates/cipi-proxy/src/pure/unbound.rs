@@ -246,15 +246,14 @@ force HTTPS may not load.</p>\
     )
 }
 
-/// Inline Cipi logomark (the brand "Y" on the indigo gradient squircle). The
-/// gradient `id` is namespaced to avoid collisions if the page is ever embedded.
-const PICKER_LOGO: &str = "<svg viewBox=\"0 0 256 256\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Cipi\">\
-<defs><linearGradient id=\"cipi-pick-bg\" x1=\"0.125\" y1=\"0.0625\" x2=\"0.875\" y2=\"0.9375\">\
-<stop stop-color=\"#6366F1\"/><stop offset=\"1\" stop-color=\"#4338CA\"/>\
-</linearGradient></defs>\
-<rect width=\"256\" height=\"256\" rx=\"60\" fill=\"url(#cipi-pick-bg)\"/>\
-<path d=\"M82 76 L128 140 L174 76 M128 140 L128 188\" stroke=\"#fff\" stroke-width=\"30\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\
-</svg>";
+/// Inline Cipi app icon: the four-square mark on its dark tile.
+const PICKER_LOGO: &str = "<svg viewBox=\"0 0 512 512\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Cipi\">\
+<rect width=\"512\" height=\"512\" fill=\"#0D1310\"/>\
+<g transform=\"translate(112.64 112.64) scale(4.48)\">\
+<path d=\"M2 2h28v28H2zM2 34h28v28H2zM34 34h28v28H34z\" fill=\"#F2F4F1\"/>\
+<path d=\"M34 2h28v28H34z\" fill=\"#84CC16\"/>\
+<path d=\"M40 9 L47 16 L40 23\" fill=\"none\" stroke=\"#14201A\" stroke-width=\"4\" stroke-linecap=\"square\"/>\
+<path d=\"M49 20h8v4h-8z\" fill=\"#14201A\"/></g></svg>";
 
 /// Picker stylesheet. Tokens mirror the app's `style.css` (HSL) with a
 /// `prefers-color-scheme: dark` override.

@@ -8,8 +8,7 @@ page, so it renders with no network access, including over LAN and tunnels.
   `apps/desktop/src/style.css`; keep them in step when the GUI palette changes.
 - `fonts/*.woff2.b64`: base64 WOFF2 subsets of the GUI's bundled faces in
   `apps/desktop/src/assets/fonts`. Inter and JetBrains Mono are under the SIL
-  Open Font License (licences alongside). Outage Cut is subset to the four
-  glyphs of the "CIPI" wordmark.
+  Open Font License (licences alongside).
 
 Regenerate with fontTools (`pip install fonttools brotli`), from the repo root:
 
@@ -19,8 +18,7 @@ pyftsubset $F/inter/InterVariable.woff2 --unicodes="U+0020-007E,U+00B7,U+2014,U+
   --layout-features=kern --flavor=woff2 --output-file=inter.woff2
 pyftsubset $F/jetbrains-mono/JetBrainsMono-Regular.woff2 --unicodes="U+0020-007E" \
   --layout-features= --flavor=woff2 --output-file=jetbrains-mono.woff2
-pyftsubset $F/OutageCut.ttf --text=CIPI --flavor=woff2 --output-file=outage-cut.woff2
-for f in inter jetbrains-mono outage-cut; do
+for f in inter jetbrains-mono; do
   base64 -i $f.woff2 | tr -d '\n' > crates/cipi-proxy/assets/gate/fonts/$f.woff2.b64
 done
 ```

@@ -2,10 +2,10 @@
 <!--
   Cipi DMG installer background — source for background.png / background@2x.png.
 
-  This is a browser-rendered source (not the SVG+rsvg-convert pipeline the
-  README used to describe) because the wordmarks use Forjed's "Outage Cut"
-  brand display face, which librsvg can't resolve without it being installed
-  as a system font. A real browser loads the @font-face below directly.
+  This is a browser-rendered source because the caption uses the GUI's own
+  face, which librsvg can't resolve without it being installed as a system
+  font. A real browser loads the @font-face below directly (run `npm ci` in
+  apps/desktop first, the font comes from node_modules).
 
   The Cipi.app and Applications icons are placed on top by `appdmg` (headless,
   no Finder/AppleScript — see ../scripts/build-macos-dmg.sh), at the positions
@@ -21,9 +21,9 @@
 <title>Cipi DMG Background</title>
 <style>
 @font-face {
-  font-family: 'Outage Cut';
-  src: url('../../src/assets/fonts/OutageCut.ttf') format('truetype');
-  font-weight: normal;
+  font-family: 'Schibsted Grotesk';
+  src: url('../../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 900;
   font-style: normal;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -34,23 +34,17 @@ html, body { background: #000; }
   height: 420px;
   background: #1c1c1c;
   overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
   zoom: 2; /* render at 2x; downsample 50% for the @1x PNG, see README.md */
 }
 .glow {
   position: absolute; inset: 0;
-  background: radial-gradient(ellipse 520px 260px at 50% -8%, rgba(99,102,241,0.11), transparent 62%),
-              radial-gradient(ellipse 420px 220px at 105% 112%, rgba(99,102,241,0.07), transparent 60%);
+  background: radial-gradient(ellipse 520px 260px at 50% -8%, rgba(132,204,22,0.09), transparent 62%),
+              radial-gradient(ellipse 420px 220px at 105% 112%, rgba(132,204,22,0.05), transparent 60%);
   pointer-events: none;
 }
-.wordmark-row { position: absolute; top: 46px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 11px; }
-.brand-icon {
-  width: 36px; height: 36px; border-radius: 9px;
-  background: linear-gradient(135deg, #6366F1, #4338CA);
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 14px rgba(79,70,229,0.35);
-}
-.wordmark { font-family: 'Outage Cut', sans-serif; font-weight: normal; font-size: 31px; letter-spacing: 1.5px; color: #f5f5f5; position: relative; top: 3px; }
+.logo-row { position: absolute; top: 40px; left: 0; right: 0; text-align: center; }
+.logo-row img { width: 132px; height: auto; }
 
 /* Sized/positioned to sit in the 170px gap between the two icon-cards
    (245px-415px, see .icon-card) with a 15px margin on each side, so it never
@@ -60,7 +54,7 @@ html, body { background: #000; }
 .caption { position: absolute; left: 0; right: 0; top: 336px; text-align: center; font-size: 15px; color: #a3a3a3; }
 
 .footer-credit { position: absolute; left: 0; right: 0; top: 373px; text-align: center; font-size: 11px; color: #5f5f5f; letter-spacing: 0.2px; }
-.footer-credit .fj { font-family: 'Outage Cut', sans-serif; font-weight: normal; color: #9497f8; font-size: 12.5px; letter-spacing: 0.6px; position: relative; top: 1px; margin-left: 2px; }
+.footer-credit .fj { font-weight: 700; color: #a3a3a3; letter-spacing: 0.4px; }
 
 /* Finder always renders the Cipi.app/Applications item-name labels in black
    (this is not configurable via appdmg or any .DS_Store key — confirmed, it's
@@ -85,16 +79,11 @@ html, body { background: #000; }
   <div class="icon-card" style="left: 175px;"></div>
   <div class="icon-card" style="left: 485px;"></div>
 
-  <div class="wordmark-row">
-    <div class="brand-icon">
-      <svg viewBox="0 0 36 36" width="36" height="36" fill="none"><path d="M11 10.5 L18 19.5 L25 10.5 M18 19.5 L18 27" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
-    <div class="wordmark">CIPI</div>
-  </div>
+  <div class="logo-row"><img src="../../src/assets/cipi-logo-dark.svg" alt="Cipi"></div>
 
   <svg class="arrow" width="140" height="36" viewBox="0 0 140 36" fill="none">
-    <line x1="4" y1="18" x2="104" y2="18" stroke="#6366F1" stroke-width="9" stroke-linecap="round"/>
-    <path d="M100 2 L136 18 L100 34 Z" fill="#6366F1"/>
+    <line x1="4" y1="18" x2="104" y2="18" stroke="#84CC16" stroke-width="9" stroke-linecap="round"/>
+    <path d="M100 2 L136 18 L100 34 Z" fill="#84CC16"/>
   </svg>
 
   <div class="caption">Drag Cipi into the Applications folder</div>

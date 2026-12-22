@@ -1,14 +1,14 @@
-### cipi CLI path, node, exec and multi-call shims (keys: cli-shims-*).
+### Cipi CLI path, node, exec and multi-call shims (keys: cli-shims-*).
 
-cli-shims-dirs-unresolved = cannot resolve cipi directories: { $error }
-cli-shims-path-bin-dir-fallback = cipi's bin directory
+cli-shims-dirs-unresolved = cannot resolve Cipi directories: { $error }
+cli-shims-path-bin-dir-fallback = Cipi's bin directory
 cli-shims-path-unsupported-platform = `cipi-local path` is not yet supported on this platform — add { $hint } to PATH manually
 cli-shims-path-shell-undetected = could not detect your shell from $SHELL. Add this to your shell's startup file:
 cli-shims-path-home-unset = $HOME is not set
 cli-shims-path-added-after-tool = added { $dir } to your PATH. Open a new terminal to use installed tools.
 cli-shims-path-file-changed = file changed on disk since it was read
 cli-shims-path-already-configured = PATH already configured — nothing to do.
-cli-shims-path-no-block = no cipi PATH block found — nothing to remove.
+cli-shims-path-no-block = no Cipi PATH block found — nothing to remove.
 cli-shims-path-added-to = Added to { $file }
 cli-shims-path-removed-from = Removed from { $file }
 cli-shims-path-dirs-joiner = {" "}and{" "}
@@ -17,7 +17,7 @@ cli-shims-path-now-on-path = { $count ->
    *[other] { $dirs } are now on PATH for new shells. Open a new terminal, or run:
 }
 cli-shims-path-open-new-terminal = Open a new terminal for the change to take effect.
-cli-shims-node-daemon-unreachable = cannot reach the cipi-local daemon to resolve the Node project — is it running?
+cli-shims-node-daemon-unreachable = cannot reach the Cipi daemon to resolve the Node project — is it running?
 cli-shims-node-no-site = no site named '{ $name }' — run `cipi-local sites`
 cli-shims-node-missing-tool = missing managed { $tool } at { $path } — reinstall Node { $version }
 cli-shims-node-exec-failed = failed to exec managed { $tool }: { $error }
@@ -26,7 +26,7 @@ cli-shims-composer-missing = Composer is not installed — install it from the T
 cli-shims-no-supported-default-php = No supported default PHP version. Legacy versions (7.4 / 8.0 / 8.1) can't be the default - install a supported version (e.g. `cipi-local install php 8.4`), or invoke a legacy version explicitly, e.g. `php7.4`.
 cli-shims-no-php-installed = no PHP installed - run `cipi-local install php <version>`
 cli-shims-exec-no-site = no site named '{ $name }' — run `cipi-local sites` to see the registered sites
-cli-shims-exec-daemon-unreachable = cannot reach the cipi-local daemon to look up that site — is it running?
+cli-shims-exec-daemon-unreachable = cannot reach the Cipi daemon to look up that site — is it running?
 cli-shims-exec-pinned-php-missing = this site is pinned to PHP { $version }, which is not installed — run `cipi-local install php { $version }`
 cli-shims-exec-resolution-failed = php resolution task failed: { $error }
 cli-shims-php-binary-missing = PHP binary not found at { $path } ({ $error }) — reinstall with `cipi-local install php`
@@ -55,7 +55,7 @@ cli-shims-wp-cli-missing = WP-CLI is not installed — install it from the Tooli
 cli-shims-wp-prepend-unavailable = couldn't write WP-CLI's launch helper ({ $error }); subcommands that re-launch WP-CLI may fail. Updating WP-CLI to 3.0 or later avoids this
 cli-shims-tool-not-installed = { $tool } is not installed
 cli-shims-tool-no-node-default = no default Node version is set
-cli-shims-tool-config-too-new = cipi.toml was written by a newer Cipi (config schema v{ $found }, this cipi reads v{ $current }); update Cipi so its CLI matches the daemon
+cli-shims-tool-config-too-new = cipi.toml was written by a newer Cipi (config schema v{ $found }, this cipi-local reads v{ $current }); update Cipi so its CLI matches the daemon
 cli-shims-tool-config-unreadable = could not read cipi.toml: { $error }
 cli-shims-tool-unavailable = { $name } is not available ({ $error }) — reinstall it from the Tooling page
 cli-shims-tool-exec-failed = failed to exec { $path } ({ $error }) — reinstall { $name } from the Tooling page

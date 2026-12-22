@@ -98,7 +98,7 @@ pre,
   height: 60px;
   display: block;
   border-radius: 15px;
-  box-shadow: 0 8px 20px -8px hsl(239 84% 50% / 0.6);
+  box-shadow: 0 8px 20px -8px hsl(220 49% 8% / 0.45);
 }
 
 .ring {
@@ -343,9 +343,8 @@ h1 .host {
 }
 
 .wordmark {
-  font-family: "Cipi Display", "Cipi Inter", sans-serif;
   font-size: 13px;
-  letter-spacing: 0.6px;
+  font-weight: 600;
   line-height: 1;
   color: var(--muted);
 }

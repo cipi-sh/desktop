@@ -1,7 +1,7 @@
 # Maintainer: Cipi <https://cipi.sh>
 #
-# Native Arch package for Cipi: the Tauri GUI plus the three binaries (cipi CLI,
-# cipid daemon, cipi-helper) that the GUI drives. Mirrors the layout of the
+# Native Arch package for Cipi: the Tauri GUI plus the three binaries (cipi-local
+# CLI, cipid daemon, cipi-helper) that the GUI drives. Mirrors the layout of the
 # upstream .deb (all four binaries in /usr/bin), so the daemon's sibling-binary
 # lookup behaves identically. The daemon is built with the `pacman` feature so
 # in-app `cipi-local update` self-updates via `pacman -U` (not `dpkg -i`).
@@ -60,26 +60,26 @@ package() {
   cd "${CIPI_SRCROOT:?CIPI_SRCROOT must point at the workspace checkout root}"
 
   # All four binaries as real files in /usr/bin. The three driven binaries
-  # (cipi/cipid/cipi-helper) land at the same paths as the upstream .deb, so the
+  # (cipi-local/cipid/cipi-helper) land at the same paths as the upstream .deb, so the
   # GUI's trusted_cipi()/resolve_binary sibling lookup is identical.
-  install -Dm755 target/release/cipi-local        "$pkgdir/usr/bin/cipi-local"
-  install -Dm755 target/release/cipid       "$pkgdir/usr/bin/cipid"
-  install -Dm755 target/release/cipi-helper "$pkgdir/usr/bin/cipi-helper"
-  install -Dm755 target/release/cipi-desktop    "$pkgdir/usr/bin/cipi-desktop"
+  install -Dm755 target/release/cipi-local   "$pkgdir/usr/bin/cipi-local"
+  install -Dm755 target/release/cipid        "$pkgdir/usr/bin/cipid"
+  install -Dm755 target/release/cipi-helper  "$pkgdir/usr/bin/cipi-helper"
+  install -Dm755 target/release/cipi-desktop "$pkgdir/usr/bin/cipi-desktop"
 
   # Desktop entry + hicolor icons, named after the GUI binary (its runtime
   # WM_CLASS is `cipi-desktop`) so the dock binds the window to the launcher.
   install -Dm644 packaging/arch/cipi-desktop.desktop \
     "$pkgdir/usr/share/applications/cipi-desktop.desktop"
   install -Dm644 apps/desktop/src-tauri/icons/32x32.png \
-    "$pkgdir/usr/share/icons/hicolor/32x32/apps/desktop.png"
+    "$pkgdir/usr/share/icons/hicolor/32x32/apps/cipi-desktop.png"
   install -Dm644 apps/desktop/src-tauri/icons/64x64.png \
-    "$pkgdir/usr/share/icons/hicolor/64x64/apps/desktop.png"
+    "$pkgdir/usr/share/icons/hicolor/64x64/apps/cipi-desktop.png"
   install -Dm644 apps/desktop/src-tauri/icons/128x128.png \
-    "$pkgdir/usr/share/icons/hicolor/128x128/apps/desktop.png"
+    "$pkgdir/usr/share/icons/hicolor/128x128/apps/cipi-desktop.png"
   # 256px source is the @2x variant (there is no 256x256.png).
   install -Dm644 apps/desktop/src-tauri/icons/128x128@2x.png \
-    "$pkgdir/usr/share/icons/hicolor/256x256/apps/desktop.png"
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/cipi-desktop.png"
 
-  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

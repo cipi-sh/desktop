@@ -289,7 +289,6 @@ type Reg = SiteProcesses<FakeSpawner, TestClock, FakeProbe>;
 struct FakeGoPreflight {
     block: Mutex<Option<String>>,
     calls: AtomicU64,
-    lang: Mutex<Option<Language>>,
 }
 
 impl FakeGoPreflight {
@@ -300,10 +299,6 @@ impl FakeGoPreflight {
     fn calls(&self) -> u64 {
         self.calls.load(Ordering::SeqCst)
     }
-
-    fn last_lang(&self) -> Option<Language> {
-        *lock(&self.lang)
-    }
 }
 
 #[async_trait]
@@ -312,10 +307,9 @@ impl GoPreflight for FakeGoPreflight {
         &self,
         _dirs: &PlatformDirs,
         _site_root: &Path,
-        lang: Language,
+        _lang: Language,
     ) -> Option<String> {
         self.calls.fetch_add(1, Ordering::SeqCst);
-        *lock(&self.lang) = Some(lang);
         lock(&self.block).clone()
     }
 }
@@ -651,18 +645,6 @@ async fn a_blocked_go_preflight_fails_the_go_server_without_spawning() {
     assert!(snapshot.log_tail.is_empty(), "{:?}", snapshot.log_tail);
     assert_eq!(h.spawner.total(), 0);
     assert_eq!(h.preflight.calls(), 1);
-    done(&handle).await;
-}
-
-#[tokio::test(start_paused = true)]
-async fn the_go_preflight_renders_in_the_registry_language() {
-    let h = harness(Vec::new()).await;
-    h.reg.set_language(Language::Fr);
-    assert_eq!(h.reg.shared.lang(), Language::Fr);
-    h.preflight.block_with(Some(GO_MISSING));
-    let handle = h.driver(go_server(8100));
-    settled(&handle).await;
-    assert_eq!(h.preflight.last_lang(), Some(Language::Fr));
     done(&handle).await;
 }
 

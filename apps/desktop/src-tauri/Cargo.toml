@@ -20,9 +20,7 @@ tauri-build = { version = "2", features = [] }
 cipi-core     = { path = "../../../crates/cipi-core" }
 cipi-ipc      = { path = "../../../crates/cipi-ipc", features = ["transport"] }
 cipi-platform = { path = "../../../crates/cipi-platform" }
-# The persisted `language` is the bridge's fallback while the daemon is down,
-# matching the CLI; `cipi-i18n` holds the tray and native-menu catalogs.
-cipi-config   = { path = "../../../crates/cipi-config" }
+# The tray and native-menu message catalogs.
 cipi-i18n     = { path = "../../../crates/cipi-i18n" }
 # Pure `is_check_due` due-check for the launch-time auto-update trigger
 # (tray.rs) - reuses the same decision crate the daemon uses rather than

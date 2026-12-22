@@ -21,7 +21,6 @@ use cipi_ipc::{
 
 use crate::cli::{ProcessKindArg, ProcessModeArg, ProcessOptions, ProcessesAction};
 use crate::error::ClientError;
-use crate::i18n::{column_width, padded_cell};
 use crate::map::{self, Rendered};
 use crate::transport;
 
@@ -640,10 +639,10 @@ fn format_site(out: &mut String, entry: &SiteProcessesEntry) {
             ]
         })
         .collect();
-    let mut widths = header.each_ref().map(|h| column_width(h));
+    let mut widths = header.each_ref().map(|h| h.chars().count());
     for row in &rows {
         for (width, cell) in widths.iter_mut().zip(row.iter()) {
-            *width = (*width).max(column_width(cell));
+            *width = (*width).max(cell.chars().count());
         }
     }
     write_row(out, &header, &widths);
@@ -670,7 +669,7 @@ fn write_row(out: &mut String, cells: &[String; 6], widths: &[usize; 6]) {
         if i == last {
             line.push_str(cell);
         } else {
-            let _ = write!(line, "{}  ", padded_cell(cell, *width));
+            let _ = write!(line, "{cell:<width$}  ");
         }
     }
     let _ = writeln!(out, "{}", line.trim_end());

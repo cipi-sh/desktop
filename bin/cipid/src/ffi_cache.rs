@@ -9,7 +9,7 @@
 //! changes the stamp and triggers a fresh probe. Same idea as
 //! [`crate::detect_cache`].
 //!
-//! The CLI binary stands in for `php-fpm`: both come from the same cipi-php
+//! The CLI binary stands in for `php-fpm`: both come from the same yerd-php
 //! build, so they share the same compiled-in extensions. Legacy versions are
 //! never probed, since `ffi.enable` is never rendered into their pools
 //! ([`cipi_core::php_settings::applies_to_version`]); uncached versions are

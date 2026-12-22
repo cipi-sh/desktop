@@ -28,7 +28,7 @@
 //! runs under *that site's* pinned PHP version, scoped to the site's served
 //! root (`document_root` joined with `web_subpath`) via `--path=`, so `wp
 //! option get siteurl` and friends behave the way the site itself is served.
-//! The resolution itself lives in [`crate::site_scope`], shared with `cipi
+//! The resolution itself lives in [`crate::site_scope`], shared with `cipi-local
 //! exec` / `cipi-local which`; see that module for the fallback and failure rules.
 //! Unix-only.
 
@@ -41,7 +41,8 @@ use cipi_platform::{ActivePaths, Paths, PlatformDirs};
 
 use cipi_i18n::tr;
 
-use crate::shim::{cli_phprc, fail, lang, resolve_default_php};
+use crate::i18n::lang;
+use crate::shim::{cli_phprc, fail, resolve_default_php};
 use crate::site_scope::{site_scope, ScopeResolution};
 
 /// Silences PHP-engine `E_DEPRECATED` notices from WP-CLI's own bundled

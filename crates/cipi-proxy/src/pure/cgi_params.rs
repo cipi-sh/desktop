@@ -804,7 +804,7 @@ mod tests {
     #[test]
     fn client_trace_header_cannot_forge_a_trace_param() {
         let mut headers = make_headers("shop.test");
-        headers.insert("Cipi-Trace-Id", "forged".parse().unwrap());
+        headers.insert("Yerd-Trace-Id", "forged".parse().unwrap());
         let pairs = trace_params_of(None, &headers);
         assert_eq!(
             lookup(&pairs, b"HTTP_YERD_TRACE_ID"),

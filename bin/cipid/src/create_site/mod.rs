@@ -903,14 +903,13 @@ mod tests {
         }
     }
 
-    /// A failed create keeps the untranslated `error: ` wire prefix on its job
-    /// log line while the message after it follows the daemon's language.
+    /// A failed create puts the `error: ` wire prefix, which the GUI matches, in
+    /// front of the message on its job log line.
     #[cfg(unix)]
     #[tokio::test]
-    async fn failed_create_keeps_error_prefix_and_localises_the_message() {
+    async fn failed_create_logs_the_message_behind_the_error_prefix() {
         let tmp = tempfile::tempdir().unwrap();
         let state = Arc::new(crate::test_support::state_in(tmp.path()));
-        state.language.set(Language::Fr);
         let (id, cancel_rx) = state.jobs.create().await;
         let spec = laravel_spec("blog", tmp.path());
         run_job(
@@ -926,17 +925,15 @@ mod tests {
             .iter()
             .find_map(|l| l.strip_prefix("error: "))
             .unwrap_or_else(|| panic!("no error: line in {log:?}"));
-        assert_eq!(line, "PHP 8.3 n'est pas installé");
+        assert_eq!(line, "PHP 8.3 is not installed");
     }
 
-    /// Job phase names are wire tokens the GUI matches, so a French daemon still
-    /// reports them in English.
+    /// Job phase names are wire tokens the GUI matches.
     #[cfg(unix)]
     #[tokio::test]
-    async fn french_create_reports_english_phase_names() {
+    async fn failed_create_reports_the_preflight_phase_name() {
         let tmp = tempfile::tempdir().unwrap();
         let state = Arc::new(crate::test_support::state_in(tmp.path()));
-        state.language.set(Language::Fr);
         let (id, cancel_rx) = state.jobs.create().await;
         let spec = CreateSiteSpec {
             framework: Framework::Codeigniter,

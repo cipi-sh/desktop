@@ -57,8 +57,7 @@ pub enum MutateError {
 /// log.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Applied {
-    /// Short description of what changed. Always English, like the rest of the
-    /// log, whatever language the user picked.
+    /// Short description of what changed.
     pub summary: String,
 }
 
@@ -79,7 +78,7 @@ fn override_key(site: &Site) -> String {
 /// `name_lc` must already be lowercased, as every handler lowercases the request
 /// name before looking anything up.
 pub(crate) fn not_found_site(cfg: &Config, name_lc: &str) -> MutateError {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     if cfg.proxies.iter().any(|p| p.name() == name_lc) {
         MutateError::NotFound(tr!(lang, "daemon-mutate-no-site-is-proxy", name = name_lc))
     } else {
@@ -108,7 +107,7 @@ pub fn apply(
     canonical: Option<PathBuf>,
     default_php: PhpVersion,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     match req {
         Request::Park { .. } => apply_park(cfg, canonical),
         Request::Link { name, .. } => apply_link(cfg, name, canonical, default_php),
@@ -192,24 +191,16 @@ fn apply_set_default_php(cfg: &mut Config, version: PhpVersion) -> Applied {
 }
 
 fn apply_park(cfg: &mut Config, canonical: Option<PathBuf>) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let path = canonical
         .ok_or_else(|| MutateError::Invalid(tr!(lang, "daemon-mutate-park-needs-path")))?;
     let stored = path.to_string_lossy().into_owned();
     let added = cfg.parked.paths.insert(stored.clone());
     Ok(Applied {
         summary: if added {
-            tr!(
-                cipi_core::Language::En,
-                "daemon-mutate-parked",
-                path = stored
-            )
+            tr!(Language::En, "daemon-mutate-parked", path = stored)
         } else {
-            tr!(
-                cipi_core::Language::En,
-                "daemon-mutate-already-parked",
-                path = stored
-            )
+            tr!(Language::En, "daemon-mutate-already-parked", path = stored)
         },
     })
 }
@@ -223,7 +214,7 @@ fn apply_link(
     canonical: Option<PathBuf>,
     default_php: PhpVersion,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let path = canonical
         .ok_or_else(|| MutateError::Invalid(tr!(lang, "daemon-mutate-link-needs-path")))?;
     let mut site = Site::linked(name, path, default_php).map_err(|e| {
@@ -272,11 +263,7 @@ fn apply_link(
     }
     cfg.linked.push(site);
     Ok(Applied {
-        summary: tr!(
-            cipi_core::Language::En,
-            "daemon-mutate-linked",
-            name = name_lc
-        ),
+        summary: tr!(Language::En, "daemon-mutate-linked", name = name_lc),
     })
 }
 
@@ -305,17 +292,9 @@ fn apply_unpark(cfg: &mut Config, path: &str) -> Applied {
         .retain(|docroot, _| keep(docroot));
     Applied {
         summary: if removed {
-            tr!(
-                cipi_core::Language::En,
-                "daemon-mutate-unparked",
-                path = path
-            )
+            tr!(Language::En, "daemon-mutate-unparked", path = path)
         } else {
-            tr!(
-                cipi_core::Language::En,
-                "daemon-mutate-not-parked",
-                path = path
-            )
+            tr!(Language::En, "daemon-mutate-not-parked", path = path)
         },
     }
 }
@@ -335,7 +314,7 @@ fn is_under_root(docroot: &str, root: &str) -> bool {
 /// that an entry the parked site already has (added while a link aliased its
 /// folder) is kept rather than overwritten.
 fn apply_unlink(cfg: &mut Config, router: &SiteRouter, name: &str) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = name.to_ascii_lowercase();
     let Some(site) = cfg.linked.iter().find(|s| s.name() == name_lc) else {
         return Err(unlink_not_found(cfg, router, lang, &name_lc));
@@ -395,11 +374,7 @@ fn apply_unlink(cfg: &mut Config, router: &SiteRouter, name: &str) -> Result<App
             .or_insert(added_at.unwrap_or(0));
     }
     Ok(Applied {
-        summary: tr!(
-            cipi_core::Language::En,
-            "daemon-mutate-unlinked",
-            name = name_lc
-        ),
+        summary: tr!(Language::En, "daemon-mutate-unlinked", name = name_lc),
     })
 }
 
@@ -532,7 +507,7 @@ fn apply_set_php(
         site.set_php_pinned(true);
         Ok(Applied {
             summary: tr!(
-                cipi_core::Language::En,
+                Language::En,
                 "daemon-mutate-uses-php",
                 name = name_lc,
                 version = version.to_string()
@@ -543,7 +518,7 @@ fn apply_set_php(
         cfg.overrides.entry(key).or_default().php = Some(version);
         Ok(Applied {
             summary: tr!(
-                cipi_core::Language::En,
+                Language::En,
                 "daemon-mutate-uses-php",
                 name = name_lc,
                 version = version.to_string()
@@ -586,7 +561,7 @@ fn apply_set_secure(
     name: &str,
     secure: bool,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = name.to_ascii_lowercase();
     if let Some(site) = cfg.linked.iter_mut().find(|s| s.name() == name_lc) {
         site.set_secure(secure);
@@ -619,7 +594,7 @@ fn apply_set_secure(
 /// checked separately in [`crate::ipc_server`], where the *actively bound* proxy
 /// port is known - a runtime fact this pure layer can't see.
 fn reject_loop_target(cfg: &Config, target: &UpstreamTarget) -> Result<(), MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let host = target.host();
     let dotted = format!(".{}", cfg.tld.as_str());
     if host == cfg.tld.as_str() || host.ends_with(&dotted) {
@@ -635,7 +610,7 @@ fn reject_loop_target(cfg: &Config, target: &UpstreamTarget) -> Result<(), Mutat
 /// Parse and loop-check a proxy upstream, shared by add and update so both
 /// accept exactly the same targets.
 fn parse_upstream(cfg: &Config, url: &str) -> Result<UpstreamTarget, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let target = UpstreamTarget::from_url_str(url).map_err(|e| {
         MutateError::Invalid(tr!(
             lang,
@@ -705,7 +680,7 @@ fn apply_add_proxy(
     name: &str,
     url: &str,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let target = parse_upstream(cfg, url)?;
     let proxy = ProxySite::new(name, target).map_err(|e| MutateError::Invalid(e.to_string()))?;
     let name_lc = proxy.name().to_owned();
@@ -728,7 +703,7 @@ fn apply_add_proxy(
     cfg.proxies.push(proxy);
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-proxy-added",
             name = name_lc,
             url = url
@@ -739,7 +714,7 @@ fn apply_add_proxy(
 /// Remove a whole-host proxy by name, pruning its domain delta and response
 /// headers so a re-added proxy of the same name starts from the defaults.
 fn apply_remove_proxy(cfg: &mut Config, name: &str) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = name.to_ascii_lowercase();
     let before = cfg.proxies.len();
     cfg.proxies.retain(|p| p.name() != name_lc);
@@ -753,18 +728,14 @@ fn apply_remove_proxy(cfg: &mut Config, name: &str) -> Result<Applied, MutateErr
     cfg.domains.proxy.remove(&name_lc);
     cfg.response_headers.proxy.remove(&name_lc);
     Ok(Applied {
-        summary: tr!(
-            cipi_core::Language::En,
-            "daemon-mutate-proxy-removed",
-            name = name_lc
-        ),
+        summary: tr!(Language::En, "daemon-mutate-proxy-removed", name = name_lc),
     })
 }
 
 /// Replace a whole-host proxy's upstream, leaving its name, HTTPS flag and
 /// domain delta untouched.
 fn apply_update_proxy(cfg: &mut Config, name: &str, url: &str) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let target = parse_upstream(cfg, url)?;
     let name_lc = name.to_ascii_lowercase();
     let Some(proxy) = cfg.proxies.iter_mut().find(|p| p.name() == name_lc) else {
@@ -777,7 +748,7 @@ fn apply_update_proxy(cfg: &mut Config, name: &str, url: &str) -> Result<Applied
     proxy.set_target(target);
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-proxy-updated",
             name = name_lc,
             url = url
@@ -806,7 +777,7 @@ fn apply_add_proxy_rule(
     prefix: &str,
     url: &str,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = site.to_ascii_lowercase();
     let target = parse_upstream(cfg, url)?;
     let rule = ProxyRule::new(prefix, target).map_err(|e| {
@@ -833,7 +804,7 @@ fn apply_add_proxy_rule(
         )));
     }
     let summary = tr!(
-        cipi_core::Language::En,
+        Language::En,
         "daemon-mutate-proxy-rule-added",
         name = name_lc.as_str(),
         prefix = rule.prefix(),
@@ -851,7 +822,7 @@ fn apply_update_proxy_rule(
     prefix: &str,
     url: &str,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let target = parse_upstream(cfg, url)?;
     let name_lc = site.to_ascii_lowercase();
     let wanted = normalize_prefix(prefix);
@@ -888,7 +859,7 @@ fn apply_update_proxy_rule(
     rule.set_target(target);
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-proxy-rule-updated",
             name = name_lc,
             prefix = wanted,
@@ -905,7 +876,7 @@ fn apply_remove_proxy_rule(
     site: &str,
     prefix: &str,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = site.to_ascii_lowercase();
     let wanted = normalize_prefix(prefix);
     let (linked, key) =
@@ -938,7 +909,7 @@ fn apply_remove_proxy_rule(
     }
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-proxy-rule-removed",
             name = name_lc,
             prefix = wanted
@@ -958,7 +929,7 @@ fn apply_add_route_rule(
     prefix: &str,
     target: &str,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = site.to_ascii_lowercase();
     let rule = RouteRule::new(prefix, target).map_err(|e| {
         MutateError::Invalid(tr!(
@@ -984,7 +955,7 @@ fn apply_add_route_rule(
         )));
     }
     let summary = tr!(
-        cipi_core::Language::En,
+        Language::En,
         "daemon-mutate-route-added",
         name = name_lc.as_str(),
         prefix = rule.prefix(),
@@ -1002,7 +973,7 @@ fn apply_remove_route_rule(
     site: &str,
     prefix: &str,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = site.to_ascii_lowercase();
     let wanted = normalize_prefix(prefix);
     let (linked, key) =
@@ -1035,7 +1006,7 @@ fn apply_remove_route_rule(
     }
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-route-removed",
             name = name_lc,
             prefix = wanted
@@ -1049,7 +1020,7 @@ fn apply_site_process(
     router: &SiteRouter,
     req: &Request,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     match req {
         Request::AddSiteProcess { site, process } => {
             apply_add_site_process(cfg, router, site, process)
@@ -1200,7 +1171,7 @@ fn apply_add_site_process(
     site: &str,
     spec: &SiteProcessSpec,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = site.to_ascii_lowercase();
     let process = site_process_from_spec(lang, spec)?;
     let entry = site_process_entry(cfg, router, &name_lc)?;
@@ -1213,7 +1184,7 @@ fn apply_add_site_process(
         )));
     }
     let summary = tr!(
-        cipi_core::Language::En,
+        Language::En,
         "daemon-mutate-process-added",
         process = process.name(),
         name = name_lc.as_str()
@@ -1233,7 +1204,7 @@ fn apply_update_site_process(
     name: &str,
     spec: &SiteProcessSpec,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = site.to_ascii_lowercase();
     let process = site_process_from_spec(lang, spec)?;
     let entry = site_process_entry(cfg, router, &name_lc)?;
@@ -1255,7 +1226,7 @@ fn apply_update_site_process(
         )));
     }
     let summary = tr!(
-        cipi_core::Language::En,
+        Language::En,
         "daemon-mutate-process-updated",
         process = name,
         name = name_lc.as_str()
@@ -1275,7 +1246,7 @@ fn apply_remove_site_process(
     site: &str,
     name: &str,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = site.to_ascii_lowercase();
     let entry = site_process_entry(cfg, router, &name_lc)?;
     let mut processes = entry.set.processes().to_vec();
@@ -1296,7 +1267,7 @@ fn apply_remove_site_process(
     }
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-process-removed",
             process = name,
             name = name_lc
@@ -1315,7 +1286,7 @@ fn apply_set_app_server(
     enabled: bool,
     framework: AppFramework,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = site.to_ascii_lowercase();
     let server = framework.server_process_name();
     let port = crate::laravel_app::configured_port(cfg, router, &name_lc, framework);
@@ -1352,7 +1323,7 @@ fn apply_set_app_server(
         replace_processes(lang, entry, processes)?;
         return Ok(Applied {
             summary: tr!(
-                cipi_core::Language::En,
+                Language::En,
                 "daemon-mutate-app-server-on",
                 name = name_lc.as_str(),
                 port = port.to_string()
@@ -1368,11 +1339,7 @@ fn apply_set_app_server(
     }
     prune_site_process_entry(cfg, router, &name_lc);
     Ok(Applied {
-        summary: tr!(
-            cipi_core::Language::En,
-            "daemon-mutate-app-server-off",
-            name = name_lc
-        ),
+        summary: tr!(Language::En, "daemon-mutate-app-server-off", name = name_lc),
     })
 }
 
@@ -1392,7 +1359,7 @@ fn apply_set_site_process_settings(
     site: &str,
     patch: SettingsPatch,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = site.to_ascii_lowercase();
     let entry = site_process_entry(cfg, router, &name_lc)?;
     let idle = if patch.reset_idle_timeout {
@@ -1424,7 +1391,7 @@ fn apply_set_site_process_settings(
     prune_site_process_entry(cfg, router, &name_lc);
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-process-settings-updated",
             name = name_lc
         ),
@@ -1450,7 +1417,7 @@ fn apply_set_site_process_defaults(
     cfg: &mut Config,
     patch: &DefaultsPatch,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let mut next = cfg.site_process_defaults;
     for field in &patch.reset {
         next.reset(*field);
@@ -1481,10 +1448,7 @@ fn apply_set_site_process_defaults(
     })?;
     cfg.site_process_defaults = next;
     Ok(Applied {
-        summary: tr!(
-            cipi_core::Language::En,
-            "daemon-mutate-process-defaults-updated"
-        ),
+        summary: tr!(Language::En, "daemon-mutate-process-defaults-updated"),
     })
 }
 
@@ -1498,7 +1462,7 @@ fn resolve_header_target(
     router: &SiteRouter,
     name_lc: &str,
 ) -> Result<DomainTarget, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     if let Some((linked, key)) = site_rule_key(router, name_lc) {
         Ok(if linked {
             DomainTarget::Linked(key)
@@ -1538,7 +1502,7 @@ fn apply_set_response_header(
     name: &str,
     value: &str,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = site.to_ascii_lowercase();
     let header = ResponseHeader::new(name, value).map_err(|e| {
         MutateError::Invalid(tr!(
@@ -1554,7 +1518,7 @@ fn apply_set_response_header(
     let summary = if let Some(existing) = headers.iter_mut().find(|h| h.has_name(&header_name)) {
         *existing = header;
         tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-header-replaced",
             header = header_name,
             name = name_lc
@@ -1562,7 +1526,7 @@ fn apply_set_response_header(
     } else {
         headers.push(header);
         tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-header-set",
             header = header_name,
             name = name_lc
@@ -1580,7 +1544,7 @@ fn apply_remove_response_header(
     site: &str,
     name: &str,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = site.to_ascii_lowercase();
     let target = resolve_header_target(cfg, router, &name_lc)?;
     let (map, key) = header_map_mut(cfg, target);
@@ -1605,7 +1569,7 @@ fn apply_remove_response_header(
     }
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-header-removed",
             header = name,
             name = name_lc
@@ -1683,7 +1647,7 @@ fn resolve_domain_target(
     router: &SiteRouter,
     name_lc: &str,
 ) -> Result<DomainTarget, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     if cfg.linked.iter().any(|s| s.name() == name_lc) {
         Ok(DomainTarget::Linked(name_lc.to_owned()))
     } else if let Some(parked) = router.get(name_lc) {
@@ -1746,7 +1710,7 @@ fn prune_delta(cfg: &mut Config, target: &DomainTarget) {
 
 /// Parse a full-FQDN domain under the config TLD, mapping failures to `Invalid`.
 fn parse_domain(cfg: &Config, domain: &str) -> Result<Domain, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     Domain::parse(domain, cfg.tld.as_str()).map_err(|e| {
         MutateError::Invalid(tr!(
             lang,
@@ -1793,7 +1757,7 @@ fn apply_add_domain(
     name: &str,
     domain: &str,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = name.to_ascii_lowercase();
     let target = resolve_domain_target(cfg, router, &name_lc)?;
     let dom = parse_domain(cfg, domain)?;
@@ -1811,7 +1775,7 @@ fn apply_add_domain(
     prune_delta(cfg, &target);
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-domain-added",
             domain = fqdn,
             name = name_lc
@@ -1825,7 +1789,7 @@ fn apply_remove_domain(
     name: &str,
     domain: &str,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = name.to_ascii_lowercase();
     let target = resolve_domain_target(cfg, router, &name_lc)?;
     let dom = parse_domain(cfg, domain)?;
@@ -1866,7 +1830,7 @@ fn apply_remove_domain(
     prune_delta(cfg, &target);
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-domain-removed",
             domain = fqdn,
             name = name_lc
@@ -1883,7 +1847,7 @@ fn apply_set_primary_domain(
     name: &str,
     domain: &str,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name_lc = name.to_ascii_lowercase();
     let target = resolve_domain_target(cfg, router, &name_lc)?;
     let dom = parse_domain(cfg, domain)?;
@@ -1911,7 +1875,7 @@ fn apply_set_primary_domain(
     prune_delta(cfg, &target);
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-primary-set",
             name = name_lc,
             domain = fqdn
@@ -1938,11 +1902,7 @@ fn apply_reset_domains(
         }
     }
     Ok(Applied {
-        summary: tr!(
-            cipi_core::Language::En,
-            "daemon-mutate-domains-reset",
-            name = name_lc
-        ),
+        summary: tr!(Language::En, "daemon-mutate-domains-reset", name = name_lc),
     })
 }
 
@@ -1951,7 +1911,7 @@ fn apply_reset_domains(
 /// duplicate of an existing group. The entered case is preserved. Group names
 /// are display strings (validated cross-field by `Config::validate` too).
 fn apply_create_group(cfg: &mut Config, name: &str) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let name = name.trim();
     if name.is_empty() {
         return Err(MutateError::Invalid(tr!(
@@ -1980,11 +1940,7 @@ fn apply_create_group(cfg: &mut Config, name: &str) -> Result<Applied, MutateErr
     }
     cfg.groups.order.push(name.to_owned());
     Ok(Applied {
-        summary: tr!(
-            cipi_core::Language::En,
-            "daemon-mutate-group-created",
-            name = name
-        ),
+        summary: tr!(Language::En, "daemon-mutate-group-created", name = name),
     })
 }
 
@@ -2003,17 +1959,9 @@ fn apply_delete_group(cfg: &mut Config, name: &str) -> Applied {
         .retain(|_, g| !g.eq_ignore_ascii_case(name));
     Applied {
         summary: if existed {
-            tr!(
-                cipi_core::Language::En,
-                "daemon-mutate-group-deleted",
-                name = name
-            )
+            tr!(Language::En, "daemon-mutate-group-deleted", name = name)
         } else {
-            tr!(
-                cipi_core::Language::En,
-                "daemon-mutate-not-a-group",
-                name = name
-            )
+            tr!(Language::En, "daemon-mutate-not-a-group", name = name)
         },
     }
 }
@@ -2022,7 +1970,7 @@ fn apply_delete_group(cfg: &mut Config, name: &str) -> Applied {
 /// current group names (same multiset), so it can only reorder - never add,
 /// drop, or rename a group.
 fn apply_set_group_order(cfg: &mut Config, order: &[String]) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let mut want: Vec<&str> = order.iter().map(String::as_str).collect();
     let mut have: Vec<&str> = cfg.groups.order.iter().map(String::as_str).collect();
     want.sort_unstable();
@@ -2035,7 +1983,7 @@ fn apply_set_group_order(cfg: &mut Config, order: &[String]) -> Result<Applied, 
     }
     cfg.groups.order = order.to_vec();
     Ok(Applied {
-        summary: tr!(cipi_core::Language::En, "daemon-mutate-groups-reordered"),
+        summary: tr!(Language::En, "daemon-mutate-groups-reordered"),
     })
 }
 
@@ -2052,7 +2000,7 @@ fn apply_set_site_group(
     site: &str,
     group: Option<&str>,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let site_lc = site.to_ascii_lowercase();
     if let Some(g) = group {
         let canonical = match cfg
@@ -2075,7 +2023,7 @@ fn apply_set_site_group(
             .insert(site_lc.clone(), canonical.clone());
         Ok(Applied {
             summary: tr!(
-                cipi_core::Language::En,
+                Language::En,
                 "daemon-mutate-site-grouped",
                 site = site_lc.as_str(),
                 group = canonical
@@ -2084,11 +2032,7 @@ fn apply_set_site_group(
     } else {
         cfg.groups.members.remove(&site_lc);
         Ok(Applied {
-            summary: tr!(
-                cipi_core::Language::En,
-                "daemon-mutate-site-ungrouped",
-                site = site_lc
-            ),
+            summary: tr!(Language::En, "daemon-mutate-site-ungrouped", site = site_lc),
         })
     }
 }
@@ -2102,7 +2046,7 @@ fn apply_set_site_favourite(
     site: &str,
     favourite: bool,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let site_lc = site.trim().to_ascii_lowercase();
     if site_lc.is_empty() {
         return Err(MutateError::Invalid(tr!(
@@ -2113,20 +2057,12 @@ fn apply_set_site_favourite(
     if favourite {
         cfg.favourites.sites.insert(site_lc.clone());
         Ok(Applied {
-            summary: tr!(
-                cipi_core::Language::En,
-                "daemon-mutate-site-starred",
-                site = site_lc
-            ),
+            summary: tr!(Language::En, "daemon-mutate-site-starred", site = site_lc),
         })
     } else {
         cfg.favourites.sites.remove(&site_lc);
         Ok(Applied {
-            summary: tr!(
-                cipi_core::Language::En,
-                "daemon-mutate-site-unstarred",
-                site = site_lc
-            ),
+            summary: tr!(Language::En, "daemon-mutate-site-unstarred", site = site_lc),
         })
     }
 }
@@ -2140,7 +2076,7 @@ fn apply_set_site_favourite(
 /// matching `members` value (so members keep exactly equalling their `order`
 /// entry, as `apply_set_site_group` documents).
 fn apply_rename_group(cfg: &mut Config, from: &str, to: &str) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let to = to.trim();
     if to.is_empty() {
         return Err(MutateError::Invalid(tr!(
@@ -2189,7 +2125,7 @@ fn apply_rename_group(cfg: &mut Config, from: &str, to: &str) -> Result<Applied,
     }
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-group-renamed",
             from = from,
             to = to
@@ -2234,7 +2170,7 @@ pub(crate) fn apply_set_site_lan(
     open: bool,
     is_free: impl Fn(u16) -> bool,
 ) -> Result<Applied, MutateError> {
-    let lang = cfg.language.unwrap_or_default();
+    let lang = Language::En;
     let Some(name_lc) = routed_site_name(router, site) else {
         return Err(not_found_site(cfg, &site.to_ascii_lowercase()));
     };
@@ -2250,11 +2186,7 @@ pub(crate) fn apply_set_site_lan(
         };
         map.remove(&key);
         return Ok(Applied {
-            summary: tr!(
-                cipi_core::Language::En,
-                "daemon-mutate-lan-closed",
-                name = name_lc
-            ),
+            summary: tr!(Language::En, "daemon-mutate-lan-closed", name = name_lc),
         });
     }
     let existing = if linked {
@@ -2265,7 +2197,7 @@ pub(crate) fn apply_set_site_lan(
     if let Some(port) = existing {
         return Ok(Applied {
             summary: tr!(
-                cipi_core::Language::En,
+                Language::En,
                 "daemon-mutate-lan-opened",
                 name = name_lc,
                 port = port.to_string()
@@ -2286,7 +2218,7 @@ pub(crate) fn apply_set_site_lan(
     map.insert(key, port);
     Ok(Applied {
         summary: tr!(
-            cipi_core::Language::En,
+            Language::En,
             "daemon-mutate-lan-opened",
             name = name_lc,
             port = port.to_string()

@@ -123,14 +123,10 @@ mod tests {
         std::fs::write(linked_dir.join("artisan"), b"").unwrap();
         std::fs::write(linked_dir.join("public/index.php"), b"").unwrap();
 
-        let daemon = cipid::startup::bring_up_with_dirs(
-            dirs.clone(),
-            valid_config(),
-            cfg_path.clone(),
-            None,
-        )
-        .await
-        .expect("bring_up_with_dirs");
+        let daemon =
+            cipid::startup::bring_up_with_dirs(dirs.clone(), valid_config(), cfg_path.clone())
+                .await
+                .expect("bring_up_with_dirs");
         let sock = dirs.runtime.join("cipi.sock");
 
         let (shutdown_tx, shutdown_rx) = watch::channel(false);
@@ -416,14 +412,10 @@ mod tests {
         let sites_root = tmp.path().join("Sites");
         std::fs::create_dir_all(sites_root.join("blog")).unwrap();
 
-        let daemon = cipid::startup::bring_up_with_dirs(
-            dirs.clone(),
-            valid_config(),
-            cfg_path.clone(),
-            None,
-        )
-        .await
-        .expect("bring_up_with_dirs");
+        let daemon =
+            cipid::startup::bring_up_with_dirs(dirs.clone(), valid_config(), cfg_path.clone())
+                .await
+                .expect("bring_up_with_dirs");
         let sock = dirs.runtime.join("cipi.sock");
         let (shutdown_tx, shutdown_rx) = watch::channel(false);
         let state = daemon.state.clone();
@@ -550,14 +542,10 @@ mod tests {
         std::fs::write(base.join("sbin").join("php-fpm"), b"x").unwrap();
         std::fs::write(base.join("bin").join("php"), b"x").unwrap();
 
-        let daemon = cipid::startup::bring_up_with_dirs(
-            dirs.clone(),
-            valid_config(),
-            cfg_path.clone(),
-            None,
-        )
-        .await
-        .expect("bring_up_with_dirs");
+        let daemon =
+            cipid::startup::bring_up_with_dirs(dirs.clone(), valid_config(), cfg_path.clone())
+                .await
+                .expect("bring_up_with_dirs");
         let sock = dirs.runtime.join("cipi.sock");
 
         let (shutdown_tx, shutdown_rx) = watch::channel(false);
@@ -747,14 +735,10 @@ mod tests {
         std::fs::write(base.join("sbin").join("php-fpm"), b"x").unwrap();
         std::fs::write(base.join("bin").join("php"), b"x").unwrap();
 
-        let daemon = cipid::startup::bring_up_with_dirs(
-            dirs.clone(),
-            valid_config(),
-            cfg_path.clone(),
-            None,
-        )
-        .await
-        .expect("bring_up_with_dirs");
+        let daemon =
+            cipid::startup::bring_up_with_dirs(dirs.clone(), valid_config(), cfg_path.clone())
+                .await
+                .expect("bring_up_with_dirs");
         let sock = dirs.runtime.join("cipi.sock");
 
         let (shutdown_tx, shutdown_rx) = watch::channel(false);
@@ -845,14 +829,10 @@ mod tests {
         let site_dir = tmp.path().join("blog");
         std::fs::create_dir_all(&site_dir).unwrap();
 
-        let daemon = cipid::startup::bring_up_with_dirs(
-            dirs.clone(),
-            valid_config(),
-            cfg_path.clone(),
-            None,
-        )
-        .await
-        .expect("bring_up_with_dirs");
+        let daemon =
+            cipid::startup::bring_up_with_dirs(dirs.clone(), valid_config(), cfg_path.clone())
+                .await
+                .expect("bring_up_with_dirs");
         let sock = dirs.runtime.join("cipi.sock");
         let (shutdown_tx, shutdown_rx) = watch::channel(false);
         let state = daemon.state.clone();
@@ -1145,14 +1125,10 @@ mod tests {
         )
         .unwrap();
 
-        let daemon = cipid::startup::bring_up_with_dirs(
-            dirs.clone(),
-            valid_config(),
-            cfg_path.clone(),
-            None,
-        )
-        .await
-        .expect("bring_up_with_dirs");
+        let daemon =
+            cipid::startup::bring_up_with_dirs(dirs.clone(), valid_config(), cfg_path.clone())
+                .await
+                .expect("bring_up_with_dirs");
         let sock = dirs.runtime.join("cipi.sock");
         let (shutdown_tx, shutdown_rx) = watch::channel(false);
         let ipc_task = tokio::spawn(cipid::ipc_server::run(

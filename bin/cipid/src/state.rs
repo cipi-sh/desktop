@@ -182,10 +182,6 @@ pub struct DaemonState {
     /// restart. The config mutex remains the durable source of truth; this
     /// atomic is the hot read the proxy consults per request.
     pub symlink_protection: Arc<AtomicBool>,
-    /// Live mirror of `config.language` (`None` reads as English), so request
-    /// handlers render user-facing text without taking the config lock. The
-    /// `SetLanguage` handler updates it together with the config.
-    pub language: cipi_i18n::LanguageCell,
     /// Set when the daemon could bind neither the desired nor the fallback web
     /// ports - it runs degraded (no proxy). Carries the fallback ports it failed
     /// on, surfaced in `Status` (`web_unbound`) so the UI/doctor can name them.
@@ -361,8 +357,9 @@ pub struct DaemonState {
 }
 
 impl DaemonState {
-    /// The user-interface language daemon messages render in.
+    /// The user-interface language daemon messages render in: always English,
+    /// the only one Cipi ships.
     pub fn lang(&self) -> cipi_core::Language {
-        self.language.get()
+        cipi_core::Language::En
     }
 }

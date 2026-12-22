@@ -101,7 +101,7 @@ const wrong = computed(() => problem.value || props.problems.private_key);
     <template #aside>
       <div class="-my-1.5 flex text-muted-foreground">
         <Button v-if="GenerateKeyDialog && !existing" variant="ghost" size="sm" class="h-7" data-testid="make-key" @click="making = true"
-          ><Sparkles /> Make a new one…</Button
+          ><Sparkles /> Generate a key…</Button
         >
         <Button variant="ghost" size="sm" class="h-7" @click="pick"><FileKey /> Choose a file…</Button>
       </div>

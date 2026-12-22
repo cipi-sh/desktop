@@ -25,6 +25,9 @@ export const CONNECTION_FORMS: Record<"ssh" | "database", Component> = {
   database: part("DatabaseForm.vue") ?? ConnectionForm,
 };
 
+/** Whether the form says itself what is missing, beside the field. */
+export const saysProblems = (kind: string): boolean => kind === "ssh" && SshForm !== null;
+
 /** `v-model:open`, `name`, `projectId`; says `created` with the new item's id. */
 export const GenerateKeyDialog = part("GenerateKeyDialog.vue");
 

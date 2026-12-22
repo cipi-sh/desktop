@@ -22,7 +22,7 @@ import { useUnsaved } from "../unsaved";
 import { useVault } from "../useVault";
 import DiscardDialog from "./DiscardDialog.vue";
 import EditorField from "./EditorField.vue";
-import { CONNECTION_FORMS, connectionProps } from "./forms";
+import { CONNECTION_FORMS, connectionProps, saysProblems } from "./forms";
 import KeyForm from "./KeyForm.vue";
 import LoginForm from "./LoginForm.vue";
 import { PANE_BAR, PANE_BODY } from "./pane";
@@ -144,6 +144,7 @@ const problems = computed(() => {
 const said = computed(() =>
   Object.fromEntries(Object.entries(problems.value).filter(([key]) => submitted.value || touched.value.has(key))),
 );
+const banner = computed(() => failure.value || (saysProblems(data.value.kind) ? "" : said.value.connection));
 const touch = (key: string): void => {
   touched.value = new Set(touched.value).add(key);
 };
@@ -262,7 +263,7 @@ const title = computed(() => (props.id === null ? `New ${KINDS[data.value.kind].
               </button>
             </div>
 
-            <InfoBanner v-if="failure || said.connection" variant="destructive">{{ failure || said.connection }}</InfoBanner>
+            <InfoBanner v-if="banner" variant="destructive">{{ banner }}</InfoBanner>
 
             <EditorField label="Name" :for="`${uid}-name`" :error="said.name">
               <div class="flex gap-1">

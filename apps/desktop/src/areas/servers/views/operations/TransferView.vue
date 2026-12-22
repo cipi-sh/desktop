@@ -20,6 +20,7 @@ import Remote from "../../ui/Remote.vue";
 import Section from "../../ui/Section.vue";
 import ServerPage from "../../ui/ServerPage.vue";
 import Status from "../../ui/Status.vue";
+import { useIntroductions, type Introduction } from "../../useIntroductions";
 import { useActions, useFormErrors, useServer, useServerData } from "../../useServer";
 import { useServers } from "../../useServers";
 
@@ -56,8 +57,9 @@ const hostProblem = computed(() => (host.value.trim() ? (DESTINATION_RULES.host(
 const errors = useFormErrors(["host", "port", "apps"]);
 const found = ref<{ check: Checked; host: string; port: string } | null>(null);
 const note = ref("");
-/** The server that this one was introduced to, and may be forgotten by. */
-const introduced = ref<{ id: string; name: string } | null>(null);
+const introductions = useIntroductions(id);
+/** Those still in the app: a server that left it cannot be asked to forget. */
+const introduced = computed(() => introductions.list.value.filter((i) => servers.value.some((s) => s.id === i.to)));
 const keep = ref(false);
 const current = computed(() => (found.value && found.value.host === host.value.trim() && found.value.port === port.value ? found.value.check : null));
 const answer = computed(() => (current.value ? verdict(current.value, peer.value !== null) : null));
@@ -71,7 +73,7 @@ const checkIt = (): void =>
       if (peer.value && mine) {
         try {
           const added = answerOf<{ changed?: boolean }>(await serverApi(peer.value.id).post("/sync/trust", { key: mine }));
-          if (added.changed !== false) introduced.value = { id: peer.value.id, name: peer.value.name };
+          if (added.changed !== false) introductions.add({ to: peer.value.id, name: peer.value.name, key: mine });
         } catch (e) {
           note.value = `The key of this server could not be added on ${peer.value.name}: ${toServerError(e).message}`;
         }
@@ -80,25 +82,29 @@ const checkIt = (): void =>
     },
     { label: "Check the connection", form: errors, accepted: (reply) => (found.value = { check: answerOf<Checked>(reply), host: host.value.trim(), port: port.value }) },
   );
-const forget = (): Promise<boolean> => {
-  const from = introduced.value;
-  if (!from) return Promise.resolve(false);
-  return run("sync/trust", () => serverApi(from.id).delete("/sync/trust", { body: { key: key.data.value?.key } }), {
-    label: `Take the key of this server out of ${from.name}`,
-    done: `${from.name} no longer trusts this server`,
-    accepted: () => ((introduced.value = null), (found.value = null)),
+const forget = (made: Introduction): void =>
+  void run("sync/trust", () => serverApi(made.to).delete("/sync/trust", { body: { key: made.key } }), {
+    label: `Take the key of this server out of ${made.name}`,
+    done: `${made.name} no longer trusts this server`,
+    accepted: () => {
+      introductions.drop(made.to);
+      found.value = null;
+    },
   });
-};
-const start = (): void =>
+const start = (): void => {
+  const to = peer.value?.id;
   void run("sync/push", (api) => api.post("/sync/push", { host: host.value.trim(), port: Number(port.value), apps: scope.value === "all" ? [] : names.value, with_db: withDb.value, with_storage: withStorage.value }), {
     label: `Transfer to ${target.value}`,
     confirm: { title: `Send ${scope.value === "all" ? "every app" : names.value.length === 1 ? names.value[0] : `${names.value.length} apps`} to ${target.value}?`, body: transferSummary(names.value, scope.value === "all", withDb.value, withStorage.value, target.value), action: "Start transfer", calm: true, icon: Upload },
     form: errors,
     show: true,
     after: () => {
-      if (!keep.value) void forget();
+      const made = introductions.list.value.find((i) => i.to === to);
+      if (made && keep.value) introductions.drop(made.to);
+      else if (made) forget(made);
     },
   });
+};
 const ready = computed(() => answer.value?.ready === true && names.value.length > 0);
 </script>
 
@@ -125,7 +131,7 @@ const ready = computed(() => answer.value?.ready === true && names.value.length 
             <Field v-slot="{ id: control, invalid }" label="SSH port" :error="errors.fields.value.port"><Input :id="control" v-model="port" type="number" class="font-mono" :aria-invalid="invalid" /></Field>
           </div>
           <template v-if="peer">
-            <p class="text-[13px] leading-relaxed text-muted-foreground">Checking adds the key of {{ server?.name }} to {{ peer.name }}, so that it may send there. It is taken out again when the transfer ends, if this app is still open.</p>
+            <p class="text-[13px] leading-relaxed text-muted-foreground">Checking adds the key of {{ server?.name }} to {{ peer.name }}, so that it may send there. It is taken out again when the transfer ends.</p>
             <Check v-model="keep" :label="`Keep trusting ${server?.name ?? 'this server'} on ${peer.name}`" hint="For transfers you will repeat. Trusted means that its cipi user can sign in there." />
           </template>
           <div v-else-if="key.data.value" class="space-y-2 text-[13px] leading-relaxed">
@@ -146,10 +152,13 @@ const ready = computed(() => answer.value?.ready === true && names.value.length 
           <Button :disabled="!ready || isBusy('sync/push')" @click="start"><Upload /> Start transfer</Button>
           <span class="text-[13px] text-muted-foreground">{{ !answer?.ready ? "Check the connection first." : names.length ? transferSummary(names, scope === "all", withDb, withStorage, target) : "Choose at least one app." }}</span>
         </div>
-        <div v-if="introduced && !isBusy('sync/push')" class="mt-4 flex flex-wrap items-center gap-3 border-t pt-4 text-[13px]">
-          <span class="flex-1">{{ introduced.name }} trusts the key of this server since the check.</span>
-          <Button variant="outline" size="sm" :disabled="isBusy('sync/trust')" @click="forget()">Take it out now</Button>
-        </div>
+        <template v-if="!isBusy('sync/push')">
+          <div v-for="i in introduced" :key="i.to" class="mt-4 flex flex-wrap items-center gap-2 border-t pt-4 text-[13px]">
+            <span class="flex-1">{{ i.name }} still trusts the key of this server, added by a check.</span>
+            <Button variant="ghost" size="sm" @click="introductions.drop(i.to)">Leave it there</Button>
+            <Button variant="outline" size="sm" :disabled="isBusy('sync/trust')" @click="forget(i)">Take it out</Button>
+          </div>
+        </template>
       </Section>
       <Section title="After a transfer">
         <ul class="list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-muted-foreground">

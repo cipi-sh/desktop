@@ -52,7 +52,7 @@ export function valueTicks(max: number, steps: Steps = "tens", atMost?: number):
   }
   const step = round(top / 4, steps);
   const ticks = [0];
-  while ((ticks.at(-1) as number) < top - step * 1e-9) ticks.push(Number((step * ticks.length).toPrecision(12)));
+  while (ticks[ticks.length - 1] < top - step * 1e-9) ticks.push(Number((step * ticks.length).toPrecision(12)));
   return ticks;
 }
 
@@ -63,7 +63,7 @@ const offsetAt = (time: number): number => -new Date(time * 1000).getTimezoneOff
 
 /** Round hours of the reader's clock, or days, at most `most` of them. `utc` for days a server counted. */
 export function timeTicks(from: number, to: number, most = 6, utc = false): number[] {
-  const step = STEPS.find((s) => (to - from) / s <= most) ?? (STEPS.at(-1) as number);
+  const step = STEPS.find((s) => (to - from) / s <= most) ?? STEPS[STEPS.length - 1];
   const shift = (time: number): number => (utc ? 0 : offsetAt(time));
   const ticks: number[] = [];
   for (let wall = Math.ceil((from + shift(from)) / step) * step; ; wall += step) {
@@ -112,7 +112,7 @@ export function runs(points: readonly Point[], step: number): Point[][] {
   const out: Point[][] = [];
   let run: Point[] = [];
   for (const point of points) {
-    const last = run.at(-1);
+    const last = run[run.length - 1];
     if (point[1] === null || (last && point[0] - last[0] > step * 2.5)) {
       if (run.length) out.push(run);
       run = [];

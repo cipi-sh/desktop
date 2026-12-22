@@ -21,7 +21,7 @@ describe("the axis of values", () => {
 
   it("holds a known limit, and gives way when it is passed", () => {
     expect(valueTicks(12, "tens", 100)).toEqual([0, 25, 50, 75, 100]);
-    expect(valueTicks(180, "tens", 100).at(-1)).toBe(200);
+    expect(valueTicks(180, "tens", 100).slice(-1)).toEqual([200]);
   });
 });
 

@@ -56,7 +56,7 @@ const lines = computed(() => props.series.filter((s) => s.as !== "bar"));
 const times = computed(() => moments(props.series));
 const from = computed(() => props.from ?? times.value[0] ?? 0);
 const to = computed(() => {
-  const last = (times.value.at(-1) ?? 0) + (bars.value.length ? step.value : 0);
+  const last = (times.value[times.value.length - 1] ?? 0) + (bars.value.length ? step.value : 0);
   return Math.max(props.to ?? 0, last, from.value + step.value);
 });
 
@@ -67,7 +67,7 @@ const right = 8;
 const floor = computed(() => props.height - AXIS);
 
 const x = (time: number): number => gutter.value + ((time - from.value) / (to.value - from.value)) * Math.max(1, width.value - gutter.value - right);
-const y = (value: number): number => floor.value - (value / (ticks.value.at(-1) as number)) * (floor.value - HEAD);
+const y = (value: number): number => floor.value - (value / (ticks.value[ticks.value.length - 1])) * (floor.value - HEAD);
 
 const timeAxis = computed(() => {
   const most = Math.max(2, Math.min(8, Math.floor((width.value - gutter.value) / 84)));

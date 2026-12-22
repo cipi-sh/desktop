@@ -213,7 +213,8 @@ jobs:
             install -m 0755 "target/release/$b" "headless-stage/cipi/$b"
           done
           printf 'headless\n' > headless-stage/cipi/cipi-install-receipt
-          chmod 0644 headless-stage/cipi/cipi-install-receipt
+          cat LICENSE THIRD-PARTY-NOTICES.md > headless-stage/cipi/cipi-licenses.txt
+          chmod 0644 headless-stage/cipi/cipi-install-receipt headless-stage/cipi/cipi-licenses.txt
           if [ "$RUNNER_OS" = "macOS" ]; then
             # No AppleDouble `._*` files or xattr headers in the archive.
             COPYFILE_DISABLE=1 tar --no-mac-metadata --no-xattrs \
@@ -224,7 +225,7 @@ jobs:
 
           tar -xzf "headless-out/$name" -C headless-check
           got=$(cd headless-check && find . -mindepth 1 | sort | tr '\n' ' ')
-          want=$( { echo ./cipi; for f in $files cipi-install-receipt; do echo "./cipi/$f"; done; } | sort | tr '\n' ' ')
+          want=$( { echo ./cipi; for f in $files cipi-install-receipt cipi-licenses.txt; do echo "./cipi/$f"; done; } | sort | tr '\n' ' ')
           [ "$got" = "$want" ] \
             || { echo "::error::headless tarball file set is '$got', expected '$want'"; exit 1; }
           for f in $files; do

@@ -17,6 +17,7 @@ set -eu
 
 RELEASES="https://github.com/cipi-sh/desktop/releases/download"
 RECEIPT="cipi-install-receipt"
+LICENSES="cipi-licenses.txt"
 MIN_GLIBC_MINOR=34
 
 say() {
@@ -158,9 +159,9 @@ verify_checksum() {
 
 payload_files() {
     if [ "$OS" = "MacOS" ]; then
-        say "cipi-helper cipi-forward cipid cipi-local $RECEIPT"
+        say "cipi-helper cipi-forward cipid cipi-local $LICENSES $RECEIPT"
     else
-        say "cipi-helper cipid cipi-local $RECEIPT"
+        say "cipi-helper cipid cipi-local $LICENSES $RECEIPT"
     fi
 }
 
@@ -181,7 +182,7 @@ install_files() {
     mkdir -p "$DIR" || die "could not create $DIR"
     for f in $(payload_files); do
         mode=0755
-        if [ "$f" = "$RECEIPT" ]; then
+        if [ "$f" = "$RECEIPT" ] || [ "$f" = "$LICENSES" ]; then
             mode=0644
         fi
         tmp_target="$DIR/.$f.cipi-install.$$"

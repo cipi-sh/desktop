@@ -123,8 +123,9 @@ function toIpcError(e: unknown): IpcError {
   return new IpcError(String(e));
 }
 
-/** Low-level invoke that normalises every rejection to {@link IpcError}. */
-async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+/** Low-level invoke that normalises every rejection to {@link IpcError}. The
+ *  areas beyond Local build their own typed clients on it. */
+export async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   try {
     return await tauriInvoke<T>(cmd, args);
   } catch (e) {

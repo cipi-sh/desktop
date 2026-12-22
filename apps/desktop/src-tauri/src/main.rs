@@ -1,6 +1,7 @@
 // Hide the extra console window on Windows release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod areas;
 mod autostart;
 mod commands;
 mod daemon;
@@ -320,6 +321,19 @@ fn main() {
             logging::gui_log,
             logging::get_gui_logs,
             logging::get_diagnostics,
+            areas::vault::vault_status,
+            areas::vault::vault_unlock,
+            areas::vault::vault_lock,
+            areas::vault::vault_set_password,
+            areas::vault::vault_start_over,
+            areas::vault::vault_contents,
+            areas::vault::vault_item,
+            areas::vault::vault_save_item,
+            areas::vault::vault_duplicate_item,
+            areas::vault::vault_set_favorite,
+            areas::vault::vault_trash_items,
+            areas::vault::vault_restore_items,
+            areas::vault::vault_purge_items,
         ])
         .setup(setup_app)
         // Cmd+W and Cmd+M on a borderless/transparent window: AppKit's
@@ -379,6 +393,7 @@ fn main() {
 /// Linux zoom-disable workaround, the tray, and initial window visibility.
 fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     set_main_window_icon(app);
+    app.manage(areas::Areas::new(areas_dir(app)?));
     #[cfg(target_os = "linux")]
     disable_webview_zoom(app);
     language::seed(app.handle());
@@ -405,6 +420,15 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         });
     }
     Ok(())
+}
+
+/// Where the areas keep their files: beside the daemon's data, or in Tauri's
+/// own folder if the platform's cannot be told.
+fn areas_dir(app: &tauri::App) -> tauri::Result<std::path::PathBuf> {
+    match autostart::resolve_dirs() {
+        Some(dirs) => Ok(dirs.data.join("desktop")),
+        None => app.path().app_data_dir(),
+    }
 }
 
 /// Build the macOS application menu.

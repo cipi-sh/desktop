@@ -6,17 +6,23 @@
 //! Values keep the server's own text, so nothing is rounded or reformatted.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::indexing_slicing))]
 
+pub mod browse;
 mod client;
 mod conn;
+pub mod ddl;
 mod dial;
+pub mod edit;
 mod error;
 mod mysql;
 mod options;
 mod postgres;
 pub mod redis;
+pub mod schema;
+pub mod script;
 mod sql;
 mod sqlite;
 mod tls;
+pub mod transfer;
 mod value;
 
 pub use client::{test, Client, Lane, Report, Step};

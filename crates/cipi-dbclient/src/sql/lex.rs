@@ -222,20 +222,25 @@ pub(crate) fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     }
 }
 
-/// Every token of a whole text that is not blank, with its place.
-pub(crate) fn tokens(dialect: Dialect, sql: &str) -> Vec<(Token, &str)> {
+/// Every token of a whole text, with its text.
+pub(crate) fn all_tokens(dialect: Dialect, sql: &str) -> Vec<(Token, &str)> {
     let bytes = sql.as_bytes();
     let mut out = Vec::new();
     let mut at = 0;
     while let Some((token, end)) = token(dialect, bytes, at, true) {
-        if token != Token::Blank {
-            if let Some(text) = sql.get(at..end) {
-                out.push((token, text));
-            }
+        if let Some(text) = sql.get(at..end) {
+            out.push((token, text));
         }
         at = end;
     }
     out
+}
+
+/// The same without blanks and comments.
+pub(crate) fn tokens(dialect: Dialect, sql: &str) -> Vec<(Token, &str)> {
+    let mut all = all_tokens(dialect, sql);
+    all.retain(|(token, _)| *token != Token::Blank);
+    all
 }
 
 #[cfg(test)]

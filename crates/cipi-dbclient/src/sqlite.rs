@@ -142,7 +142,8 @@ impl rusqlite::ToSql for Param<'_> {
     }
 }
 
-/// Runs a statement, sending its rows as long as someone takes them.
+/// Runs a statement, sending its rows as long as someone takes them. The rows
+/// it changed are its own: what its triggers did is not counted.
 fn work(conn: &rusqlite::Connection, job: &Job) -> Result<Done, DbError> {
     let sql = String::from_utf8_lossy(&job.sql);
     let before = conn.total_changes();
@@ -177,7 +178,11 @@ fn work(conn: &rusqlite::Connection, job: &Job) -> Result<Done, DbError> {
     if !batch.is_empty() {
         let _ = job.out.blocking_send(Event::Rows(batch.take()));
     }
-    let changed = conn.total_changes() - before;
+    let changed = if conn.total_changes() > before {
+        conn.changes()
+    } else {
+        0
+    };
     if width == 0 || changed > 0 {
         done.affected = Some(changed);
     }

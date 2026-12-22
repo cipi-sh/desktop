@@ -27,9 +27,9 @@ pub fn options(engine: Engine) -> Options {
     let (user, password) = login.split_once(':').unwrap_or((login, ""));
     let (host, port) = address.rsplit_once(':').unwrap();
     let mut options = Options::new(engine);
-    options.host = host.to_owned();
+    options.host = host.into();
     options.port = port.parse().unwrap();
-    options.username = user.to_owned();
+    options.username = user.into();
     options.password = password.to_owned().into();
     options
 }
@@ -65,3 +65,31 @@ pub const SQL: [Engine; 4] = [
     Engine::Postgres,
     Engine::Sqlite,
 ];
+
+/// A small shop: customers, orders, a table without a key, a view, a trigger.
+pub async fn shop(engine: Engine, name: &str) -> (Client, String) {
+    let (client, database) = fresh(engine, name).await;
+    let sql = match engine {
+        Engine::Mysql | Engine::Mariadb => include_str!("../fixtures/mysql.sql"),
+        Engine::Postgres => include_str!("../fixtures/postgres.sql"),
+        _ => include_str!("../fixtures/sqlite.sql"),
+    };
+    let mut lane = client.lane("fixture", "").await.unwrap();
+    if engine == Engine::Mysql {
+        execute(
+            &mut lane,
+            "SET GLOBAL log_bin_trust_function_creators = 1",
+            &[],
+        )
+        .await
+        .unwrap();
+    }
+    for statement in cipi_dbclient::split(client.dialect(), sql) {
+        let sql = String::from_utf8(statement.sql).unwrap();
+        execute(&mut lane, &sql, &[])
+            .await
+            .unwrap_or_else(|e| panic!("{engine:?}: {sql}: {e}"));
+    }
+    drop(lane);
+    (client, database)
+}

@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::error::DbError;
+
 /// A value as the database holds it. Numbers, dates and JSON of `MySQL` and
 /// `PostgreSQL` are the server's own text, so nothing is rounded or reformatted
 /// on the way; only `SQLite`, which types each value, uses the numbers.
@@ -239,7 +241,7 @@ impl Cell {
 
 /// A value as the user typed it. As JSON: `null`, `"text"`, `{"hex": "…"}`,
 /// or `{"default": true}`.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum Input {
     /// NULL. First, so `null` is not looked for elsewhere.
@@ -256,6 +258,35 @@ pub enum Input {
         /// Always true.
         default: bool,
     },
+}
+
+impl From<Value> for Input {
+    fn from(value: Value) -> Self {
+        match value {
+            Value::Null => Self::Null,
+            Value::Bytes(bytes) => Self::Binary {
+                hex: hex::encode(bytes),
+            },
+            other => Self::Text(other.to_text().unwrap_or_default()),
+        }
+    }
+}
+
+impl Input {
+    /// The value to bind.
+    pub fn into_value(self) -> Result<Value, DbError> {
+        match self {
+            Self::Null | Self::Default { .. } => Ok(Value::Null),
+            Self::Text(text) => Ok(Value::Text(text)),
+            Self::Binary { hex } => {
+                let digits: String = hex.split_ascii_whitespace().collect();
+                let digits = digits.strip_prefix("0x").unwrap_or(&digits);
+                hex::decode(digits).map(Value::Bytes).map_err(|_| {
+                    DbError::invalid("Binary data is written in hexadecimal, two digits a byte")
+                })
+            }
+        }
+    }
 }
 
 #[cfg(test)]

@@ -21,7 +21,8 @@ use cipi_services::{client, version, ClientDefaults, ServiceDefinition, ServiceR
 
 use cipi_i18n::tr;
 
-use crate::shim::{fail, lang};
+use crate::i18n::lang;
+use crate::shim::fail;
 
 /// If `argv[0]` is an allowlisted service client name, exec that client from
 /// the version Cipi runs and return its exit code (on success `exec` replaces

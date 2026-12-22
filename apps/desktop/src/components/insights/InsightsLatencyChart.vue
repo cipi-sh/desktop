@@ -47,7 +47,7 @@ const empty = computed(() => !props.series.some((p) => p.p50_ms != null || p.err
       <h3 class="font-mono text-[11px] uppercase tracking-[1.4px] text-faint">{{ $t("insights.chart.title") }}</h3>
       <span class="ml-auto flex items-center gap-4 text-xs text-muted-foreground">
         <span class="inline-flex items-center gap-1.5"><span class="h-[3px] w-3 rounded bg-brand" />p50</span>
-        <span class="inline-flex items-center gap-1.5"><span class="h-2 w-3 rounded-sm bg-brand/35" />p95</span>
+        <span class="inline-flex items-center gap-1.5"><span class="h-2 w-3 rounded-sm bg-live/35" />p95</span>
         <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-destructive" />{{ $t("insights.chart.errors") }}</span>
         <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-warning" />{{ $t("insights.chart.spikeLegend") }}</span>
       </span>

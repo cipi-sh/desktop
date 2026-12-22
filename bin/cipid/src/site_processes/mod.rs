@@ -41,7 +41,7 @@ use cipi_core::site_process::{
     SiteProcessSet, LOADING_RETRY_AFTER,
 };
 use cipi_core::{Language, SiteKind, SiteRouter};
-use cipi_i18n::{tr, LanguageCell};
+use cipi_i18n::tr;
 use cipi_ipc::{
     ErrorCode, ProcessRunState, Response, SiteProcessPhase, SiteProcessSpec, SiteProcessStatus,
     SiteProcessesEntry,
@@ -56,6 +56,9 @@ use crate::state::DaemonState;
 use driver::{spawn_driver, DriverHandle, DriverSpec, GaveUpHook, ProcessSnapshot};
 use probe::{ReadyProbe, RealReadyProbe};
 use spawn::LaunchShell;
+
+/// The language failure messages render in.
+const LANG: Language = Language::En;
 
 /// How long an explicit start waits before replying that it is still going.
 const START_WAIT: Duration = Duration::from_secs(120);
@@ -190,9 +193,6 @@ pub(crate) struct Shared<S, C, P> {
     defaults: Mutex<SiteProcessDefaults>,
     shutting_down: AtomicBool,
     next_id: AtomicU64,
-    /// The language failure messages render in, refreshed from the daemon
-    /// state whenever a request or reconcile passes through the registry.
-    language: LanguageCell,
 }
 
 impl<S, C, P> Shared<S, C, P> {
@@ -214,10 +214,6 @@ impl<S, C, P> Shared<S, C, P> {
 
     pub(crate) fn is_shutting_down(&self) -> bool {
         self.shutting_down.load(Ordering::SeqCst)
-    }
-
-    pub(crate) fn lang(&self) -> Language {
-        self.language.get()
     }
 }
 
@@ -687,7 +683,6 @@ where
                 defaults: Mutex::new(SiteProcessDefaults::default()),
                 shutting_down: AtomicBool::new(false),
                 next_id: AtomicU64::new(1),
-                language: LanguageCell::default(),
             }),
             sites: RwLock::new(HashMap::new()),
             applied: tokio::sync::Mutex::new(BTreeMap::new()),
@@ -701,7 +696,6 @@ where
     async fn refresh_launch(&self, state: &DaemonState) {
         let ctx = LaunchCtx::build(state, self.shared.shell.clone()).await;
         *lock(&self.shared.launch) = Some(ctx);
-        self.shared.language.set(state.lang());
     }
 
     async fn runtime(&self, site: &str) -> Option<Arc<SiteRuntime>> {
@@ -815,11 +809,7 @@ where
             .and_then(|s| s.current.as_ref())
             .is_some_and(|h| h.id == id);
         if current && core.phase == SitePhase::Ready {
-            core.failure = Some(Failure::from_snapshot(
-                self.shared.lang(),
-                name,
-                Some(snapshot),
-            ));
+            core.failure = Some(Failure::from_snapshot(LANG, name, Some(snapshot)));
             self.apply(rt, &mut core, SiteEvent::ProcessGaveUp);
         }
     }
@@ -899,8 +889,7 @@ where
                 () = cancelled(cancel) => return false,
             };
             if !outcome.as_ref().is_some_and(ProcessSnapshot::succeeded) {
-                let failure =
-                    Failure::from_snapshot(self.shared.lang(), process.name(), outcome.as_ref());
+                let failure = Failure::from_snapshot(LANG, process.name(), outcome.as_ref());
                 self.warmup_failed(rt, generation, failure);
                 return false;
             }
@@ -971,7 +960,7 @@ where
                 () = cancelled(cancel) => return,
             };
             if let Err((name, snapshot)) = result {
-                let failure = Failure::from_snapshot(self.shared.lang(), &name, snapshot.as_ref());
+                let failure = Failure::from_snapshot(LANG, &name, snapshot.as_ref());
                 self.warmup_failed(rt, generation, failure);
                 return;
             }
@@ -980,7 +969,7 @@ where
             if core.generation != generation || core.phase != SitePhase::WarmingUp {
                 return;
             }
-            match Self::daemons_not_running(self.shared.lang(), &core, on_request) {
+            match Self::daemons_not_running(LANG, &core, on_request) {
                 Err(failure) => {
                     self.fail_warmup(rt, &mut core, failure);
                     return;
@@ -1107,7 +1096,7 @@ where
             Gate::Loading => Admission::WarmingUp {
                 retry_after: LOADING_RETRY_AFTER,
             },
-            Gate::ShowFailure => failed_admission(self.shared.lang(), failure, cooldown_left),
+            Gate::ShowFailure => failed_admission(LANG, failure, cooldown_left),
             Gate::Hold => {
                 let settled = tokio::time::timeout(
                     defaults.hold(),
@@ -1124,7 +1113,7 @@ where
                         Admission::Ready(Some(lease))
                     }
                     Ok(Ok(snapshot)) if snapshot.phase == SitePhase::Failed => {
-                        failed_admission(self.shared.lang(), snapshot.failure.clone(), cooldown)
+                        failed_admission(LANG, snapshot.failure.clone(), cooldown)
                     }
                     _ => Admission::WarmingUp {
                         retry_after: LOADING_RETRY_AFTER,
@@ -1165,12 +1154,6 @@ where
         let max_bytes = self.shared.defaults().log_max_bytes();
         let root = spawn::root_dir(&dirs);
         let _ = tokio::task::spawn_blocking(move || spawn::rotate_logs(&root, max_bytes)).await;
-    }
-
-    /// Switch the language driver messages render in, as soon as the user
-    /// changes it rather than at the next reconcile.
-    pub fn set_language(&self, language: Language) {
-        self.shared.language.set(language);
     }
 
     /// Run [`Self::sweep`] and [`Self::rotate_logs`] every [`SWEEP_INTERVAL`]
@@ -1226,7 +1209,6 @@ where
     /// changed. Registers everything synchronously; the drivers and stops run
     /// as tasks, so this never waits out a stop grace.
     pub async fn reconcile(self: &Arc<Self>, state: &DaemonState, launch: Launch) {
-        self.shared.language.set(state.lang());
         let ctx = LaunchCtx::build(state, self.shared.shell.clone()).await;
         let mut applied = self.applied.lock().await;
         let (desired, defaults) = {

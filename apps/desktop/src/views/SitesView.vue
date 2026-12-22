@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { FileInput, FolderMinus, FolderPlus, Layers, Plus, SearchX, Trash2 } from "lucide-vue-next";
+import { ChevronDown, FileInput, FolderMinus, FolderPlus, Layers, Link2, Plus, SearchX, Trash2 } from "lucide-vue-next";
 
 import NewSiteDialog from "@/components/site-create/NewSiteDialog.vue";
 import BulkImportDialog from "@/components/sites/BulkImportDialog.vue";
@@ -17,6 +17,12 @@ import PageHeader from "@/components/PageHeader.vue";
 import AsyncState from "@/components/ui/AsyncState.vue";
 import Button from "@/components/ui/Button.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import Input from "@/components/ui/Input.vue";
 import Modal from "@/components/ui/Modal.vue";
 import { registerViewActions } from "@/lib/shortcuts/useViewActions";
@@ -508,6 +514,42 @@ const createGroupName = ref("");
 const createGroupValid = computed(() =>
   groupNameAvailable(createGroupName.value, groups.value.order),
 );
+
+/** The other ways to fill the list, beside making a new site. */
+const addActions = computed(() => [
+  {
+    id: "park-folder-open",
+    icon: FolderPlus,
+    label: t("sites.view.parkFolder"),
+    hint: t("sites.view.parkFolderHint"),
+    disabled: rowBusy.value === "park",
+    run: () => void onPark(),
+  },
+  {
+    id: "link-open",
+    icon: Link2,
+    label: t("sites.view.linkProject"),
+    hint: t("sites.view.linkProjectHint"),
+    disabled: false,
+    run: () => openLink(),
+  },
+  {
+    id: "bulk-import-open",
+    icon: FileInput,
+    label: t("sites.migration.toolbar"),
+    hint: t("sites.view.importHint"),
+    disabled: false,
+    run: () => openBulkImport(),
+  },
+  {
+    id: "group-open",
+    icon: Layers,
+    label: t("sites.view.newGroup"),
+    hint: t("sites.view.newGroupHint"),
+    disabled: rowBusy.value === "group:create",
+    run: () => openCreateGroup(),
+  },
+]);
 
 function openCreateGroup(): void {
   createGroupName.value = "";
@@ -1106,29 +1148,30 @@ const inspectorProps = computed(() => {
   <div class="flex h-full flex-col">
     <PageHeader :title="$t('nav.sites')" docs="/guide/sites">
       <template #actions>
-        <Button variant="outline" size="sm" :disabled="rowBusy === 'park'" @click="onPark">
-          <FolderPlus /> {{ $t("sites.view.parkFolder") }}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          data-testid="bulk-import-open"
-          :class="wide ? undefined : 'w-8 px-0'"
-          :title="wide ? undefined : $t('sites.migration.toolbar')"
-          :aria-label="wide ? undefined : $t('sites.migration.toolbar')"
-          @click="openBulkImport()"
-        >
-          <FileInput />
-          <span v-if="wide">{{ $t("sites.migration.toolbar") }}</span>
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          :disabled="rowBusy === 'group:create'"
-          @click="openCreateGroup"
-        >
-          <Layers /> {{ $t("sites.view.newGroup") }}
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger as-child>
+            <Button variant="outline" size="sm" data-testid="sites-add-menu">
+              <FolderPlus /> {{ $t("sites.view.addExisting") }}
+              <ChevronDown class="!size-3.5 opacity-70" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" class="w-[300px]">
+            <DropdownMenuItem
+              v-for="action in addActions"
+              :key="action.id"
+              :data-testid="action.id"
+              :disabled="action.disabled"
+              class="items-start gap-3 py-2"
+              @select="action.run"
+            >
+              <component :is="action.icon" class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span>
+                <span class="block font-medium">{{ action.label }}</span>
+                <span class="block text-xs text-muted-foreground">{{ action.hint }}</span>
+              </span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         <Button size="sm" @click="openCreate()"><Plus /> {{ $t("sites.view.newSite") }}</Button>
       </template>
     </PageHeader>

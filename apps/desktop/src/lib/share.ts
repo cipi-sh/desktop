@@ -277,7 +277,7 @@ export function stateLabel(state: ShareState): string {
 
 /** The status dot's colour for a share state. */
 export function stateDotClass(state: ShareState): string {
-  if (state === "running") return "bg-success";
+  if (state === "running") return "bg-live";
   if (state === "failed") return "bg-destructive";
   if (state === "offline") return "bg-faint";
   return "bg-warning";

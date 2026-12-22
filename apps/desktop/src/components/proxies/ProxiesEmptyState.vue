@@ -18,7 +18,7 @@ const TILE =
 
 <template>
   <div class="flex h-full flex-col items-center justify-center px-6 py-12 text-center" data-testid="proxies-empty">
-    <span class="flex size-[52px] items-center justify-center rounded-xl border border-brand/40 bg-brand/10 text-brand">
+    <span class="flex size-[52px] items-center justify-center rounded-xl border border-brand/40 bg-selected text-brand">
       <ArrowLeftRight class="size-5" aria-hidden="true" />
     </span>
     <h2 class="mt-5 text-[22px] font-semibold tracking-[-0.2px]">{{ $t("proxies.empty.title") }}</h2>

@@ -76,7 +76,7 @@ function handleBadge(e: MouseEvent): void {
         v-else-if="state"
         data-testid="nav-state"
         class="ml-auto flex h-[18px] shrink-0 items-center px-1.5 text-[11px] font-semibold"
-        :class="state === 'on' ? 'bg-success/15 text-success' : 'bg-destructive/15 text-destructive'"
+        :class="state === 'on' ? 'bg-selected text-success' : 'bg-destructive/15 text-destructive'"
       >
         {{ state === "on" ? $t("common.on") : $t("common.off") }}
       </span>

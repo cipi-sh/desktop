@@ -102,15 +102,15 @@ const ICON_BUTTON =
     <span
       v-if="shared"
       data-testid="shared-badge"
-      class="inline-flex h-5 shrink-0 items-center gap-1 rounded bg-success/15 px-1.5 text-[11px] font-medium text-success"
+      class="inline-flex h-5 shrink-0 items-center gap-1 rounded bg-selected px-1.5 text-[11px] font-medium text-success"
     >
-      <span class="size-1.5 rounded-full bg-success" aria-hidden="true" /> {{ $t("overview.row.shared") }}
+      <span class="size-1.5 rounded-full bg-live" aria-hidden="true" /> {{ $t("overview.row.shared") }}
     </span>
     <button
       v-if="site.is_wordpress"
       type="button"
       data-testid="wordpress-badge"
-      class="inline-flex h-5 shrink-0 items-center rounded border border-brand/60 px-1.5 text-[11px] font-medium text-brand transition-colors hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      class="inline-flex h-5 shrink-0 items-center rounded border border-brand/60 px-1.5 text-[11px] font-medium text-brand transition-colors hover:bg-selected focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
       :aria-label="$t('overview.row.openWpAdminFor', { host })"
       :title="$t('overview.row.openWpAdmin')"
       @click="openAdmin"

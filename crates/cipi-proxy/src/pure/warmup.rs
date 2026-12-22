@@ -283,7 +283,7 @@ fn page(title: &str, head_extra: &str, card_class: &str, card: &str, script: &st
 </head>\
 <body><main class=\"shell\">\
 <section class=\"{card_class}\">{card}</section>\
-<footer class=\"foot\">{MARK}<span class=\"wordmark\">CIPI</span></footer>\
+<footer class=\"foot\">{MARK}<span class=\"wordmark\">Cipi</span></footer>\
 </main>\
 <script>{script}</script>\
 </body>\
@@ -314,34 +314,32 @@ const OUTPUT_PANEL: &str = "<details class=\"output\" id=\"output\"><summary>Sho
 <div class=\"terminal\"><div class=\"bar\"><span><strong>Process output</strong> from this run</span>\
 <span id=\"lines\"></span></div><pre id=\"log\" aria-live=\"off\">Loading output\u{2026}</pre></div></details>";
 
-/// The Cipi logo: the white "Y" on the indigo gradient squircle.
-const LOGO: &str = "<svg class=\"logo\" viewBox=\"0 0 256 256\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Cipi\">\
-<defs><linearGradient id=\"cipi-gate-bg\" x1=\"32\" y1=\"16\" x2=\"224\" y2=\"240\" gradientUnits=\"userSpaceOnUse\">\
-<stop stop-color=\"#6366F1\"/><stop offset=\"1\" stop-color=\"#4338CA\"/></linearGradient></defs>\
-<rect width=\"256\" height=\"256\" rx=\"60\" fill=\"url(#cipi-gate-bg)\"/>\
-<path d=\"M82 76 L128 140 L174 76 M128 140 L128 188\" fill=\"none\" stroke=\"#fff\" stroke-width=\"30\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\
-</svg>";
+/// The Cipi app icon: the four-square mark on its dark tile.
+const LOGO: &str = "<svg class=\"logo\" viewBox=\"0 0 512 512\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Cipi\">\
+<rect width=\"512\" height=\"512\" fill=\"#0D1310\"/>\
+<g transform=\"translate(112.64 112.64) scale(4.48)\">\
+<path d=\"M2 2h28v28H2zM2 34h28v28H2zM34 34h28v28H34z\" fill=\"#F2F4F1\"/>\
+<path d=\"M34 2h28v28H34z\" fill=\"#84CC16\"/>\
+<path d=\"M40 9 L47 16 L40 23\" fill=\"none\" stroke=\"#14201A\" stroke-width=\"4\" stroke-linecap=\"square\"/>\
+<path d=\"M49 20h8v4h-8z\" fill=\"#14201A\"/></g></svg>";
 
-/// The bare "Y" mark in `currentColor`, for the footer.
-const MARK: &str = "<svg viewBox=\"0 0 256 256\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\
-<path d=\"M82 76 L128 140 L174 76 M128 140 L128 188\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"30\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\
+/// The bare four-square mark in `currentColor`, for the footer.
+const MARK: &str =
+    "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\
+<path d=\"M2 2h28v28H2zM34 2h28v28H34zM2 34h28v28H2zM34 34h28v28H34z\" fill=\"currentColor\"/>\
 </svg>";
 
 const RING: &str = "<svg class=\"ring\" viewBox=\"0 0 96 96\" aria-hidden=\"true\">\
 <circle class=\"track\" cx=\"48\" cy=\"48\" r=\"44\"/><circle class=\"arc\" cx=\"48\" cy=\"48\" r=\"44\"/></svg>";
 
-/// The GUI's faces, subset to printable ASCII (Outage Cut to the "CIPI"
-/// wordmark) and inlined so the page needs no network. See
-/// `assets/gate/README.md` for how the subsets are made.
+/// The GUI's faces, subset to printable ASCII and inlined so the page needs no
+/// network. See `assets/gate/README.md` for how the subsets are made.
 const FONT_CSS: &str = concat!(
-    "@font-face{font-family:\"Cipi Inter\";font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,",
-    include_str!("../../assets/gate/fonts/inter.woff2.b64"),
+    "@font-face{font-family:\"Cipi Grotesk\";font-weight:400 900;font-display:swap;src:url(data:font/woff2;base64,",
+    include_str!("../../assets/gate/fonts/schibsted-grotesk.woff2.b64"),
     ") format(\"woff2\")}",
     "@font-face{font-family:\"Cipi Mono\";font-weight:400;font-display:swap;src:url(data:font/woff2;base64,",
     include_str!("../../assets/gate/fonts/jetbrains-mono.woff2.b64"),
-    ") format(\"woff2\")}",
-    "@font-face{font-family:\"Cipi Display\";ascent-override:85%;descent-override:15%;font-display:swap;src:url(data:font/woff2;base64,",
-    include_str!("../../assets/gate/fonts/outage-cut.woff2.b64"),
     ") format(\"woff2\")}",
 );
 
@@ -460,9 +458,8 @@ mod tests {
             failure_page("app.test", "app", "vite", "x", &["a".to_owned()], 10),
             shared_failure_page("app.test", 10),
         ] {
-            assert!(page.contains("font-family:\"Cipi Inter\""));
-            assert!(page.contains("font-family:\"Cipi Display\""));
-            assert!(page.contains("class=\"wordmark\">CIPI<"));
+            assert!(page.contains("font-family:\"Cipi Grotesk\""));
+            assert!(page.contains("class=\"wordmark\">Cipi<"));
             assert!(page.contains("aria-label=\"Cipi\""));
             assert!(!page.contains("src=\"http"));
             assert!(!page.contains("url(http"));

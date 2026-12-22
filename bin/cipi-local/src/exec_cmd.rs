@@ -421,7 +421,7 @@ mod tests {
         fake_cli(&dirs, "8.3");
         let err = select_php(&dirs, None, Some("blog")).unwrap_err();
         assert!(
-            err.message.contains("cannot reach the cipi-local daemon"),
+            err.message.contains("cannot reach the Cipi daemon"),
             "got: {}",
             err.message
         );

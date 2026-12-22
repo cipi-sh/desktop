@@ -216,7 +216,7 @@ const QUERY_COLS = "grid grid-cols-[minmax(0,1fr)_72px_88px_80px_minmax(0,200px)
           v-for="r in sortedSlowest"
           :key="r.id"
           type="button"
-          :class="cn(REQ_COLS, 'w-full border-t px-5 py-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-brand/20 focus-visible:outline-none')"
+          :class="cn(REQ_COLS, 'w-full border-t px-5 py-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-live/20 focus-visible:outline-none')"
           data-testid="slow-row"
           @click="emit('open', r)"
         >

@@ -840,21 +840,6 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn bucket_errors_render_in_the_admin_language() {
-        let fake = FakeS3::default();
-        let c = creds();
-        let mut a = admin(&fake, &c, 2);
-        a.lang = Language::Fr;
-        let (code, msg) = err_parts(stats_with(&a, "nope").await);
-        assert_eq!(code, ErrorCode::NotFound);
-        assert_eq!(msg, "aucun bucket nommé nope");
-        a.lang = Language::Es;
-        assert_eq!(create_with(&a, "assets").await, Response::Ok);
-        let (_, msg) = err_parts(create_with(&a, "assets").await);
-        assert_eq!(msg, "ya existe un bucket llamado assets");
-    }
-
-    #[tokio::test]
     async fn invalid_name_never_reaches_the_gateway() {
         let fake = FakeS3::default();
         let c = creds();

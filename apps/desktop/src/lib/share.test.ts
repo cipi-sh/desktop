@@ -318,7 +318,7 @@ describe("named tunnel helpers", () => {
 
 describe("labels", () => {
   it.each([
-    ["running", "Running", "bg-success"],
+    ["running", "Running", "bg-live"],
     ["connecting", "Connecting", "bg-warning"],
     ["reconnecting", "Reconnecting", "bg-warning"],
     ["failed", "Failed, retrying", "bg-destructive"],

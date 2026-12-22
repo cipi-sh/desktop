@@ -84,7 +84,7 @@ const NAV_ITEMS: &[(&str, NavPage, &[u8])] = &[
     ("nav:/about", NavPage::About, icons::ABOUT),
 ];
 
-/// A page in [`NAV_ITEMS`], labelled at build time in the current language.
+/// A page in [`NAV_ITEMS`].
 #[derive(Clone, Copy)]
 enum NavPage {
     Sites,
@@ -93,7 +93,8 @@ enum NavPage {
 }
 
 impl NavPage {
-    fn label(self, lang: Language) -> String {
+    fn label(self) -> String {
+        let lang = Language::En;
         match self {
             Self::Sites => tr!(lang, "desktop-tray-sites"),
             Self::Services => tr!(lang, "desktop-tray-services"),
@@ -162,22 +163,6 @@ struct TrayState {
     node_update: bool,
     /// Captured emails not yet marked read.
     unread: u32,
-    /// The language every label renders in. A change rebuilds the menu.
-    language: Language,
-    /// The language the daemon reported; `None` from a daemon predating the
-    /// field, which leaves the app's language alone.
-    reported_language: Option<Language>,
-}
-
-impl TrayState {
-    /// The daemon-unreachable snapshot. It keeps the current language rather
-    /// than resetting to English while the daemon is down.
-    fn stopped() -> Self {
-        Self {
-            language: crate::language::get(),
-            ..Self::default()
-        }
-    }
 }
 
 /// User-selectable tray icon appearance; `Auto` (default) keeps today's
@@ -225,7 +210,7 @@ pub(crate) fn set_cached_variant(variant: TrayIconVariant) {
 /// = open the app; revisit if/when Windows support lands.)
 pub(crate) fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let dark = dark_menu_bar();
-    let menu = build_menu(app, &TrayState::stopped(), dark)?;
+    let menu = build_menu(app, &TrayState::default(), dark)?;
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
         .tooltip("Cipi")
         .menu(&menu)
@@ -261,14 +246,10 @@ pub(crate) fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 /// appearance (see [`needs_rebuild`]) to avoid needless rebuilds, and re-checks
 /// `TRANSITION` under `MENU_LOCK` before applying so a
 /// tick whose fetch overlapped a starting transition can't overwrite its
-/// transient menu (see the module concurrency note). The daemon's language is
-/// applied only when it differs from the previous tick's, so a reply fetched
-/// before a local `set_language` can't switch the GUI back; a language queued
-/// during onboarding is saved to the daemon first (see [`settle_pending`]).
+/// transient menu (see the module concurrency note).
 pub(crate) fn spawn_tray_poller(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         let mut last: Option<TrayState> = None;
-        let mut last_reported: Option<Language> = None;
         let mut interval = tokio::time::interval(POLL_INTERVAL);
         loop {
             interval.tick().await;
@@ -276,13 +257,6 @@ pub(crate) fn spawn_tray_poller(app: AppHandle) {
                 continue;
             }
             let state = fetch_state().await;
-            let reported = settle_pending(state.reported_language).await;
-            if let Some(lang) = reported {
-                if last_reported != Some(lang) {
-                    last_reported = Some(lang);
-                    crate::language::observe(&app, lang);
-                }
-            }
             let dark = probe_dark_menu_bar().await;
             if !needs_rebuild(last.as_ref(), applied_appearance(), &state, dark) {
                 continue;
@@ -334,36 +308,10 @@ fn default_php_choices(php: &[PhpPoolStatus]) -> Vec<String> {
 
 /// Fetch daemon status into a snapshot, plus the cached (network-free) update
 /// target. An unreachable daemon yields the "stopped" snapshot.
-/// Saves a language picked while the daemon was down (see
-/// [`crate::language::queue`]) once the daemon answers, and returns the
-/// language the GUI should follow on this tick.
-async fn settle_pending(reported: Option<Language>) -> Option<Language> {
-    use crate::language::{pending_action, requeue, take_pending, PendingAction};
-    match pending_action(reported, take_pending()) {
-        PendingAction::None => reported,
-        PendingAction::Keep(chosen) => {
-            requeue(chosen);
-            reported
-        }
-        PendingAction::Done(chosen) => Some(chosen),
-        PendingAction::Push(chosen) => {
-            match exchange_timeout(&Request::SetLanguage { language: chosen }, PROBE_TIMEOUT).await
-            {
-                Ok(Response::Ok) => Some(chosen),
-                Err(e) if e.code == "unreachable" => {
-                    requeue(chosen);
-                    reported
-                }
-                _ => reported,
-            }
-        }
-    }
-}
-
 async fn fetch_state() -> TrayState {
     let report = match exchange_timeout(&Request::Status, PROBE_TIMEOUT).await {
         Ok(Response::Status { report }) => report,
-        _ => return TrayState::stopped(),
+        _ => return TrayState::default(),
     };
     let update_target = match exchange_timeout(&Request::CachedUpdateStatus, PROBE_TIMEOUT).await {
         Ok(Response::UpdateStatus {
@@ -383,8 +331,6 @@ async fn fetch_state() -> TrayState {
         php_update: report.php.iter().any(|p| p.update_available.is_some()),
         node_update: report.node_updates > 0,
         unread: report.mail.as_ref().map_or(0, |m| m.unread),
-        language: report.language.unwrap_or_else(crate::language::get),
-        reported_language: report.language,
     }
 }
 
@@ -665,7 +611,8 @@ fn finish_menu(app: &AppHandle, items: &[Box<dyn IsMenuItem<Wry>>]) -> tauri::Re
 
 /// The Mail menu label: "Mail (N)" with the unread count ("99+" over 100), or
 /// plain "Mail" when nothing is unread.
-fn mail_label(lang: Language, unread: u32) -> String {
+fn mail_label(unread: u32) -> String {
+    let lang = Language::En;
     if unread == 0 {
         tr!(lang, "desktop-tray-mail")
     } else if unread > 99 {
@@ -686,7 +633,7 @@ fn mail_label(lang: Language, unread: u32) -> String {
 /// itself (rather than the fixed native checkmark column) so it nests with the
 /// versions; picking one switches the default and the tick moves.
 fn build_menu(app: &AppHandle, state: &TrayState, dark: bool) -> tauri::Result<Menu<Wry>> {
-    let lang = state.language;
+    let lang = Language::En;
     let mut items: Vec<Box<dyn IsMenuItem<Wry>>> = Vec::new();
 
     push(
@@ -763,7 +710,7 @@ fn push_running_items(
     dark: bool,
     items: &mut Vec<Box<dyn IsMenuItem<Wry>>>,
 ) -> tauri::Result<()> {
-    let lang = state.language;
+    let lang = Language::En;
     push(
         items,
         disabled(app, "noop:header", tr!(lang, "desktop-tray-daemon-running"))?,
@@ -855,13 +802,7 @@ fn push_running_items(
     push(items, PredefinedMenuItem::separator(app)?);
     push(
         items,
-        action(
-            app,
-            "mail",
-            mail_label(lang, state.unread),
-            icons::MAIL,
-            dark,
-        )?,
+        action(app, "mail", mail_label(state.unread), icons::MAIL, dark)?,
     );
     push(
         items,
@@ -875,7 +816,7 @@ fn push_running_items(
     );
     push(items, PredefinedMenuItem::separator(app)?);
     for (id, page, icon) in NAV_ITEMS {
-        push(items, action(app, *id, page.label(lang), icon, dark)?);
+        push(items, action(app, *id, page.label(), icon, dark)?);
     }
     push(items, PredefinedMenuItem::separator(app)?);
     Ok(())
@@ -887,7 +828,7 @@ fn push_default_php_items(
     state: &TrayState,
     items: &mut Vec<Box<dyn IsMenuItem<Wry>>>,
 ) -> tauri::Result<()> {
-    let lang = state.language;
+    let lang = Language::En;
     push(
         items,
         disabled(app, "noop:phplabel", tr!(lang, "desktop-tray-default-php"))?,
@@ -911,7 +852,7 @@ fn push_stopped_items(
     dark: bool,
     items: &mut Vec<Box<dyn IsMenuItem<Wry>>>,
 ) -> tauri::Result<()> {
-    let lang = state.language;
+    let lang = Language::En;
     push(
         items,
         disabled(app, "noop:header", tr!(lang, "desktop-tray-daemon-stopped"))?,
@@ -929,13 +870,7 @@ fn push_stopped_items(
     push(items, PredefinedMenuItem::separator(app)?);
     push(
         items,
-        action(
-            app,
-            "mail",
-            mail_label(lang, state.unread),
-            icons::MAIL,
-            dark,
-        )?,
+        action(app, "mail", mail_label(state.unread), icons::MAIL, dark)?,
     );
     push(
         items,
@@ -955,7 +890,7 @@ fn push_stopped_items(
 /// plus the always-safe actions. Crucially, **no** daemon-lifecycle items, so a
 /// second start/stop/restart can't fire mid-transition and clear `TRANSITION`.
 fn build_transient_menu(app: &AppHandle, label: &str) -> tauri::Result<Menu<Wry>> {
-    let lang = crate::language::get();
+    let lang = Language::En;
     let mut items: Vec<Box<dyn IsMenuItem<Wry>>> = Vec::new();
     let dark = dark_menu_bar();
     push(&mut items, disabled(app, "noop:transient", label)?);
@@ -972,7 +907,7 @@ fn build_transient_menu(app: &AppHandle, label: &str) -> tauri::Result<Menu<Wry>
     );
     push(
         &mut items,
-        action(app, "mail", mail_label(lang, 0), icons::MAIL, dark)?,
+        action(app, "mail", mail_label(0), icons::MAIL, dark)?,
     );
     push(
         &mut items,
@@ -1158,7 +1093,7 @@ fn spawn_lifecycle(app: AppHandle, kind: Lifecycle) {
     }
     tauri::async_runtime::spawn(async move {
         let _guard = TransitionGuard;
-        let lang = crate::language::get();
+        let lang = Language::En;
         let label = match kind {
             Lifecycle::Start => tr!(lang, "desktop-tray-starting"),
             Lifecycle::Restart => tr!(lang, "desktop-tray-restarting"),
@@ -1296,7 +1231,7 @@ async fn wait_until_restarted(prev: Option<u64>) {
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
     use super::{default_php_choices, icons, mail_label, menu_icon, recolor_opaque, y_glyph_rgba};
-    use super::{needs_rebuild, Language, PhpPoolStatus, PhpVersion, TrayIconVariant, TrayState};
+    use super::{needs_rebuild, PhpPoolStatus, PhpVersion, TrayIconVariant, TrayState};
     use cipi_ipc::PoolRunState;
 
     #[test]
@@ -1338,24 +1273,14 @@ mod tests {
     }
 
     #[test]
-    fn mail_label_is_localised_and_capped() {
-        for (lang, unread, expected) in [
-            (Language::En, 0, "Mail"),
-            (Language::En, 3, "Mail (3)"),
-            (Language::En, 120, "Mail (99+)"),
-            (Language::Fr, 0, "E-mails"),
-            (Language::Fr, 3, "E-mails (3)"),
-            (Language::Es, 3, "Correo (3)"),
-            (Language::Es, 100, "Correo (99+)"),
-            (Language::Nl, 3, "Mail (3)"),
-            (Language::De, 0, "E-Mails"),
-            (Language::De, 3, "E-Mails (3)"),
-            (Language::De, 100, "E-Mails (99+)"),
-            (Language::Zh, 0, "邮件"),
-            (Language::Zh, 3, "邮件（3）"),
-            (Language::Zh, 100, "邮件（99+）"),
+    fn mail_label_counts_unread_and_caps() {
+        for (unread, expected) in [
+            (0, "Mail"),
+            (3, "Mail (3)"),
+            (99, "Mail (99)"),
+            (120, "Mail (99+)"),
         ] {
-            assert_eq!(mail_label(lang, unread), expected, "{lang:?} {unread}");
+            assert_eq!(mail_label(unread), expected, "{unread}");
         }
     }
 

@@ -36,8 +36,8 @@ pub enum ClientError {
 }
 
 impl ClientError {
-    /// The error as shown to a person, in the CLI's current language. The
-    /// English [`Display`](std::fmt::Display) text stays for logs, tests and
+    /// The error as shown to a person, from the message catalog. The
+    /// [`Display`](std::fmt::Display) text stays for logs, tests and
     /// `cipi-local mcp`; technical causes inside the message stay as they came.
     #[must_use]
     pub fn user_message(&self) -> String {

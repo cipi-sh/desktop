@@ -1140,10 +1140,10 @@ mod tests {
 
     const KEY: &str = cipi_update::PHP_LISTING_PUBLIC_KEY;
 
-    /// A French install localises its phase lines but keeps the byte-progress
-    /// lines byte-identical English, since the GUI parses them.
+    /// Byte-progress lines keep the exact `Downloading ` form the GUI parses,
+    /// between the resolving and finalising phase lines.
     #[tokio::test]
-    async fn french_progress_keeps_the_download_line_english() {
+    async fn install_progress_frames_the_parsed_download_lines() {
         let tmp = tempfile::tempdir().unwrap();
         let dirs = dirs_in(tmp.path());
         let cli = gzip_tar_single("php", b"CLI-BYTES", 0o755);
@@ -1161,7 +1161,7 @@ mod tests {
             &dirs,
             &dl,
             &signed.public_key,
-            Some((&tx, Language::Fr)),
+            Some((&tx, Language::En)),
         )
         .await
         .unwrap();
@@ -1172,7 +1172,7 @@ mod tests {
         }
         assert_eq!(
             lines.first().map(String::as_str),
-            Some("Recherche de PHP 8.5…")
+            Some("Resolving PHP 8.5…")
         );
         assert!(
             lines
@@ -1183,7 +1183,7 @@ mod tests {
         );
         assert_eq!(
             lines.last().map(String::as_str),
-            Some("Finalisation de l'installation…")
+            Some("Finalising install…")
         );
     }
 

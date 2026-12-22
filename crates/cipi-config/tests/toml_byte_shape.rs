@@ -153,17 +153,6 @@ fn default_config_omits_language() {
 }
 
 #[test]
-fn seeded_language_is_a_scalar_before_tables() {
-    let mut c = Config::default();
-    c.language = Some(cipi_core::Language::Fr);
-    let s = c.to_toml().unwrap();
-    assert!(s.contains("language = \"fr\"\n"), "got: {s}");
-    let at = s.find("language = ").expect("scalar present");
-    let first_table = s.find("\n[").expect("at least one table");
-    assert!(at < first_table, "language must precede tables in: {s}");
-}
-
-#[test]
 fn default_config_omits_web_tools() {
     let s = Config::default().to_toml().unwrap();
     assert!(!s.contains("web_tools"), "got: {s}");

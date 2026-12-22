@@ -151,7 +151,7 @@ function onPick(value: unknown): void {
           @click="s.name !== site && emit('update:site', s.name)"
         >
           <span
-            :class="cn('size-[7px] shrink-0 rounded-full', isRecording(s) ? 'bg-success' : 'bg-faint')"
+            :class="cn('size-[7px] shrink-0 rounded-full', isRecording(s) ? 'bg-live' : 'bg-faint')"
             :aria-label="isRecording(s) ? $t('insights.toolbar.recording') : $t('insights.toolbar.paused')"
           />
           {{ s.name }}

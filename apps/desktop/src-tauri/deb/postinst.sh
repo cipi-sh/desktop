@@ -1,8 +1,8 @@
 #!/bin/sh
 # Cipi GUI .deb post-install.
 #
-# Tauri's deb bundler copies the GUI **and** its externalBin sidecars (cipi,
-# cipid, cipi-helper) side-by-side into /usr/bin — so they are already on PATH
+# Tauri's deb bundler copies the GUI **and** its externalBin sidecars
+# (cipi-local, cipid, cipi-helper) side-by-side into /usr/bin, so they are already on PATH
 # and already siblings of /usr/bin/cipi-desktop. No symlinking is needed in that
 # (normal) layout; the only post-install work is granting the daemon permission
 # to bind privileged ports (80/443). If setcap fails (overlayfs/NFS/noxattr
@@ -31,7 +31,7 @@ else
   for cand in /usr/lib/*/cipid; do
     [ -f "$cand" ] || continue
     d=$(dirname "$cand")
-    [ -f "$d/cipi" ] && [ -f "$d/cipi-helper" ] || continue
+    [ -f "$d/cipi-local" ] && [ -f "$d/cipi-helper" ] || continue
     if [ -n "$dir" ] && [ "$dir" != "$d" ]; then
       echo "cipi: multiple embedded binary dirs ($dir and $d); refusing to symlink" >&2
       exit 1
@@ -41,7 +41,7 @@ else
   if [ -n "$dir" ]; then
     # Co-locate on PATH; refuse to clobber a real file or a foreign symlink at
     # /usr/bin/$b — that would steal a path owned by another package.
-    for b in cipi cipid cipi-helper; do
+    for b in cipi-local cipid cipi-helper; do
       src="$dir/$b"
       dst="/usr/bin/$b"
       if [ -e "$dst" ] && [ ! -L "$dst" ]; then

@@ -79,7 +79,7 @@ function enable(): void {
         <div :class="BOX">
           <p class="flex-1 text-[13px] font-semibold">{{ $t("share.zrok.thisMachine") }}</p>
           <span :class="cn(CHIP, CHIP_TONE.success)" data-testid="zrok-enabled">
-            <span class="size-1.5 rounded-full bg-success" aria-hidden="true" /> {{ $t("common.enabled") }}
+            <span class="size-1.5 rounded-full bg-live" aria-hidden="true" /> {{ $t("common.enabled") }}
           </span>
           <Button size="sm" variant="outline" :disabled="locked" data-action="disable" @click="emit('disable')">
             <Spinner v-if="busy === 'zrok'" class="size-4" />

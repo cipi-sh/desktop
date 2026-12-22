@@ -149,7 +149,7 @@ const TIMED_OUT: &str = "The Cipi daemon accepted the connection but did not res
 
 const NOT_RUNNING: &str = "The Cipi daemon is not running. Ask the user to start Cipi (open the Cipi app, or run `cipid`), then retry.";
 
-const CLOSED: &str = "The Cipi daemon closed the connection without answering: it may have crashed, it may be older than this cipi and not know the request (ask the user to restart Cipi after an update), or the response may have exceeded Cipi's 16 MiB IPC limit. Retry asking for less: list_dumps with a recent since_id, insights_requests with a smaller limit or range, read_logs with fewer lines.";
+const CLOSED: &str = "The Cipi daemon closed the connection without answering: it may have crashed, it may be older than this cipi-local and not know the request (ask the user to restart Cipi after an update), or the response may have exceeded Cipi's 16 MiB IPC limit. Retry asking for less: list_dumps with a recent since_id, insights_requests with a smaller limit or range, read_logs with fewer lines.";
 
 /// Map a transport failure to the text an agent gets back.
 ///

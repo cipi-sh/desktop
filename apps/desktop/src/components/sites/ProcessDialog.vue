@@ -192,7 +192,7 @@ function setKind(value: string): void {
               cn(
                 'flex h-7 items-center rounded-full border px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40',
                 presetId === p.id
-                  ? 'border-brand/60 bg-brand/15 font-semibold text-foreground'
+                  ? 'border-brand/60 bg-selected font-semibold text-foreground'
                   : 'text-muted-foreground enabled:hover:text-foreground',
               )
             "

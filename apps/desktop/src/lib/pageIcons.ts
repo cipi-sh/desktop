@@ -10,6 +10,7 @@ import {
   Laptop,
   LayoutDashboard,
   GitBranch,
+  PocketKnife,
   Server,
   Settings,
   Share2,
@@ -42,4 +43,5 @@ export const AREA_ICONS: Readonly<Record<string, Component>> = {
   servers: Server,
   vault: KeyRound,
   git: GitBranch,
+  toolbox: PocketKnife,
 };

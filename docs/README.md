@@ -29,6 +29,10 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 - [Databases](guide/databases.md): a client for SQL and Redis
 - [Git](guide/git.md): your repositories, and the servers that run them
 
+## Toolbox
+
+- [The toolbox](guide/toolbox.md): checks of a site and of a project, and the small tools of every day
+
 ## Below the surface
 
 - [The background service](guide/daemon.md), [what needs your password](guide/elevation.md), [without a screen](guide/headless.md)

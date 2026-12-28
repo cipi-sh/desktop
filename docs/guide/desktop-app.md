@@ -1,14 +1,14 @@
 # The desktop app
 
 Everything Cipi does, in one window: your local environment, your Cipi servers,
-your passwords and connections, and your repositories.
+your passwords and connections, your repositories, and the small tools of every day.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../screenshots/overview-dark.png">
   <img src="../screenshots/overview-light.png" alt="The Overview of Local: the sites, their PHP versions, and the services that run">
 </picture>
 
-The column on the left holds four **areas**, and each has its own pages beside it:
+The column on the left holds five **areas**, and each has its own pages beside it:
 
 | Area | What is in it |
 |---|---|
@@ -16,6 +16,7 @@ The column on the left holds four **areas**, and each has its own pages beside i
 | **Servers** | Your Cipi servers and the apps on them: [Servers](servers.md), and the [providers](providers.md) around them. |
 | **Vault** | Passwords, SSH connections and databases, in projects: [Vault](vault.md), [SSH](ssh.md), [Databases](databases.md). |
 | **Git** | Your repositories, and which server runs which branch: [Git](git.md). |
+| **Toolbox** | Checks of a site and of a project, and tools to convert, generate and try: [Toolbox](toolbox.md). |
 
 Cipi reopens in the area you left. **⌘K** (`Ctrl+K`) finds anything in any of
 them: a page, a site, a server, a password.
@@ -188,7 +189,7 @@ Two are enough: **⌘K** (`Ctrl+K`) goes to any page or thing by typing, and **�
 |---|---|---|---|
 | Command palette | `⌘K` | `Ctrl+K` | Search-and-run overlay for every page and action |
 | Shortcuts | `⌘/` | `Ctrl+/` | Show this list inside the app |
-| Go to an area | `⌥⌘1` … `⌥⌘4` | `Ctrl+Alt+1` … `Ctrl+Alt+4` | Local, Servers, Vault, Git |
+| Go to an area | `⌥⌘1` … `⌥⌘5` | `Ctrl+Alt+1` … `Ctrl+Alt+5` | Local, Servers, Vault, Git, Toolbox |
 | Go to a page of Local | `⌘1` … `⌘9` | `Ctrl+1` … `Ctrl+9` | Jump straight to a sidebar page (see order below) |
 | Settings | `⌘,` | `Ctrl+,` | Open the Settings page |
 | Find | `⌘F` | `Ctrl+F` | Focus the page's filter box (Sites, the Live feed window's event filter) |

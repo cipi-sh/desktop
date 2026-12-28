@@ -22,7 +22,7 @@ mod upload;
 pub use address::{normalize_token, Endpoint};
 pub use client::{Access, Client, Credentials};
 pub use error::{ErrorKind, RemoteError};
-pub use network::Network;
+pub use network::{through, Network};
 pub use profiles::{Profile, Profiles};
 pub use reply::Contact;
 pub use request::{Call, Method};

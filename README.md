@@ -64,6 +64,7 @@
 - **[Servers](docs/guide/servers.md)**: what [cipi/gui](https://github.com/cipi-sh/gui) does, without a panel to host. Apps, deploys with their live output, domains and certificates, `.env`, databases, backups, and the server itself, through the [Cipi API](https://github.com/cipi-sh/api).
 - **[Vault](docs/guide/vault.md)**: passwords, one-time codes, [SSH connections](docs/guide/ssh.md) and [databases](docs/guide/databases.md), in projects, encrypted on your computer. With a terminal, SFTP, and a client for SQL and Redis that can go through SSH.
 - **[Git](docs/guide/git.md)**: your repositories, and which server runs which branch.
+- **[Toolbox](docs/guide/toolbox.md)**: what is wrong with a page or a project and how to fix it, DNS and mail records, certificates, ports, and the converters and generators of every day.
 
 Cipi stays CLI-first. All of Local is in the [`cipi-local`](docs/cli/README.md) command, and what the app does on a server you can still do with `cipi` over SSH. Removing the app leaves your projects and servers as they are.
 
@@ -83,7 +84,7 @@ Open it, and it asks what you came for. [Getting started](docs/guide/getting-sta
 
 ## What stays on your computer
 
-- **No account and no telemetry.** Cipi talks to your servers, to the providers you connect, and to GitHub for updates and downloads.
+- **No account and no telemetry.** Cipi talks to your servers, to the providers you connect, and to GitHub for updates and downloads. A tool of the Toolbox that asks another service names it.
 - **Nothing runs as root** in everyday use. Your password is asked once, to trust the local certificate authority, to resolve `.test` and to answer on ports 80 and 443. [Exactly what that does](docs/guide/elevation.md).
 - **API tokens and the vault's key** are in the macOS Keychain, or in the keyring of your Linux desktop. The **vault** is one encrypted file. Give it a master password and nobody opens it without: not Cipi, not whoever signs in as you.
 - **Updates are signed**, and are installed when you say so.

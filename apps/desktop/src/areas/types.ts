@@ -3,7 +3,7 @@ import type { RouteRecordRaw } from "vue-router";
 
 import type { Command } from "@/lib/shortcuts/registry";
 
-export type AreaId = "local" | "servers" | "vault" | "git" | "settings";
+export type AreaId = "local" | "servers" | "vault" | "git" | "toolbox" | "settings";
 
 /** What an area's rail cell says at a glance: a count, or an alert square. */
 export interface AreaSignal {

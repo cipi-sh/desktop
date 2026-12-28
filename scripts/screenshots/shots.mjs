@@ -27,5 +27,14 @@ export const SHOTS = [
       await page.waitForTimeout(1000);
     },
   },
+  {
+    name: "toolbox",
+    route: "/toolbox/site",
+    steps: async (page) => {
+      await page.getByLabel("Address of the page").fill("acme.example");
+      await page.getByRole("button", { name: "Check", exact: true }).click();
+      await page.getByTestId("site-report").waitFor();
+    },
+  },
   { name: "git", route: "/git", steps: (page) => page.getByRole("main").getByRole("button").first().waitFor() },
 ];

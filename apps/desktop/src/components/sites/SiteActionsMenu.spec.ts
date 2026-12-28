@@ -24,6 +24,12 @@ vi.mock("@/ipc/client", () => ({
   jobCancel: vi.fn(),
 }));
 
+const push = vi.hoisted(() => vi.fn());
+vi.mock("vue-router", async (original) => ({
+  ...(await original<typeof import("vue-router")>()),
+  useRouter: () => ({ push }),
+}));
+
 vi.mock("@/composables/useToast", () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }),
 }));
@@ -127,6 +133,18 @@ describe("SiteActionsMenu with real reka components", () => {
     await settle(250);
     expect(document.querySelector('[data-testid="new-group-popover"]')).not.toBeNull();
     expect(document.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it("sends the page or the folder of the site to the Toolbox", async () => {
+    mountMenu();
+    await openMenu();
+    el('[data-testid="check-site-item"]').click();
+    await settle();
+    expect(push).toHaveBeenLastCalledWith({ path: "/toolbox/site", query: { url: "http://localhost:8080/~blog.test" } });
+    await openMenu();
+    el('[data-testid="check-project-item"]').click();
+    await settle();
+    expect(push).toHaveBeenLastCalledWith({ path: "/toolbox/project", query: { path: "/srv/blog", php: "8.3" } });
   });
 
   it("opens a live tail of the site's PHP version log", async () => {

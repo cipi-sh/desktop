@@ -1173,6 +1173,8 @@
       "phpLog": "PHP log",
       "phpLogTitle": "PHP {version} log",
       "tinker": "Tinker",
+      "checkSite": "Check the page",
+      "checkProject": "Check the project",
       "frontController": "Route through front controller",
       "frontControllerHint": "On: every request funnels through the site's {index} (Laravel, Symfony). Off: named {php} files are executed directly (plain PHP)."
     },

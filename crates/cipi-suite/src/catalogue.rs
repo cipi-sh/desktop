@@ -81,11 +81,6 @@ pub struct Package {
     pub php: Php,
     /// Whether it is only for development.
     pub dev: bool,
-    /// The Git repository Composer takes it from, when it is not on Packagist,
-    /// with the version to ask for.
-    pub from: Option<(&'static str, &'static str)>,
-    /// Whether Composer may move the other packages to make room for it.
-    pub moves_others: bool,
     /// The names it waits for in the environment file.
     pub env: &'static [&'static str],
     /// Its page in the application.
@@ -129,8 +124,6 @@ pub const PACKAGES: &[Package] = &[
         kind: Kind::Laravel,
         php: (8, 1),
         dev: true,
-        from: None,
-        moves_others: false,
         env: &[],
         page: Some("/larapilot"),
         setup: &[
@@ -159,8 +152,6 @@ pub const PACKAGES: &[Package] = &[
         kind: Kind::Symfony,
         php: (8, 2),
         dev: true,
-        from: None,
-        moves_others: false,
         env: &[],
         page: Some("/partitura"),
         setup: &[
@@ -190,8 +181,6 @@ pub const PACKAGES: &[Package] = &[
         kind: Kind::Laravel,
         php: (8, 1),
         dev: true,
-        from: None,
-        moves_others: false,
         env: &[],
         page: None,
         setup: &[],
@@ -212,8 +201,6 @@ pub const PACKAGES: &[Package] = &[
         kind: Kind::Laravel,
         php: (8, 3),
         dev: false,
-        from: None,
-        moves_others: false,
         env: &[],
         page: None,
         setup: &[],
@@ -241,8 +228,6 @@ pub const PACKAGES: &[Package] = &[
         kind: Kind::Php,
         php: (8, 1),
         dev: false,
-        from: None,
-        moves_others: false,
         env: &[],
         page: None,
         setup: &[],
@@ -259,8 +244,6 @@ pub const PACKAGES: &[Package] = &[
         kind: Kind::Php,
         php: (8, 2),
         dev: false,
-        from: None,
-        moves_others: false,
         env: &["CIPI_BASE_URL", "CIPI_TOKEN"],
         page: None,
         setup: &[],
@@ -277,9 +260,6 @@ pub const PACKAGES: &[Package] = &[
         kind: Kind::Laravel,
         php: (8, 2),
         dev: false,
-        from: None,
-        // It asks for Guzzle 7, and a new Laravel comes with 8.
-        moves_others: true,
         env: &["BOOGLE_KEY", "BOOGLE_PROJECT_KEY", "BOOGLE_SERVER"],
         page: None,
         setup: &[Step::Console(
@@ -303,11 +283,6 @@ pub const PACKAGES: &[Package] = &[
         kind: Kind::Laravel,
         php: (8, 2),
         dev: false,
-        from: Some((
-            "https://github.com/andreapollastri/checkin-client",
-            "dev-main",
-        )),
-        moves_others: false,
         env: &["CHECKIN_URL", "CHECKIN_CLIENT_ID", "CHECKIN_CLIENT_SECRET"],
         page: None,
         setup: &[Step::Console(
@@ -331,8 +306,6 @@ pub const PACKAGES: &[Package] = &[
         kind: Kind::WordPress,
         php: (8, 1),
         dev: false,
-        from: None,
-        moves_others: false,
         env: &[],
         page: None,
         setup: &[],

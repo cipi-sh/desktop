@@ -49,25 +49,11 @@ pub fn plan(project: &Project, package: &'static Package, change: Change) -> Vec
     }
     match change {
         Change::Install => {
-            let mut runs = Vec::new();
-            let mut wanted = package.composer.to_owned();
-            if let Some((repository, version)) = package.from {
-                runs.push(composer(&[
-                    "config",
-                    &format!("repositories.{}", package.id),
-                    "vcs",
-                    repository,
-                ]));
-                wanted = format!("{wanted}:{version}");
-            }
-            let mut args = vec!["require", wanted.as_str()];
+            let mut args = vec!["require", package.composer];
             if package.dev {
                 args.push("--dev");
             }
-            if package.moves_others {
-                args.push("--with-all-dependencies");
-            }
-            runs.push(composer(&args));
+            let mut runs = vec![composer(&args)];
             if !package.ties.is_empty() {
                 runs.push(Run::BringBack(package.ties));
             }
@@ -93,13 +79,6 @@ pub fn plan(project: &Project, package: &'static Package, change: Change) -> Vec
                 runs.push(Run::SetAside(package.ties));
             }
             runs.push(composer(&args));
-            if package.from.is_some() {
-                runs.push(composer(&[
-                    "config",
-                    "--unset",
-                    &format!("repositories.{}", package.id),
-                ]));
-            }
             runs
         }
     }
@@ -118,12 +97,10 @@ fn console(args: &[&str]) -> Vec<String> {
 }
 
 fn composer(args: &[&str]) -> Run {
-    let quiet: &[&str] = if args.first() == Some(&"config") {
-        &["--no-interaction", "--no-ansi"]
-    } else {
-        &["--no-interaction", "--no-ansi", "--no-progress"]
-    };
-    Run::Composer(owned(args, quiet))
+    Run::Composer(owned(
+        args,
+        &["--no-interaction", "--no-ansi", "--no-progress"],
+    ))
 }
 
 fn wp(args: &[&str]) -> Run {
@@ -200,21 +177,19 @@ mod tests {
     }
 
     #[test]
-    fn a_package_outside_packagist_brings_its_repository_and_takes_it_away() {
-        assert_eq!(
-            lines(&laravel(), "checkin-client", Change::Install)[..2],
-            [
-                "composer config repositories.checkin-client vcs https://github.com/andreapollastri/checkin-client --no-interaction --no-ansi",
-                "composer require andreapollastri/checkin-client:dev-main --no-interaction --no-ansi --no-progress",
-            ]
-        );
-        assert_eq!(
-            lines(&laravel(), "checkin-client", Change::Remove),
-            [
-                "composer remove andreapollastri/checkin-client --no-interaction --no-ansi --no-progress",
-                "composer config --unset repositories.checkin-client --no-interaction --no-ansi",
-            ]
-        );
+    fn the_clients_come_from_packagist_and_leave_the_rest_alone() {
+        for id in ["boogle-client", "checkin-client"] {
+            assert_eq!(
+                lines(&laravel(), id, Change::Install)[0],
+                format!("composer require andreapollastri/{id} --no-interaction --no-ansi --no-progress")
+            );
+            assert_eq!(
+                lines(&laravel(), id, Change::Remove),
+                [format!(
+                    "composer remove andreapollastri/{id} --no-interaction --no-ansi --no-progress"
+                )]
+            );
+        }
     }
 
     #[test]

@@ -5,7 +5,7 @@ also the text of its GitHub release, and its first sentences are what the app
 shows under *What's new*. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [3.0.0] - unreleased
+## [3.0.0] - 2026-12-28
 
 Cipi for desktop is rebuilt: a complete local environment, now on Linux too, next
 to your Cipi servers, your repositories and an encrypted vault with a terminal and

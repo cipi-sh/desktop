@@ -35,7 +35,7 @@ It works on a public address and on your `.test` sites. On a local site it leave
 - **Versions**: until when your PHP, Laravel, Symfony, Vue and the others are supported.
 - **Environment file**: names that are in `.env.example` and not in `.env`, and the other way round; and whether Git would publish your `.env`.
 
-Only the names in your `.env` are read, never what they hold. The names and versions of public packages go to [osv.dev](https://osv.dev). Packages from a private place are left out.
+Only the names in your `.env` are read, never what they hold. The names and versions of public packages go to [osv.dev](https://osv.dev), and the names of the frameworks to [endoflife.date](https://endoflife.date). Packages from a private place are left out.
 
 ## Domains, certificates, requests, ports
 

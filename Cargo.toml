@@ -122,6 +122,13 @@ needless_pass_by_value   = "allow"
 [profile.release]
 strip = "symbols"
 
+# Not from the macros and build scripts, which run while building and are in no
+# package. macOS 27 does not load a library that Rust before 1.98 has stripped
+# ("mis-aligned LINKEDIT string pool"), and the build stopped at "can't find
+# crate for `thiserror_impl`": https://github.com/rust-lang/rust/issues/157750
+[profile.release.build-override]
+strip = "none"
+
 # Deriving a key from the master password takes seconds without optimisation.
 [profile.dev.package.argon2]
 opt-level = 3

@@ -489,7 +489,7 @@ fn the_real_package_describes_itself() {
     };
     c.set_servers([("mozart".to_owned(), "203.0.113.10".to_owned())].into());
     let catalog = c.catalog().unwrap();
-    assert_eq!(catalog.len(), 29);
+    assert_eq!(catalog.len(), 33);
     for entry in catalog.iter() {
         let key = entry["key"].as_str().unwrap();
         for section in c.sections(key).unwrap().as_array().unwrap() {

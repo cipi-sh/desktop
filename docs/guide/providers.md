@@ -2,7 +2,7 @@
 
 **Servers** → **Providers** connects the services around your servers: DNS, virtual machines, storage, mail, monitoring. You see and change what is there without opening another dashboard.
 
-There are 29, among them Cloudflare, Hetzner, DigitalOcean and AWS. They are the connectors of [cipi/gui](https://github.com/cipi-sh/gui), and run on your computer.
+There are 33, among them Cloudflare, Hetzner, DigitalOcean and AWS, and four apps of the Cipi suite: Mario, Hub, IndieStats and Newsletter. They are the connectors of [cipi/gui](https://github.com/cipi-sh/gui), and run on your computer.
 
 ## Before you start
 

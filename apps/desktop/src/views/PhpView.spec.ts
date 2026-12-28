@@ -13,7 +13,7 @@ import { useOperations } from "@/composables/useOperations";
 import { resetResourceCache, useResource } from "@/composables/useResource";
 import { useToast } from "@/composables/useToast";
 import { listPhp } from "@/ipc/client";
-import type { PhpPoolStatus, PhpUpdate, PhpVersion, StatusReport } from "@/ipc/types";
+import type { PhpPoolStatus, PhpUpdate, PhpVersion, StatusReport, TerminalCommand } from "@/ipc/types";
 
 interface StubOpts {
   installed?: PhpVersion[];
@@ -29,7 +29,13 @@ interface StubOpts {
   updates?: PhpUpdate[];
   pools?: Partial<PhpPoolStatus>[];
   jobLog?: string[];
+  terminal?: TerminalCommand[];
 }
+
+const OURS: TerminalCommand[] = [
+  { name: "php", path: "/data/bin/php", cipi: true },
+  { name: "composer", path: "/data/bin/composer", cipi: true },
+];
 
 /** A default mock: installed 8.4 (default) + legacy 8.1, an available list with
  *  8.5 and legacy 7.4 / 8.0, `ok` for mutations, and a loud reject for anything
@@ -89,6 +95,12 @@ function stubIpc(opts: StubOpts = {}) {
           next_cursor: jobPolls,
           error: null,
         });
+      case "terminal_commands":
+        return Promise.resolve({ type: "terminal_commands", commands: opts.terminal ?? OURS });
+      case "list_tools":
+        return Promise.resolve({ type: "tools", tools: [] });
+      case "composer_versions":
+        return Promise.resolve({ type: "composer_versions", latest: "2.11.4", versions: ["2.11.4"] });
       case "status":
         return Promise.resolve({ type: "status", report: useDaemon().report.value });
       case "restart_php":
@@ -234,7 +246,7 @@ describe("PhpView list", () => {
   it("lists every version newest first and starts on the default", async () => {
     stubIpc();
     const w = await mountView();
-    expect(rowKeys(w)).toEqual(["shared", "8.4", "8.1"]);
+    expect(rowKeys(w)).toEqual(["terminal", "shared", "8.4", "8.1"]);
     expect(row(w, "8.4").attributes("aria-current")).toBe("true");
     expect(inspector(w).get('[data-testid="version-header"]').text()).toContain("PHP 8.4");
   });
@@ -303,7 +315,7 @@ describe("PhpView list", () => {
   it("has no version rows when nothing is installed or registered and selects Shared defaults", async () => {
     stubIpc({ installed: [] });
     const w = await mountView();
-    expect(rowKeys(w)).toEqual(["shared"]);
+    expect(rowKeys(w)).toEqual(["terminal", "shared"]);
     expect(visible(w.get('[data-testid="shared-defaults"]'))).toBe(true);
   });
 });
@@ -384,6 +396,29 @@ describe("PhpView updates", () => {
   });
 });
 
+describe("PhpView terminal pane", () => {
+  it("warns on its row while another program's php comes first", async () => {
+    stubIpc({ terminal: [{ name: "php", path: "/opt/homebrew/bin/php", cipi: false }] });
+    const w = await mountView();
+    expect(row(w, "terminal").text()).toContain("php isn't Cipi's here");
+    await select(w, "terminal");
+    expect(inspector(w).text()).toContain("A new terminal runs /opt/homebrew/bin/php");
+  });
+
+  it("sets the default version and leaves out legacy ones", async () => {
+    stubIpc({ installed: ["8.1", "8.3", "8.4"] });
+    const w = await mountView();
+    expect(row(w, "terminal").text()).toContain("php and composer are Cipi's");
+    await select(w, "terminal");
+    const versions = w.get('[data-testid="default-php"]');
+    expect(versions.findAll("option").map((o) => o.text())).toEqual(["PHP 8.3", "PHP 8.4"]);
+    await versions.setValue("8.3");
+    await flushPromises();
+    expect(invokeMock).toHaveBeenCalledWith("set_default_php", { version: "8.3" });
+    expect(rowKeys(w).slice(0, 2)).toEqual(["terminal", "shared"]);
+  });
+});
+
 describe("PhpView version actions", () => {
   it("restarts a running pool and disables Restart for an idle one", async () => {
     stubIpc({
@@ -404,12 +439,12 @@ describe("PhpView version actions", () => {
   it("makes a version the default, but not the current default or a legacy one", async () => {
     stubIpc({ installed: ["8.1", "8.3", "8.4"] });
     const w = await mountView();
-    expect(menuItem(w, "make-default").attributes("data-disabled")).toBeDefined();
+    expect(w.find('[data-action="make-default"]').exists()).toBe(false);
     await select(w, "8.1");
-    expect(menuItem(w, "make-default").attributes("data-disabled")).toBeDefined();
+    expect(menuItem(w, "make-default").attributes("disabled")).toBeDefined();
 
     await select(w, "8.3");
-    expect(menuItem(w, "make-default").attributes("data-disabled")).toBeUndefined();
+    expect(menuItem(w, "make-default").attributes("disabled")).toBeUndefined();
     await menuItem(w, "make-default").trigger("click");
     await flushPromises();
     expect(invokeMock).toHaveBeenCalledWith("set_default_php", { version: "8.3" });

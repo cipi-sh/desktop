@@ -7,6 +7,7 @@ daemon-tools-error-unsupported-host = { $tool } is not available for this platfo
 daemon-tools-error-needs-php = { $tool } (requires an installed PHP) is not available for this platform
 daemon-tools-error-needs-composer = { $tool } (install Composer first) is not available for this platform
 daemon-tools-error-unknown = unknown tool { $id }
+daemon-tools-error-unknown-version = there is no { $tool } { $version } that Cipi can install
 
 daemon-tools-installing = Installing { $tool }…
 daemon-tools-installed = Installed { $tool }

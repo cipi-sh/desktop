@@ -20,6 +20,12 @@ a database client. See [Coming from Cipi for Mac 2](https://github.com/cipi-sh/d
   database, cache, search and storage engines, reverse proxies, wildcard domains,
   site processes, Laravel Rust and Laravel Go, mail capture, and new projects from
   a wizard.
+- **`php` and `composer` follow the folder**: inside a site they run on the PHP that
+  serves it. `cipi-local use 8.4 --terminal` changes one terminal only, until you
+  close it, and `cipi-local use` says which PHP runs here and why.
+- **In your terminal**, on the PHP page: whether your terminal runs Cipi's `php` and
+  `composer`, with a button that puts them ahead of Herd's or Homebrew's, the default
+  version, and Composer with its updates and the choice of a version to stay on.
 - **Insights**: slow queries, N+1 and failed requests of each site, with its dumps,
   jobs and logs as they arrive.
 - **Share** a site on a public address through Cloudflare, ngrok or zrok, or **on

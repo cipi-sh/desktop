@@ -28,9 +28,9 @@ use cipi_ipc::{
     MailSummary, NamedTunnelMeta, NodePreferenceRef, NodeProjectFile, NodeRelease, NodeSiteEntry,
     PhpPoolStatus, PoolRunState, PortRedirectTargets, PortStatus, ProxyEntry, ProxyRuleEntry,
     ReleaseNoteItem, ReleaseNotesEntry, Request, Response, ServiceAvailability, ServiceRunState,
-    ServiceStatus, Severity, SiteCounts, SiteHostname, StagedArtifact, StatusReport, ToolComponent,
-    ToolStatus, TunnelInfo, TunnelKind, TunnelProviderStatus, TunnelRunState, UpdateSource,
-    WebToolStatus,
+    ServiceStatus, Severity, SiteCounts, SiteHostname, StagedArtifact, StatusReport,
+    TerminalCommand, ToolComponent, ToolStatus, TunnelInfo, TunnelKind, TunnelProviderStatus,
+    TunnelRunState, UpdateSource, WebToolStatus,
 };
 
 // ---------- Request ----------
@@ -3644,12 +3644,81 @@ fn request_check_tool_updates_byte_shape() {
 
 #[test]
 fn request_install_tool_byte_shape() {
-    let r = Request::InstallTool {
-        tool: "node".into(),
+    for (tool, version, expected) in [
+        ("node", None, r#"{"type":"install_tool","tool":"node"}"#),
+        (
+            "composer",
+            Some("2.8.12"),
+            r#"{"type":"install_tool","tool":"composer","version":"2.8.12"}"#,
+        ),
+    ] {
+        let r = Request::InstallTool {
+            tool: tool.into(),
+            version: version.map(str::to_owned),
+        };
+        let s = serde_json::to_string(&r).unwrap();
+        assert_eq!(s, expected);
+        assert_eq!(serde_json::from_str::<Request>(&s).unwrap(), r);
+    }
+}
+
+#[test]
+fn request_composer_versions_byte_shape() {
+    let r = Request::ComposerVersions;
+    let s = serde_json::to_string(&r).unwrap();
+    assert_eq!(s, r#"{"type":"composer_versions"}"#);
+    assert_eq!(serde_json::from_str::<Request>(&s).unwrap(), r);
+}
+
+#[test]
+fn request_terminal_commands_byte_shape() {
+    for (refresh, expected) in [
+        (false, r#"{"type":"terminal_commands"}"#),
+        (true, r#"{"type":"terminal_commands","refresh":true}"#),
+    ] {
+        let r = Request::TerminalCommands { refresh };
+        let s = serde_json::to_string(&r).unwrap();
+        assert_eq!(s, expected);
+        assert_eq!(serde_json::from_str::<Request>(&s).unwrap(), r);
+    }
+}
+
+#[test]
+fn response_composer_versions_byte_shape() {
+    let r = Response::ComposerVersions {
+        latest: "2.11.4".into(),
+        versions: vec!["2.11.4".into(), "2.10.3".into()],
     };
     let s = serde_json::to_string(&r).unwrap();
-    assert_eq!(s, r#"{"type":"install_tool","tool":"node"}"#);
-    assert_eq!(serde_json::from_str::<Request>(&s).unwrap(), r);
+    assert_eq!(
+        s,
+        r#"{"type":"composer_versions","latest":"2.11.4","versions":["2.11.4","2.10.3"]}"#
+    );
+    assert_eq!(serde_json::from_str::<Response>(&s).unwrap(), r);
+}
+
+#[test]
+fn response_terminal_commands_byte_shape() {
+    let r = Response::TerminalCommands {
+        commands: vec![
+            TerminalCommand {
+                name: "php".into(),
+                path: Some("/opt/homebrew/bin/php".into()),
+                cipi: false,
+            },
+            TerminalCommand {
+                name: "composer".into(),
+                path: None,
+                cipi: false,
+            },
+        ],
+    };
+    let s = serde_json::to_string(&r).unwrap();
+    assert_eq!(
+        s,
+        r#"{"type":"terminal_commands","commands":[{"name":"php","path":"/opt/homebrew/bin/php","cipi":false},{"name":"composer","path":null,"cipi":false}]}"#
+    );
+    assert_eq!(serde_json::from_str::<Response>(&s).unwrap(), r);
 }
 
 #[test]
@@ -3676,6 +3745,7 @@ fn response_tools_byte_shape() {
             external_version: None,
             web_tool: None,
             default_toolchain: None,
+            pinned: false,
         }],
     };
     let s = serde_json::to_string(&r).unwrap();
@@ -3700,6 +3770,7 @@ fn response_tools_external_byte_shape() {
             external_version: None,
             web_tool: None,
             default_toolchain: None,
+            pinned: false,
         }],
     };
     let s = serde_json::to_string(&r).unwrap();
@@ -3724,6 +3795,7 @@ fn response_tools_update_available_byte_shape() {
             external_version: None,
             web_tool: None,
             default_toolchain: None,
+            pinned: false,
         }],
     };
     let s = serde_json::to_string(&r).unwrap();
@@ -3757,6 +3829,7 @@ fn response_tools_components_byte_shape() {
             external_version: None,
             web_tool: None,
             default_toolchain: None,
+            pinned: false,
         }],
     };
     let s = serde_json::to_string(&r).unwrap();
@@ -3787,6 +3860,7 @@ fn response_tools_external_version_byte_shape() {
             external_version: Some("1.27.4".into()),
             web_tool: None,
             default_toolchain: None,
+            pinned: false,
         }],
     };
     let s = serde_json::to_string(&r).unwrap();
@@ -3816,6 +3890,7 @@ fn response_tools_default_toolchain_appears_only_when_set() {
         external_version: None,
         web_tool: None,
         default_toolchain: default.map(str::to_owned),
+        pinned: false,
     };
     let cases = [
         (
@@ -3838,6 +3913,37 @@ fn response_tools_default_toolchain_appears_only_when_set() {
 }
 
 #[test]
+fn response_tools_pinned_appears_only_when_set() {
+    for (pinned, tail) in [(false, "}]}"), (true, r#","pinned":true}]}"#)] {
+        let r = Response::Tools {
+            tools: vec![ToolStatus {
+                id: "composer".into(),
+                display_name: "Composer".into(),
+                installed: true,
+                version: Some("2.8.12".into()),
+                binaries: vec!["composer".into()],
+                external: false,
+                external_path: None,
+                update_available: None,
+                components: Vec::new(),
+                external_version: None,
+                web_tool: None,
+                default_toolchain: None,
+                pinned,
+            }],
+        };
+        let s = serde_json::to_string(&r).unwrap();
+        assert_eq!(
+            s,
+            format!(
+                r#"{{"type":"tools","tools":[{{"id":"composer","display_name":"Composer","installed":true,"version":"2.8.12","binaries":["composer"]{tail}"#
+            )
+        );
+        assert_eq!(serde_json::from_str::<Response>(&s).unwrap(), r);
+    }
+}
+
+#[test]
 fn response_tools_web_tool_byte_shape() {
     let tool = |conflict: Option<&str>| ToolStatus {
         id: "adminer".into(),
@@ -3855,6 +3961,7 @@ fn response_tools_web_tool_byte_shape() {
             conflict: conflict.map(str::to_owned),
         }),
         default_toolchain: None,
+        pinned: false,
     };
     let cases = [
         (
@@ -4309,6 +4416,7 @@ fn response_job_progress_byte_shape() {
 fn request_install_tool_streamed_byte_shape() {
     let r = Request::InstallToolStreamed {
         tool: "laravel".into(),
+        version: None,
     };
     let s = serde_json::to_string(&r).unwrap();
     assert_eq!(s, r#"{"type":"install_tool_streamed","tool":"laravel"}"#);

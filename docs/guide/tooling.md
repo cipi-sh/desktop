@@ -119,8 +119,7 @@ command surface.
 > Because Cipi's `wp-cli` is a Composer install rather than a phar, WP-CLI's own
 > `wp cli update` (its phar self-update subcommand) isn't applicable and will
 > error - use `cipi-local install tool wp-cli` (or **Update** on the Tooling page)
-> instead, the same way you wouldn't run `composer self-update` on Cipi's managed
-> Composer.
+> instead.
 
 > [!TIP]
 > **Updating Rust**
@@ -304,21 +303,37 @@ removes it; `cipi-local path print` shows the snippet without touching any file.
 >
 > Cipi's `bin` directory is **prepended** to `PATH`, so its `node`/`composer` take
 > precedence over other copies on your machine. If you'd rather your existing
-> tools win, put their directories earlier in your shell file. Nothing Cipi
+> tools win, put their directories after Cipi's lines in your shell file. If it is
+> the other way round and theirs win over Cipi's, `cipi-local path install --first`
+> moves Cipi's lines to the end. Nothing Cipi
 > installs ever shadows a tool you didn't ask it to manage.
 
-## Composer needs PHP
+## Composer
 
-Composer is a phar, so it runs under Cipi's managed PHP - `composer` resolves to
-your [default PHP version](php-versions.md). Install at least one PHP version
-first (`cipi-local install php 8.4`); otherwise `composer` reports that no PHP is
-available. Node, Bun, and pnpm are standalone and have no such dependency.
+Composer is a phar, so it runs under Cipi's managed PHP. Install at least one PHP
+version first (`cipi-local install php 8.4`); otherwise `composer` reports that no
+PHP is available. Node, Bun, and pnpm are standalone and have no such dependency.
 
-The `composer` shim always uses the **global default**, including inside a site
-pinned to another version. To run Composer under a site's pinned version instead,
-use `cipi-local exec composer …` - it runs the same phar under that site's PHP. See
-[Site-aware CLI](php-versions.md#site-aware-cli-cipi-local-exec-and-cipi-local-which). The
-shim itself is unchanged.
+`composer` runs on the same PHP as `php` would: the version chosen for the terminal,
+else the one of the site the folder belongs to, else the default. In a site's folder
+it therefore installs packages for the PHP that serves the site. See
+[Which PHP runs in your terminal](php-versions.md#which-php-runs-in-your-terminal).
+
+### Its version
+
+You get the latest Composer and Cipi tells you when there is a newer one. To stay on
+another, name it:
+
+```sh
+cipi-local install tool composer 2.8.12   # this version, until you change it
+cipi-local install tool composer          # the latest again
+```
+
+In the app it is on the **PHP** page, under **In your terminal**: the version you
+have, **Check for updates**, and a list with the newest release of each Composer 2
+line. While you stay on a version, Cipi offers no update for it. Composer 1 can't be
+installed, because Packagist no longer serves it. `composer self-update` works too,
+and Cipi then shows the version it left.
 
 > [!TIP]
 > **ext-intl and friends**

@@ -59,6 +59,47 @@ pub async fn resolve_user_path() -> Option<Vec<PathBuf>> {
     Some(dirs)
 }
 
+/// What `php` and `composer` start in a new terminal, for
+/// `Response::TerminalCommands`: the first one on the login shell's `PATH`,
+/// whoever put it there. Empty when the shell can't be asked. `refresh` ignores
+/// the cached `PATH`, after the shell's startup files were edited.
+pub(crate) async fn terminal_commands(
+    dirs: &cipi_platform::PlatformDirs,
+    refresh: bool,
+) -> Vec<cipi_ipc::TerminalCommand> {
+    if refresh {
+        if let Ok(mut guard) = path_cache().lock() {
+            *guard = None;
+        }
+    }
+    let Some(path) = resolve_user_path().await else {
+        return Vec::new();
+    };
+    let ours = super::bin_dir(dirs);
+    ["php", "composer"]
+        .into_iter()
+        .map(|name| terminal_command(&path, name, &ours))
+        .collect()
+}
+
+/// The first `name` on `path`. A link that ends where Cipi's own command does
+/// counts as Cipi's.
+fn terminal_command(path: &[PathBuf], name: &str, ours: &Path) -> cipi_ipc::TerminalCommand {
+    let found = path.iter().map(|d| d.join(name)).find(|p| is_executable(p));
+    let own = ours.join(name);
+    let cipi = found.as_ref().is_some_and(|found| {
+        *found == own
+            || std::fs::canonicalize(found)
+                .ok()
+                .is_some_and(|real| Some(real) == std::fs::canonicalize(&own).ok())
+    });
+    cipi_ipc::TerminalCommand {
+        name: name.to_owned(),
+        path: found.map(|p| p.display().to_string()),
+        cipi,
+    }
+}
+
 /// Find an executable named `bin` on `dirs`, skipping `exclude_dir` (Cipi's
 /// `{data}/bin` shim dir) and rejecting any hit that canonicalises under
 /// `data_root` (e.g. a user symlink into `{data}` - that's managed, not external).
@@ -294,6 +335,30 @@ mod tests {
             Some("/usr/bin")
         );
         assert_eq!(between("no markers", "__A__", "__B__"), None);
+    }
+
+    #[test]
+    fn terminal_command_names_the_first_file_on_the_path() {
+        let tmp = tempfile::tempdir().unwrap();
+        let ours = tmp.path().join("cipi");
+        let other = tmp.path().join("other");
+        let links = tmp.path().join("links");
+        for d in [&ours, &other, &links] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let own = touch_exec(&ours, "php");
+        let theirs = touch_exec(&other, "php");
+        std::os::unix::fs::symlink(&own, links.join("php")).unwrap();
+
+        let answer = |path: &[&PathBuf]| {
+            let path: Vec<PathBuf> = path.iter().map(|p| (*p).clone()).collect();
+            let c = terminal_command(&path, "php", &ours);
+            (c.path.map(PathBuf::from), c.cipi)
+        };
+        assert_eq!(answer(&[&ours, &other]), (Some(own), true));
+        assert_eq!(answer(&[&other, &ours]), (Some(theirs), false));
+        assert_eq!(answer(&[&links, &other]), (Some(links.join("php")), true));
+        assert_eq!(answer(&[]), (None, false));
     }
 
     #[test]

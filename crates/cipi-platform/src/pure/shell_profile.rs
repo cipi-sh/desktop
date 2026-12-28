@@ -532,11 +532,9 @@ mod tests {
             &[Path::new("/c c/bin"), Path::new("/own/bin")],
         ];
         for bin_dirs in dirs {
-            let front: String = bin_dirs
-                .iter()
-                .rev()
-                .map(|d| format!("{}:", d.display()))
-                .collect();
+            let front = bin_dirs.iter().rev().fold(String::new(), |front, d| {
+                front + &d.display().to_string() + ":"
+            });
             let rc = upsert_block(THEIRS, Shell::Zsh, bin_dirs);
             let first = path_after(&rc, "/usr/bin");
             assert_eq!(first, format!("{front}/theirs:/usr/bin"));

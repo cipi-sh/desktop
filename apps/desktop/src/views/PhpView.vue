@@ -28,6 +28,7 @@ import {
   restartAllPhp,
   restartPhp,
   setDefaultPhp,
+  terminalCommands,
   uninstallPhp,
   updatePhp,
 } from "@/ipc/client";
@@ -36,6 +37,7 @@ import { listVersions } from "@/lib/php";
 import { comparePhpVersions } from "@/lib/phpVersion";
 import { phpSelectIntent } from "@/lib/shortcuts/phpIntent";
 import { registerViewActions } from "@/lib/shortcuts/useViewActions";
+import { terminalPhp } from "@/lib/terminalPhp";
 import { joinWithAnd } from "@/lib/utils";
 
 const { t } = useI18n();
@@ -105,6 +107,8 @@ function onExtensionsUpdated(map: PhpExtensionsMap): void {
   mutateExts(() => map);
 }
 
+const { data: commands } = useResource("terminal-commands", () => terminalCommands());
+
 // ── selection, drawer and unsaved edits ──
 const selected = ref<PhpSelection>("shared");
 const drawerOpen = ref(false);
@@ -119,7 +123,8 @@ watch(
   [versions, defaultVersion, data],
   ([vs, def, loaded]) => {
     if (!loaded) return;
-    if (selected.value === "shared" ? seeded : vs.includes(selected.value)) return;
+    const pane = selected.value === "shared" || selected.value === "terminal";
+    if (pane ? seeded : vs.includes(selected.value)) return;
     seeded = true;
     selected.value = def && vs.includes(def) ? def : (vs[0] ?? "shared");
   },
@@ -411,6 +416,7 @@ onUnmounted(
               :pools="poolByVersion"
               :updates="updates"
               :dirty="dirtyFlags"
+              :terminal="terminalPhp(commands)"
               :busy="busy"
               @select="select"
               @install="openInstall"

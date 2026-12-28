@@ -128,7 +128,8 @@ on Intel Macs. `cipi-local xdebug status` shows those versions as `not available
 The debug shims run one CLI command with Xdebug loaded, whatever the web toggle
 says. They sit in `{data}/bin` next to the `php` and `phpcover` shims:
 
-- **`phpdebug`** tracks your global default version.
+- **`phpdebug`** runs the version
+  [`php` runs where you are](../guide/php-versions.md#which-php-runs-in-your-terminal).
 - **`php<version>debug`** (e.g. `php8.4debug`) exists for each installed
   version that Xdebug is published for on this platform (not for legacy
   versions or on Intel Macs).

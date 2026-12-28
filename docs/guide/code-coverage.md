@@ -5,17 +5,17 @@ driver, with every PHP version it installs - so you can run your test suite with
 coverage (PHPUnit, Pest, `artisan test --coverage`) without installing or
 configuring an extension yourself.
 
-The friendliest way in is the **`cipi-local coverage`** subcommand: it runs your
-**default** PHP version with pcov enabled and forwards everything after the
-`coverage` subcommand straight to PHP - the same coverage mechanism as the
+The friendliest way in is the **`cipi-local coverage`** subcommand: it runs the
+version [`php` runs where you are](php-versions.md#which-php-runs-in-your-terminal)
+with pcov enabled and forwards everything after the `coverage` subcommand straight to PHP - the same coverage mechanism as the
 `phpcover` shim, but discoverable from `cipi-local --help` without needing the shim
 directory on your `PATH`.
 
 Under the hood, coverage is exposed through dedicated **cover shims**: `phpcover`
-for your default PHP version, and `php<version>cover` (for example `php8.4cover`)
+for the version `php` runs, and `php<version>cover` (for example `php8.4cover`)
 for a specific one. They live in the same `{data}/bin` directory as the regular
 `php` shim. `cipi-local coverage` runs the same coverage mechanism as `phpcover`
-(default PHP + pcov); use a `php<version>cover` shim when you need to pin coverage
+(`php` + pcov); use a `php<version>cover` shim when you need to pin coverage
 to a specific version.
 
 > [!NOTE]
@@ -33,7 +33,7 @@ to a specific version.
 Use `cipi-local coverage` (or a cover shim) anywhere you'd normally use `php`:
 
 ```sh
-# Default PHP version, via the subcommand - args pass straight through to PHP
+# The PHP version of the folder, via the subcommand - args pass straight through to PHP
 cipi-local coverage artisan test --coverage
 cipi-local coverage vendor/bin/phpunit --coverage-text
 
@@ -125,9 +125,9 @@ verified by SHA-256, and stored alongside your PHP installs at
 `{data}/php-ext/php-<version>/pcov.so` - beside the install, so a PHP **patch**
 update never deletes it.
 
-- **`phpcover`** always tracks your [global default](php-versions.md#the-global-default)
-  version, resolved at run time - change the default with `cipi-local use` and
-  `phpcover` follows.
+- **`phpcover`** always runs the version `php` would, resolved at run time: the
+  terminal's, else the site's, else the
+  [global default](php-versions.md#the-global-default).
 - **`php<version>cover`** is created for each installed version and removed when
   you uninstall that version.
 
@@ -166,7 +166,7 @@ the clean `php`/`php<version>` shims are untouched.
 
 `cipi-local coverage` reaches that **same** code path from the other direction: rather
 than being keyed on the invoked name, the subcommand hands its forwarded
-arguments to the identical cover-shim logic for the default version. So the two
+arguments to the same logic as `phpcover`. So the two
 front doors, subcommand and shim, share one implementation.
 
 ## See also

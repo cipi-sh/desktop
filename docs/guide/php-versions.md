@@ -6,16 +6,17 @@ Cipi runs **any number of PHP versions side by side** and lets you pick which on
 
 The fastest way to manage PHP is the **PHP** page in the [desktop app](desktop-app.md#php). It's a live view of every installed version and the controls to change them, with no commands to remember.
 
-- The list starts with a **Shared defaults** row, then your installed versions, newest first. Each version shows a **Default** or **Legacy** chip, its patch and live FPM pool state (running, idle or failed), **Xdebug on** when its pool loads [Xdebug](xdebug.md), and either an update chip (e.g. `↑ 8.4.15`) or a faint **customised** tag when it has its own configuration. **Install another version** sits at the end. On a narrower window the list becomes a table (patch, FPM, memory (RSS), Xdebug and update columns) and picking a row opens its details in a drawer.
+- The list starts with **In your terminal** and a **Shared defaults** row, then your installed versions, newest first. Each version shows a **Default** or **Legacy** chip, its patch and live FPM pool state (running, idle or failed), **Xdebug on** when its pool loads [Xdebug](xdebug.md), and either an update chip (e.g. `↑ 8.4.15`) or a faint **customised** tag when it has its own configuration. **Install another version** sits at the end. On a narrower window the list becomes a table (patch, FPM, memory (RSS), Xdebug and update columns) and picking a row opens its details in a drawer.
 
   
 
+- **In your terminal** says whether the `php` and `composer` of a new terminal are Cipi's. When another program's come first, the row turns amber and **Use Cipi's** in its pane puts Cipi first in your shell's startup files. The pane also shows [which version runs where](#which-php-runs-in-your-terminal), with the commands to copy, sets the default version, and has [Composer](tooling.md#composer): its version, updates and the choice of another one.
 - **Check for updates** re-checks for patch updates. When any are pending, a banner under the list offers **Update** (one version) or **Update all** - [updates are notify-only](#updates-are-notify-only).
 - **Install PHP** opens one list of installable versions: supported ones first, then the [legacy minors](#legacy-php-versions) (7.4 / 8.0 / 8.1), with installed versions marked. Picking a legacy version shows an out-of-support warning and an **I understand - install it anyway** checkbox that must be ticked before **Install** is enabled. A progress dialog shows the download; you can close it and Cipi keeps installing in the background (the sidebar shows the install, and a notification says when it's done).
 
   
 
-- Picking a version shows its inspector: its status, **Restart pool** (when the pool is running or failed), and a `···` menu with **Make default** (disabled for the default and for legacy versions), **Update to …** (when available) and **Uninstall PHP …**.
+- Picking a version shows its inspector: its status, **Make default** (not for legacy versions), **Restart pool** (when the pool is running or failed), and a `···` menu with **Update to …** (when available) and **Uninstall PHP …**.
 - The inspector's **Settings** grid overrides the [shared defaults](#tuning-php-settings) for that version (empty fields inherit them; see [Per-version configuration](#per-version-configuration)). Changed rows get a blue dot, and **Reset to shared** blanks them all. The grid also holds **FPM workers** (how many PHP workers that version may run at once) and, when the build includes FFI, **FFI in web requests**. **Save changes**, in a bar pinned to the bottom of the inspector, applies the fields you changed (anything set meanwhile from the CLI is kept) and restarts only that version's pool.
 
   
@@ -328,7 +329,7 @@ The dir is named for the **major.minor** (`php-8.5`); `.cipi-version` records th
 
 ### The global default
 
-Cipi has one **global default** version, used for the `php` shim at `{data}/bin/php` and as the fallback for any site that hasn't pinned its own. Set it with one argument:
+Cipi has one **global default** version: the one `php` runs outside your sites, and the one of every site that hasn't pinned its own. Set it with one argument:
 
 ```sh
 cipi-local install php 8.5
@@ -348,7 +349,7 @@ A fresh config defaults to **PHP 8.3**, but you'll usually set your own right af
 > [!TIP]
 > **Add the shim dir to your PATH**
 >
-> Put `{data}/bin` (Cipi prints the exact path) on your `PATH` so a bare `php` matches the version your sites run. The bare `php` shim resolves the current default at run time, so `cipi-local use` takes effect immediately with nothing to re-point.
+> `cipi-local path install` puts `{data}/bin` on your `PATH`, so that `php` is Cipi's. The version is looked up each time you run it, so `cipi-local use` takes effect immediately with nothing to re-point. If another program's `php` still answers, see [Another php comes first](#another-php-comes-first).
 
 Alongside the default `php` shim, Cipi maintains a `php<version>` shim for each installed version (`php8.4`, `php8.3`, ...) so you can reach a specific version directly, plus `phpcover` / `php<version>cover` shims that run PHP with the pcov coverage driver enabled. See [Code Coverage](code-coverage.md). Each shim runs the right PHP with that version's ini and any [custom extensions](#custom-extensions) you've registered.
 
@@ -378,25 +379,67 @@ Check what each site resolves to with `cipi-local sites`, which lists every site
 >
 > Pinning a site (or the default) to an uninstalled version means there's no FPM binary to start when a request arrives. Install it first (`cipi-local install php 8.3`), then pin. `cipi-local doctor` flags a pool that can't start.
 
-### Site-aware CLI: `cipi-local exec` and `cipi-local which`
+### Which PHP runs in your terminal
 
-A site's version governs how it is **served**, but the bare `php` and `composer` shims always use the **global default**. So inside a site on 8.3 while your default is 8.5, `php artisan` and `composer install` run on 8.5 - a different version than the site's own web requests.
+`php` and `composer` follow the folder you are in, and a terminal can have a version of its own. The first of these that applies wins:
 
-`cipi-local exec` closes that gap. It runs a tool under the version of the site containing your current directory:
+| | Which PHP | Set it with |
+|---|---|---|
+| 1 | The version chosen for **this terminal** | `cipi-local use 8.4 --terminal` |
+| 2 | The version of **the site** the folder belongs to | `cipi-local use . 8.3`, or the site's inspector |
+| 3 | The **global default** | `cipi-local use 8.5` |
+
+The same order holds for `laravel`, `wp`, [`phpcover`](code-coverage.md), [`phpdebug`](xdebug.md#debugging-cli-commands-with-phpdebug) and `cipi-local coverage`. A name with a version in it, such as `php8.4`, always runs that version.
+
+`cipi-local use` with nothing after it says which one runs here, and why:
 
 ```sh
-cd ~/Sites/my-app     # served on 8.3
-cipi-local exec php -v      # PHP 8.3.x
-cipi-local exec php artisan migrate
-cipi-local exec composer install
+$ cd ~/Sites/my-app && cipi-local use
+`php` here is PHP 8.3, the version of the site my-app.
+
+  This terminal    not set          cipi-local use 8.5 --terminal
+  This folder      my-app, on 8.3   cipi-local use . 8.5
+  Global default   8.5              cipi-local use 8.5
+  Installed        8.5, 8.4, 8.3
 ```
 
-Everything after the tool is passed straight through, so no `--` separator is needed - which also means cipi-local's own flags (`--site`, `--json`) must come **before** the tool:
+**In a site's folder** you get the PHP that serves it, so `php artisan` and `composer install` run on the same version as its web requests. Every folder below the project's counts, with the most specific site winning when one is inside another. A site that isn't pinned follows the global default here too. Cipi reads this from its saved configuration, so it works while the daemon is stopped.
+
+**For one terminal**, to try a site on another version or work on an old project for an hour:
 
 ```sh
-cipi-local exec --site my-app php -v      # from anywhere
-cipi-local exec composer show --json      # --json here belongs to Composer
+cipi-local use 8.4 --terminal            # from the next command, in this terminal only
+php -v                                   # PHP 8.4.x, in any folder
+cipi-local use --default --terminal      # back to the site's version, or the default
 ```
+
+It lasts until you close the terminal. Other terminals, tabs and tmux panes keep their own version, and your sites are served as before. There is nothing to add to your shell for it, and a legacy version can be chosen this way.
+
+> [!NOTE]
+> **A chosen version that isn't installed is an error**
+>
+> When the terminal's or the site's version has been uninstalled, `php` says so and stops, rather than run on another version with no indication why. Install it, or choose another one.
+
+#### Another php comes first
+
+Cipi's `php` answers only when its folder comes first on your terminal's `PATH`. Herd, Yerd, Homebrew and others add theirs in the same startup files, and the last one there wins. `cipi-local use` warns you when it isn't Cipi's, and so does the **PHP** page. To put Cipi first:
+
+```sh
+cipi-local path install --first          # then open a new terminal
+```
+
+It moves Cipi's lines to the end of your shell's startup file and touches nothing else in it.
+
+### Naming a site: `cipi-local exec` and `cipi-local which`
+
+`cipi-local exec` runs a tool on the PHP of a site you name, from any folder:
+
+```sh
+cipi-local exec --site my-app php -v
+cipi-local exec --site my-app composer install
+```
+
+Everything after the tool is passed straight through, so no `--` separator is needed - which also means cipi-local's own flags (`--site`, `--json`) must come **before** the tool. Without `--site` it follows the order above, like `php` itself, which is handy in a script that can't count on your `PATH`.
 
 `cipi-local which php` prints the absolute path of the binary `cipi-local exec` would use, resolved identically:
 
@@ -408,27 +451,9 @@ $ cipi-local --json which php
 {"path":"…/php-8.3/bin/php","version":"8.3","site":"my-app","source":"site"}
 ```
 
-`source` is `site` when the version came from a site and `default` otherwise (with `site` then `null`), so scripts can tell the two apart. A site that follows the global default still reports `site`, with the default's version.
+`source` is `terminal`, `site` or `default`, so scripts can tell them apart; `site` is `null` for the other two. A site that follows the global default still reports `site`, with the default's version.
 
-How resolution falls out:
-
-| Where you run it | Which PHP |
-|---|---|
-| Inside a registered site | that site's stored version |
-| Outside every site | the global default |
-| With `--site <name>` | that site's stored version, from anywhere |
-
-Two deliberate failure rules:
-
-- **A stored-but-uninstalled version is an error**, not a silent fallback: running under an unrelated default PHP with no indication why is worse than stopping. Install it (`cipi-local install php 8.3`) and retry.
-- **`--site` never falls back.** You named a site, so an unknown name - or a daemon that isn't running to resolve it - is an error rather than a quiet switch to the default. Without `--site`, an unreachable daemon just means "not inside a site", and the global default is used - with a warning on stderr, since inside a site that would otherwise silently run the wrong version.
-
-`cipi-local exec composer` runs the same bundled phar the `composer` shim does, just under the site's PHP (and that version's CLI ini).
-
-> [!TIP]
-> **The shims are unchanged**
->
-> `php`, `php<version>`, and `composer` behave exactly as before - `php` still means the global default everywhere. `cipi-local exec` is an addition, not a change in what your existing commands do.
+**`--site` never falls back.** You named a site, so an unknown name - or a daemon that isn't running to resolve it - is an error rather than a quiet switch to the default.
 
 Because everything after the tool is forwarded, `-h`/`--help` reach the tool too: `cipi-local exec composer --help` prints Composer's help. Use `cipi-local help exec` for the command's own. See the [Exec and Which reference](../cli/exec.md) for the full flag surface and exit codes.
 

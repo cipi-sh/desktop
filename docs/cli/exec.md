@@ -1,22 +1,20 @@
 # Exec and Which
 
-`cipi-local exec` runs PHP tools under the PHP version a **site** uses, rather than
-the [global default](../guide/php-versions.md#the-global-default), and Node tools
-(`node`, `npm`, `npx`) under the project's selected Node release (see
+`cipi-local exec` runs PHP tools under the PHP version of a **site** you name, and
+Node tools (`node`, `npm`, `npx`) under the project's selected Node release (see
 [Node resolution](#node-resolution)). `cipi-local which` reports which binary that
 would be, without running anything.
 
-A site's version governs how it is **served**, but the bare `php` and `composer`
-shims always resolve to the global default. Inside a site on 8.3 while your
-default is 8.5, `php artisan` and `composer install` therefore run on a different
-PHP than the site's own web requests. These two commands close that gap; the
-shims themselves are unchanged.
+In a site's folder the `php` and `composer` commands already run on the site's
+version: see [Which PHP runs in your terminal](../guide/php-versions.md#which-php-runs-in-your-terminal).
+`exec` is for naming a site from another folder, for Node, and for scripts that
+can't count on Cipi being first on the `PATH`.
 
 Like `coverage`, `path`, and `elevate`, neither command maps to an IPC request:
 `exec` replaces itself with PHP directly (inheriting your stdin/stdout/stderr,
 arguments, and exit code), and `which` only prints a path. (Attempting to route
 either over IPC is an explicit usage error.) The one daemon round-trip is the
-site lookup behind the scenes.
+lookup of the site named with `--site`, and of a project's Node.
 
 ```sh
 cipi-local exec [--site <NAME>] <php|composer|node|npm|npx> [ARGS...]
@@ -25,8 +23,8 @@ cipi-local which [--json] [--site <NAME>] <php|node|npm|npx>
 
 | Command | Description |
 | --- | --- |
-| `cipi-local exec php [ARGS...]` | Run the site's PHP CLI, passing `ARGS` to PHP. |
-| `cipi-local exec composer [ARGS...]` | Run the bundled Composer phar under the site's PHP. |
+| `cipi-local exec php [ARGS...]` | Run the PHP CLI, passing `ARGS` to PHP. |
+| `cipi-local exec composer [ARGS...]` | Run the bundled Composer phar under that PHP. |
 | `cipi-local exec --site <NAME> …` | Use the named site's version instead of the current directory's. |
 | `cipi-local which php` | Print the absolute path of the PHP binary `cipi-local exec` would use. |
 | `cipi-local which --json php` | Print `{path, version, site, source}` for that binary. |
@@ -54,9 +52,10 @@ that `exec` wouldn't actually run.
 
 | Where you run it | Which PHP |
 | --- | --- |
-| Inside a registered site | that site's stored version |
-| Outside every site | the global default |
 | With `--site <NAME>` | that site's stored version, from anywhere |
+| In a terminal with a version of its own (`cipi-local use 8.4 --terminal`) | that version |
+| Inside a registered site | that site's stored version |
+| Anywhere else | the global default |
 
 Nested sites resolve to the **most specific** match, and matching is on the
 site's project root, not its served root - so a Laravel site served from
@@ -68,11 +67,10 @@ for a site you never pinned: an unpinned site, linked or parked, resolves to the
 current global default and moves when you change it. A site pinned with
 `cipi-local use <site> <version>` keeps its version until you clear the pin with
 `cipi-local use <site> --default`. See
-[Site-aware CLI](../guide/php-versions.md#site-aware-cli-cipi-local-exec-and-cipi-local-which)
-for why, and how to move a site's version deliberately.
+[Which PHP runs in your terminal](../guide/php-versions.md#which-php-runs-in-your-terminal).
 
-In `--json` mode, `source` is `site` when the version came from a site and
-`default` otherwise, with `site` then `null`.
+In `--json` mode, `source` is `terminal`, `site` or `default`, and `site` is `null`
+unless the version came from a site.
 
 ## Node resolution
 
@@ -105,8 +103,8 @@ it never falls through to a site preference or default. Missing installed
 versions also fail with an installation hint. A missing `cipi.toml` counts as an
 empty config; other config I/O failures exit `74`.
 Node project resolution requires the daemon's live site list: an unreachable
-daemon exits `69`, including outside sites. PHP's existing warning and default
-fallback behavior remains unchanged.
+daemon exits `69`, including outside sites. PHP reads the saved configuration
+instead, and works with the daemon stopped.
 
 npm and npx run their bundled entry point through the selected Node interpreter.
 The selected release's bin directory is prepended to `PATH`, so spawned `node`,
@@ -139,9 +137,8 @@ cipi-local exec php -r 'echo PHP_VERSION;'
 - `cipi-local exec` exits with the tool's own exit code, so it composes in CI exactly
   like the interpreter it wraps.
 
-`cipi-local exec composer` runs the same bundled phar the `composer` shim does, just
-under the site's PHP - and additionally points `PHPRC` at that version's
-generated CLI ini.
+`cipi-local exec composer` runs the same bundled phar the `composer` shim does, with
+`PHPRC` pointing at that version's generated CLI ini.
 
 ## Failure modes
 
@@ -153,18 +150,16 @@ Both commands fail rather than quietly running the wrong PHP:
 - **`--site` never falls back.** An unknown name is a usage error (exit `2`);
   a daemon that isn't running to resolve it exits `69`. Naming a site is an
   instruction, not a hint.
-- **Without `--site`, an unreachable daemon just means "not inside a site"** for
-  PHP (`php`, `composer`): the global default is used, with a warning on stderr,
-  since inside a site that would otherwise silently resolve to the wrong version.
-  Node commands (`cipi-local exec node|npm|npx`, `cipi-local which node|npm|npx`) need the
-  daemon's site list and exit `69` instead, even outside a site.
+- **Without `--site`, PHP doesn't need the daemon.** Node commands
+  (`cipi-local exec node|npm|npx`, `cipi-local which node|npm|npx`) need its site
+  list and exit `69` when it is stopped, even outside a site.
 - **Unix only.** Both commands are available on macOS and Linux.
 
 See [Exit codes](README.md#exit-codes) for the full table.
 
 ## See also
 
-- [PHP versions guide](../guide/php-versions.md#site-aware-cli-cipi-local-exec-and-cipi-local-which) - the narrative version of this page.
+- [PHP versions guide](../guide/php-versions.md#naming-a-site-cipi-local-exec-and-cipi-local-which) - the narrative version of this page.
 - [PHP](php.md) - installing versions, the global default, and pinning a site.
 - [Tooling](tooling.md) - the `composer` shim and the rest of the shim directory.
 - [Coverage](coverage.md) - the other passthrough command.

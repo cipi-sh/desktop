@@ -1585,7 +1585,13 @@ pub async fn check_tool_updates() -> Result<Response, GuiError> {
 
 #[tauri::command]
 pub async fn install_tool(tool: String) -> Result<Response, GuiError> {
-    finish(exchange(&Request::InstallTool { tool }).await?)
+    finish(
+        exchange(&Request::InstallTool {
+            tool,
+            version: None,
+        })
+        .await?,
+    )
 }
 
 #[tauri::command]
@@ -1594,8 +1600,23 @@ pub async fn uninstall_tool(tool: String) -> Result<Response, GuiError> {
 }
 
 #[tauri::command]
-pub async fn install_tool_streamed(tool: String) -> Result<Response, GuiError> {
-    finish(exchange(&Request::InstallToolStreamed { tool }).await?)
+pub async fn install_tool_streamed(
+    tool: String,
+    version: Option<String>,
+) -> Result<Response, GuiError> {
+    finish(exchange(&Request::InstallToolStreamed { tool, version }).await?)
+}
+
+/// The Composer releases to choose from.
+#[tauri::command]
+pub async fn composer_versions() -> Result<Response, GuiError> {
+    finish(exchange(&Request::ComposerVersions).await?)
+}
+
+/// Which program answers `php` and `composer` in a new terminal.
+#[tauri::command]
+pub async fn terminal_commands(refresh: bool) -> Result<Response, GuiError> {
+    finish(exchange(&Request::TerminalCommands { refresh }).await?)
 }
 
 // ── Node versions ────────────────────────────────────────────────────────────

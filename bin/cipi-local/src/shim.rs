@@ -138,10 +138,10 @@ pub(crate) fn installed_versions(dirs: &PlatformDirs) -> Vec<PhpVersion> {
 /// `composer`, `laravel`, `wp`).
 #[must_use]
 pub(crate) fn no_default_php_message(dirs: &PlatformDirs) -> String {
-    if !installed_versions(dirs).is_empty() {
-        crate::t!("cli-shims-no-supported-default-php")
-    } else {
+    if installed_versions(dirs).is_empty() {
         crate::t!("cli-shims-no-php-installed")
+    } else {
+        crate::t!("cli-shims-no-supported-default-php")
     }
 }
 

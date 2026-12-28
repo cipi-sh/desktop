@@ -83,8 +83,8 @@ pub use status::{
     FixReport, FixResult, MailAttachment, MailDetail, MailHeader, MailStatus, MailSummary,
     NamedTunnelMeta, PhpPoolStatus, PoolRunState, PortRedirectTargets, PortStatus,
     ServiceAvailability, ServiceRunState, ServiceStatus, Severity, SiteCounts, SiteHostname,
-    StatusReport, ToolComponent, ToolStatus, TunnelInfo, TunnelKind, TunnelProviderStatus,
-    TunnelRunState, UnboundWeb, WebToolStatus, WordPressVersionInfo,
+    StatusReport, TerminalCommand, ToolComponent, ToolStatus, TunnelInfo, TunnelKind,
+    TunnelProviderStatus, TunnelRunState, UnboundWeb, WebToolStatus, WordPressVersionInfo,
 };
 pub use suite::{PackageChange, PackageCommand, PackageInfo, SitePackage, SitePackages};
 pub use update::{Channel, StagedArtifact, UpdateSource};

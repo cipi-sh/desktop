@@ -181,14 +181,11 @@ impl Here {
 
     /// Which PHP runs here and why, in one sentence.
     fn sentence(&self) -> String {
-        let choice = match &self.choice {
-            Ok(choice) => choice,
-            Err(_) => {
-                return self
-                    .problem
-                    .clone()
-                    .unwrap_or_else(|| crate::t!("cli-shims-no-php-installed"))
-            }
+        let Ok(choice) = &self.choice else {
+            return self
+                .problem
+                .clone()
+                .unwrap_or_else(|| crate::t!("cli-shims-no-php-installed"));
         };
         let version = choice.minor.clone();
         match &choice.source {

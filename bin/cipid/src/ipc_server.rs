@@ -87,16 +87,15 @@ async fn handle_client(stream: IpcStream, state: Arc<DaemonState>) {
 pub(crate) async fn respond(req: Request, state: &Arc<DaemonState>) -> Response {
     match req {
         Request::CreateSite { spec } => crate::create_site::start(spec, state.clone()).await,
-        Request::InstallToolStreamed { tool } => install_tool_streamed(tool, state.clone()).await,
+        Request::InstallToolStreamed { tool, version } => {
+            install_tool_streamed(tool, version, state.clone()).await
+        }
         Request::InstallNodeStreamed { version, update } => {
             install_node_streamed(version, update, state.clone()).await
         }
         Request::InstallCloudflaredStreamed => {
-            install_tool_streamed(
-                crate::tools::Tool::Cloudflared.id().to_owned(),
-                state.clone(),
-            )
-            .await
+            let id = crate::tools::Tool::Cloudflared.id().to_owned();
+            install_tool_streamed(id, None, state.clone()).await
         }
         Request::CloudflaredLogin => crate::tunnel::named::login_streamed(state.clone()).await,
         Request::StartQuickTunnel {
@@ -685,7 +684,13 @@ async fn dispatch(req: Request, state: &DaemonState) -> Response {
                 tools: list_tools_with_external(state).await,
             }
         }
-        Request::InstallTool { tool } => install_tool(&tool, state).await,
+        Request::ComposerVersions => composer_versions(state).await,
+        Request::TerminalCommands { refresh } => Response::TerminalCommands {
+            commands: crate::tools::external::terminal_commands(&state.dirs, refresh).await,
+        },
+        Request::InstallTool { tool, version } => {
+            install_tool(&tool, version.as_deref(), state).await
+        }
         Request::InstallNode { version } => install_node(&version, state).await,
         Request::SetNodeVersion { version, site } => {
             set_node_version(&version, site.as_deref(), state).await
@@ -2189,7 +2194,19 @@ async fn list_tools_with_external(state: &DaemonState) -> Vec<cipi_ipc::ToolStat
 
 /// `install tool <id>` - download + verify the latest release, then (re)build its
 /// `{data}/bin` shims. Runs the slow download with no lock held.
-async fn install_tool(tool: &str, state: &DaemonState) -> Response {
+/// `ComposerVersions` - the releases to choose from.
+async fn composer_versions(state: &DaemonState) -> Response {
+    let dl = crate::network::downloader(state).await;
+    match crate::tools::composer::choices(&state.dirs, &dl).await {
+        Ok((latest, versions)) => Response::ComposerVersions { latest, versions },
+        Err(e) => Response::Error {
+            code: tool_error_code(&e),
+            message: e.localized(state.lang()),
+        },
+    }
+}
+
+async fn install_tool(tool: &str, version: Option<&str>, state: &DaemonState) -> Response {
     let Some(t) = crate::tools::Tool::parse(tool) else {
         return Response::Error {
             code: ErrorCode::NotFound,
@@ -2202,7 +2219,7 @@ async fn install_tool(tool: &str, state: &DaemonState) -> Response {
     };
     let dl = crate::network::downloader(state).await;
     let _mutate = state.tool_mutate.lock().await;
-    install_tool_with(t, state, &dl).await
+    install_tool_with(t, version, state, &dl).await
 }
 
 /// Injectable core of [`install_tool`]. The caller holds `tool_mutate`, so the
@@ -2210,12 +2227,13 @@ async fn install_tool(tool: &str, state: &DaemonState) -> Response {
 /// can't race another install.
 async fn install_tool_with(
     t: crate::tools::Tool,
+    version: Option<&str>,
     state: &DaemonState,
     dl: &dyn cipi_php::Downloader,
 ) -> Response {
     let previous = node_default_before_install(t, state).await;
     let proxy_env = crate::network::child_env_plan(state).await;
-    match crate::tools::install(t, &state.dirs, dl, &proxy_env, state.lang(), None).await {
+    match crate::tools::install(t, version, &state.dirs, dl, &proxy_env, state.lang(), None).await {
         Ok(()) => finish_tool_install(t, state, dl, previous).await,
         Err(e) => Response::Error {
             code: tool_error_code(&e),
@@ -2279,7 +2297,11 @@ async fn finish_tool_install(
 /// `InstallToolStreamed` - install a tool as a background job, streaming its
 /// output (Composer's, for the Laravel installer) into the job log. Returns
 /// `JobStarted` immediately; the client polls `JobStatus`.
-pub(crate) async fn install_tool_streamed(tool: String, state: Arc<DaemonState>) -> Response {
+pub(crate) async fn install_tool_streamed(
+    tool: String,
+    version: Option<String>,
+    state: Arc<DaemonState>,
+) -> Response {
     let Some(t) = crate::tools::Tool::parse(&tool) else {
         return Response::Error {
             code: ErrorCode::NotFound,
@@ -2313,7 +2335,7 @@ pub(crate) async fn install_tool_streamed(tool: String, state: Arc<DaemonState>)
         let previous = node_default_before_install(t, &state).await;
         let proxy_env = crate::network::child_env_plan(&state).await;
         let result = tokio::select! {
-            r = crate::tools::install(t, &state.dirs, &dl, &proxy_env, state.lang(), Some(&tx)) => Some(r),
+            r = crate::tools::install(t, version.as_deref(), &state.dirs, &dl, &proxy_env, state.lang(), Some(&tx)) => Some(r),
             _ = cancel.changed() => None,
         };
         drop(tx);
@@ -2443,7 +2465,7 @@ pub(crate) async fn uninstall_tool(tool: &str, state: &DaemonState) -> Response 
 fn tool_error_code(e: &crate::tools::ToolError) -> ErrorCode {
     use crate::tools::ToolError;
     match e {
-        ToolError::Unknown(_) => ErrorCode::NotFound,
+        ToolError::Unknown(_) | ToolError::UnknownVersion { .. } => ErrorCode::NotFound,
         ToolError::UnsupportedHost(_) => ErrorCode::InvalidPath,
         _ => ErrorCode::Internal,
     }
@@ -7160,7 +7182,7 @@ Subject: Captured\r\n\r\nhi\r\n";
         let dl = crate::tools::go::fixtures::online(&crate::ext_install::sha256_hex(&tgz), tgz);
         let tool = crate::tools::Tool::parse("go").unwrap();
         assert!(matches!(
-            install_tool_with(tool, &state, &dl).await,
+            install_tool_with(tool, None, &state, &dl).await,
             Response::Ok
         ));
         let status = crate::tools::status(&state.dirs, tool, None);
@@ -7179,7 +7201,7 @@ Subject: Captured\r\n\r\nhi\r\n";
         let tool = crate::tools::Tool::parse("laravel-cli").unwrap();
         for _ in 0..2 {
             assert!(matches!(
-                install_tool_with(tool, &state, &dl).await,
+                install_tool_with(tool, None, &state, &dl).await,
                 Response::Ok
             ));
         }
@@ -10687,7 +10709,7 @@ mod node_tests {
         release(&state, "22.9.0", Some("Jod"));
         set_node_config(&state, Some("22"), &[("/srv/a", "22.9.0")]).await;
         assert!(matches!(
-            install_tool_with(crate::tools::Tool::Node, &state, &NodeDistDl).await,
+            install_tool_with(crate::tools::Tool::Node, None, &state, &NodeDistDl).await,
             Response::Ok
         ));
         let cfg = state.config.lock().await;
@@ -10705,7 +10727,7 @@ mod node_tests {
         let tmp = tempfile::tempdir().unwrap();
         let state = crate::test_support::state_in(tmp.path());
         assert!(matches!(
-            install_tool_with(crate::tools::Tool::Node, &state, &NodeDistDl).await,
+            install_tool_with(crate::tools::Tool::Node, None, &state, &NodeDistDl).await,
             Response::Ok
         ));
         assert_eq!(
@@ -10731,7 +10753,7 @@ mod node_tests {
         std::fs::create_dir_all(&legacy).unwrap();
         std::fs::write(legacy.join(".default"), "22.9.0").unwrap();
         assert!(matches!(
-            install_tool_with(crate::tools::Tool::Node, &state, &NodeDistDl).await,
+            install_tool_with(crate::tools::Tool::Node, None, &state, &NodeDistDl).await,
             Response::Ok
         ));
         assert_eq!(
@@ -10748,7 +10770,7 @@ mod node_tests {
         std::fs::create_dir_all(&legacy).unwrap();
         std::fs::write(legacy.join(".default"), "18.0.0").unwrap();
         assert!(matches!(
-            install_tool_with(crate::tools::Tool::Node, &state, &NodeDistDl).await,
+            install_tool_with(crate::tools::Tool::Node, None, &state, &NodeDistDl).await,
             Response::Ok
         ));
         assert_eq!(

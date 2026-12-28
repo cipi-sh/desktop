@@ -338,11 +338,16 @@ fn install_php_request(version: &str, legacy: bool) -> Result<Request, ClientErr
     })
 }
 
-/// `cipi-local install <tool> [version]`: only Node takes a version.
+/// `cipi-local install tool <id> [version]`: only Node and Composer take a version.
 fn install_tool_request(id: &str, version: Option<&str>) -> Result<Request, ClientError> {
     match version {
         None => Ok(Request::InstallTool {
             tool: id.to_owned(),
+            version: None,
+        }),
+        Some(version) if id == "composer" => Ok(Request::InstallTool {
+            tool: id.to_owned(),
+            version: Some(version.to_owned()),
         }),
         Some(version) if id == "node" => {
             cipi_core::node::validate_selector(version).map_err(ClientError::Usage)?;
@@ -2028,7 +2033,7 @@ fn format_node_versions(installed: &[cipi_ipc::NodeRelease]) -> String {
 #[must_use]
 pub fn streamed_install(req: Request) -> Request {
     match req {
-        Request::InstallTool { tool } => Request::InstallToolStreamed { tool },
+        Request::InstallTool { tool, version } => Request::InstallToolStreamed { tool, version },
         Request::InstallNode { version } => Request::InstallNodeStreamed {
             version,
             update: false,
@@ -4825,6 +4830,7 @@ mod tests {
             })
             .unwrap(),
             Request::InstallTool {
+                version: None,
                 tool: "node".into()
             }
         );
@@ -5309,6 +5315,7 @@ mod tests {
                         external_version: None,
                         web_tool: None,
                         default_toolchain: None,
+                        pinned: false,
                     },
                     ToolStatus {
                         id: "bun".into(),
@@ -5323,6 +5330,7 @@ mod tests {
                         external_version: None,
                         web_tool: None,
                         default_toolchain: None,
+                        pinned: false,
                     },
                     ToolStatus {
                         id: "rustup".into(),
@@ -5346,6 +5354,7 @@ mod tests {
                         external_version: None,
                         web_tool: None,
                         default_toolchain: None,
+                        pinned: false,
                     },
                     ToolStatus {
                         id: "go".into(),
@@ -5360,6 +5369,7 @@ mod tests {
                         external_version: Some("1.27.4".into()),
                         web_tool: None,
                         default_toolchain: None,
+                        pinned: false,
                     },
                     ToolStatus {
                         id: "go".into(),
@@ -5374,6 +5384,7 @@ mod tests {
                         external_version: Some("1.26.1".into()),
                         web_tool: None,
                         default_toolchain: None,
+                        pinned: false,
                     },
                     ToolStatus {
                         id: "go".into(),
@@ -5388,6 +5399,7 @@ mod tests {
                         external_version: None,
                         web_tool: None,
                         default_toolchain: None,
+                        pinned: false,
                     },
                     ToolStatus {
                         id: "laravel-cli".into(),
@@ -5402,6 +5414,7 @@ mod tests {
                         external_version: None,
                         web_tool: None,
                         default_toolchain: None,
+                        pinned: false,
                     },
                 ],
             },
@@ -8843,10 +8856,12 @@ mod tests {
         for (req, expected) in [
             (
                 Request::InstallTool {
-                    tool: "node".into(),
+                    tool: "composer".into(),
+                    version: Some("2.8.12".into()),
                 },
                 Request::InstallToolStreamed {
-                    tool: "node".into(),
+                    tool: "composer".into(),
+                    version: Some("2.8.12".into()),
                 },
             ),
             (

@@ -224,8 +224,8 @@ phpdebug artisan migrate:fresh --seed
 php8.4debug vendor/bin/phpunit --filter InvoiceTest
 ```
 
-- **`phpdebug`** runs your [default](php-versions.md#the-global-default) PHP
-  version with Xdebug loaded.
+- **`phpdebug`** runs the version [`php` runs where you
+  are](php-versions.md#which-php-runs-in-your-terminal), with Xdebug loaded.
 - **`php<version>debug`** (for example `php8.4debug`) pins a version. There's one
   for each installed version that Xdebug is published for on your platform, so
   legacy versions and Intel Macs don't get one.

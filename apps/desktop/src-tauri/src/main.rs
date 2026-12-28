@@ -242,6 +242,8 @@ fn main() {
             commands::dismiss_insights_issue,
             commands::clear_insights,
             commands::list_tools,
+            commands::composer_versions,
+            commands::terminal_commands,
             commands::check_tool_updates,
             commands::install_tool,
             commands::uninstall_tool,

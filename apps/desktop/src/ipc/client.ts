@@ -81,6 +81,7 @@ import type {
   SiteProcessSpec,
   StatusReport,
   TitleBarStyle,
+  TerminalCommand,
   ToolStatus,
   TrayIconVariant,
   TunnelProvider,
@@ -954,11 +955,27 @@ export async function uninstallTool(tool: string): Promise<void> {
   ensureOk(await call<Response>("uninstall_tool", { tool }));
 }
 
-/** Install a dev tool as a streamed job; returns the job id to poll. */
-export async function installToolStreamed(tool: string): Promise<string> {
-  const r = ensureOk(await call<Response>("install_tool_streamed", { tool }));
+/** Install a dev tool as a streamed job; returns the job id to poll. `version` is
+ *  an exact release to stay on (Composer only); without it you get the latest. */
+export async function installToolStreamed(tool: string, version?: string): Promise<string> {
+  const r = ensureOk(await call<Response>("install_tool_streamed", { tool, version }));
   if (r.type !== "job_started") throw new IpcError("unexpected response to install_tool_streamed");
   return r.job_id;
+}
+
+/** The Composer releases to choose from: the latest, and the newest of each line. */
+export async function composerVersions(): Promise<{ latest: string; versions: string[] }> {
+  const r = ensureOk(await call<Response>("composer_versions"));
+  if (r.type !== "composer_versions") throw new IpcError("unexpected response", "internal");
+  return { latest: r.latest, versions: r.versions };
+}
+
+/** Which program answers `php` and `composer` in a new terminal. Empty when the
+ *  user's shell couldn't be asked. `refresh` skips the daemon's one-minute cache. */
+export async function terminalCommands(refresh = false): Promise<TerminalCommand[]> {
+  const r = ensureOk(await call<Response>("terminal_commands", { refresh }));
+  if (r.type !== "terminal_commands") throw new IpcError("unexpected response", "internal");
+  return r.commands;
 }
 
 // ── node versions ────────────────────────────────────────────────────────────
@@ -2003,9 +2020,10 @@ export async function cliPathStatus(): Promise<CliPathStatus> {
   return call<CliPathStatus>("cli_path_status");
 }
 
-/** Symlink the bundled `cipi-local` onto PATH and add `{data}/bin` to the shell rc. */
-export async function installCliToPath(): Promise<void> {
-  await call<void>("install_cli_to_path");
+/** Symlink the bundled `cipi-local` onto PATH and add `{data}/bin` to the shell rc.
+ *  `first` also puts it ahead of the programs whose lines come later there. */
+export async function installCliToPath(first = false): Promise<void> {
+  await call<void>("install_cli_to_path", { first });
 }
 
 /** Remove the `{data}/bin/cipi-local` symlink. */

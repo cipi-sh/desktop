@@ -264,6 +264,14 @@ pub enum ToolError {
     /// A filesystem operation failed.
     #[error("{0}")]
     Io(String),
+    /// The requested release doesn't exist, or the tool only comes at its latest.
+    #[error("there is no {tool} {version} that Cipi can install")]
+    UnknownVersion {
+        /// The tool's display name.
+        tool: &'static str,
+        /// The version asked for.
+        version: String,
+    },
     /// The requested tool id is not one cipi manages.
     #[error("unknown tool {0:?}")]
     Unknown(String),
@@ -282,6 +290,12 @@ impl ToolError {
             Self::Unpack(detail) => tr!(lang, "daemon-tools-error-unpack", detail = detail),
             Self::UnsupportedHost(name) => unsupported_host(lang, name),
             Self::Io(detail) => detail.clone(),
+            Self::UnknownVersion { tool, version } => tr!(
+                lang,
+                "daemon-tools-error-unknown-version",
+                tool = *tool,
+                version = version
+            ),
             Self::Unknown(id) => tr!(lang, "daemon-tools-error-unknown", id = format!("{id:?}")),
         }
     }
@@ -328,11 +342,13 @@ pub(crate) fn installed_version(
         });
     }
     let v = std::fs::read_to_string(tool_dir(dirs, tool).join(VERSION_MARKER)).ok()?;
-    let v = v.trim().to_owned();
+    let v = v.trim();
     if v.is_empty() {
         None
+    } else if tool == Tool::Composer {
+        Some(composer::phar_version(dirs, v))
     } else {
-        Some(v)
+        Some(v.to_owned())
     }
 }
 
@@ -341,6 +357,10 @@ pub(crate) fn installed_version(
 #[must_use]
 pub fn status(dirs: &PlatformDirs, tool: Tool, node_default: Option<&str>) -> ToolStatus {
     let version = installed_version(dirs, tool, node_default);
+    let pinned = tool == Tool::Composer
+        && version
+            .as_deref()
+            .is_some_and(|v| composer::is_pinned(dirs, v));
     ToolStatus {
         id: tool.id().to_owned(),
         display_name: tool.display_name().to_owned(),
@@ -358,6 +378,7 @@ pub fn status(dirs: &PlatformDirs, tool: Tool, node_default: Option<&str>) -> To
         external_version: None,
         web_tool: None,
         default_toolchain: None,
+        pinned,
     }
 }
 
@@ -470,8 +491,8 @@ fn note(progress: Option<&ProgressTx>, msg: impl Into<String>) {
     }
 }
 
-/// Download + install `tool`'s latest release. Idempotent (replaces in place via
-/// staging + atomic swap). Best-effort integrity is sha256-verified per asset.
+/// Download + install `tool`: its latest release, or for Composer the exact
+/// `version` asked for. Idempotent (replaces in place via staging + atomic swap). Best-effort integrity is sha256-verified per asset.
 /// When `progress` is set, coarse status (and, for the Laravel installer, the
 /// live Composer output) is streamed to it. `proxy_env` is applied to the
 /// Composer subprocess that builds the Laravel installer and WP-CLI, and to
@@ -481,6 +502,7 @@ fn note(progress: Option<&ProgressTx>, msg: impl Into<String>) {
 /// rendered in `lang`.
 pub async fn install(
     tool: Tool,
+    version: Option<&str>,
     dirs: &PlatformDirs,
     dl: &dyn Downloader,
     proxy_env: &cipi_core::network::ChildEnvPlan,
@@ -492,7 +514,11 @@ pub async fn install(
         tr!(lang, "daemon-tools-installing", tool = tool.display_name()),
     );
     let result = match tool {
-        Tool::Composer => composer::install(dirs, dl).await,
+        Tool::Composer => composer::install(dirs, dl, version).await,
+        _ if version.is_some() => Err(ToolError::UnknownVersion {
+            tool: tool.display_name(),
+            version: version.unwrap_or_default().to_owned(),
+        }),
         Tool::Node => node::install(dirs, dl).await,
         Tool::Bun => bun::install(dirs, dl).await,
         Tool::Pnpm => pnpm::install(dirs, dl).await,
@@ -1283,6 +1309,7 @@ mod tests {
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
         let result = install(
             Tool::Composer,
+            None,
             &dirs,
             &crate::test_support::UrlDl::default(),
             &cipi_core::network::ChildEnvPlan::default(),

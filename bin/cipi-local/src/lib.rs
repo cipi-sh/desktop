@@ -1004,7 +1004,7 @@ fn print_no_update(current: &str, latest_stable: Option<&str>, ahead_of_stable: 
 /// which has no commands.
 fn updates_path_block(start: &cipi_ipc::Request) -> bool {
     match start {
-        cipi_ipc::Request::InstallToolStreamed { tool } => tool_updates_path_block(tool),
+        cipi_ipc::Request::InstallToolStreamed { tool, .. } => tool_updates_path_block(tool),
         _ => true,
     }
 }
@@ -1520,6 +1520,7 @@ mod tests {
         for (tool, want) in cases {
             let start = Request::InstallToolStreamed {
                 tool: tool.to_owned(),
+                version: None,
             };
             assert_eq!(updates_path_block(&start), want, "{tool}");
         }

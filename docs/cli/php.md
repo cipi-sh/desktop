@@ -4,27 +4,46 @@ Cipi downloads prebuilt static PHP builds and runs an FPM pool per installed ver
 
 ## Choosing the version
 
-The `use` command is overloaded by argument count:
+`use` sets the version of everything, of one site or of one terminal, and says which one runs here:
 
 | Command | Description | Example |
 | --- | --- | --- |
-| `cipi-local use <VERSION>` | Set the **global** default: the terminal `php` shim and the per-site fallback. | `cipi-local use 8.5` |
-| `cipi-local use <SITE> <VERSION>` | Set the PHP version for a single named site. | `cipi-local use blog 8.3` |
+| `cipi-local use` | Say which PHP `php` and `composer` run here, and why. | `cipi-local use` |
+| `cipi-local use <VERSION>` | Set the **global** default: `php` outside your sites, and the sites with no version of their own. | `cipi-local use 8.5` |
+| `cipi-local use <VERSION> --terminal` | Set the version of this terminal only, until it is closed (`-t` for short). | `cipi-local use 8.4 --terminal` |
+| `cipi-local use --default --terminal` | Clear this terminal's version. | `cipi-local use --default --terminal` |
+| `cipi-local use <SITE> <VERSION>` | Set the PHP version for a single named site; `.` is the site of the current folder. | `cipi-local use blog 8.3` |
 | `cipi-local use <SITE> --default` | Clear a site's pin, so it follows the global default. | `cipi-local use blog --default` |
 
 ```sh
-cipi-local use 8.5          # global default for the `php` shim and new sites
-cipi-local use blog 8.3     # pin one site to 8.3
+cipi-local use                   # which PHP runs here, and why
+cipi-local use 8.5               # the global default
+cipi-local use 8.4 --terminal    # only this terminal, from the next command
+cipi-local use blog 8.3          # pin one site to 8.3
+cipi-local use . 8.3             # the same, from its folder
 ```
 
-After a successful global `cipi-local use <version>` (human output only), `cipi-local` prints a hint telling you which directory holds the managed `php` shim and warns if a different `php` is found earlier on your `PATH` and would shadow it.
+The terminal's version wins over the site's, and the site's over the global default: see [Which PHP runs in your terminal](../guide/php-versions.md#which-php-runs-in-your-terminal). After each change `cipi-local` says which PHP now runs in the folder, and warns when the `php` of this terminal is another program's: [`cipi-local path install --first`](tooling.md#path-setup) puts Cipi's first.
+
+`cipi-local use` exits `2` when the version chosen here isn't installed. With `--json` it prints:
+
+| Field | |
+| --- | --- |
+| `version`, `path` | The version that runs here and its binary, `null` when none does |
+| `source` | Why: `terminal`, `site` or `default` |
+| `site` | The site, when `source` is `site` |
+| `terminal`, `default` | The version of this terminal, if any, and the global default |
+| `installed` | The installed versions, newest first |
+| `php_on_path` | Whose `php` this terminal finds: `cipi`, `other` or `missing` |
+| `php_on_path_file` | The other program's file, when it is `other` |
+| `error` | What is wrong, only when no version can run |
 
 > [!WARNING]
 > **`cipi-local use` refuses a legacy version as the default**
 >
 > `cipi-local use <VERSION>` is refused for an out-of-support [legacy version](../guide/php-versions.md#legacy-php-versions)
 > (7.4 / 8.0 / 8.1) - legacy versions can't be the global default. `cipi-local use <SITE> <VERSION>`
-> still accepts one, pinning it to that site only.
+> still accepts one, pinning it to that site only, and so does `--terminal`.
 
 ## Managing installed versions
 

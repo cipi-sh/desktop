@@ -1865,7 +1865,9 @@ pub enum InstallTarget {
         /// `cloudflared`, `ngrok`, `zrok`, `rustup`, `go`, `laravel-cli`,
         /// `adminer`, or `cipi-cli`.
         id: String,
-        /// Optional Node release selector, e.g. 24, v24.1.0, lts/* or lts/iron.
+        /// For Node, a release selector: 24, v24.1.0, lts/* or lts/iron. For
+        /// Composer, an exact release to stay on, such as 2.8.12; without one you
+        /// get the latest, also when you had chosen another.
         version: Option<String>,
     },
 }

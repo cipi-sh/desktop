@@ -189,7 +189,7 @@ pub async fn cached(state: &DaemonState, key: &str) -> Option<String> {
 }
 
 /// Fill `update_available` on each managed, installed tool from the cache (no
-/// network). Node is compared against the `node_updates` cache using the
+/// network), except where the user chose to stay on a version. Node is compared against the `node_updates` cache using the
 /// default release's version.
 pub async fn fill_update_available(state: &DaemonState, tools: &mut [cipi_ipc::ToolStatus]) {
     let cache = state.tool_updates.read().await.clone();
@@ -197,7 +197,7 @@ pub async fn fill_update_available(state: &DaemonState, tools: &mut [cipi_ipc::T
         let Some(tool) = Tool::parse(&status.id) else {
             continue;
         };
-        if !status.installed {
+        if !status.installed || status.pinned {
             continue;
         }
         status.update_available = if tool == Tool::Node {
@@ -473,6 +473,7 @@ mod tests {
             external_version: None,
             web_tool: None,
             default_toolchain: None,
+            pinned: false,
             update_available: None,
             components: vec![cipi_ipc::ToolComponent {
                 name: "rustc".to_owned(),

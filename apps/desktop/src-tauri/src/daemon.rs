@@ -164,9 +164,11 @@ pub fn cli_path_status() -> Result<CliPathStatus, GuiError> {
 }
 
 /// Symlink the bundled `cipi-local` into `{data}/bin` and ensure that dir is on PATH.
+/// `first` also moves Cipi's block below the lines of other programs in the shell's
+/// startup files, so that its `php` and `composer` win over theirs.
 /// macOS and Linux; PATH management isn't wired up for Windows yet.
 #[tauri::command]
-pub async fn install_cli_to_path() -> Result<(), GuiError> {
+pub async fn install_cli_to_path(first: Option<bool>) -> Result<(), GuiError> {
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     {
         #[cfg(target_os = "macos")]
@@ -190,6 +192,7 @@ pub async fn install_cli_to_path() -> Result<(), GuiError> {
             })?;
             let out = std::process::Command::new(&cipi)
                 .args(["path", "install"])
+                .args(first.unwrap_or(false).then_some("--first"))
                 .output()
                 .map_err(|e| {
                     GuiError::internal(format!("could not run `cipi-local path install`: {e}"))
@@ -207,6 +210,7 @@ pub async fn install_cli_to_path() -> Result<(), GuiError> {
     }
     #[cfg(not(any(target_os = "macos", target_os = "linux")))]
     {
+        let _ = first;
         Err(GuiError::internal(
             "PATH installation is not supported on this platform yet.",
         ))

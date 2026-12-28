@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { useI18n } from "vue-i18n";
 import { Download, Ellipsis, RotateCw, Star, Trash2, X } from "lucide-vue-next";
 
 import PhpVersionPanel from "@/components/PhpVersionPanel.vue";
 import PhpSharedDefaults from "@/components/php/PhpSharedDefaults.vue";
+import PhpTerminal from "@/components/php/PhpTerminal.vue";
 import type { PhpSelection } from "@/components/php/PhpVersionsList.vue";
 import Button from "@/components/ui/Button.vue";
 import {
@@ -24,8 +24,8 @@ import { isLegacyVersion } from "@/lib/phpVersion";
 import { CHIP_TONE, cn, runStateDotClass } from "@/lib/utils";
 
 /**
- * The PHP inspector: the Shared defaults pane or the selected version's header
- * (status, Restart pool, the `···` menu) over its configuration panel. Every
+ * The PHP inspector: the terminal pane, the Shared defaults pane or the selected
+ * version's header (status, Make default, Restart pool, the `···` menu) over its configuration panel. Every
  * version's panel stays mounted (shown with `v-show`) so staged edits survive a
  * selection change. In `panel` mode it sits beside the list; in `drawer` mode it
  * slides over the window (see `InspectorFrame`), and Escape is left to an open
@@ -62,10 +62,10 @@ const emit = defineEmits<{
   sharedDirty: [isDirty: boolean];
 }>();
 
-const { t } = useI18n();
-
 const drawer = computed(() => props.mode === "drawer");
-const version = computed<PhpVersion | null>(() => (props.selected === "shared" ? null : props.selected));
+const version = computed<PhpVersion | null>(() =>
+  props.selected === "shared" || props.selected === "terminal" ? null : props.selected,
+);
 const isInstalled = computed(() => !!version.value && props.installed.includes(version.value));
 const legacy = computed(() => !!version.value && isLegacyVersion(version.value));
 const pool = computed(() => (version.value ? props.pools[version.value] : undefined));
@@ -91,12 +91,6 @@ watch([version, isInstalled], () => {
 
 const dotClass = computed(() => runStateDotClass(pool.value?.state));
 
-const makeDefaultTitle = computed(() => {
-  if (version.value === props.defaultVersion) return t("php.inspector.alreadyDefault");
-  if (legacy.value) return t("php.inspector.legacyNoDefault");
-  return undefined;
-});
-
 function extensionsFor(v: PhpVersion): PhpExtInfo[] {
   return props.extensions?.[v] ?? [];
 }
@@ -115,6 +109,27 @@ const CHIP = "inline-flex h-5 shrink-0 items-center gap-1 rounded px-1.5 text-[1
     @close="emit('close')"
   >
     <div class="flex flex-1 flex-col px-7 pb-6 pt-6">
+      <PhpTerminal
+        v-if="selected === 'terminal'"
+        :installed="installed"
+        :default-version="defaultVersion"
+        :setting-default="busy.some((k) => k.startsWith('default:'))"
+        @make-default="(v) => emit('makeDefault', v)"
+      >
+        <template #header-extra>
+          <Button
+            v-if="drawer"
+            variant="outline"
+            size="icon"
+            class="size-[34px] shrink-0"
+            :aria-label="$t('php.inspector.close')"
+            @click="emit('close')"
+          >
+            <X />
+          </Button>
+        </template>
+      </PhpTerminal>
+
       <PhpSharedDefaults
         v-show="selected === 'shared'"
         :active="selected === 'shared'"
@@ -153,7 +168,7 @@ const CHIP = "inline-flex h-5 shrink-0 items-center gap-1 rounded px-1.5 text-[1
           <p class="mt-1.5 flex items-center gap-1.5 text-xs text-faint" data-testid="version-status">
             <template v-if="isInstalled">
               <span :class="cn('size-1.5 shrink-0 rounded-full', dotClass)" aria-hidden="true" />
-              <span class="truncate">
+              <span>
                 {{ statusLine(pool, "inspector") }} · {{ updateLabel(update, legacy).suffix }}
               </span>
             </template>
@@ -161,6 +176,19 @@ const CHIP = "inline-flex h-5 shrink-0 items-center gap-1 rounded px-1.5 text-[1
           </p>
         </div>
         <template v-if="isInstalled">
+          <Button
+            v-if="version !== defaultVersion"
+            variant="outline"
+            :class="INSPECTOR_TOOL"
+            :disabled="legacy || busy.includes(`default:${version}`)"
+            :title="legacy ? $t('php.inspector.legacyNoDefault') : undefined"
+            data-action="make-default"
+            @click="emit('makeDefault', version)"
+          >
+            <Spinner v-if="busy.includes(`default:${version}`)" class="size-4" />
+            <Star v-else />
+            {{ $t("php.inspector.makeDefault") }}
+          </Button>
           <Button
             variant="outline"
             :class="INSPECTOR_TOOL"
@@ -185,14 +213,6 @@ const CHIP = "inline-flex h-5 shrink-0 items-center gap-1 rounded px-1.5 text-[1
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" class="w-[248px]">
               <DropdownMenuItem
-                :disabled="version === defaultVersion || legacy"
-                :title="makeDefaultTitle"
-                data-action="make-default"
-                @select="emit('makeDefault', version)"
-              >
-                <Star class="size-4" /> {{ $t("php.inspector.makeDefault") }}
-              </DropdownMenuItem>
-              <DropdownMenuItem
                 v-if="update"
                 :disabled="updating"
                 data-action="update"
@@ -200,7 +220,7 @@ const CHIP = "inline-flex h-5 shrink-0 items-center gap-1 rounded px-1.5 text-[1
               >
                 <Download class="size-4" /> {{ updating ? $t("php.inspector.updating") : $t("php.inspector.updateTo", { version: update.latest }) }}
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator v-if="update" />
               <DropdownMenuItem
                 class="text-destructive focus:bg-destructive/10 focus:text-destructive"
                 data-action="uninstall"

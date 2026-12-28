@@ -17,17 +17,19 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # What CONTRIBUTING.md asks for before a change is done, on both systems.
+  # What CONTRIBUTING.md asks for before a change is done, on Linux. Not on macOS:
+  # GitHub often had no Mac to give, and the run ended cancelled after 15 minutes.
+  # Run the same on the Mac that builds a release (scripts/release-mac.sh).
   rust:
     name: rust (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        # macos-latest = Apple Silicon. ubuntu-22.04-arm gates the arm64 Linux leg
-        # the release builds natively (free GitHub-hosted arm64 runner), so the
-        # shipped arm64 .deb is test-covered, not built blind.
-        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-latest]
+        # ubuntu-22.04-arm gates the arm64 Linux leg the release builds natively
+        # (free GitHub-hosted arm64 runner), so the shipped arm64 .deb is
+        # test-covered, not built blind.
+        os: [ubuntu-22.04, ubuntu-22.04-arm]
     steps:
       - uses: actions/checkout@v4
 

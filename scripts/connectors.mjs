@@ -22,9 +22,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPOSITORY = "https://github.com/cipi-sh/gui.git";
-const TAG = "5.5.0";
+const TAG = "5.5.1";
 // A tag can be moved, a commit cannot. Change both together.
-const COMMIT = "aeadb2b4f1ecb6dc4d438ce49695626886fd3c3d";
+const COMMIT = "a3a244f6e4df6ee2d210f1a94e41f21ea5ba7aa0";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "apps/desktop/src-tauri/resources/connectors");

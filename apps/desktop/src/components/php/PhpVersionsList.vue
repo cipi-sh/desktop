@@ -1,24 +1,25 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { ChevronRight, Plus, SlidersHorizontal, Star } from "lucide-vue-next";
+import { ChevronRight, Plus, SlidersHorizontal, Star, TerminalSquare } from "lucide-vue-next";
 
 import Spinner from "@/components/ui/Spinner.vue";
 import { LIST_LABEL } from "@/components/ui/styles";
 import type { PhpExtInfo, PhpPoolStatus, PhpUpdate, PhpVersion, PhpVersionsResponse } from "@/ipc/types";
 import { bannerCopy, configuredCount, statusLine, updateLabel, xdebugCell } from "@/lib/php";
 import { isLegacyVersion } from "@/lib/phpVersion";
+import type { TerminalPhp } from "@/lib/terminalPhp";
 import { CHIP_TONE, cn, humaniseBytes, poolStateLabel, runStateDotClass } from "@/lib/utils";
 
-/** What the list can select: the Shared defaults pane or a version. */
-export type PhpSelection = "shared" | PhpVersion;
+/** What the list can select: the terminal pane, the Shared defaults pane or a version. */
+export type PhpSelection = "terminal" | "shared" | PhpVersion;
 
 /**
  * The PHP version list. `list` is the column beside the inspector (wide
  * windows): two-line rows with chips, the pool status and an update chip or a
  * "customised" tag. `table` spans the window (compact windows) with PATCH, FPM,
  * MEMORY, XDEBUG and UPDATE columns, and has no persistent selection. Both open
- * with the Shared defaults row and end with "Install another version"; the
+ * with the terminal and Shared defaults rows and end with "Install another version"; the
  * update banner sits pinned below.
  */
 const props = defineProps<{
@@ -32,6 +33,8 @@ const props = defineProps<{
   pools: Record<PhpVersion, PhpPoolStatus>;
   updates: PhpUpdate[];
   dirty: Record<string, boolean>;
+  /** Whose `php` a new terminal runs. */
+  terminal: TerminalPhp;
   /** The view's in-flight action keys, e.g. `restart:8.4` or `update:all`. */
   busy: string[];
 }>();
@@ -43,6 +46,29 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+
+/** The two rows above the versions. */
+const panes = computed(() => [
+  {
+    key: "terminal" as const,
+    icon: TerminalSquare,
+    title: t("php.terminal.title"),
+    subtitle: {
+      cipi: t("php.terminal.listOk"),
+      other: t("php.terminal.listOther"),
+      missing: t("php.terminal.listMissing"),
+      unknown: t("php.terminal.listDefault"),
+    }[props.terminal],
+    warn: props.terminal === "other" || props.terminal === "missing",
+  },
+  {
+    key: "shared" as const,
+    icon: SlidersHorizontal,
+    title: t("php.shared.title"),
+    subtitle: t("php.list.sharedSubtitle"),
+    warn: false,
+  },
+]);
 
 const installedRows = computed(() => props.versions.filter((v) => props.installed.includes(v)));
 const orphanRows = computed(() => props.versions.filter((v) => !props.installed.includes(v)));
@@ -92,28 +118,30 @@ const TABLE_COLS =
   <div class="flex min-h-0 flex-col" data-testid="php-list" :data-layout="layout">
     <div class="min-h-0 flex-1 overflow-y-auto pb-3 pr-4">
       <button
+        v-for="pane in panes"
+        :key="pane.key"
         type="button"
-        data-key="shared"
-        :aria-current="selected === 'shared' ? 'true' : undefined"
+        :data-key="pane.key"
+        :aria-current="selected === pane.key ? 'true' : undefined"
         :class="
           cn(
             'flex h-[54px] w-full items-center gap-3 rounded-lg border px-2.5 text-left transition-colors focus-visible:outline-none',
-            layout === 'list' && selected === 'shared'
+            layout === 'list' && selected === pane.key
               ? 'border-brand/50 bg-card'
               : 'border-transparent hover:bg-accent/60',
             layout === 'table' ? 'focus-visible:bg-live/25' : 'focus-visible:ring-1 focus-visible:ring-ring',
           )
         "
-        @click="emit('select', 'shared')"
+        @click="emit('select', pane.key)"
       >
         <span class="flex size-[30px] shrink-0 items-center justify-center rounded-md border bg-card text-muted-foreground">
-          <SlidersHorizontal class="size-4" aria-hidden="true" />
+          <component :is="pane.icon" class="size-4" aria-hidden="true" />
         </span>
         <span class="min-w-0 flex-1">
-          <span class="block truncate text-[13px] font-semibold">{{ $t("php.shared.title") }}</span>
-          <span class="block truncate text-xs text-faint">{{ $t("php.list.sharedSubtitle") }}</span>
+          <span class="block truncate text-[13px] font-semibold">{{ pane.title }}</span>
+          <span :class="cn('block truncate text-xs', pane.warn ? 'text-warning' : 'text-faint')">{{ pane.subtitle }}</span>
         </span>
-        <span v-if="dirty.shared" class="flex items-center">
+        <span v-if="dirty[pane.key]" class="flex items-center">
           <span class="size-1.5 rounded-full bg-brand" aria-hidden="true" />
           <span class="sr-only">{{ $t("php.list.unsaved") }}</span>
         </span>

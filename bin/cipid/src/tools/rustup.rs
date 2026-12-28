@@ -711,6 +711,7 @@ mod tests {
             external_version: None,
             web_tool: None,
             default_toolchain: None,
+            pinned: false,
         }
     }
 

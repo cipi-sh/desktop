@@ -228,16 +228,22 @@ Then build it, and leave the draft:
 scripts/release-mac.sh
 ```
 
-Download the `.dmg` from the draft and try it, better on another Mac. Publishing it offers it to everyone:
+GitHub builds the Linux packages from the same commit, and adds them to the draft. It takes no certificate, only the key that signs updates:
+
+```bash
+gh workflow run release.yml --repo cipi-sh/desktop -f version=3.0.0
+```
+
+Wait for it to end: a version published before that stays without them. Download the `.dmg` from the draft and try it, better on another Mac. Publishing it offers it to everyone:
 
 ```bash
 gh release edit v3.0.0 --repo cipi-sh/desktop --draft=false
 ```
 
 > [!NOTE]
-> This makes **the Mac app only**. Copies on Linux, and those without the app, hear of the version but find nothing to install. Once people use those, release from GitHub.
+> A Mac without the app, where only `cipi-local` is installed, hears of the version but finds nothing to install. Once people use that, release from GitHub.
 
-### 4. Or let GitHub do it, for Linux too
+### 4. Or let GitHub do it all
 
 [`release.yml`](.github/workflows/release.yml) builds and signs everything once the repository has your certificate. In Keychain Access → My Certificates, export **Developer ID Application** as a `.p12` with a password, then:
 

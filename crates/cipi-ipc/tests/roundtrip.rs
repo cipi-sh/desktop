@@ -201,6 +201,7 @@ fn encode_then_decode_response_roundtrip() {
             external_version: None,
             web_tool: None,
             default_toolchain: Some("1.85.0-aarch64-apple-darwin".into()),
+            pinned: false,
         }],
     });
     assert_response_roundtrips(Response::Info {

@@ -67,6 +67,7 @@ Add `--json` for machine-readable output.
 | Command | Description | Example |
 | --- | --- | --- |
 | `cipi-local install tool <ID>` | Install the tool's latest version, then expose its commands on `PATH` - a **verified release download** for `node` / `bun` / `pnpm` / `composer` / `cloudflared` / `ngrok` / `zrok` / `go` / `cipi-cli`, or a **Composer build** (`create-project`) for `laravel` / `wp-cli`. **Idempotent** - run again to update to the current latest. For `node` the new release is installed beside the old one and an existing default is kept, so select it with `cipi-local node use <version>` to move the `node`/`npm`/`npx` shims. | `cipi-local install tool node` |
+| `cipi-local install tool composer <VERSION>` | Install that Composer release and stay on it: no newer one is offered until you install Composer again without a version. | `cipi-local install tool composer 2.8.12` |
 | `cipi-local uninstall tool <ID>` | Remove the tool's files and its `PATH` commands. `cloudflared` is refused while any tunnel is running, and keeps your Cloudflare login and tunnels. | `cipi-local uninstall tool bun` |
 
 ```sh
@@ -198,6 +199,7 @@ The tool commands live in Cipi's `{data}/bin` directory. Manage your shell's
 | Command | Description |
 | --- | --- |
 | `cipi-local path install` | Add `{data}/bin` to your shell startup file (idempotent; covers zsh, bash, and fish). |
+| `cipi-local path install --first` | The same, and move Cipi's lines to the end of the file, so that its `php` and `composer` win over those of another program that adds its own below. |
 | `cipi-local path uninstall` | Remove the Cipi `PATH` block from your shell startup file. |
 | `cipi-local path print` | Print the shell snippet without modifying any file (for `eval` / manual use). |
 

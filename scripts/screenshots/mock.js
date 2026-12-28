@@ -637,6 +637,8 @@
     addable("reverb", "Reverb", [], 8080, { multiplicity: "per_site", requires_site: true, requires_version: false }),
   ];
 
+  // `?php=other`: another program's php comes first in the terminal until it is fixed.
+  let cipiFirst = shot.php !== "other";
   const DAEMON_CMDS = new Set(["status", "ping", "list_sites", "list_services", "list_php", "list_parked", "list_groups", "insights_status", "tunnel_status", "contributors", "release_notes", "list_proxies"]);
   const ipcError = (message, code) => Object.assign(new Error(message), { code });
   let statusCalls = 0;
@@ -830,6 +832,7 @@
     daemon_self_repair_busy: () => false,
     daemon_version_conflict: noReply,
     get_autostart: () => ({ daemon: true, daemonSupported: true, gui: true, guiMinimized: !shot.settings, daemonPendingApproval: false, guiPendingApproval: false }),
+    install_cli_to_path: () => { cipiFirst = true; return null; },
     cli_path_status: () => ({ installed: !!shot.settings, target: "/usr/local/bin/cipi-local" }),
     get_app_lifecycle: () => ({ startDaemonWithApp: true, stopDaemonOnQuit: false }),
     get_tray_icon_variant: () => "auto",
@@ -911,6 +914,11 @@
     get_platform: platform,
     platform,
     list_tools: () => ({ type: "tools", tools: gui ? guiTools : cliTools }),
+    composer_versions: () => ({ type: "composer_versions", latest: "2.9.1", versions: ["2.9.1", "2.8.12", "2.7.9", "2.6.6", "2.5.8", "2.4.4", "2.3.10", "2.2.25"] }),
+    terminal_commands: () => ({ type: "terminal_commands", commands: ["php", "composer"].map((name) => {
+      const cipi = name === "composer" || cipiFirst;
+      return { name, path: cipi ? `/Users/dev/Library/Application Support/io.cipi.Cipi/bin/${name}` : `/opt/homebrew/bin/${name}`, cipi };
+    }) }),
     check_tool_updates: () => ({ type: "tools", tools: gui ? guiTools : cliTools }),
     list_services: () => ({ type: "services", services }),
     addable_service_types: () => ({ type: "addable_services", types: addableTypes }),

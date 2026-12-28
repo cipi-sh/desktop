@@ -280,7 +280,16 @@ async fn install_tool_inline(id: &str, tool: Tool, state: &Arc<DaemonState>) -> 
     let dl = crate::network::downloader(state).await;
     let guard = state.tool_mutate.lock().await;
     let proxy_env = crate::network::child_env_plan(state).await;
-    let result = tools::install(tool, &state.dirs, &dl, &proxy_env, state.lang(), Some(&tx)).await;
+    let result = tools::install(
+        tool,
+        None,
+        &state.dirs,
+        &dl,
+        &proxy_env,
+        state.lang(),
+        Some(&tx),
+    )
+    .await;
     drop(guard);
     drop(tx);
     let _ = drain.await;

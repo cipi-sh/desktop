@@ -2,14 +2,14 @@
 //!
 //! `{data}/bin/laravel` is a symlink to *this* `cipi-local` binary. When invoked under
 //! that name (detected from `argv[0]` before clap), cipi execs the managed
-//! Laravel installer under the default managed PHP -
-//! `php …/tools/laravel/bin/laravel <args…>`. Unix-only. The daemon's
+//! Laravel installer under the PHP a bare `php` would run here (see
+//! [`crate::php_choice`]) - `php …/tools/laravel/bin/laravel <args…>`. Unix-only. The daemon's
 //! own site-creation handler does **not** use this shim (it pins a specific PHP
 //! per job); this is purely for terminal use of `laravel new`.
 //!
-//! Like the `php` shim, it points `PHPRC` at the default version's CLI ini
+//! Like the `php` shim, it points `PHPRC` at that version's CLI ini
 //! (`php-cli-<minor>.ini`, else the base `php-cli.ini`), so extensions registered
-//! for the default version are visible to the installer and its child processes.
+//! for that version are visible to the installer and its child processes.
 
 use std::os::unix::process::CommandExt;
 use std::path::Path;
@@ -20,9 +20,9 @@ use cipi_platform::{ActivePaths, Paths};
 use cipi_i18n::tr;
 
 use crate::i18n::lang;
-use crate::shim::{cli_phprc, fail, resolve_default_php};
+use crate::shim::{cli_phprc, fail};
 
-/// If `argv[0]` is `laravel`, exec the installer under the default PHP and return
+/// If `argv[0]` is `laravel`, exec the installer under the PHP of here and return
 /// its exit code (on success `exec` replaces the process and never returns);
 /// otherwise `None`, so `main` falls through to the next shim / CLI.
 #[must_use]
@@ -47,8 +47,9 @@ fn run() -> ExitCode {
         }
     };
 
-    let Some((php_bin, minor)) = resolve_default_php(&dirs) else {
-        return fail(crate::shim::no_default_php_message(&dirs));
+    let (php_bin, minor) = match crate::php_choice::for_shim(&dirs) {
+        Ok(php) => php,
+        Err(msg) => return fail(msg),
     };
 
     let installer = dirs

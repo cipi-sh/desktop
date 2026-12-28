@@ -27,12 +27,12 @@ use cipi_platform::{ActivePaths, Paths, PlatformDirs};
 use cipi_i18n::tr;
 
 use crate::i18n::lang;
-use crate::shim::{cli_binary, fail, resolve_default_php};
+use crate::shim::{cli_binary, fail, minor_is_legacy};
 
 /// Which PHP a cover alias targets.
 enum CoverSpec {
-    /// `phpcover` - the default version (resolved at run time).
-    Default,
+    /// `phpcover` - the version that applies here (resolved at run time).
+    Here,
     /// `php<major>.<minor>cover` - an explicit version.
     Version(u8, u8),
 }
@@ -49,12 +49,12 @@ pub fn dispatch() -> Option<ExitCode> {
     Some(run(&spec, &forward))
 }
 
-/// Front door for `cipi-local coverage <args…>`: run the default PHP version with pcov
+/// Front door for `cipi-local coverage <args…>`: run the PHP that applies here with pcov
 /// enabled, forwarding `args` to PHP (same effect as the `phpcover` shim). On
 /// success `exec` replaces the process and never returns.
 #[must_use]
 pub fn run_coverage(args: &[OsString]) -> ExitCode {
-    run(&CoverSpec::Default, args)
+    run(&CoverSpec::Here, args)
 }
 
 /// Parse a cover-alias basename. Matches `phpcover` and `php<MAJOR>.<MINOR>cover`
@@ -64,7 +64,7 @@ fn parse_cover_name(name: &str) -> Option<CoverSpec> {
     let rest = name.strip_prefix("php")?;
     let rest = rest.strip_suffix("cover")?;
     if rest.is_empty() {
-        return Some(CoverSpec::Default);
+        return Some(CoverSpec::Here);
     }
     let (maj, min) = rest.split_once('.')?;
     if maj.is_empty() || min.is_empty() {
@@ -208,8 +208,12 @@ fn resolve_target(dirs: &PlatformDirs, spec: &CoverSpec) -> Result<(PathBuf, Str
                 Err(tr!(lang(), "cli-shims-php-not-installed", version = minor))
             }
         }
-        CoverSpec::Default => {
-            resolve_default_php(dirs).ok_or_else(|| crate::shim::no_default_php_message(dirs))
+        CoverSpec::Here => {
+            let (php, minor) = crate::php_choice::for_shim(dirs)?;
+            if minor_is_legacy(&minor) {
+                return Err(tr!(lang(), "cli-shims-cover-legacy", version = minor));
+            }
+            Ok((php, minor))
         }
     }
 }
@@ -223,7 +227,7 @@ mod tests {
     fn parses_default_and_versioned_cover_names() {
         assert!(matches!(
             parse_cover_name("phpcover"),
-            Some(CoverSpec::Default)
+            Some(CoverSpec::Here)
         ));
         assert!(matches!(
             parse_cover_name("php8.4cover"),

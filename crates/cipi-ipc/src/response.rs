@@ -402,6 +402,18 @@ pub enum Response {
         /// One entry per tool, with install status.
         tools: Vec<ToolStatus>,
     },
+    /// Reply to [`crate::Request::ComposerVersions`].
+    ComposerVersions {
+        /// The release an install without a version picks.
+        latest: String,
+        /// The newest release of each `2.x` line, newest first.
+        versions: Vec<String>,
+    },
+    /// Reply to [`crate::Request::TerminalCommands`].
+    TerminalCommands {
+        /// `php` and `composer`. Empty when the shell couldn't be asked.
+        commands: Vec<crate::TerminalCommand>,
+    },
     /// Reply to [`crate::Request::ListNode`] and [`crate::Request::UninstallNode`].
     NodeVersions {
         /// Installed releases, newest first.
@@ -1162,6 +1174,8 @@ mod variant_name_pinning {
             Response::Mails { .. } => {}
             Response::Mail { .. } => {}
             Response::Tools { .. } => {}
+            Response::ComposerVersions { .. } => {}
+            Response::TerminalCommands { .. } => {}
             Response::NodeVersions { .. } => {}
             Response::AvailableNode { .. } => {}
             Response::NodeSite { .. } => {}
@@ -1510,6 +1524,18 @@ mod variant_name_pinning {
                 external_version: None,
                 web_tool: None,
                 default_toolchain: None,
+                pinned: false,
+            }],
+        });
+        pin_response(Response::ComposerVersions {
+            latest: "2.11.4".into(),
+            versions: vec!["2.11.4".into(), "2.10.3".into()],
+        });
+        pin_response(Response::TerminalCommands {
+            commands: vec![crate::TerminalCommand {
+                name: "php".into(),
+                path: Some("/opt/homebrew/bin/php".into()),
+                cipi: false,
             }],
         });
         pin_response(Response::NodeVersions {

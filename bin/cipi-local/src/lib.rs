@@ -36,6 +36,8 @@ pub mod migrate_cmd;
 pub mod node_cmd;
 pub mod packages_cmd;
 pub mod path_cmd;
+#[cfg(unix)]
+pub mod php_choice;
 pub mod processes_cmd;
 mod qr;
 pub mod secret;
@@ -45,11 +47,15 @@ pub mod service_client_shim;
 pub mod shim;
 #[cfg(unix)]
 pub mod site_scope;
+#[cfg(unix)]
+pub mod terminal_php;
 pub mod tinker_cmd;
 #[cfg(unix)]
 pub mod tool_shim;
 pub mod transport;
 pub mod uninstall;
+#[cfg(unix)]
+pub mod use_cmd;
 #[cfg(unix)]
 pub mod wp_shim;
 
@@ -63,7 +69,11 @@ use cli::{Cli, Command};
 /// render the response. Returns the process exit code:
 /// `0` success, `1` daemon error response, `2` usage error, `69` daemon
 /// unreachable, `74` other transport/IO failure.
-pub async fn run(cli: Cli) -> ExitCode {
+pub async fn run(mut cli: Cli) -> ExitCode {
+    #[cfg(unix)]
+    if let Err(code) = use_cmd::name_this_folder(&mut cli.command) {
+        return code;
+    }
     if let Some(code) = run_local_or_streamed(&cli).await {
         return code;
     }
@@ -85,6 +95,23 @@ async fn run_local_or_streamed(cli: &Cli) -> Option<ExitCode> {
         }
         Command::Tld { action } => elevate::run_tld_change(action).await,
         Command::Path { action } => path_cmd::run(*action),
+        #[cfg_attr(not(unix), allow(unused_variables))]
+        Command::Use {
+            first,
+            default,
+            terminal,
+            ..
+        } if first.is_none() || *terminal => {
+            #[cfg(unix)]
+            {
+                use_cmd::run(first.as_deref(), *default, *terminal, cli.json)
+            }
+            #[cfg(not(unix))]
+            {
+                eprintln!("cipi: {}", crate::t!("cli-lib-unix-only", command = "use"));
+                ExitCode::from(2)
+            }
+        }
         Command::Daemon { action } => daemon_cmd::run(*action),
         Command::Mcp => mcp_cmd::run().await,
         Command::Init => init_cmd::run(cli.json).await,
@@ -372,11 +399,8 @@ fn print_success_notes(command: &Command, previous_version: Option<&str>) {
                 crate::t!("cli-lib-db-snapshot-keep-saved", count = *count)
             );
         }
-        Command::Use {
-            version: None,
-            default: false,
-            ..
-        } => print_php_path_hint(),
+        #[cfg(unix)]
+        Command::Use { .. } => use_cmd::print_here(),
         Command::Update {
             target: None,
             yes: false,
@@ -980,7 +1004,7 @@ fn print_no_update(current: &str, latest_stable: Option<&str>, ahead_of_stable: 
 /// which has no commands.
 fn updates_path_block(start: &cipi_ipc::Request) -> bool {
     match start {
-        cipi_ipc::Request::InstallToolStreamed { tool } => tool_updates_path_block(tool),
+        cipi_ipc::Request::InstallToolStreamed { tool, .. } => tool_updates_path_block(tool),
         _ => true,
     }
 }
@@ -1472,42 +1496,6 @@ fn daemon_down_response() -> cipi_ipc::Response {
     }
 }
 
-/// Print where the managed `php` shim lives and warn if another `php` already
-/// shadows it on `PATH`. Best-effort: silently does nothing if dirs can't be
-/// resolved.
-fn print_php_path_hint() {
-    use cipi_platform::{ActivePaths, Paths};
-    let Ok(dirs) = ActivePaths::new().resolve() else {
-        return;
-    };
-    let bin = dirs.data.join("bin");
-    println!(
-        "{}",
-        crate::t!("cli-lib-php-path-hint", path = bin.display().to_string())
-    );
-    println!("{}", crate::t!("cli-lib-php-path-provides"));
-    if let Some(existing) = first_php_on_path() {
-        if existing != bin.join("php") {
-            println!(
-                "{}",
-                crate::t!(
-                    "cli-lib-php-path-shadowed",
-                    existing = existing.display().to_string(),
-                    path = bin.display().to_string()
-                )
-            );
-        }
-    }
-}
-
-/// First `php` executable found on `PATH`, if any.
-fn first_php_on_path() -> Option<std::path::PathBuf> {
-    let path = std::env::var_os("PATH")?;
-    std::env::split_paths(&path)
-        .map(|dir| dir.join("php"))
-        .find(|candidate| candidate.is_file())
-}
-
 #[cfg(test)]
 #[allow(
     clippy::unwrap_used,
@@ -1532,6 +1520,7 @@ mod tests {
         for (tool, want) in cases {
             let start = Request::InstallToolStreamed {
                 tool: tool.to_owned(),
+                version: None,
             };
             assert_eq!(updates_path_block(&start), want, "{tool}");
         }
@@ -2008,23 +1997,5 @@ mod tests {
             }
             other => panic!("expected Diagnoses, got {other:?}"),
         }
-    }
-
-    // ─── PATH helpers ───────────────────────────────────────────────
-
-    /// The result depends on the host PATH, so any returned candidate (if one
-    /// exists) must end in `php` and be a file.
-    #[test]
-    fn first_php_on_path_returns_option() {
-        if let Some(p) = first_php_on_path() {
-            assert!(p.ends_with("php"));
-            assert!(p.is_file());
-        }
-    }
-
-    /// Best-effort printer; must not panic regardless of environment.
-    #[test]
-    fn print_php_path_hint_runs() {
-        print_php_path_hint();
     }
 }

@@ -1257,6 +1257,14 @@ export type Response =
   | { type: "mails"; mails: MailSummary[] }
   | { type: "mail"; mail: MailDetail }
   | { type: "tools"; tools: ToolStatus[] }
+  | {
+      type: "composer_versions";
+      /** The release an install without a version picks. */
+      latest: string;
+      /** The newest release of each `2.x` line, newest first. */
+      versions: string[];
+    }
+  | { type: "terminal_commands"; commands: TerminalCommand[] }
   | { type: "node_versions"; installed: NodeRelease[] }
   | { type: "available_node"; majors: MajorLine[] }
   | {
@@ -1402,6 +1410,15 @@ export interface SitePackages {
   packages: SitePackage[];
 }
 
+/** crates/cipi-ipc/src/status.rs - TerminalCommand. */
+export interface TerminalCommand {
+  name: string;
+  /** The file it starts in a new terminal, or null when there is none. */
+  path: string | null;
+  /** Whether that is Cipi's. */
+  cipi: boolean;
+}
+
 /** crates/cipi-ipc/src/status.rs - ToolStatus. */
 export interface ToolStatus {
   id: string;
@@ -1445,6 +1462,8 @@ export interface ToolStatus {
    *  only when it isn't a stable channel (e.g. `1.85.0-aarch64-apple-darwin`),
    *  so `rustup update stable` won't move it. Only on `rustup`. */
   default_toolchain?: string | null;
+  /** The user chose this exact version, so no newer one is offered (Composer only). */
+  pinned?: boolean;
 }
 
 /** crates/cipi-ipc/src/status.rs - WebToolStatus. */

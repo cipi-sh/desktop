@@ -24,13 +24,14 @@
 //! is overridden for those `wp` runs only; WP-CLI's `--require` covers that
 //! use. WP-CLI 3.0 and later escape the path themselves and get no prepend.
 //!
-//! If the invocation's current directory is inside a registered site, `wp`
-//! runs under *that site's* pinned PHP version, scoped to the site's served
-//! root (`document_root` joined with `web_subpath`) via `--path=`, so `wp
-//! option get siteurl` and friends behave the way the site itself is served.
-//! The resolution itself lives in [`crate::site_scope`], shared with `cipi-local
-//! exec` / `cipi-local which`; see that module for the fallback and failure rules.
-//! Unix-only.
+//! `wp` runs under the PHP a bare `php` would run here (see
+//! [`crate::php_choice`]): inside a registered site, that site's version. There it
+//! is also scoped to the site's served root (`document_root` joined with
+//! `web_subpath`) via `--path=`, so `wp option get siteurl` and friends behave the
+//! way the site itself is served. The daemon knows that folder
+//! ([`crate::site_scope`]); when it doesn't answer, `wp` says nothing and runs
+//! unscoped, since a stray line would corrupt `wp ... --format=json` for anything
+//! parsing it. Unix-only.
 
 use std::ffi::OsString;
 use std::os::unix::process::CommandExt;
@@ -42,8 +43,8 @@ use cipi_platform::{ActivePaths, Paths, PlatformDirs};
 use cipi_i18n::tr;
 
 use crate::i18n::lang;
-use crate::shim::{cli_phprc, fail, resolve_default_php};
-use crate::site_scope::{site_scope, ScopeResolution};
+use crate::shim::{cli_phprc, fail};
+use crate::site_scope::served_root;
 
 /// Silences PHP-engine `E_DEPRECATED` notices from WP-CLI's own bundled
 /// Composer dependencies (`react/promise`, `wp-cli/php-cli-tools`), which
@@ -250,43 +251,9 @@ fn run() -> ExitCode {
             ))
         }
     };
-    let cwd = std::env::current_dir()
-        .ok()
-        .and_then(|cwd| std::fs::canonicalize(cwd).ok());
-
-    let resolution = match &cwd {
-        Some(cwd) => site_scope(&dirs, cwd),
-        None => ScopeResolution::NoScope {
-            daemon_unavailable: false,
-        },
-    };
-    let scoped = match resolution {
-        // A site whose served root is missing from disk can't be scoped: a
-        // `--path=` aimed at the project root would point WP-CLI somewhere
-        // WordPress isn't served from, so fall back exactly as an unmatched
-        // cwd does. (Such a site is still *matched*, unlike before, so an
-        // uninstalled pinned version now errors below rather than silently
-        // falling back - the loud failure the pin is there to produce.)
-        ScopeResolution::Scoped(s) => s.served_root.is_some().then_some(s),
-        ScopeResolution::MatchedPhpMissing { php_version } => {
-            return fail(tr!(
-                lang(),
-                "cli-shims-exec-pinned-php-missing",
-                version = php_version.to_string()
-            ));
-        }
-        // Deliberately silent on an unanswered lookup, unlike `cipi-local exec`:
-        // scoping is a convenience here (WP-CLI still runs, just unscoped),
-        // `wp` is invoked far more often, and a stray line would corrupt
-        // `wp ... --format=json` for anything parsing it.
-        ScopeResolution::NoScope { .. } => None,
-    };
-    let (php_bin, minor, scope) = match scoped {
-        Some(s) => (s.php_bin.clone(), s.php_minor.clone(), Some(s)),
-        None => match resolve_default_php(&dirs) {
-            Some((php, minor)) => (php, minor, None),
-            None => return fail(crate::shim::no_default_php_message(&dirs)),
-        },
+    let (php_bin, minor) = match crate::php_choice::for_shim(&dirs) {
+        Ok(php) => php,
+        Err(msg) => return fail(msg),
     };
 
     let boot_fs = dirs
@@ -302,12 +269,13 @@ fn run() -> ExitCode {
         return fail(tr!(lang(), "cli-shims-wp-cli-missing"));
     }
     let prepend = argv_escape_prepend(&dirs, &boot_fs);
+    let served_root = crate::php_choice::current_dir().and_then(|cwd| served_root(&dirs, &cwd));
     let mut cmd = wp_command(
         &php_bin,
         prepend.as_deref(),
         &boot_fs,
         std::env::args_os().skip(1),
-        scope.as_ref().and_then(|s| s.served_root.as_deref()),
+        served_root.as_deref(),
     );
     if let Ok(dir) = ensure_quiet_deprecations_scan_dir(&dirs) {
         cmd.env("PHP_INI_SCAN_DIR", quiet_deprecations_scan_dir_env(&dir));

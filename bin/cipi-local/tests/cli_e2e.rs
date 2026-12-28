@@ -240,7 +240,8 @@ mod tests {
                 &sock,
                 &Command::Use {
                     default: false,
-                    first: "blog".into(),
+                    terminal: false,
+                    first: Some("blog".into()),
                     version: Some("8.4".into())
                 }
             )

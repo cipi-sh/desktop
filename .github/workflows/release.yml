@@ -7,17 +7,27 @@ name: Release
 #
 # Publishing a release made with scripts/release-mac.sh pushes its tag too. That
 # version is already out, so there is nothing to build.
+#
+# Before it is published, run by hand with its version, this adds the Linux
+# packages to that draft: built from the commit of the draft, with no Mac.
+#   gh workflow run release.yml --repo cipi-sh/desktop -f version=3.0.0
 on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
       - "v[0-9]+.[0-9]+.[0-9]+-*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Add the Linux packages to the draft of this version, e.g. 3.0.0"
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.version || github.ref }}
   cancel-in-progress: false
 
 env:
@@ -28,34 +38,61 @@ jobs:
     name: version and notes
     runs-on: ubuntu-22.04
     outputs:
-      version: ${{ steps.version.outputs.version }}
-      published: ${{ steps.published.outputs.published }}
+      version: ${{ steps.what.outputs.version }}
+      ref: ${{ steps.what.outputs.ref }}
+      targets: ${{ steps.what.outputs.targets }}
+      published: ${{ steps.what.outputs.published }}
+    env:
+      TAG: ${{ inputs.version && format('v{0}', inputs.version) || github.ref_name }}
     steps:
-      - name: It is not published yet
-        id: published
+      - name: What to build
+        id: what
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          MAC: '[{"id":"macos","runner":"macos-latest","container":"","kind":"gui"}]'
+          LINUX: >-
+            [
+              {"id":"linux-x86_64","runner":"ubuntu-22.04","container":"","kind":"gui"},
+              {"id":"linux-arm64","runner":"ubuntu-22.04-arm","container":"","kind":"gui"},
+              {"id":"arch-x86_64","runner":"ubuntu-22.04","container":"archlinux:base-devel","kind":"arch"},
+              {"id":"fedora-x86_64","runner":"ubuntu-22.04","container":"","kind":"fedora"},
+              {"id":"fedora-arm64","runner":"ubuntu-22.04-arm","container":"","kind":"fedora"}
+            ]
         run: |
-          draft="$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2> /dev/null || true)"
-          if [ "$draft" = false ]; then
-            echo "::notice::$GITHUB_REF_NAME is already published: nothing to build"
-            echo "published=true" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::$TAG is not a version"; exit 1; }
+          draft='' ref="$GITHUB_SHA"
+          if found="$(gh release view "$TAG" --json isDraft,targetCommitish --jq '"\(.isDraft) \(.targetCommitish)"' 2> /dev/null)"; then
+            draft="${found%% *}"
           fi
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            [ "$draft" = true ] || { echo "::error::$TAG has no draft: scripts/release-mac.sh leaves one"; exit 1; }
+            # The commit the Mac app was built from, and the one the tag will be on.
+            ref="${found#* }"
+            [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the draft of $TAG is on $ref, and not on a commit"; exit 1; }
+            targets="$(jq -c . <<< "$LINUX")"
+          else
+            targets="$(jq -c -n --argjson mac "$MAC" --argjson linux "$LINUX" '$mac + $linux')"
+            if [ "$draft" = false ]; then
+              echo "::notice::$TAG is already published: nothing to build"
+              echo "published=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+          { echo "version=${TAG#v}"; echo "ref=$ref"; echo "targets=$targets"; } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
+          ref: ${{ steps.what.outputs.ref }}
           persist-credentials: false
       - name: The tag matches the manifests
-        run: cargo run -p xtask -- version-check "${GITHUB_REF_NAME}"
+        run: cargo run -p xtask -- version-check "$TAG"
       - name: The changelog says what is new
-        run: node scripts/release-notes.mjs --version "${GITHUB_REF_NAME#v}" --check
+        run: node scripts/release-notes.mjs --version "${TAG#v}" --check
       - name: The update key is set
         env:
           HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && vars.TAURI_UPDATER_PUBKEY != '' }}
         run: |
           [ "$HAS_KEY" = true ] || { echo "::error::Set the secret TAURI_SIGNING_PRIVATE_KEY and the variable TAURI_UPDATER_PUBKEY (docs/SIGNING.md)"; exit 1; }
-      - id: version
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
   build:
     needs: check
@@ -63,15 +100,8 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       version: ${{ needs.check.outputs.version }}
-      targets: >-
-        [
-          {"id":"macos","runner":"macos-latest","container":"","kind":"gui"},
-          {"id":"linux-x86_64","runner":"ubuntu-22.04","container":"","kind":"gui"},
-          {"id":"linux-arm64","runner":"ubuntu-22.04-arm","container":"","kind":"gui"},
-          {"id":"arch-x86_64","runner":"ubuntu-22.04","container":"archlinux:base-devel","kind":"arch"},
-          {"id":"fedora-x86_64","runner":"ubuntu-22.04","container":"","kind":"fedora"},
-          {"id":"fedora-arm64","runner":"ubuntu-22.04-arm","container":"","kind":"fedora"}
-        ]
+      ref: ${{ needs.check.outputs.ref }}
+      targets: ${{ needs.check.outputs.targets }}
     secrets: inherit
 
   fedora:
@@ -94,13 +124,15 @@ jobs:
   draft:
     name: draft release
     needs: [check, build, fedora]
-    runs-on: ubuntu-22.04
+    # Not 22.04, which has no minisign package.
+    runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       VERSION: ${{ needs.check.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.check.outputs.ref }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -151,6 +183,7 @@ jobs:
           scripts/sign-update.sh dist/*.app.tar.gz dist/*.headless.tar.gz dist/*.deb dist/*.rpm dist/*.pkg.tar.zst
 
       - name: Notes, checksums and what Cipi 2 reads
+        if: github.event_name == 'push'
         run: |
           set -euo pipefail
           archive="Cipi_MacOS_AppleSilicon_v$(printf '%s' "$VERSION" | tr . -).app.tar.gz"
@@ -161,8 +194,26 @@ jobs:
           (cd dist && sha256sum -- *.dmg *.app.tar.gz *.headless.tar.gz *.deb *.rpm *.pkg.tar.zst > SHA256SUMS && cat SHA256SUMS)
 
       - name: Draft
+        if: github.event_name == 'push'
         run: |
           set -euo pipefail
           pre=(); case "$GITHUB_REF_NAME" in *-*) pre=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" --draft "${pre[@]}" --verify-tag \
             --title "Cipi for desktop $VERSION" --notes-file notes.md dist/*
+
+      # The files of the Mac stay as they are, with their checksums.
+      - name: Add the Linux packages to the draft
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          rm dist/*.sig
+          gh release download "$tag" --pattern SHA256SUMS --output mac-sums
+          (cd dist && sha256sum -- *.headless.tar.gz *.deb *.rpm *.pkg.tar.zst) > linux-sums
+          { grep -v '  Cipi_Linux_' mac-sums; cat linux-sums; } > dist/SHA256SUMS
+          cat dist/SHA256SUMS
+          # It took a while: whoever publishes meanwhile gets no file added after.
+          [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ] || { echo "::error::$tag was published meanwhile, without the Linux packages"; exit 1; }
+          gh release upload "$tag" --clobber dist/*

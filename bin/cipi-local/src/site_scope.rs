@@ -1,29 +1,18 @@
-//! Resolving "which site am I in, and which PHP is pinned to it".
+//! What only the daemon knows about a site: its served folder and its name.
 //!
-//! Shared by the `wp` shim (which scopes WP-CLI to the site containing the
-//! current directory) and `cipi-local exec` / `cipi-local which` (which run CLI PHP and
-//! Composer under a site's pinned version). Both ask the daemon for the live
-//! site list over a short-timeout `Request::ListSites` and match the current
-//! directory against the sites' document roots.
+//! Two lookups, both over a short-timeout `Request::ListSites`, with deliberately
+//! different failure behaviour:
 //!
-//! Two entry points, with deliberately different failure behaviour:
+//! - [`served_root`] finds where the site the current directory belongs to is
+//!   served from, for the `wp` shim's `--path=`. Outside any site - or when the
+//!   daemon is unreachable or slow - there is none, and `wp` runs unscoped.
+//! - [`site_scope_by_name`] resolves a site named with `--site` for `cipi-local
+//!   exec` / `cipi-local which` and never falls back: an unknown name, an
+//!   uninstalled version, and an unreachable daemon are all errors. The user named
+//!   a site, so quietly running something else would be wrong.
 //!
-//! - [`site_scope`] resolves by current directory. Outside any site - or if the
-//!   daemon is unreachable or slow - it returns [`ScopeResolution::NoScope`] so
-//!   callers fall back to the global default PHP. The two are not the same
-//!   thing, though, so `NoScope` carries which one happened: "couldn't ask the
-//!   daemon" still falls back (the latency budget below leaves no alternative),
-//!   but `cipi-local exec` / `cipi-local which` warn on stderr, because otherwise a busy
-//!   daemon silently demotes a site to the global default - the exact mismatch
-//!   they exist to prevent. The `wp` shim stays quiet, where scoping is a
-//!   convenience rather than the point. A cwd that *is* inside a site
-//!   whose pinned version isn't installed returns
-//!   [`ScopeResolution::MatchedPhpMissing`] instead, so callers fail loudly
-//!   rather than silently running under an unrelated default.
-//! - [`site_scope_by_name`] resolves an explicitly named site and never falls
-//!   back: an unknown name, an uninstalled pinned version, and an unreachable
-//!   daemon are all errors. The user named a site, so quietly running something
-//!   else would be wrong.
+//! Which PHP applies to a *directory* is not asked here: that is
+//! [`crate::php_choice`], which needs no daemon.
 //!
 //! Unix-only.
 
@@ -37,73 +26,33 @@ use cipi_platform::PlatformDirs;
 use crate::shim::cli_binary;
 use crate::transport;
 
-/// How long to wait for the daemon to answer `ListSites` before giving up and
-/// falling back to the default PHP - this must stay short since it's on the
-/// critical path of every `wp` / `cipi-local exec` invocation.
+/// How long to wait for the daemon to answer `ListSites` before giving up - this
+/// must stay short since it's on the critical path of every `wp` invocation.
 const SITE_LOOKUP_TIMEOUT: Duration = Duration::from_millis(300);
 
-/// A site the current invocation resolved as "inside" (or named explicitly),
-/// and the PHP binary pinned to it. `pub` (rather than `pub(crate)`) so the
-/// end-to-end integration tests in `tests/wp_shim_e2e.rs` and
-/// `tests/exec_e2e.rs` (separate crates) can exercise this against a real
-/// daemon - same reason [`crate::resolve_link`] is `pub`.
+/// A site named explicitly, and the PHP binary it runs on. `pub` (rather than
+/// `pub(crate)`) so the end-to-end tests (separate crates) can exercise this
+/// against a real daemon - same reason [`crate::resolve_link`] is `pub`.
 #[derive(Debug)]
 pub struct SiteScope {
-    /// The matched site's name, as stored by the daemon (lowercased).
+    /// The site's name, as stored by the daemon (lowercased).
     pub site_name: String,
-    /// The PHP CLI binary pinned to the matched site.
+    /// The PHP CLI binary of the site's version.
     pub php_bin: PathBuf,
-    /// The matched site's pinned PHP version as `"major.minor"` - the
+    /// The site's PHP version as `"major.minor"` - the
     /// [`crate::shim::cli_phprc`] key for pointing `PHPRC` at that version's
     /// generated CLI ini.
     pub php_minor: String,
-    /// The matched site's (canonicalized) served root - `document_root` joined
-    /// with `web_subpath` - i.e. where the served files actually live, not
-    /// necessarily the site's project root. Passed to `wp` as `--path=`.
-    ///
-    /// `None` when that directory doesn't exist on disk (an unbuilt `public/`,
-    /// say). Matching never depends on it, so `cipi-local exec` still resolves the
-    /// site's pinned PHP; the `wp` shim instead declines to scope, since a
-    /// `--path=` pointing at the project root would aim WP-CLI somewhere
-    /// `WordPress` isn't served from.
-    pub served_root: Option<PathBuf>,
-}
-
-/// Outcome of resolving the current directory against the live site list.
-/// `pub` for the same testability reason as [`SiteScope`].
-#[derive(Debug)]
-pub enum ScopeResolution {
-    /// cwd is inside a site whose pinned PHP is installed.
-    Scoped(SiteScope),
-    /// cwd is inside a site, but that site's pinned PHP version isn't
-    /// installed - this must fail loudly rather than silently falling back
-    /// to an unrelated default PHP (which could run under the wrong version
-    /// with no indication why site-scoping didn't apply).
-    MatchedPhpMissing {
-        /// The site's pinned (but not installed) PHP version.
-        php_version: PhpVersion,
-    },
-    /// No site-scoping applies - callers fall back to the global default PHP.
-    NoScope {
-        /// Whether the fallback happened because the daemon didn't answer
-        /// (rather than because the cwd genuinely isn't inside any site).
-        /// Callers fall back either way; `cipi-local exec` / `cipi-local which` also warn
-        /// on stderr when this is set, since an unanswered lookup inside a site
-        /// looks exactly like "not in a site" while quietly running the wrong
-        /// PHP. See [`warn_daemon_unavailable`].
-        daemon_unavailable: bool,
-    },
 }
 
 /// The daemon didn't answer the `ListSites` lookup within
-/// [`SITE_LOOKUP_TIMEOUT`], so the live site list is unknown. Distinct from
-/// "the list came back and nothing matched" - see [`ScopeResolution::NoScope`].
+/// [`SITE_LOOKUP_TIMEOUT`], so the live site list is unknown.
 #[derive(Debug, PartialEq, Eq)]
 struct DaemonUnavailable;
 
 /// Why [`site_scope_by_name`] could not resolve an explicitly named site.
-/// Unlike [`ScopeResolution`] there is no "fall back to the default" variant:
-/// naming a site is an explicit instruction, so every failure is an error.
+/// There is no "fall back to the default" variant: naming a site is an explicit
+/// instruction, so every failure is an error.
 #[derive(Debug, PartialEq, Eq)]
 pub enum NamedScopeError {
     /// No registered site has that name.
@@ -134,31 +83,15 @@ struct Candidate {
     php: PhpVersion,
 }
 
-/// Resolve the site (if any) `cwd` is inside, by asking the daemon for the
-/// live site list. `cwd` is taken as an explicit, already-canonicalized
-/// parameter (rather than reading `std::env::current_dir()` internally) so
-/// this is fully testable with an arbitrary directory - no process-global
-/// cwd mutation needed in tests. Returns `NoScope` on any daemon error,
-/// timeout, or no match - callers fall back to the default PHP in every one
-/// of those cases, but `NoScope::daemon_unavailable` distinguishes an
-/// unanswered lookup from a genuine no-match so they can warn about the
-/// former. `pub` for the same testability reason as [`SiteScope`].
+/// Where the site containing `cwd` (canonicalized) is served from - its
+/// `document_root` joined with `web_subpath`, not necessarily the project's own
+/// root. `None` outside every site, when that folder doesn't exist on disk (an
+/// unbuilt `public/`, say: a `--path=` at the project root would aim WP-CLI
+/// somewhere `WordPress` isn't served from), and when the daemon didn't answer.
+/// `pub` for the same testability reason as [`SiteScope`].
 #[must_use]
-pub fn site_scope(dirs: &PlatformDirs, cwd: &Path) -> ScopeResolution {
-    let Ok(candidates) = candidates(dirs) else {
-        return ScopeResolution::NoScope {
-            daemon_unavailable: true,
-        };
-    };
-    let Some(hit) = match_site(cwd, &candidates) else {
-        return ScopeResolution::NoScope {
-            daemon_unavailable: false,
-        };
-    };
-    match scope_from(dirs, &hit) {
-        Ok(scope) => ScopeResolution::Scoped(scope),
-        Err(php_version) => ScopeResolution::MatchedPhpMissing { php_version },
-    }
+pub fn served_root(dirs: &PlatformDirs, cwd: &Path) -> Option<PathBuf> {
+    match_site(cwd, &candidates(dirs).ok()?)?.served_root
 }
 
 /// Resolve an explicitly named site. `name` is lowercased before comparison
@@ -186,11 +119,8 @@ pub fn site_scope_by_name(dirs: &PlatformDirs, name: &str) -> Result<SiteScope, 
 /// Sites whose document root can't be canonicalized (e.g. deleted from disk)
 /// are skipped entirely - without a project root there is nothing to match a
 /// cwd against. A served root that can't be canonicalized (an unbuilt
-/// `public/`, say) is recorded as `None` rather than dropping the site:
-/// `cipi-local exec` only needs the document root, and a missing `public/` is no
-/// reason to demote a pinned site to the global default. The `wp` shim, which
-/// genuinely needs that directory for `--path=`, filters those out itself via
-/// [`SiteScope::served_root`] being `None`.
+/// `public/`, say) is recorded as `None` rather than dropping the site, which can
+/// still be named.
 fn candidates(dirs: &PlatformDirs) -> Result<Vec<Candidate>, DaemonUnavailable> {
     let sock = dirs.runtime.join("cipi.sock");
     let sites = list_sites_with_timeout(&sock).ok_or(DaemonUnavailable)?;
@@ -209,23 +139,6 @@ fn candidates(dirs: &PlatformDirs) -> Result<Vec<Candidate>, DaemonUnavailable> 
         .collect())
 }
 
-/// Warn that site scoping was skipped because the daemon didn't answer.
-///
-/// The fallback to the global default still happens - the lookup sits on the
-/// critical path of every invocation, so waiting longer isn't an option - but
-/// for `cipi-local exec` / `cipi-local which` it must not be silent: inside a site this is
-/// indistinguishable from "not in a site" while running a different PHP than
-/// the site is served on, which is the mismatch those commands exist to catch.
-///
-/// The `wp` shim deliberately stays quiet in the same situation - see its
-/// `NoScope` arm.
-pub fn warn_daemon_unavailable() {
-    eprintln!(
-        "cipi: warning: {}",
-        crate::t!("cli-scope-daemon-unavailable")
-    );
-}
-
 /// Turn a matched candidate into a [`SiteScope`], or `Err(version)` if that
 /// version's CLI binary isn't installed.
 fn scope_from(dirs: &PlatformDirs, hit: &Candidate) -> Result<SiteScope, PhpVersion> {
@@ -236,7 +149,6 @@ fn scope_from(dirs: &PlatformDirs, hit: &Candidate) -> Result<SiteScope, PhpVers
             site_name: hit.name.clone(),
             php_bin,
             php_minor: minor,
-            served_root: hit.served_root.clone(),
         })
     } else {
         Err(hit.php)
@@ -351,8 +263,7 @@ mod tests {
 
     /// The common Laravel layout: served from `public/`, but `artisan` and
     /// `composer.json` live at the project root, which is where the CLI is
-    /// actually run from. Matching on the served root would miss it entirely
-    /// and silently fall back to the global default.
+    /// actually run from. Matching on the served root would miss it entirely.
     #[test]
     fn match_site_matches_the_project_root_of_a_subpath_served_site() {
         let candidates = vec![candidate_with_subpath(
@@ -403,21 +314,14 @@ mod tests {
     }
 
     #[test]
-    fn site_scope_falls_back_to_no_scope_when_daemon_unreachable() {
-        // No socket is ever created at `dirs.runtime` - this deterministically
-        // exercises the "daemon unreachable" fallback, with no real daemon or
-        // process-global cwd mutation required (`site_scope` takes `cwd` as a
-        // plain parameter).
+    fn served_root_is_unknown_without_a_daemon() {
+        // No socket is ever created at `dirs.runtime`, which exercises the
+        // "daemon unreachable" case without a real one.
         let tmp = tempfile::tempdir().unwrap();
         let dirs = dirs_at(tmp.path());
         std::fs::create_dir_all(&dirs.runtime).unwrap();
         let cwd = std::fs::canonicalize(tmp.path()).unwrap();
-        assert!(matches!(
-            site_scope(&dirs, &cwd),
-            ScopeResolution::NoScope {
-                daemon_unavailable: true
-            }
-        ));
+        assert_eq!(served_root(&dirs, &cwd), None);
     }
 
     /// The by-name lookup never falls back: with no daemon it must report

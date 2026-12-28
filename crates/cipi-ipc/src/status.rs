@@ -699,6 +699,22 @@ pub struct ToolStatus {
     /// the wire when `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default_toolchain: Option<String>,
+    /// `true` when the user chose this exact version, so no newer one is offered
+    /// (only `composer` today). Skipped on the wire when `false`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub pinned: bool,
+}
+
+/// Which program a command starts in a new terminal, for
+/// [`crate::Response::TerminalCommands`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TerminalCommand {
+    /// The command (`php`, `composer`).
+    pub name: String,
+    /// The file it starts, or `None` when there is none.
+    pub path: Option<String>,
+    /// Whether that is Cipi's.
+    pub cipi: bool,
 }
 
 /// A web tool's domain and any claim that shadows it, for

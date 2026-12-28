@@ -53,19 +53,28 @@ pub enum Command {
         /// Directory to un-park (run `cipi-local list parked` to see the exact paths).
         path: PathBuf,
     },
-    /// Set the PHP version. One argument (`cipi-local use 8.5`) sets the **global**
-    /// default - the terminal `php` shim and the site fallback. Two arguments
-    /// (`cipi-local use <site> 8.5`) pin a single site's version, and
-    /// `cipi-local use <site> --default` clears that pin so the site follows the
-    /// global default.
+    /// Set or show the PHP version. With no arguments, shows which PHP `php` and
+    /// `composer` run here and why. One argument (`cipi-local use 8.5`) sets the
+    /// **global** default, which every site without a version of its own follows
+    /// too. `cipi-local use 8.4 --terminal` changes only the terminal it is typed
+    /// in, until it is closed. Two arguments (`cipi-local use <site> 8.5`) pin a
+    /// single site's version, and `cipi-local use <site> --default` clears that pin.
+    /// In a terminal, the terminal's version wins over the one of the site the
+    /// folder belongs to, and that one over the global default.
     Use {
-        /// A PHP version (global) or a site name (with `version` or `--default`).
-        first: String,
+        /// A PHP version, or a site name (with `version` or `--default`); `.` is
+        /// the site of the current folder. Omit to see what runs here.
+        first: Option<String>,
         /// PHP version for the named site; omit to set the global default.
         version: Option<String>,
-        /// Clear the named site's PHP pin, so it follows the global default.
+        /// Clear the named site's PHP pin, so it follows the global default. With
+        /// `--terminal`, clear this terminal's version.
         #[arg(long, conflicts_with = "version")]
         default: bool,
+        /// Only for this terminal, from the next command until it is closed.
+        /// (Unix only.)
+        #[arg(long, short = 't', conflicts_with = "version")]
+        terminal: bool,
     },
     /// Manage per-version PHP settings (currently: custom extensions).
     Php {
@@ -324,8 +333,9 @@ pub enum Command {
     /// preference, then the global default. Use --site <name> to select a
     /// named project's root. Node resolution requires a running daemon.
     /// Everything after the tool is passed through, so Cipi flags must come
-    /// before it (e.g. `cipi-local exec --site blog npm install`). Bare managed
-    /// commands still use the global default. -h/--help go to the tool; use
+    /// before it (e.g. `cipi-local exec --site blog npm install`). A bare `php` or
+    /// `composer` follows the same rule; bare Node commands use the global
+    /// default. -h/--help go to the tool; use
     /// `cipi-local help exec` for this command's own help. (Unix only.)
     // `disable_help_flag` because clap otherwise matches `-h`/`--help` before
     // `trailing_var_arg` starts collecting, so `cipi-local exec composer --help`
@@ -709,7 +719,12 @@ impl OnOff {
 #[derive(clap::Subcommand, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PathAction {
     /// Add Cipi's bin dir to your shell startup file (idempotent).
-    Install,
+    Install {
+        /// Move Cipi to the end of the file, so that its `php` and `composer` win
+        /// over the ones another program put on PATH after it.
+        #[arg(long)]
+        first: bool,
+    },
     /// Remove the Cipi PATH block from your shell startup file.
     Uninstall,
     /// Print the shell snippet without modifying any file (for manual `eval`).
@@ -1850,7 +1865,9 @@ pub enum InstallTarget {
         /// `cloudflared`, `ngrok`, `zrok`, `rustup`, `go`, `laravel-cli`,
         /// `adminer`, or `cipi-cli`.
         id: String,
-        /// Optional Node release selector, e.g. 24, v24.1.0, lts/* or lts/iron.
+        /// For Node, a release selector: 24, v24.1.0, lts/* or lts/iron. For
+        /// Composer, an exact release to stay on, such as 2.8.12; without one you
+        /// get the latest, also when you had chosen another.
         version: Option<String>,
     },
 }

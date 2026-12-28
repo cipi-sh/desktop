@@ -31,12 +31,12 @@ use cipi_platform::{ActivePaths, Paths, PlatformDirs};
 use cipi_i18n::tr;
 
 use crate::i18n::lang;
-use crate::shim::{cli_binary, cli_phprc, fail, resolve_default_php};
+use crate::shim::{cli_binary, cli_phprc, fail, minor_is_legacy};
 
 /// Which PHP a debug alias targets.
 enum DebugSpec {
-    /// `phpdebug` - the default version (resolved at run time).
-    Default,
+    /// `phpdebug` - the version that applies here (resolved at run time).
+    Here,
     /// `php<major>.<minor>debug` - an explicit version.
     Version(u8, u8),
 }
@@ -59,7 +59,7 @@ fn parse_debug_name(name: &str) -> Option<DebugSpec> {
     let rest = name.strip_prefix("php")?;
     let rest = rest.strip_suffix("debug")?;
     if rest.is_empty() {
-        return Some(DebugSpec::Default);
+        return Some(DebugSpec::Here);
     }
     let (maj, min) = rest.split_once('.')?;
     if maj.is_empty() || min.is_empty() {
@@ -243,8 +243,12 @@ fn resolve_target(dirs: &PlatformDirs, spec: &DebugSpec) -> Result<(PathBuf, Str
                 ))
             }
         }
-        DebugSpec::Default => {
-            resolve_default_php(dirs).ok_or_else(|| crate::shim::no_default_php_message(dirs))
+        DebugSpec::Here => {
+            let (php, minor) = crate::php_choice::for_shim(dirs)?;
+            if minor_is_legacy(&minor) {
+                return Err(tr!(lang(), "cli-shims-debug-legacy", version = minor));
+            }
+            Ok((php, minor))
         }
     }
 }
@@ -258,7 +262,7 @@ mod tests {
     fn parses_default_and_versioned_debug_names() {
         assert!(matches!(
             parse_debug_name("phpdebug"),
-            Some(DebugSpec::Default)
+            Some(DebugSpec::Here)
         ));
         assert!(matches!(
             parse_debug_name("php8.4debug"),

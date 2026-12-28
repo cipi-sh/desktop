@@ -1,5 +1,9 @@
 //! Clean CLI shims (`php`, `php<major>.<minor>`).
 //!
+//! A bare `php` runs the version that applies here - this terminal's, the current
+//! folder's site's, or the global default (see [`crate::php_choice`]) - and
+//! `php<major>.<minor>` runs that one.
+//!
 //! These names are symlinks in `{data}/bin` pointing at *this* `cipi-local` binary
 //! (like the `phpcover` shims). When `cipi-local` is invoked under such a name, it
 //! resolves the matching PHP CLI binary, points `PHPRC` at that version's
@@ -24,12 +28,12 @@ use cipi_platform::{ActivePaths, Paths, PlatformDirs};
 use cipi_i18n::tr;
 
 use crate::i18n::lang;
-use crate::shim::{cli_binary, cli_phprc, fail, resolve_default_php};
+use crate::shim::{cli_binary, cli_phprc, fail};
 
 /// Which PHP a clean CLI shim targets.
 enum CliSpec {
-    /// `php` - the default version (resolved at run time).
-    Default,
+    /// `php` - the version that applies here (resolved at run time).
+    Here,
     /// `php<major>.<minor>` - an explicit version.
     Version(u8, u8),
 }
@@ -57,7 +61,7 @@ fn parse_cli_name(name: &str) -> Option<CliSpec> {
         return None;
     }
     if rest.is_empty() {
-        return Some(CliSpec::Default);
+        return Some(CliSpec::Here);
     }
     let (maj, min) = rest.split_once('.')?;
     if maj.is_empty() || min.is_empty() {
@@ -143,9 +147,7 @@ fn resolve_target(
                 Err(tr!(lang(), "cli-shims-php-not-installed", version = minor))
             }
         }
-        CliSpec::Default => {
-            resolve_default_php(dirs).ok_or_else(|| crate::shim::no_default_php_message(dirs))
-        }
+        CliSpec::Here => crate::php_choice::for_shim(dirs),
     }
 }
 
@@ -155,7 +157,7 @@ mod tests {
 
     #[test]
     fn accepts_plain_and_versioned_php_names() {
-        assert!(matches!(parse_cli_name("php"), Some(CliSpec::Default)));
+        assert!(matches!(parse_cli_name("php"), Some(CliSpec::Here)));
         assert!(matches!(
             parse_cli_name("php8.5"),
             Some(CliSpec::Version(8, 5))

@@ -790,6 +790,17 @@ pub enum Request {
     /// Poll every installed tool for a newer release now (the same poll as the
     /// 12-hour tick), then reply `Response::Tools`. Additive.
     CheckToolUpdates,
+    /// The Composer releases to choose from, asked upstream now. Returns
+    /// [`super::Response::ComposerVersions`]. Additive.
+    ComposerVersions,
+    /// Which program answers `php` and `composer` in a new terminal: the first
+    /// one on the `PATH` the user's login shell builds. Returns
+    /// [`super::Response::TerminalCommands`]. Additive.
+    TerminalCommands {
+        /// Ask the shell again rather than use an answer up to a minute old.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        refresh: bool,
+    },
     /// Install a Node release selector alongside existing releases.
     InstallNode {
         /// Major, minor, exact numeric selector, `node`, `lts/*`, or
@@ -854,6 +865,10 @@ pub enum Request {
     InstallTool {
         /// Tool id (`"composer"`, `"node"`, `"bun"`, `"pnpm"`).
         tool: String,
+        /// An exact release to install and stay on, for Composer only. Absent is
+        /// the latest one, which also ends staying on another. Additive.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        version: Option<String>,
     },
     /// Remove a dev tool's files and its `PATH` shims.
     UninstallTool {
@@ -867,6 +882,9 @@ pub enum Request {
     InstallToolStreamed {
         /// Tool id (`"composer"`, `"node"`, `"bun"`, `"pnpm"`, `"laravel"`).
         tool: String,
+        /// As for [`Self::InstallTool`].
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        version: Option<String>,
     },
     /// Scaffold and register a brand-new site (e.g. `laravel new`). Long-running:
     /// the daemon starts a background job and replies [`super::Response::JobStarted`]
@@ -1697,6 +1715,8 @@ mod variant_name_pinning {
             Request::SetMailEnabled { .. } => {}
             Request::ListTools => {}
             Request::CheckToolUpdates => {}
+            Request::ComposerVersions => {}
+            Request::TerminalCommands { .. } => {}
             Request::InstallNode { .. } => {}
             Request::SetNodeVersion { .. } => {}
             Request::ListNode => {}
@@ -2060,6 +2080,8 @@ mod variant_name_pinning {
         pin(Request::SetMailEnabled { enabled: true });
         pin(Request::ListTools);
         pin(Request::CheckToolUpdates);
+        pin(Request::ComposerVersions);
+        pin(Request::TerminalCommands { refresh: true });
         pin(Request::InstallNode {
             version: "22".into(),
         });
@@ -2087,12 +2109,14 @@ mod variant_name_pinning {
         pin(Request::Contributors);
         pin(Request::InstallTool {
             tool: "node".into(),
+            version: None,
         });
         pin(Request::UninstallTool {
             tool: "node".into(),
         });
         pin(Request::InstallToolStreamed {
             tool: "laravel".into(),
+            version: None,
         });
         pin(Request::CreateSite {
             spec: crate::CreateSiteSpec {

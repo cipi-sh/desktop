@@ -1,6 +1,6 @@
 # Coverage
 
-`cipi-local coverage` runs your **default** PHP version with the bundled
+`cipi-local coverage` runs the PHP of the folder you are in with the bundled
 [pcov](../guide/code-coverage.md) line-coverage driver enabled, then forwards
 everything after the `coverage` subcommand verbatim to PHP. It is the discoverable
 front door to the `phpcover` shim - the same coverage mechanism, but reachable
@@ -17,7 +17,7 @@ cipi-local coverage [ARGS...]
 
 | Command | Description |
 | --- | --- |
-| `cipi-local coverage [ARGS...]` | Run the default PHP version with pcov enabled, passing `ARGS` to PHP. |
+| `cipi-local coverage [ARGS...]` | Run PHP with pcov enabled, in the version `php` runs here, passing `ARGS` to PHP. |
 
 ```sh
 cipi-local coverage artisan test --coverage         # Laravel / Pest / PHPUnit
@@ -39,8 +39,9 @@ like the interpreter it wraps.
 
 ## Pinning a version
 
-`cipi-local coverage` always tracks your [global default](../guide/php-versions.md#the-global-default)
-version. To pin coverage to a specific version, use that version's cover shim
+`cipi-local coverage` runs the version
+[`php` runs where you are](../guide/php-versions.md#which-php-runs-in-your-terminal).
+To pin coverage to a specific version, use that version's cover shim
 directly instead:
 
 ```sh
@@ -95,7 +96,7 @@ These apply to the coverage front doors - `cipi-local coverage` and the `phpcove
 **not** describe the `CIPI_COVER` path above, where a plain shim falls back to a
 normal run instead.
 
-- If the resolved default version has no published pcov build for your OS and
+- If the resolved version has no published pcov build for your OS and
   architecture yet, `cipi-local coverage` reports that pcov isn't installed for that
   version rather than running without coverage. The background fetch is
   best-effort and never blocks a PHP install.
@@ -109,5 +110,5 @@ normal run instead.
 ## See also
 
 - [Code Coverage guide](../guide/code-coverage.md) - how pcov is bundled and how the cover shims work.
-- [PHP](php.md) - installing versions and setting the global default that `cipi-local coverage` tracks.
+- [PHP](php.md) - installing versions and choosing the one a folder or a terminal runs.
 - [Xdebug](xdebug.md) - the `phpdebug` shim, for Xdebug-based coverage.

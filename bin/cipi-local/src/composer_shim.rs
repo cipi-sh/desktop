@@ -2,13 +2,14 @@
 //!
 //! `{data}/bin/composer` is a symlink to *this* `cipi-local` binary. When invoked under
 //! that name (detected from `argv[0]` before clap), cipi runs the bundled
-//! `composer.phar` under the default managed PHP - `php composer.phar <args…>` -
-//! then `exec`s, so Composer sees a normal `php` process. Unix-only.
+//! `composer.phar` under the PHP a bare `php` would run here (see
+//! [`crate::php_choice`]) - `php composer.phar <args…>` - then `exec`s, so Composer
+//! sees a normal `php` process. Unix-only.
 //!
-//! Like the `php` shim, it points `PHPRC` at the default version's CLI ini
+//! Like the `php` shim, it points `PHPRC` at that version's CLI ini
 //! (`php-cli-<minor>.ini`, else the base `php-cli.ini`), overriding the base ini
 //! the shell profile exports. Without that, extensions registered for the
-//! default version are missing from Composer's platform check and from the PHP
+//! version are missing from Composer's platform check and from the PHP
 //! processes it spawns.
 
 use std::os::unix::process::CommandExt;
@@ -20,9 +21,9 @@ use cipi_platform::{ActivePaths, Paths};
 use cipi_i18n::tr;
 
 use crate::i18n::lang;
-use crate::shim::{cli_phprc, fail, resolve_default_php};
+use crate::shim::{cli_phprc, fail};
 
-/// If `argv[0]` is `composer`, run the bundled phar under the default PHP and
+/// If `argv[0]` is `composer`, run the bundled phar under the PHP of here and
 /// return its exit code (on success `exec` replaces the process and never
 /// returns); otherwise `None`, so `main` falls through to the next shim / CLI.
 #[must_use]
@@ -47,8 +48,9 @@ fn run() -> ExitCode {
         }
     };
 
-    let Some((php_bin, minor)) = resolve_default_php(&dirs) else {
-        return fail(crate::shim::no_default_php_message(&dirs));
+    let (php_bin, minor) = match crate::php_choice::for_shim(&dirs) {
+        Ok(php) => php,
+        Err(msg) => return fail(msg),
     };
 
     let phar = crate::shim::composer_phar(&dirs);

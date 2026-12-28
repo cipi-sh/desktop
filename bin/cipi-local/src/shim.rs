@@ -112,26 +112,24 @@ pub(crate) fn minor_from_php_path(p: &Path) -> Option<String> {
     })
 }
 
-/// Whether any PHP version is installed under `{data}/php` (legacy included) -
-/// used to distinguish "nothing installed" from "only legacy installed" in the
-/// no-default message.
+/// Every installed version under `{data}/php` whose CLI binary exists, newest
+/// first, legacy ones included.
 #[must_use]
-pub(crate) fn any_installed(dirs: &PlatformDirs) -> bool {
-    let root = dirs.data.join("php");
-    let Ok(entries) = std::fs::read_dir(&root) else {
-        return false;
+pub(crate) fn installed_versions(dirs: &PlatformDirs) -> Vec<PhpVersion> {
+    let Ok(entries) = std::fs::read_dir(dirs.data.join("php")) else {
+        return Vec::new();
     };
-    for entry in entries.flatten() {
-        let fname = entry.file_name();
-        let Some(name) = fname.to_str() else { continue };
-        let Some(rest) = name.strip_prefix("php-") else {
-            continue;
-        };
-        if cli_binary(dirs, rest).is_file() {
-            return true;
-        }
-    }
-    false
+    let mut found: Vec<PhpVersion> = entries
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name();
+            let minor = name.to_str()?.strip_prefix("php-")?;
+            let version = minor.parse().ok()?;
+            cli_binary(dirs, minor).is_file().then_some(version)
+        })
+        .collect();
+    found.sort_unstable_by(|a, b| b.cmp(a));
+    found
 }
 
 /// Message for when [`resolve_default_php`] returns `None`: distinguishes
@@ -140,51 +138,29 @@ pub(crate) fn any_installed(dirs: &PlatformDirs) -> bool {
 /// `composer`, `laravel`, `wp`).
 #[must_use]
 pub(crate) fn no_default_php_message(dirs: &PlatformDirs) -> String {
-    if any_installed(dirs) {
-        crate::t!("cli-shims-no-supported-default-php")
-    } else {
+    if installed_versions(dirs).is_empty() {
         crate::t!("cli-shims-no-php-installed")
+    } else {
+        crate::t!("cli-shims-no-supported-default-php")
     }
 }
 
 /// Highest installed **non-legacy** minor under `{data}/php` whose CLI binary
-/// exists. Legacy minors (< 8.2) are skipped so bare `php` never resolves to a
+/// exists. Legacy minors (< 8.2) are skipped so the default never resolves to a
 /// legacy interpreter.
 #[must_use]
 pub(crate) fn highest_installed(dirs: &PlatformDirs) -> Option<(PathBuf, String)> {
-    let root = dirs.data.join("php");
-    let mut best: Option<(u8, u8)> = None;
-    for entry in std::fs::read_dir(&root).ok()?.flatten() {
-        let fname = entry.file_name();
-        let Some(name) = fname.to_str() else { continue };
-        let Some(rest) = name.strip_prefix("php-") else {
-            continue;
-        };
-        let Some((maj, min)) = rest.split_once('.') else {
-            continue;
-        };
-        let (Ok(maj), Ok(min)) = (maj.parse::<u8>(), min.parse::<u8>()) else {
-            continue;
-        };
-        if PhpVersion::new(maj, min).is_legacy() {
-            continue;
-        }
-        if !cli_binary(dirs, rest).is_file() {
-            continue;
-        }
-        if best.map_or(true, |b| (maj, min) > b) {
-            best = Some((maj, min));
-        }
-    }
-    let (maj, min) = best?;
-    let minor = format!("{maj}.{min}");
+    let minor = installed_versions(dirs)
+        .into_iter()
+        .find(|v| !v.is_legacy())?
+        .to_string();
     Some((cli_binary(dirs, &minor), minor))
 }
 
 /// Resolve the default PHP `(binary, "major.minor")`: the config default first
 /// (authoritative), then a legacy direct-symlink `php` shim target, then the
 /// highest installed version. Every fallback excludes legacy (< 8.2) versions,
-/// so bare `php` never runs a legacy interpreter. `None` when no *supported* PHP
+/// so the default never is a legacy interpreter. `None` when no *supported* PHP
 /// is installed (even if a legacy version is) - callers render
 /// [`no_default_php_message`] to explain.
 #[must_use]
@@ -316,7 +292,7 @@ mod tests {
         let dirs = dirs_at(tmp.path());
         fake_cli(&dirs, "7.4");
         assert_eq!(highest_installed(&dirs), None);
-        assert!(any_installed(&dirs), "7.4 is still installed");
+        assert_eq!(installed_versions(&dirs), [PhpVersion::new(7, 4)]);
     }
 
     #[test]

@@ -184,6 +184,7 @@ mod tests {
             external_version: None,
             web_tool,
             default_toolchain: None,
+            pinned: false,
         }
     }
 

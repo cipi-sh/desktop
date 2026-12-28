@@ -1,4 +1,5 @@
 import {
+  Activity,
   Archive,
   ArchiveX,
   ArrowRightLeft,
@@ -27,6 +28,7 @@ import {
   Files,
   Fingerprint,
   Flame,
+  GitBranch,
   Globe,
   HeartPulse,
   Info,
@@ -73,6 +75,7 @@ import type { Account, Action, Cell, Column, Connector, Row, Section } from "../
 
 /** The connectors name the icons of cipi/gui (Heroicons). */
 const ICONS: Record<string, Component> = {
+  activity: Activity,
   "adjustments-horizontal": SlidersHorizontal,
   apps: LayoutGrid,
   "archive-box": Archive,
@@ -84,6 +87,7 @@ const ICONS: Record<string, Component> = {
   "arrows-right-left": ArrowRightLeft,
   "bell-alert": BellRing,
   bolt: Zap,
+  branch: GitBranch,
   camera: Camera,
   chart: ChartColumn,
   "chart-bar": ChartColumn,
@@ -118,6 +122,7 @@ const ICONS: Record<string, Component> = {
   "light-bulb": Lightbulb,
   link: Link,
   "link-slash": Unlink,
+  list: List,
   "list-bullet": List,
   "lock-closed": Lock,
   "lock-open": LockOpen,
@@ -157,6 +162,7 @@ export const CATEGORIES: readonly { key: string; label: string }[] = [
   { key: "email", label: "Email" },
   { key: "monitoring", label: "Monitoring" },
   { key: "security", label: "Security" },
+  { key: "code", label: "Code" },
 ];
 
 const TONES: Record<string, Tone> = { green: "ok", red: "bad", yellow: "warn", amber: "warn", orange: "warn" };

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { account, action, cell, column, connector, field, row, section } from "../testing";
 import { inputOf, problemsIn, startValues } from "./form";
-import { accountState, columnsThatFit, finds, isIn, isIrreversible, nameAmong, nameOfRow, plainBadges } from "./look";
+import { accountState, CATEGORIES, columnsThatFit, finds, iconOf, isIn, isIrreversible, nameAmong, nameOfRow, plainBadges } from "./look";
 import { questionFor } from "./questions";
 import { newestFor } from "./usePhp";
 import { keepScope, scopeOf } from "./visits";
@@ -116,6 +116,14 @@ describe("the look of a page", () => {
     expect(finds(flare, "buckets cloud")).toBe(true);
     expect(finds(flare, "email")).toBe(false);
     expect([isIn(flare, "dns"), isIn(flare, "storage"), isIn(flare, "email")]).toEqual([true, true, false]);
+  });
+
+  // The catalogue lists only the groups it knows: without this one, Hub came
+  // with cipi/gui 5.5.0 and was nowhere to be found.
+  it("has the group and the icons of Hub, where the code is", () => {
+    const hub = connector({ key: "hub", label: "Hub", icon: "branch", category: "code" });
+    expect(CATEGORIES.filter(({ key }) => isIn(hub, key))).toEqual([{ key: "code", label: "Code" }]);
+    for (const icon of [hub.icon, "activity", "list"]) expect(iconOf(icon), icon).not.toBe(iconOf("no such icon"));
   });
 });
 

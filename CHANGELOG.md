@@ -42,7 +42,8 @@ a database client. See [Coming from Cipi for Mac 2](https://github.com/cipi-sh/d
 - **The Cipi suites**: Larapilot, Partitura, Checkpoint, the Cipi agent and the other
   packages go into a site, are set up, updated and run from its inspector, from the new
   **Suite** page or with `cipi-local packages`. Mario, Johnny, Hub and the other apps you
-  host open from there too. `cipi-cli` installs from Tooling.
+  host open from there too, and Mario, Hub, IndieStats and Newsletter connect as
+  providers, next to your servers. `cipi-cli` installs from Tooling.
 - **A command palette** (⌘K) over everything: pages, sites, servers, passwords.
 
 ### Changed

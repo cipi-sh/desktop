@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Builds desktop.web.ap.it into site/ (what Netlify publishes): the pages of pages/*.php in the layout, the search
+ * Builds desktop.cipi.sh into site/ (what Netlify publishes): the pages of pages/*.php in the layout, the search
  * index, the sitemap, robots.txt, llms.txt and llms-full.txt, the web manifest, and the assets with a version in
  * their address.
  *
@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-const SITE = 'https://desktop.web.ap.it';
+const SITE = 'https://desktop.cipi.sh';
 const REPO = 'https://github.com/cipi-sh/desktop';
 
 $src = __DIR__;

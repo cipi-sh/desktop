@@ -1,4 +1,4 @@
-# desktop.web.ap.it: the site is the static site/ folder, published as it is. It is built in the
+# desktop.cipi.sh: the site is the static site/ folder, published as it is. It is built in the
 # repository from tools/docs-site (php tools/docs-site/build.php), and both are committed.
 # Netlify serves site/404.html for unknown paths.
 

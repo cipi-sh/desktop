@@ -2,7 +2,7 @@
   "name": "cipi-desktop-docs-site",
   "private": true,
   "type": "module",
-  "description": "The Node steps of desktop.web.ap.it: pictures and icons (media.mjs), the social cards (og.mjs). The pages are built by build.php.",
+  "description": "The Node steps of desktop.cipi.sh: pictures and icons (media.mjs), the social cards (og.mjs). The pages are built by build.php.",
   "scripts": {
     "media": "node media.mjs",
     "og": "node og.mjs"

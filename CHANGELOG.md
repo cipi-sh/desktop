@@ -14,7 +14,7 @@ A new icon, and a site about the local environment.
 - **The icon** is the four squares of Cipi with a screen in the lime one, so that the app
   is easy to tell from the rest of the family.
 - The local environment has a site of its own, with a comparison and a page for who comes
-  from Herd, Valet or Lerd: [desktop.web.ap.it](https://desktop.web.ap.it/).
+  from Herd, Valet or Lerd: [desktop.cipi.sh](https://desktop.cipi.sh/).
 
 ## [3.0.0] - 2026-12-28
 

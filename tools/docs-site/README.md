@@ -1,4 +1,4 @@
-# desktop.web.ap.it: the site
+# desktop.cipi.sh: the site
 
 The site Netlify publishes from `site/` is **built**, not written by hand: change the sources here, run the build, and commit both. It tells the local environment, on its own; the whole of the app is in [`docs/`](../../docs/README.md), and the servers on [cipi.sh](https://cipi.sh/docs).
 

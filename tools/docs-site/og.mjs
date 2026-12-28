@@ -40,7 +40,7 @@ h1 b { color: #a3e635; font-weight: 800; }
 <div class="text"><div class="brand">${logo}<span>Cipi Desktop</span></div>
 <div class="kicker">${esc(card.kicker)}</div>
 <h1>${esc(card.title).replace(/\{(.+?)\}/g, '<b>$1</b>')}</h1></div>
-<div class="url">desktop.web.ap.it${card.path === '/' ? '' : esc(card.path)}</div><div class="bar"></div></body></html>`;
+<div class="url">desktop.cipi.sh${card.path === '/' ? '' : esc(card.path)}</div><div class="bar"></div></body></html>`;
 
 await mkdir(join(root, 'site/og'), { recursive: true });
 const browser = await chromium.launch(chrome ? { executablePath: chrome, args: ['--no-sandbox'] } : {});

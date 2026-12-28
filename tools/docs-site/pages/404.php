@@ -3,7 +3,7 @@
 return [
     'path' => '/404.html',
     'title' => 'Page not found',
-    'description' => 'This page is not on desktop.web.ap.it. The docs, the installation and the search are one click away.',
+    'description' => 'This page is not on desktop.cipi.sh. The docs, the installation and the search are one click away.',
     'layout' => 'plain',
     'index' => false,
     'body' => function () { ?>

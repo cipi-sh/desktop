@@ -1,7 +1,7 @@
 # Documentation
 
 The local environment has a site of its own, shorter and with pictures:
-[desktop.web.ap.it](https://desktop.web.ap.it/).
+[desktop.cipi.sh](https://desktop.cipi.sh/).
 
 New here? Start with [Getting started](guide/getting-started.md), or with
 [Coming from Cipi for Mac 2](guide/upgrading-from-cipi-2.md).

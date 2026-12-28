@@ -1,4 +1,4 @@
-// The pictures of desktop.web.ap.it, taken by scripts/screenshots/shoot.mjs from the interface on made-up data:
+// The pictures of desktop.cipi.sh, taken by scripts/screenshots/shoot.mjs from the interface on made-up data:
 //
 //   node scripts/screenshots/shoot.mjs --shots=tools/docs-site/shots.mjs --out=tools/docs-site/.shots
 //

@@ -1,10 +1,10 @@
 # Cipi Desktop 3.0.0 — the documentation
 
-Source: https://desktop.web.ap.it/
+Source: https://desktop.cipi.sh/
 
 # AI agents
 
-URL: https://desktop.web.ap.it/docs/ai-agents/
+URL: https://desktop.cipi.sh/docs/ai-agents/
 
 An MCP server for Claude Code, Cursor and the others: an agent creates sites, sets PHP, reads mail, dumps and slow queries on your computer. Off by default.
 
@@ -56,7 +56,7 @@ So a mistake can be undone, and nothing it does through Cipi sends your data off
 
 # In the terminal
 
-URL: https://desktop.web.ap.it/docs/cli/
+URL: https://desktop.cipi.sh/docs/cli/
 
 The cipi-local command does what the app does: sites, PHP, HTTPS, databases, mail, tunnels. The commands of every day, JSON output and exit codes for scripts.
 
@@ -115,7 +115,7 @@ cipi is the command on a server, and cipi-cli the one that talks to it from here
 
 # Coming from another tool
 
-URL: https://desktop.web.ap.it/docs/coming-from/
+URL: https://desktop.cipi.sh/docs/coming-from/
 
 Bring your sites from Laravel Herd, Laravel Valet, Lerd, Flock or EnvKit into Cipi Desktop: PHP versions, HTTPS, domains, services. The other tool stays as it is.
 
@@ -181,7 +181,7 @@ Cipi Desktop is based on Yerd, and the two work alike. There is no bulk import: 
 
 # Cipi Desktop, Herd, Yerd, Lerd and Valet
 
-URL: https://desktop.web.ap.it/docs/compare/
+URL: https://desktop.cipi.sh/docs/compare/
 
 An honest comparison of local PHP environments: Cipi Desktop, Laravel Herd, Yerd, Lerd and Laravel Valet. Where each one is the better choice, and where Cipi is.
 
@@ -245,7 +245,7 @@ Decided? Bring your sites. The other tool stays as it is.
 
 # The database client
 
-URL: https://desktop.web.ap.it/docs/database-client/
+URL: https://desktop.cipi.sh/docs/database-client/
 
 Browse and edit MySQL, MariaDB, PostgreSQL, SQLite and Redis from Cipi Desktop, on your computer or behind SSH, with changes reviewed as SQL before they run.
 
@@ -275,7 +275,7 @@ Export a table or a result as CSV, JSON or SQL, or the whole database. Import a 
 
 # Xdebug, coverage and Tinker
 
-URL: https://desktop.web.ap.it/docs/debugging/
+URL: https://desktop.cipi.sh/docs/debugging/
 
 Turn Xdebug on for one PHP version with a switch in Cipi Desktop, set up VS Code or PhpStorm, run tests with coverage and try code against a Laravel app.
 
@@ -341,7 +341,7 @@ Tinker
 
 # What Cipi Desktop is
 
-URL: https://desktop.web.ap.it/docs/
+URL: https://desktop.cipi.sh/docs/
 
 A local PHP environment for macOS and Linux: your projects on .test with HTTPS, PHP and Node per site, databases, mail and request insights, without containers.
 
@@ -383,7 +383,7 @@ Where to start
 
 # When something is wrong
 
-URL: https://desktop.web.ap.it/docs/doctor/
+URL: https://desktop.cipi.sh/docs/doctor/
 
 A .test site does not open, the certificate is not trusted, a port is taken: Doctor in Cipi Desktop says what is wrong and gives the command that fixes it.
 
@@ -436,7 +436,7 @@ Open an issue with the output of cipi-local status and cipi-local doctor. Look t
 
 # Your first site
 
-URL: https://desktop.web.ap.it/docs/first-site/
+URL: https://desktop.cipi.sh/docs/first-site/
 
 From a folder of PHP projects to an address in the browser, with HTTPS, a database and the mail caught: in the app and in the terminal.
 
@@ -509,7 +509,7 @@ What next
 
 # Git
 
-URL: https://desktop.web.ap.it/docs/git/
+URL: https://desktop.cipi.sh/docs/git/
 
 See what each repository needs in Cipi Desktop: changes to commit, commits to push, conflicts to resolve. Stage by line, and stop before a secret is committed.
 
@@ -537,7 +537,7 @@ If you have servers with Cipi, a repository shows which application runs which b
 
 # Without the app
 
-URL: https://desktop.web.ap.it/docs/headless/
+URL: https://desktop.cipi.sh/docs/headless/
 
 Install only the service and the cipi-local command on a computer without a desktop: a virtual machine, a Mac mini in a cupboard, a shared test box.
 
@@ -594,7 +594,7 @@ One or the other: the script stops if the app is already installed on that compu
 
 # Cipi Desktop: local PHP development on .test
 
-URL: https://desktop.web.ap.it/
+URL: https://desktop.cipi.sh/
 
 Your PHP projects on .test with HTTPS, a PHP and a Node version for each, databases, mail capture and N+1 detection. Without Docker. Free, open source, for macOS and Linux.
 
@@ -913,7 +913,7 @@ They are all there.
 
 # How it works
 
-URL: https://desktop.web.ap.it/docs/how-it-works/
+URL: https://desktop.cipi.sh/docs/how-it-works/
 
 What runs when Cipi Desktop is on: a service in Rust that is your web server, your .test names and your certificates, PHP-FPM per version, and no root.
 
@@ -978,7 +978,7 @@ Everything is in one repository, under the MIT licence: the service and the comm
 
 # HTTPS
 
-URL: https://desktop.web.ap.it/docs/https/
+URL: https://desktop.cipi.sh/docs/https/
 
 Trusted HTTPS for every .test site in Cipi Desktop: a certificate authority made on your computer, a certificate per site, no mkcert and no warnings.
 
@@ -1034,7 +1034,7 @@ The name is reserved: it can never exist on the internet, so sending it to your 
 
 # Insights
 
-URL: https://desktop.web.ap.it/docs/insights/
+URL: https://desktop.cipi.sh/docs/insights/
 
 Time every request of a local PHP site and find N+1, duplicate and slow queries, with nothing to add to the project. Dumps, jobs, logs and mail as they happen.
 
@@ -1081,7 +1081,7 @@ The Live feed shows the dump() and dd() of your code beside the queries that ran
 
 # Install
 
-URL: https://desktop.web.ap.it/docs/install/
+URL: https://desktop.cipi.sh/docs/install/
 
 Install Cipi Desktop on macOS (Apple silicon) or Linux: the .dmg, the .deb, the .rpm, the Arch package, or the service without the app. And how to take it away.
 
@@ -1163,7 +1163,7 @@ It stops the service, takes back the certificate, the .test names and the ports,
 
 # On your phone
 
-URL: https://desktop.web.ap.it/docs/lan/
+URL: https://desktop.cipi.sh/docs/lan/
 
 Open a local .test site on a phone or another computer of the same network: scan a code, or set the device up to use the .test names and the certificate.
 
@@ -1199,7 +1199,7 @@ cipi-local lan disable
 
 # Mail
 
-URL: https://desktop.web.ap.it/docs/mail/
+URL: https://desktop.cipi.sh/docs/mail/
 
 Cipi Desktop catches every email your local projects send, with nothing to install: read the HTML, the text, the headers and the attachments. Nothing goes out.
 
@@ -1243,7 +1243,7 @@ With --json a script can read them. cipi-local mail clear empties the box.
 
 # New project
 
-URL: https://desktop.web.ap.it/docs/new-project/
+URL: https://desktop.cipi.sh/docs/new-project/
 
 Create a Laravel, WordPress, Slim, CodeIgniter or CakePHP project in Cipi Desktop, with its tools, its database and its .test address. Laravel in PHP, Rust or Go.
 
@@ -1283,7 +1283,7 @@ Close the window if you like. The work goes on, the sidebar shows it, and a noti
 
 # Node and the other tools
 
-URL: https://desktop.web.ap.it/docs/node-and-tools/
+URL: https://desktop.cipi.sh/docs/node-and-tools/
 
 Node.js per project from .nvmrc, plus Composer, Bun, pnpm, the Laravel installer, WP-CLI, Go and Rust, installed by Cipi Desktop without Homebrew or nvm.
 
@@ -1332,7 +1332,7 @@ A tool you installed yourself is found and used, marked External. Updates are an
 
 # PHP versions
 
-URL: https://desktop.web.ap.it/docs/php/
+URL: https://desktop.cipi.sh/docs/php/
 
 PHP 8.2 to 8.5 side by side in Cipi Desktop, 7.4 to 8.1 on request, one version per site, settings per version, custom extensions and the terminal.
 
@@ -1394,7 +1394,7 @@ A site can use them; they cannot be the default. Insights times their requests w
 
 # Privacy and security
 
-URL: https://desktop.web.ap.it/docs/privacy/
+URL: https://desktop.cipi.sh/docs/privacy/
 
 Cipi Desktop has no account and no telemetry. What stays on your computer, what is downloaded and from where, and what to mind on a shared network.
 
@@ -1438,7 +1438,7 @@ Please write to us before you write about it: open a private report on GitHub.
 
 # Vite, queues and the rest
 
-URL: https://desktop.web.ap.it/docs/processes/
+URL: https://desktop.cipi.sh/docs/processes/
 
 Run Vite, Horizon, a queue worker or the scheduler with a site in Cipi Desktop: they start on the first request and stop when you leave the project alone.
 
@@ -1489,7 +1489,7 @@ Put them in the project file, and whoever clones the project has them too, after
 
 # One file per project
 
-URL: https://desktop.web.ap.it/docs/project-file/
+URL: https://desktop.cipi.sh/docs/project-file/
 
 Commit a .cipi.toml and everybody gets the same site with cipi-local init: PHP and Node versions, HTTPS, domains, services, processes. Every key explained.
 
@@ -1560,7 +1560,7 @@ It adds and it updates; it never removes. A domain you added for yourself stays.
 
 # Proxies
 
-URL: https://desktop.web.ap.it/docs/proxies/
+URL: https://desktop.cipi.sh/docs/proxies/
 
 Give a .test name and trusted HTTPS to anything on a port of your computer, a Node server, a container, Reverb, or answer a path of a site with it.
 
@@ -1597,7 +1597,7 @@ Good to know
 
 # Servers, if you have them
 
-URL: https://desktop.web.ap.it/docs/servers/
+URL: https://desktop.cipi.sh/docs/servers/
 
 Cipi Desktop also runs servers with Cipi: applications, deploys, databases and certificates, from the window where you develop. Optional, and off until you connect one.
 
@@ -1626,7 +1626,7 @@ An open-source platform that turns a VPS into a place to deploy PHP: isolated ap
 
 # Databases and services
 
-URL: https://desktop.web.ap.it/docs/services/
+URL: https://desktop.cipi.sh/docs/services/
 
 MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch, S3 storage and Laravel Reverb on your computer without Docker, with backups and snapshots.
 
@@ -1699,7 +1699,7 @@ cipi-local service restart mysql
 
 # Share a site
 
-URL: https://desktop.web.ap.it/docs/sharing/
+URL: https://desktop.cipi.sh/docs/sharing/
 
 Give a local .test site a public HTTPS link through Cloudflare, ngrok or zrok, with a password, a stable address on your domain and webhooks that arrive.
 
@@ -1745,7 +1745,7 @@ The rest takes care of itself: Laravel gets the public address and HTTPS with no
 
 # Sites
 
-URL: https://desktop.web.ap.it/docs/sites/
+URL: https://desktop.cipi.sh/docs/sites/
 
 How a folder becomes a site on .test in Cipi Desktop: parked folders, linked projects, web roots, more domains, wildcards, headers and routing rules.
 
@@ -1822,7 +1822,7 @@ On a WordPress site, WP Admin opens the dashboard as its administrator, without 
 
 # SSH and files
 
-URL: https://desktop.web.ap.it/docs/ssh/
+URL: https://desktop.cipi.sh/docs/ssh/
 
 A terminal on your servers and their files over SFTP, inside Cipi Desktop: connections and keys in the vault, jump hosts, split panes, fingerprints checked.
 
@@ -1862,7 +1862,7 @@ Keys makes them, Ed25519 or others, and puts the public half on a server for you
 
 # Packages for your sites
 
-URL: https://desktop.web.ap.it/docs/suite/
+URL: https://desktop.cipi.sh/docs/suite/
 
 Add Larapilot, Partitura, Checkpoint and the other packages of the family to a local site from Cipi Desktop: Composer on the right PHP, then their setup.
 
@@ -1894,7 +1894,7 @@ Mario, Johnny, Hub, Boogle, Hackly, IndieStats, Newsletter, Checkin and Studio r
 
 # The toolbox
 
-URL: https://desktop.web.ap.it/docs/toolbox/
+URL: https://desktop.cipi.sh/docs/toolbox/
 
 Check a site or a project, read a certificate, decode a token, write a cron line, turn curl into Laravel: the small tools of every day, on your computer.
 
@@ -1923,7 +1923,7 @@ Passwords, secrets and tokens are forgotten when you leave the page.
 
 # Updates
 
-URL: https://desktop.web.ap.it/docs/updates/
+URL: https://desktop.cipi.sh/docs/updates/
 
 How Cipi Desktop updates itself, PHP, Node and the databases: it tells you, you decide when, and the files are signed. Stable and edge channels.
 
@@ -1969,7 +1969,7 @@ What changes in each version is in the changelog.
 
 # The vault
 
-URL: https://desktop.web.ap.it/docs/vault/
+URL: https://desktop.cipi.sh/docs/vault/
 
 An encrypted vault in Cipi Desktop for passwords, tokens, one-time codes, SSH keys and databases, by project. One file on your computer, sent nowhere.
 

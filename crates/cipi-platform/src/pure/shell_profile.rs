@@ -5,8 +5,8 @@
 //! their contents, calls [`upsert_block`]/[`remove_block`], and writes back.
 //!
 //! The block adds `{data}/bin` (where cipi keeps its `php`/`composer` shims) to
-//! `PATH`, **prepended** so it wins over other managers (e.g. Herd) and
-//! **guarded** so re-sourcing an rc file never appends a duplicate entry. A
+//! `PATH`, **prepended** so it wins over other managers (e.g. Herd) set up above
+//! it, and **guarded** so re-sourcing an rc file never appends a duplicate entry. A
 //! headless install also passes its install dir, so `cipi-local` itself lands on
 //! `PATH` through the same block.
 
@@ -114,9 +114,8 @@ fn esc_fish_dq(s: &str) -> String {
     out
 }
 
-/// The shell body (no markers) that prepends each of `bin_dirs` to `PATH`, in
-/// order (each guarded so a repeated `source` never stacks a duplicate entry),
-/// and exports `PHPRC` to Cipi's generated CLI ini (`{data}/php-cli.ini`, a
+/// The shell body (no markers) that puts `bin_dirs` in front of `PATH`, the last
+/// one first, and exports `PHPRC` to Cipi's generated CLI ini (`{data}/php-cli.ini`, a
 /// sibling of the first dir, `{data}/bin`) so the `php` shim on this PATH picks
 /// up Cipi's opinionated CLI defaults (memory limit etc.). Values are
 /// double-quoted *and* metacharacter-escaped, so a dir containing a space, `$`,
@@ -128,10 +127,10 @@ pub fn render_body(shell: Shell, bin_dirs: &[&Path]) -> String {
         .first()
         .and_then(|d| d.parent())
         .map(|d| d.join("php-cli.ini").display().to_string());
-    let mut lines: Vec<String> = bin_dirs
-        .iter()
-        .map(|d| path_prepend(shell, &d.display().to_string()))
-        .collect();
+    let mut lines = Vec::new();
+    if !bin_dirs.is_empty() {
+        lines.push(path_prepend(shell, bin_dirs));
+    }
     if let Some(ini) = raw_phprc {
         lines.push(match shell {
             Shell::Fish => format!("set -gx PHPRC \"{}\"", esc_fish_dq(&ini)),
@@ -143,17 +142,28 @@ pub fn render_body(shell: Shell, bin_dirs: &[&Path]) -> String {
     lines.join("\n")
 }
 
-/// One guarded PATH prepend of `raw_dir` in `shell`'s syntax.
-fn path_prepend(shell: Shell, raw_dir: &str) -> String {
+/// The guarded PATH prepend in `shell`'s syntax. The guard is that the dirs are
+/// already *in front*, not just somewhere on `PATH`: a shell started from another
+/// one (a tmux pane, an editor's terminal) inherits a `PATH` that has them, and
+/// there another manager's unguarded line would otherwise get ahead of them.
+fn path_prepend(shell: Shell, bin_dirs: &[&Path]) -> String {
+    let dirs = bin_dirs.iter().rev().map(|d| d.display().to_string());
     match shell {
         Shell::Fish => {
-            let dir = esc_fish_dq(raw_dir);
-            format!("if not contains \"{dir}\" $PATH\n    set -gx PATH \"{dir}\" $PATH\nend")
+            let dirs: Vec<String> = dirs.map(|d| format!("\"{}\"", esc_fish_dq(&d))).collect();
+            let ahead = dirs
+                .iter()
+                .enumerate()
+                .map(|(i, d)| format!("test \"$PATH[{}]\" = {d}", i + 1))
+                .collect::<Vec<_>>()
+                .join("; and ");
+            let dirs = dirs.join(" ");
+            format!("if not begin; {ahead}; end\n    set -gx PATH {dirs} $PATH\nend")
         }
         Shell::Zsh | Shell::Bash | Shell::Posix => {
-            let dir = esc_posix_dq(raw_dir);
+            let dirs = dirs.map(|d| esc_posix_dq(&d)).collect::<Vec<_>>().join(":");
             format!(
-                "case \":$PATH:\" in\n  *\":{dir}:\"*) ;;\n  *) export PATH=\"{dir}:$PATH\" ;;\nesac"
+                "case \"$PATH:\" in\n  \"{dirs}:\"*) ;;\n  *) export PATH=\"{dirs}:$PATH\" ;;\nesac"
             )
         }
     }
@@ -207,6 +217,14 @@ pub fn upsert_block(existing: &str, shell: Shell, bin_dirs: &[&Path]) -> String 
         out.push_str(&block);
         out
     }
+}
+
+/// Like [`upsert_block`], but the block ends up last in the file, wherever it was.
+/// Whatever puts itself on `PATH` later in an rc file goes ahead of what is above
+/// it, so this is what makes Cipi win over another manager's lines. Idempotent.
+#[must_use]
+pub fn move_block_last(existing: &str, shell: Shell, bin_dirs: &[&Path]) -> String {
+    upsert_block(&remove_block(existing), shell, bin_dirs)
 }
 
 /// Join `lines[start..end]` with `'\n'`, panic-free (out-of-range bounds are
@@ -434,7 +452,7 @@ mod tests {
         assert!(posix.contains(
             "export PATH=\"/Users/x/Library/Application Support/sh.cipi.Cipi/bin:$PATH\""
         ));
-        assert!(posix.contains("case \":$PATH:\""));
+        assert!(posix.contains("case \"$PATH:\" in"));
         assert!(posix.contains(") ;;"));
 
         assert!(posix.contains(
@@ -443,7 +461,7 @@ mod tests {
 
         let fish = render_body(Shell::Fish, &[bin().as_path()]);
         assert!(fish.contains(
-            "if not contains \"/Users/x/Library/Application Support/sh.cipi.Cipi/bin\" $PATH"
+            "test \"$PATH[1]\" = \"/Users/x/Library/Application Support/sh.cipi.Cipi/bin\""
         ));
         assert!(fish.contains("set -gx PATH"));
         assert!(fish.contains(
@@ -464,49 +482,86 @@ mod tests {
         assert!(fish.contains(r#"set -gx PHPRC "/home/b\$x/a`b/c\\d/e\"f/php-cli.ini""#));
     }
 
-    fn legacy_one_dir_body(shell: Shell, dir: &str) -> String {
-        match shell {
-            Shell::Fish => format!(
-                "if not contains \"{dir}/bin\" $PATH\n    set -gx PATH \"{dir}/bin\" $PATH\nend\nset -gx PHPRC \"{dir}/php-cli.ini\""
-            ),
-            Shell::Zsh | Shell::Bash | Shell::Posix => format!(
-                "case \":$PATH:\" in\n  *\":{dir}/bin:\"*) ;;\n  *) export PATH=\"{dir}/bin:$PATH\" ;;\nesac\nexport PHPRC=\"{dir}/php-cli.ini\""
-            ),
-        }
-    }
-
     #[test]
-    fn one_dir_body_is_unchanged_for_every_shell() {
-        for shell in [Shell::Zsh, Shell::Bash, Shell::Fish, Shell::Posix] {
-            assert_eq!(
-                render_body(shell, &[Path::new("/home/u/.local/share/cipi/bin")]),
-                legacy_one_dir_body(shell, "/home/u/.local/share/cipi"),
-                "{shell:?}"
-            );
-        }
-    }
-
-    #[test]
-    fn two_dirs_render_both_prepends_in_order_and_one_phprc() {
+    fn two_dirs_render_one_prepend_the_last_first_and_one_phprc() {
         let data_bin = Path::new("/home/u/.local/share/cipi/bin");
         let install = Path::new("/home/u/.cipi/bin");
         for shell in [Shell::Zsh, Shell::Bash, Shell::Fish, Shell::Posix] {
             let body = render_body(shell, &[data_bin, install]);
-            let first = body.find("/home/u/.local/share/cipi/bin").unwrap();
-            let second = body.find("/home/u/.cipi/bin").unwrap();
-            assert!(first < second, "{shell:?}: {body}");
+            let (prepend, dirs) = if shell == Shell::Fish {
+                (
+                    "set -gx PATH",
+                    "\"/home/u/.cipi/bin\" \"/home/u/.local/share/cipi/bin\" $PATH",
+                )
+            } else {
+                (
+                    "export PATH=",
+                    "/home/u/.cipi/bin:/home/u/.local/share/cipi/bin:$PATH",
+                )
+            };
+            assert_eq!(body.matches(prepend).count(), 1, "{shell:?}: {body}");
+            assert!(body.contains(dirs), "{shell:?}: {body}");
             assert_eq!(body.matches("PHPRC").count(), 1, "{shell:?}: {body}");
             assert!(
                 body.contains("/home/u/.local/share/cipi/php-cli.ini"),
                 "{shell:?}: {body}"
             );
-            let prepends = if shell == Shell::Fish {
-                body.matches("set -gx PATH").count()
-            } else {
-                body.matches("export PATH=").count()
-            };
-            assert_eq!(prepends, 2, "{shell:?}: {body}");
         }
+    }
+
+    /// The `PATH` that `sh` has after reading `rc`, starting from `path`.
+    #[cfg(unix)]
+    fn path_after(rc: &str, path: &str) -> String {
+        let out = std::process::Command::new("/bin/sh")
+            .args(["-c", &format!("{rc}\nprintf %s \"$PATH\"")])
+            .env("PATH", path)
+            .output()
+            .unwrap();
+        String::from_utf8(out.stdout).unwrap()
+    }
+
+    /// Another manager's line, as Herd writes it: in front, with no guard.
+    #[cfg(unix)]
+    const THEIRS: &str = "export PATH=\"/theirs:$PATH\"\n";
+
+    #[cfg(unix)]
+    #[test]
+    fn the_block_wins_over_the_lines_above_it_in_every_shell_it_is_read_by() {
+        let dirs: [&[&Path]; 2] = [
+            &[Path::new("/c c/bin")],
+            &[Path::new("/c c/bin"), Path::new("/own/bin")],
+        ];
+        for bin_dirs in dirs {
+            let front: String = bin_dirs
+                .iter()
+                .rev()
+                .map(|d| format!("{}:", d.display()))
+                .collect();
+            let rc = upsert_block(THEIRS, Shell::Zsh, bin_dirs);
+            let first = path_after(&rc, "/usr/bin");
+            assert_eq!(first, format!("{front}/theirs:/usr/bin"));
+            // A shell started from that one, such as a tmux pane.
+            let nested = path_after(&rc, &first);
+            assert!(nested.starts_with(&front), "{nested}");
+            // Reading the block again adds nothing.
+            let block = render_block(Shell::Zsh, bin_dirs);
+            assert_eq!(path_after(&block, &first), first);
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn move_block_last_puts_it_after_another_managers_lines() {
+        let dir = Path::new("/c c/bin");
+        let ours_first = format!("{}{THEIRS}", upsert_block("", Shell::Zsh, &[dir]));
+        assert!(path_after(&ours_first, "/usr/bin").starts_with("/theirs:"));
+        assert_eq!(upsert_block(&ours_first, Shell::Zsh, &[dir]), ours_first);
+
+        let moved = move_block_last(&ours_first, Shell::Zsh, &[dir]);
+        assert!(path_after(&moved, "/usr/bin").starts_with("/c c/bin:"));
+        assert_eq!(moved.matches(MARKER_OPEN).count(), 1);
+        assert_eq!(move_block_last(&moved, Shell::Zsh, &[dir]), moved);
+        assert_eq!(remove_block(&moved), THEIRS);
     }
 
     #[test]
@@ -517,7 +572,9 @@ mod tests {
         let new = upsert_block(&old, Shell::Bash, &[data_bin, install]);
         assert_eq!(new.matches(MARKER_OPEN).count(), 1);
         assert!(new.starts_with("export FOO=1\n\n"));
-        assert!(new.contains("export PATH=\"/home/u/.cipi/bin:$PATH\""));
+        assert!(
+            new.contains("export PATH=\"/home/u/.cipi/bin:/home/u/.local/share/cipi/bin:$PATH\"")
+        );
         assert_eq!(remove_block(&new), "export FOO=1\n");
     }
 

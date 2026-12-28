@@ -21,7 +21,8 @@ mod tests {
 
     use cipi_core::PhpVersion;
     use cipi_ipc::Request;
-    use cipi_local::exec_cmd::{select_php, PhpSelection};
+    use cipi_local::exec_cmd::select_php;
+    use cipi_local::php_choice::{PhpChoice, PhpSource};
 
     fn make_dirs(tmp: &Path) -> cipi_platform::PlatformDirs {
         cipi_platform::PlatformDirs {
@@ -71,10 +72,12 @@ mod tests {
         dirs: cipi_platform::PlatformDirs,
         cwd: Option<PathBuf>,
         site: Option<String>,
-    ) -> Result<PhpSelection, cipi_local::exec_cmd::SelectError> {
-        tokio::task::spawn_blocking(move || select_php(&dirs, cwd.as_deref(), site.as_deref()))
-            .await
-            .unwrap()
+    ) -> Result<PhpChoice, cipi_local::exec_cmd::SelectError> {
+        tokio::task::spawn_blocking(move || {
+            select_php(&dirs, cwd.as_deref(), None, site.as_deref())
+        })
+        .await
+        .unwrap()
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -170,46 +173,33 @@ mod tests {
         // cwd inside the site (a subdirectory, not the root itself) -> its
         // pinned version, not the global default.
         let cwd = std::fs::canonicalize(site_dir.join("app")).unwrap();
-        match scoped_select(dirs.clone(), Some(cwd), None).await.unwrap() {
-            PhpSelection::Site(scope) => {
-                assert_eq!(scope.site_name, "blog");
-                assert_eq!(scope.php_minor, "8.3");
-                assert!(scope.php_bin.ends_with("php-8.3/bin/php"));
-            }
-            other => panic!("expected Site, got {other:?}"),
-        }
+        let choice = scoped_select(dirs.clone(), Some(cwd), None).await.unwrap();
+        assert_eq!(choice.source, PhpSource::Site("blog".to_owned()));
+        assert_eq!(choice.minor, "8.3");
+        assert!(choice.php_bin.ends_with("php-8.3/bin/php"));
 
         // `--site` resolves the named site even from outside every site.
         let cwd = std::fs::canonicalize(&outside_dir).unwrap();
-        match scoped_select(dirs.clone(), Some(cwd.clone()), Some("blog".to_owned()))
+        let choice = scoped_select(dirs.clone(), Some(cwd.clone()), Some("blog".to_owned()))
             .await
-            .unwrap()
-        {
-            PhpSelection::Site(scope) => {
-                assert_eq!(scope.site_name, "blog");
-                assert_eq!(scope.php_minor, "8.3");
-            }
-            other => panic!("expected Site, got {other:?}"),
-        }
+            .unwrap();
+        assert_eq!(choice.source, PhpSource::Site("blog".to_owned()));
+        assert_eq!(choice.minor, "8.3");
 
         // A site name is stored lowercased, so the lookup must be too.
-        match scoped_select(dirs.clone(), Some(cwd.clone()), Some("BLOG".to_owned()))
+        let choice = scoped_select(dirs.clone(), Some(cwd.clone()), Some("BLOG".to_owned()))
             .await
-            .unwrap()
-        {
-            PhpSelection::Site(scope) => assert_eq!(scope.site_name, "blog"),
-            other => panic!("expected Site, got {other:?}"),
-        }
+            .unwrap();
+        assert_eq!(choice.source, PhpSource::Site("blog".to_owned()));
 
         // cwd outside every site -> the global default (whichever version the
         // config names), no error.
-        match scoped_select(dirs.clone(), Some(cwd), None).await.unwrap() {
-            PhpSelection::Default { php_bin, minor } => {
-                assert_eq!(minor, config_default.to_string());
-                assert!(php_bin.ends_with(format!("php-{config_default}/bin/php")));
-            }
-            other => panic!("expected Default, got {other:?}"),
-        }
+        let choice = scoped_select(dirs.clone(), Some(cwd), None).await.unwrap();
+        assert_eq!(choice.source, PhpSource::Default);
+        assert_eq!(choice.minor, config_default.to_string());
+        assert!(choice
+            .php_bin
+            .ends_with(format!("php-{config_default}/bin/php")));
 
         // cwd inside a site pinned to an uninstalled version -> a loud failure,
         // not a silent fall-through to the default PHP.

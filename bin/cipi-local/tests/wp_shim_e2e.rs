@@ -1,4 +1,4 @@
-//! End-to-end: exercise `wp_shim::site_scope` against a real daemon booted on
+//! End-to-end: exercise `site_scope::served_root` against a real daemon booted on
 //! a tempdir, mirroring `cli_e2e.rs`'s pattern. Covers the site-scoping
 //! behavior the unit tests in `wp_shim.rs` can't reach without a real
 //! `ListSites` response: a cwd inside a registered site whose pinned PHP is
@@ -19,7 +19,7 @@ mod tests {
 
     use cipi_core::PhpVersion;
     use cipi_ipc::Request;
-    use cipi_local::site_scope::{site_scope, ScopeResolution};
+    use cipi_local::site_scope::served_root;
 
     fn make_dirs(tmp: &std::path::Path) -> cipi_platform::PlatformDirs {
         cipi_platform::PlatformDirs {
@@ -62,21 +62,21 @@ mod tests {
         std::fs::write(bin.join("php"), b"#!/bin/sh\n").unwrap();
     }
 
-    /// Run `site_scope` on a blocking-pool thread - it builds its own ad-hoc
+    /// Run `served_root` on a blocking-pool thread - it builds its own ad-hoc
     /// tokio runtime internally, which panics if called from inside this
     /// test's own async runtime.
-    async fn scoped_site_scope(
+    async fn served_root_of(
         dirs: cipi_platform::PlatformDirs,
         cwd: std::path::PathBuf,
-    ) -> ScopeResolution {
-        tokio::task::spawn_blocking(move || site_scope(&dirs, &cwd))
+    ) -> Option<std::path::PathBuf> {
+        tokio::task::spawn_blocking(move || served_root(&dirs, &cwd))
             .await
             .unwrap()
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     #[allow(clippy::too_many_lines)]
-    async fn site_scope_against_a_real_daemon() {
+    async fn served_root_against_a_real_daemon() {
         let tmp = tempfile::tempdir().unwrap();
         let dirs = make_dirs(tmp.path());
         let cfg_path = dirs.config.join("cipi.toml");
@@ -158,22 +158,15 @@ mod tests {
         ));
 
         // cwd inside the scoped site (a subdirectory, not the root itself) ->
-        // Scoped, with the site's own PHP and canonical served root.
-        // `site_scope` builds its own ad-hoc tokio runtime internally (the
+        // its canonical served root. `served_root` builds its own ad-hoc tokio runtime internally (the
         // production caller, `run()`, has none of its own); run it on a
         // blocking-pool thread so it isn't nested inside this test's own
         // runtime.
         let cwd = std::fs::canonicalize(scoped_dir.join("wp-content")).unwrap();
-        match scoped_site_scope(dirs.clone(), cwd).await {
-            ScopeResolution::Scoped(scope) => {
-                assert_eq!(
-                    scope.served_root,
-                    Some(std::fs::canonicalize(&scoped_dir).unwrap())
-                );
-                assert!(scope.php_bin.ends_with("php-8.3/bin/php"));
-            }
-            other => panic!("expected Scoped, got {other:?}"),
-        }
+        assert_eq!(
+            served_root_of(dirs.clone(), cwd).await,
+            Some(std::fs::canonicalize(&scoped_dir).unwrap())
+        );
 
         // A site whose WordPress files live under a web_subpath (e.g. via
         // `cipi-local root <name> <path>`) -> the served root, not the bare
@@ -212,21 +205,15 @@ mod tests {
             cipi_ipc::Response::Ok
         ));
         let cwd = std::fs::canonicalize(sub_dir.join("public")).unwrap();
-        match scoped_site_scope(dirs.clone(), cwd).await {
-            ScopeResolution::Scoped(scope) => {
-                assert_eq!(
-                    scope.served_root,
-                    Some(std::fs::canonicalize(sub_dir.join("public")).unwrap())
-                );
-            }
-            other => panic!("expected Scoped, got {other:?}"),
-        }
+        assert_eq!(
+            served_root_of(dirs.clone(), cwd).await,
+            Some(std::fs::canonicalize(sub_dir.join("public")).unwrap())
+        );
 
         // A site whose served root doesn't exist on disk (an unbuilt `public/`)
-        // still resolves - matching is on the document root, so `cipi-local exec`
-        // gets the pinned PHP - but `served_root` is `None`, which is how the
-        // `wp` shim knows to decline scoping rather than aim `--path=` at the
-        // project root, where WordPress isn't served from.
+        // has none, which is how the `wp` shim knows to decline scoping rather
+        // than aim `--path=` at the project root, where WordPress isn't served
+        // from.
         //
         // `SetWebRoot` validates that the directory exists, so the subpath is
         // set while `public/` is present and the directory removed afterwards -
@@ -268,38 +255,20 @@ mod tests {
         ));
         std::fs::remove_dir(unbuilt_dir.join("public")).unwrap();
         let cwd = std::fs::canonicalize(&unbuilt_dir).unwrap();
-        match scoped_site_scope(dirs.clone(), cwd).await {
-            ScopeResolution::Scoped(scope) => {
-                assert_eq!(
-                    scope.served_root, None,
-                    "a served root that isn't on disk must not fall back to the document root"
-                );
-                assert!(scope.php_bin.ends_with("php-8.3/bin/php"));
-            }
-            other => panic!("expected Scoped, got {other:?}"),
-        }
+        assert_eq!(
+            served_root_of(dirs.clone(), cwd).await,
+            None,
+            "a served root that isn't on disk must not fall back to the document root"
+        );
 
-        // cwd inside a site pinned to a PHP version with no installed binary
-        // -> MatchedPhpMissing, not a silent fall-through to NoScope.
+        // cwd inside a site pinned to a PHP version with no installed binary: the
+        // folder is still known, `php_choice` is what reports the version.
         let cwd = std::fs::canonicalize(&missing_php_dir).unwrap();
-        match scoped_site_scope(dirs.clone(), cwd).await {
-            ScopeResolution::MatchedPhpMissing { php_version } => {
-                assert_eq!(php_version, missing_php);
-            }
-            other => panic!("expected MatchedPhpMissing, got {other:?}"),
-        }
+        assert_eq!(served_root_of(dirs.clone(), cwd.clone()).await, Some(cwd));
 
-        // cwd outside every registered site -> NoScope, and explicitly *not*
-        // flagged as a daemon failure: the daemon answered, nothing matched.
-        // Conflating the two is what makes a timed-out lookup silently run the
-        // global default inside a pinned site.
+        // cwd outside every registered site.
         let cwd = std::fs::canonicalize(&unscoped_dir).unwrap();
-        assert!(matches!(
-            scoped_site_scope(dirs.clone(), cwd).await,
-            ScopeResolution::NoScope {
-                daemon_unavailable: false
-            }
-        ));
+        assert_eq!(served_root_of(dirs.clone(), cwd).await, None);
 
         shutdown_tx.send_replace(true);
         let _ = tokio::time::timeout(Duration::from_secs(5), ipc_task).await;

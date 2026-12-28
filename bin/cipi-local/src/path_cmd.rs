@@ -107,7 +107,12 @@ mod unix {
             _ => return fail(crate::t!("cli-shims-path-home-unset")),
         };
 
-        let install = matches!(action, PathAction::Install);
+        let install = matches!(action, PathAction::Install { .. });
+        let edit = match action {
+            PathAction::Install { first: true } => Edit::InstallLast,
+            PathAction::Install { first: false } => Edit::Install,
+            PathAction::Uninstall | PathAction::Print => Edit::Remove,
+        };
         let mut touched = Vec::new();
         let mut any_err = false;
         let rels = if install {
@@ -120,7 +125,7 @@ mod unix {
             if !install && !rc.exists() {
                 continue;
             }
-            match edit_one(&rc, shell, &bin_dirs, install) {
+            match edit_one(&rc, shell, &bin_dirs, edit) {
                 Ok(true) => touched.push(rc),
                 Ok(false) => {}
                 Err(e) => {
@@ -161,7 +166,7 @@ mod unix {
         };
         let mut added = false;
         for rel in install_relpaths(shell, &home) {
-            if let Ok(true) = edit_one(&home.join(&rel), shell, &bin_dirs, true) {
+            if let Ok(true) = edit_one(&home.join(&rel), shell, &bin_dirs, Edit::Install) {
                 added = true;
             }
         }
@@ -191,7 +196,7 @@ mod unix {
             if !rc.exists() {
                 continue;
             }
-            if let Ok(true) = edit_one(&rc, shell, &[], false) {
+            if let Ok(true) = edit_one(&rc, shell, &[], Edit::Remove) {
                 touched.push(rc);
             }
         }
@@ -228,13 +233,20 @@ mod unix {
         rels
     }
 
+    /// What to do with the block in an rc file.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum Edit {
+        /// Add it, or refresh it where it is.
+        Install,
+        /// Add it as the last thing the file does: each program that puts itself
+        /// on PATH goes before the ones above it, so the last one wins.
+        InstallLast,
+        /// Take it out.
+        Remove,
+    }
+
     /// Edit one rc file. Returns `Ok(true)` if the file's contents changed.
-    fn edit_one(
-        rc: &Path,
-        shell: Shell,
-        bin_dirs: &[&Path],
-        install: bool,
-    ) -> std::io::Result<bool> {
+    fn edit_one(rc: &Path, shell: Shell, bin_dirs: &[&Path], edit: Edit) -> std::io::Result<bool> {
         let real = resolve_symlink(rc)?;
 
         let existing = match std::fs::read_to_string(&real) {
@@ -243,10 +255,10 @@ mod unix {
             Err(e) => return Err(e),
         };
 
-        let updated = if install {
-            shell_profile::upsert_block(&existing, shell, bin_dirs)
-        } else {
-            shell_profile::remove_block(&existing)
+        let updated = match edit {
+            Edit::Install => shell_profile::upsert_block(&existing, shell, bin_dirs),
+            Edit::InstallLast => shell_profile::move_block_last(&existing, shell, bin_dirs),
+            Edit::Remove => shell_profile::remove_block(&existing),
         };
         if updated == existing {
             return Ok(false);

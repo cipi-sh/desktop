@@ -106,12 +106,31 @@ cli-lib-link-no-name = cannot derive a site name from '{ $path }'; run `cipi-loc
 cli-lib-doctor-daemon-down-title = Daemon not running
 cli-lib-doctor-daemon-down-detail = Could not reach the Cipi daemon over its IPC socket.
 cli-lib-doctor-daemon-down-remedy = start the daemon: cipid
-cli-lib-php-path-hint = → ensure { $path } is on your PATH for the `php` command
-cli-lib-php-path-provides = {"  "}(also provides `php<ver>` and `phpcover`/`php<ver>cover` for pcov coverage)
-cli-lib-php-path-shadowed = {"  "}note: `php` currently resolves to { $existing } - put { $path } earlier on PATH to override
 
-## Site scoping and secrets (site_scope.rs, secret.rs)
+## Which PHP runs here (php_choice.rs, terminal_php.rs, use_cmd.rs)
 
-cli-scope-daemon-unavailable = could not reach the Cipi daemon to check for a site-pinned PHP version — using the global default
+cli-php-here-terminal = `php` here is PHP { $version }, chosen for this terminal.
+cli-php-here-site = `php` here is PHP { $version }, the version of the site { $site }.
+cli-php-here-site-default = `php` here is PHP { $version }: the site { $site } follows the global default.
+cli-php-here-default = `php` here is PHP { $version }, the global default.
+cli-php-row-terminal = This terminal
+cli-php-row-folder = This folder
+cli-php-row-default = Global default
+cli-php-row-installed = Installed
+cli-php-row-not-set = not set
+cli-php-row-none = none
+cli-php-row-no-site = not in a site
+cli-php-row-site = { $site }, on { $version }
+cli-php-row-site-default = { $site }, on the global default
+cli-php-path-other = In this terminal `php` is { $path }, not Cipi's, so the versions chosen in Cipi don't apply to it. Put Cipi first with `cipi-local path install --first`, then open a new terminal.
+cli-php-path-missing = Cipi's `php` isn't on this terminal's PATH. Add it with `cipi-local path install`, then open a new terminal.
+cli-php-use-which-version = say which PHP version, for example `cipi-local use 8.4`, `cipi-local use 8.4 --terminal` or `cipi-local use <site> 8.4`
+cli-php-use-no-site-here = this folder isn't in a site: `cipi-local sites` lists them
+cli-php-terminal-unknown-session = cannot tell this terminal apart from the others, so it can't have a PHP version of its own
+cli-php-terminal-failed = cannot save this terminal's PHP version: { $error }
+cli-php-terminal-version-missing = this terminal is set to PHP { $version }, which is not installed: run `cipi-local install php { $version }`, or go back with `cipi-local use --default --terminal`
+
+## Secrets (secret.rs)
+
 cli-secret-stdin-unreadable = could not read the token from stdin: { $cause }
 cli-secret-missing = no token given - pass it as an argument or on stdin

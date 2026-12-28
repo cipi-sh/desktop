@@ -40,7 +40,14 @@ pub fn to_request(cmd: &Command) -> Result<Request, ClientError> {
             first,
             version,
             default,
-        } => use_request(first, version.as_deref(), *default)?,
+            ..
+        } => use_request(
+            first
+                .as_deref()
+                .ok_or_else(|| ClientError::Usage(crate::t!("cli-php-use-which-version")))?,
+            version.as_deref(),
+            *default,
+        )?,
         Command::Set {
             target:
                 crate::cli::SetTarget::Php {
@@ -1611,7 +1618,7 @@ pub fn db_job_noun(command: &Command) -> Option<String> {
     }
 }
 
-fn parse_php(s: &str) -> Result<PhpVersion, ClientError> {
+pub(crate) fn parse_php(s: &str) -> Result<PhpVersion, ClientError> {
     s.parse::<PhpVersion>().map_err(|e| {
         ClientError::Usage(crate::t!(
             "cli-map-invalid-php-version",
@@ -4652,7 +4659,8 @@ mod tests {
         assert_eq!(
             to_request(&Command::Use {
                 default: false,
-                first: "foo".into(),
+                terminal: false,
+                first: Some("foo".into()),
                 version: Some("8.4".into())
             })
             .unwrap(),
@@ -4664,7 +4672,8 @@ mod tests {
         assert_eq!(
             to_request(&Command::Use {
                 default: false,
-                first: "8.5".into(),
+                terminal: false,
+                first: Some("8.5".into()),
                 version: None
             })
             .unwrap(),
@@ -4674,7 +4683,8 @@ mod tests {
         );
         assert_eq!(
             to_request(&Command::Use {
-                first: "foo".into(),
+                terminal: false,
+                first: Some("foo".into()),
                 version: None,
                 default: true,
             })
@@ -4994,7 +5004,8 @@ mod tests {
     fn rejects_bad_version_and_name_before_connect() {
         match to_request(&Command::Use {
             default: false,
-            first: "foo".into(),
+            terminal: false,
+            first: Some("foo".into()),
             version: Some("not-a-version".into()),
         }) {
             Err(ClientError::Usage(_)) => {}
@@ -5002,7 +5013,8 @@ mod tests {
         }
         match to_request(&Command::Use {
             default: false,
-            first: "not-a-version".into(),
+            terminal: false,
+            first: Some("not-a-version".into()),
             version: None,
         }) {
             Err(ClientError::Usage(_)) => {}
@@ -5822,7 +5834,8 @@ mod tests {
     fn use_default_with_a_version_points_to_both_forms() {
         match to_request(&Command::Use {
             default: true,
-            first: "8.5".into(),
+            terminal: false,
+            first: Some("8.5".into()),
             version: None,
         }) {
             Err(ClientError::Usage(msg)) => {
@@ -5869,7 +5882,8 @@ mod tests {
     fn use_rejects_legacy_default() {
         match to_request(&Command::Use {
             default: false,
-            first: "7.4".into(),
+            terminal: false,
+            first: Some("7.4".into()),
             version: None,
         }) {
             Err(ClientError::Usage(msg)) => assert!(msg.contains("legacy")),
@@ -8223,7 +8237,7 @@ mod tests {
                 target: Some(crate::cli::UnelevateTarget::Resolver),
             },
             Command::Path {
-                action: crate::cli::PathAction::Install,
+                action: crate::cli::PathAction::Install { first: false },
             },
             Command::Tld {
                 action: crate::cli::TldAction::Set {

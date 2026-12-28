@@ -435,6 +435,7 @@ pub async fn bring_up_with_import_fs(
         jobs: crate::jobs::JobRegistry::default(),
         db_ops: crate::db_admin::DbOpLocks::default(),
         reserved_names: tokio::sync::Mutex::new(std::collections::HashSet::new()),
+        package_sites: tokio::sync::Mutex::new(std::collections::HashSet::new()),
         project_file_mutate: Mutex::new(()),
         url_sync: Mutex::new(()),
         wordpress_versions: tokio::sync::RwLock::new(None),

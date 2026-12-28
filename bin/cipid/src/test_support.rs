@@ -250,6 +250,7 @@ pub fn state_in(tmp: &Path) -> DaemonState {
         jobs: crate::jobs::JobRegistry::default(),
         db_ops: crate::db_admin::DbOpLocks::default(),
         reserved_names: Mutex::new(std::collections::HashSet::new()),
+        package_sites: Mutex::new(std::collections::HashSet::new()),
         project_file_mutate: Mutex::new(()),
         url_sync: Mutex::new(()),
         wordpress_versions: RwLock::new(None),

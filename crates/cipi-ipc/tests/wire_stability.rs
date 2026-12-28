@@ -4185,6 +4185,87 @@ fn request_agent_job_status_byte_shape() {
 }
 
 #[test]
+fn request_packages_byte_shapes() {
+    for (request, wire) in [
+        (
+            Request::ListPackages { site: None },
+            r#"{"type":"list_packages"}"#,
+        ),
+        (
+            Request::ListPackages {
+                site: Some("app".into()),
+            },
+            r#"{"type":"list_packages","site":"app"}"#,
+        ),
+        (
+            Request::ChangePackage {
+                site: "app".into(),
+                package: "larapilot".into(),
+                change: cipi_ipc::PackageChange::Remove,
+            },
+            r#"{"type":"change_package","site":"app","package":"larapilot","change":"remove"}"#,
+        ),
+        (
+            Request::RunPackageCommand {
+                site: "app".into(),
+                package: "larapilot".into(),
+                command: "doctor".into(),
+            },
+            r#"{"type":"run_package_command","site":"app","package":"larapilot","command":"doctor"}"#,
+        ),
+    ] {
+        assert_eq!(serde_json::to_string(&request).unwrap(), wire);
+        assert_eq!(serde_json::from_str::<Request>(wire).unwrap(), request);
+    }
+}
+
+#[test]
+fn response_packages_byte_shape() {
+    let r = Response::Packages {
+        packages: vec![cipi_ipc::PackageInfo {
+            id: "larapilot".into(),
+            composer: "andreapollastri/larapilot".into(),
+            title: "Larapilot".into(),
+            summary: "Specs".into(),
+            docs: "https://larapilot.web.ap.it".into(),
+            kind: "laravel".into(),
+            php: "8.1".into(),
+            dev: true,
+            page: Some("/larapilot".into()),
+            commands: vec![cipi_ipc::PackageCommand {
+                id: "doctor".into(),
+                title: "Check the setup".into(),
+            }],
+        }],
+        sites: vec![cipi_ipc::SitePackages {
+            site: "app".into(),
+            packages: vec![
+                cipi_ipc::SitePackage {
+                    id: "larapilot".into(),
+                    version: Some("6.2.1".into()),
+                    indirect: false,
+                    blocked: None,
+                    unset: vec![],
+                },
+                cipi_ipc::SitePackage {
+                    id: "cipi-sdk".into(),
+                    version: None,
+                    indirect: true,
+                    blocked: Some("needs PHP 8.2".into()),
+                    unset: vec!["CIPI_TOKEN".into()],
+                },
+            ],
+        }],
+    };
+    let s = serde_json::to_string(&r).unwrap();
+    assert_eq!(
+        s,
+        r#"{"type":"packages","packages":[{"id":"larapilot","composer":"andreapollastri/larapilot","title":"Larapilot","summary":"Specs","docs":"https://larapilot.web.ap.it","kind":"laravel","php":"8.1","dev":true,"page":"/larapilot","commands":[{"id":"doctor","title":"Check the setup"}]}],"sites":[{"site":"app","packages":[{"id":"larapilot","version":"6.2.1"},{"id":"cipi-sdk","indirect":true,"blocked":"needs PHP 8.2","unset":["CIPI_TOKEN"]}]}]}"#
+    );
+    assert_eq!(serde_json::from_str::<Response>(&s).unwrap(), r);
+}
+
+#[test]
 fn request_run_tinker_byte_shape() {
     let r = Request::RunTinker {
         site: "app".into(),

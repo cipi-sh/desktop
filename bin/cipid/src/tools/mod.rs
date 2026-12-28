@@ -20,6 +20,7 @@
 
 pub mod adminer;
 pub mod bun;
+pub mod cipi_cli;
 pub mod cloudflared;
 pub mod composer;
 pub mod external;
@@ -85,6 +86,9 @@ pub enum Tool {
     /// Adminer, a single PHP file served by the daemon as a web tool. It
     /// exposes no commands.
     Adminer,
+    /// cipi-cli - the command line of Cipi servers, a single static binary from
+    /// the cipi-sh/cli GitHub releases.
+    CipiCli,
 }
 
 /// Filename of the installed-version marker inside a tool's dir.
@@ -92,7 +96,7 @@ const VERSION_MARKER: &str = ".version";
 
 impl Tool {
     /// Every tool, for `list_status` / reconcile.
-    pub const ALL: [Tool; 13] = [
+    pub const ALL: [Tool; 14] = [
         Tool::Composer,
         Tool::Node,
         Tool::Bun,
@@ -106,6 +110,7 @@ impl Tool {
         Tool::Go,
         Tool::LaravelCli,
         Tool::Adminer,
+        Tool::CipiCli,
     ];
 
     /// Stable id used on the wire and as the on-disk dir name.
@@ -125,6 +130,7 @@ impl Tool {
             Tool::Go => "go",
             Tool::LaravelCli => "laravel-cli",
             Tool::Adminer => "adminer",
+            Tool::CipiCli => "cipi-cli",
         }
     }
 
@@ -145,6 +151,7 @@ impl Tool {
             Tool::Go => "Go",
             Tool::LaravelCli => "Laravel CLI",
             Tool::Adminer => "Adminer",
+            Tool::CipiCli => "Cipi CLI",
         }
     }
 
@@ -165,6 +172,7 @@ impl Tool {
             Tool::Rustup => "rustup",
             Tool::Go => "go",
             Tool::Adminer => "adminer",
+            Tool::CipiCli => "cipi-cli",
         }
     }
 
@@ -184,6 +192,7 @@ impl Tool {
             Tool::Zrok => &["zrok2"],
             Tool::Rustup => &["rustup", "cargo", "rustc"],
             Tool::Go => &["go", "gofmt"],
+            Tool::CipiCli => &["cipi-cli"],
             Tool::LaravelCli | Tool::Adminer => &[],
         }
     }
@@ -223,7 +232,8 @@ impl Tool {
             | Tool::Cloudflared
             | Tool::Ngrok
             | Tool::Zrok
-            | Tool::Go => true,
+            | Tool::Go
+            | Tool::CipiCli => true,
             Tool::WpCli | Tool::Rustup | Tool::LaravelCli | Tool::Adminer => false,
         }
     }
@@ -424,6 +434,7 @@ pub(crate) async fn latest(
         Tool::Go => go::latest(dl).await?,
         Tool::LaravelCli => laravel_cli::latest(dl).await?,
         Tool::Adminer => adminer::latest(dl).await?,
+        Tool::CipiCli => cipi_cli::latest(dl).await?,
     };
     Ok(Some(version))
 }
@@ -494,6 +505,7 @@ pub async fn install(
         Tool::Go => go::install(dirs, dl, lang, progress).await,
         Tool::LaravelCli => laravel_cli::install(dirs, dl, proxy_env, lang, progress).await,
         Tool::Adminer => adminer::install(dirs, dl, lang, progress).await,
+        Tool::CipiCli => cipi_cli::install(dirs, dl, lang, progress).await,
     };
     match &result {
         Ok(()) => note(
@@ -543,7 +555,7 @@ fn via_cipi(links: Vec<(String, PathBuf)>, cipi_bin: &Path) -> Vec<(String, Path
 
 /// The `(name_in_bin, symlink_target)` pairs for an installed `tool`. Empty if
 /// the tool isn't installed or its root can't be resolved. Every command
-/// (including `ngrok` and `zrok2`, so they get the outbound proxy environment)
+/// (including `ngrok`, `zrok2` and `cipi-cli`, so they get the proxy environment)
 /// is a link to the cipi multi-call binary except `cloudflared`, which links
 /// straight to the managed binary: its path carries no version to resolve, and
 /// it is the documented outbound-proxy exception, so there is no environment to
@@ -565,6 +577,7 @@ fn shim_links(
         Tool::Cloudflared => cloudflared_links(dirs),
         Tool::Ngrok => vec![("ngrok".to_owned(), cipi_bin.to_path_buf())],
         Tool::Zrok => vec![("zrok2".to_owned(), cipi_bin.to_path_buf())],
+        Tool::CipiCli => vec![("cipi-cli".to_owned(), cipi_bin.to_path_buf())],
         Tool::Rustup | Tool::LaravelCli | Tool::Adminer => Vec::new(),
         Tool::Go => via_cipi(go::shim_links(dirs), cipi_bin),
     }
@@ -1045,7 +1058,11 @@ mod tests {
                 laravel_cli::fixtures::LATEST_URL,
                 &laravel_cli::fixtures::release("v0.5.0", None),
             )
-            .with(adminer::LATEST_API, adminer::RELEASE_FIXTURE);
+            .with(adminer::LATEST_API, adminer::RELEASE_FIXTURE)
+            .with(
+                "https://api.github.com/repos/cipi-sh/cli/releases?per_page=30",
+                cipi_cli::RELEASES_FIXTURE,
+            );
         let cases: &[(Tool, Option<&str>)] = &[
             (Tool::Composer, Some("2.8.12")),
             (Tool::Bun, Some("v1.3.15")),
@@ -1059,6 +1076,7 @@ mod tests {
             (Tool::Rustup, Some("1.100.1")),
             (Tool::LaravelCli, Some("0.5.0")),
             (Tool::Adminer, Some("v6.3.2")),
+            (Tool::CipiCli, Some("v1.9.1")),
         ];
         for (tool, want) in cases {
             assert_eq!(
@@ -1486,14 +1504,18 @@ mod tests {
         reconcile_tool_shims(&dirs, &cipi_bin, None).unwrap();
         assert!(std::fs::symlink_metadata(bin.join("cloudflared")).is_err());
 
-        for (tool, name) in [(Tool::Ngrok, "ngrok"), (Tool::Zrok, "zrok2")] {
+        for (tool, name) in [
+            (Tool::Ngrok, "ngrok"),
+            (Tool::Zrok, "zrok2"),
+            (Tool::CipiCli, "cipi-cli"),
+        ] {
             stage_and_swap(&dirs, tool, "1.0.0", |s| {
                 write_executable(s, name, b"#!/bin/sh\n")
             })
             .unwrap();
         }
         reconcile_tool_shims(&dirs, &cipi_bin, None).unwrap();
-        for name in ["ngrok", "zrok2"] {
+        for name in ["ngrok", "zrok2", "cipi-cli"] {
             assert_eq!(
                 std::fs::read_link(bin.join(name)).unwrap(),
                 cipi_bin,
@@ -1503,8 +1525,9 @@ mod tests {
 
         uninstall(&dirs, Tool::Ngrok).unwrap();
         uninstall(&dirs, Tool::Zrok).unwrap();
+        uninstall(&dirs, Tool::CipiCli).unwrap();
         reconcile_tool_shims(&dirs, &cipi_bin, None).unwrap();
-        for name in ["ngrok", "zrok2"] {
+        for name in ["ngrok", "zrok2", "cipi-cli"] {
             assert!(std::fs::symlink_metadata(bin.join(name)).is_err(), "{name}");
         }
     }

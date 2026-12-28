@@ -475,6 +475,13 @@ pub enum Response {
         /// The job id to poll with [`crate::Request::JobStatus`].
         job_id: crate::JobId,
     },
+    /// Reply to [`crate::Request::ListPackages`].
+    Packages {
+        /// Every package of the suites.
+        packages: Vec<crate::PackageInfo>,
+        /// The sites, by name, that some of them are for.
+        sites: Vec<crate::SitePackages>,
+    },
     /// Reply to [`crate::Request::JobStatus`] - a job's current progress.
     JobProgress {
         /// The job's lifecycle state.
@@ -1164,6 +1171,7 @@ mod variant_name_pinning {
             Response::NetworkSettings { .. } => {}
             Response::NetworkTest { .. } => {}
             Response::JobStarted { .. } => {}
+            Response::Packages { .. } => {}
             Response::JobProgress { .. } => {}
             Response::UpdateStatus { .. } => {}
             Response::Staged { .. } => {}
@@ -1570,6 +1578,10 @@ mod variant_name_pinning {
         });
         pin_response(Response::JobStarted {
             job_id: "j1".into(),
+        });
+        pin_response(Response::Packages {
+            packages: vec![],
+            sites: vec![],
         });
         pin_response(Response::JobProgress {
             state: crate::JobState::Running,

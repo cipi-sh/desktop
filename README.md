@@ -60,7 +60,7 @@
 
 [Cipi](https://cipi.sh) turns a VPS into a place for Laravel, PHP and Node apps. This is its desktop companion, for the whole life of an app.
 
-- **[Local](docs/guide/desktop-app.md)**: every project in a folder at `https://<name>.test`, each with its own PHP and Node. MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch and S3 storage, without Docker. Mail capture, Xdebug, insights on slow and repeated queries, public links and phones on your network.
+- **[Local](docs/guide/desktop-app.md)**: every project in a folder at `https://<name>.test`, each with its own PHP and Node. MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch and S3 storage, without Docker. Mail capture, Xdebug, insights on slow and repeated queries, public links and phones on your network. The [packages of the Cipi suites](docs/guide/suite.md), such as Larapilot and Partitura, go into a site with a click.
 - **[Servers](docs/guide/servers.md)**: what [cipi/gui](https://github.com/cipi-sh/gui) does, without a panel to host. Apps, deploys with their live output, domains and certificates, `.env`, databases, backups, and the server itself, through the [Cipi API](https://github.com/cipi-sh/api).
 - **[Vault](docs/guide/vault.md)**: passwords, one-time codes, [SSH connections](docs/guide/ssh.md) and [databases](docs/guide/databases.md), in projects, encrypted on your computer. With a terminal, SFTP, and a client for SQL and Redis that can go through SSH.
 - **[Git](docs/guide/git.md)**: your repositories, and which server runs which branch.

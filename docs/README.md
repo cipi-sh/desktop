@@ -17,6 +17,7 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 - [Reverse proxies](guide/proxies.md), [access by localhost](guide/localhost-access.md), [sharing](guide/sharing.md)
 - [Mail](guide/mail.md), [dumps and queries](guide/laravel-dumps.md), [Xdebug](guide/xdebug.md), [coverage](guide/code-coverage.md)
 - [Processes of a site](guide/site-processes.md), [tooling](guide/tooling.md), [Laravel in Rust](guide/laravel-rust.md), [Laravel in Go](guide/laravel-go.md)
+- [The Cipi suites](guide/suite.md): Larapilot, Partitura, the Cipi agent and the others, in your sites
 - [`.cipi.toml`, a project's file](guide/project-file.md), and [all its settings](project-file.md)
 - [Coming from Herd, Valet and others](guide/importing-from-other-tools.md)
 

@@ -4,6 +4,7 @@ const click = (page, text) => page.getByText(text, { exact: true }).first().clic
 export const SHOTS = [
   { name: "overview", route: "/overview" },
   { name: "sites", route: "/sites" },
+  { name: "suite", route: "/suite" },
   { name: "server-app", route: "/servers/a1b2c3d4e5/apps/shop/deploy" },
   { name: "vault", route: "/vault/passwords", steps: async (page) => { await click(page, "Shop admin"); await page.mouse.move(900, 780); } },
   {

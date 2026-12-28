@@ -121,6 +121,17 @@ pub(crate) async fn respond(req: Request, state: &Arc<DaemonState>) -> Response 
             state,
         ),
         Request::RunTinker { site, code } => crate::tinker::start(&site, code, state.clone()).await,
+        Request::ListPackages { site } => crate::suite::list(site.as_deref(), state).await,
+        Request::ChangePackage {
+            site,
+            package,
+            change,
+        } => crate::suite::change(&site, &package, change, state.clone()).await,
+        Request::RunPackageCommand {
+            site,
+            package,
+            command,
+        } => crate::suite::run(&site, &package, &command, state.clone()).await,
         Request::SetInsightsEnabled { site, enabled } => {
             crate::insights::set_enabled(state, &site, enabled).await
         }

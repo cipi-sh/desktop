@@ -1413,6 +1413,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cipi-suite"
+version = "3.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "cipi-supervise"
 version = "3.0.0"
 dependencies = [
@@ -1500,6 +1508,7 @@ dependencies = [
  "cipi-proxy",
  "cipi-release-manifest",
  "cipi-services",
+ "cipi-suite",
  "cipi-supervise",
  "cipi-tls",
  "cipi-tunnel",

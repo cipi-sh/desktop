@@ -42,6 +42,8 @@ export function toolDescription(id: string): string {
       return t("tooling.descriptions.laravelCli");
     case "adminer":
       return t("tooling.descriptions.adminer");
+    case "cipi-cli":
+      return t("tooling.descriptions.cipiCli");
     default:
       return "";
   }
@@ -102,6 +104,7 @@ const CATEGORY_ORDER: readonly (readonly [string, ToolCategory])[] = [
   ["ngrok", "tunnels"],
   ["zrok", "tunnels"],
   ["adminer", "general"],
+  ["cipi-cli", "general"],
 ];
 
 const CATEGORY_OF: Record<string, ToolCategory> = Object.fromEntries(CATEGORY_ORDER);
@@ -221,6 +224,7 @@ const MONOGRAMS: Record<string, string> = {
   ngrok: "ng",
   zrok: "zr",
   adminer: "Ad",
+  "cipi-cli": "Ci",
 };
 
 /** The tile monogram: a fixed mark for known tools, else the first two letters of the name. */

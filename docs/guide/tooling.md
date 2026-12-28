@@ -3,8 +3,8 @@
 Cipi can install the **developer tools** a typical PHP/Laravel/WordPress project
 reaches for - [Composer](https://getcomposer.org), [Bun](https://bun.sh), [pnpm](https://pnpm.io), the **Laravel installer**,
 **WP-CLI**, **cloudflared** (the Cloudflare Tunnel connector used for
-[sharing](sharing.md)), the **ngrok** and **zrok** tunnel agents, **Go**, and the
-**Adminer** database manager - the same way it installs [PHP versions](php-versions.md):
+[sharing](sharing.md)), the **ngrok** and **zrok** tunnel agents, **Go**, the
+**Adminer** database manager and the **Cipi CLI** - the same way it installs [PHP versions](php-versions.md):
 self-contained binaries fetched on demand (the Laravel installer and WP-CLI are
 built via Composer) and dropped onto your `PATH`. No system package manager, no
 global install, nothing to uninstall by hand. Already have one installed
@@ -28,8 +28,10 @@ per-site preferences: see [Node.js](node.md).
 | Go | `go` | `go`, `gofmt` | go.dev (official release tarball) |
 | Laravel CLI | `laravel-cli` | none (not on your `PATH`) | github.com/laravel/cli-releases |
 | Adminer | `adminer` | none: a web page on `adminer.test` (see [Adminer](#adminer)) | github.com/vrana/adminer |
+| Cipi CLI | `cipi-cli` | `cipi-cli` | github.com/cipi-sh/cli |
 
 rustup provides the `cargo` that [Laravel Rust](laravel-rust.md) sites build with.
+`cipi-cli` drives your [Cipi servers](servers.md) from the terminal; `cipi-local` drives this computer.
 Go is what [Laravel Go](laravel-go.md) sites need, at version 1.27 or newer. Cipi's Go comes first on the `PATH` of the `laravel-go` process, ahead of any other Go you have.
 
 > [!TIP]
@@ -50,7 +52,7 @@ Open the **Tooling** page from the sidebar. A toolbar sits above the tools, whic
 - Tools sit in five sections, in this order: **PHP** (Composer, the Laravel
   installer, the Laravel CLI, WP-CLI), **JavaScript** (pnpm, Bun),
   **Languages** (Rust, Go), **Sharing Tunnels** (cloudflared, ngrok, zrok) and
-  **General Tooling** (Adminer). A section with nothing to show on the current
+  **General Tooling** (Adminer, the Cipi CLI). A section with nothing to show on the current
   tab is hidden.
 - An installed tile shows the tool's version and the commands it provides.
   When Cipi knows a newer version exists, the tile gets an amber border, the
@@ -254,7 +256,7 @@ The model mirrors [PHP versions](php-versions.md) and [services](services.md):
   by Cipi's managed PHP. Nothing is compiled and nothing touches system paths.
 - **Verified downloads.** Every artifact is checked against the publisher's
   `SHASUMS256.txt` (Bun), the GitHub release `digest` (pnpm, cloudflared, zrok),
-  the SHA256 listed on ngrok's official download archive (ngrok), the sha256
+  the release's `checksums.txt` (Cipi CLI), the SHA256 listed on ngrok's official download archive (ngrok), the sha256
   in go.dev's download feed (Go), or
   `composer.phar.sha256sum` (Composer) before it
   is installed. A missing checksum refuses the install.
@@ -338,6 +340,7 @@ shim itself is unchanged.
 | `{data}/tools/cloudflared/cloudflared` | The cloudflared binary. |
 | `{data}/tools/ngrok/ngrok` | The ngrok binary. |
 | `{data}/tools/zrok/zrok2` | The zrok binary. |
+| `{data}/tools/cipi-cli/cipi-cli` | The Cipi CLI binary. |
 | `{data}/tools/go/go/bin/{go,gofmt}` | The Go toolchain. |
 | `{data}/tools/laravel-cli/laravel` | The Laravel CLI (no `PATH` shim). |
 | `{data}/tools/adminer/adminer.php` | The Adminer release. |

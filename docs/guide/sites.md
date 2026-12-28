@@ -36,6 +36,7 @@ In a wide window (the default size) the inspector sits beside the list. It keeps
 - **Open site**, a **star** (adds the site to the Overview's favourites), **Editor**, **Terminal** and **Finder** (**Files** on Linux), plus a **⋯** menu.
 - The site's **URL** with a copy button; a non-standard port is highlighted.
 - **Environment**: the **PHP version**, the site's **Node version** (see [Node](node.md#per-site-versions)), **HTTPS**, **WordPress auto-login** for WordPress sites, the detected **framework** and whether the site is **parked** or **linked**. With the keyboard, the arrow keys move between the PHP or Node versions and **Space** switches to the focused one.
+- **Packages**: those of the Cipi suites the site has, with their version, commands and updates, and **Add package** for the others. See [The Cipi suites](suite.md).
 - **Domains**: every domain the site answers on, tagged primary or wildcard. Each row has **Make primary** (star), **Edit** and **Remove**; **Add domain** and Edit open a small dialog, and **Reset to default** beside the heading returns the site to its apex only.
 - **Response headers**: the site's custom response headers, each with **Edit** and **Remove**; **Add header** opens a dialog.
 - **Unpark folder…** (a parked site) or **Remove site…** (a linked site) at the bottom. Unpark stops serving the whole parked folder, every site in it, not just this one; the confirmation says how many sites that is. Both ask for confirmation; your files are never deleted.

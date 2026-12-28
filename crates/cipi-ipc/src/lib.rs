@@ -35,6 +35,7 @@ mod request;
 mod response;
 mod site_process;
 mod status;
+mod suite;
 mod update;
 
 #[cfg(feature = "transport")]
@@ -85,6 +86,7 @@ pub use status::{
     StatusReport, ToolComponent, ToolStatus, TunnelInfo, TunnelKind, TunnelProviderStatus,
     TunnelRunState, UnboundWeb, WebToolStatus, WordPressVersionInfo,
 };
+pub use suite::{PackageChange, PackageCommand, PackageInfo, SitePackage, SitePackages};
 pub use update::{Channel, StagedArtifact, UpdateSource};
 
 /// Re-exports of the shared types that travel on the wire. Consumers

@@ -221,6 +221,60 @@
     "Success: WordPress downloaded.",
     "Success: Generated 'wp-config.php' file.",
   ];
+  // The packages of the suites, as crates/cipi-suite has them.
+  const CATALOGUE = [
+    { id: "larapilot", composer: "andreapollastri/larapilot", title: "Larapilot", summary: "Specs, backlog and quality gates for the AI agents that write your Laravel app", docs: "https://larapilot.web.ap.it", kind: "laravel", php: "8.1", dev: true, page: "/larapilot", commands: [{ id: "doctor", title: "Check the setup" }] },
+    { id: "partitura", composer: "andreapollastri/partitura", title: "Partitura", summary: "Specs, backlog and quality gates for the AI agents that write your Symfony app", docs: "https://partitura.web.ap.it", kind: "symfony", php: "8.2", dev: true, page: "/partitura", commands: [{ id: "doctor", title: "Check the setup" }] },
+    { id: "checkpoint", composer: "andreapollastri/checkpoint", title: "Checkpoint", summary: "A security scan of the code, the settings and the dependencies", docs: "https://checkpoint.web.ap.it", kind: "laravel", php: "8.1", dev: true, commands: [{ id: "scan", title: "Scan" }] },
+    { id: "cipi-agent", composer: "cipi/agent", title: "Cipi Agent", summary: "Deploys from a webhook, a health check, and an MCP server for the app on its Cipi server", docs: "https://cipi.sh/docs/agent-install", kind: "laravel", php: "8.3", commands: [{ id: "status", title: "Status" }, { id: "yml", title: "Check cipi.yml" }] },
+    { id: "cipi-cache", composer: "cipi/cache", title: "Cipi Cache", summary: "Clears the pages Cipi keeps when your content changes", docs: "https://cipi.sh/docs/page-cache", kind: "php", php: "8.1" },
+    { id: "cipi-sdk", composer: "cipi/sdk", title: "Cipi SDK", summary: "The Cipi API from PHP: apps, deploys, domains and databases of a server", docs: "https://cipi.sh/docs/php-sdk", kind: "php", php: "8.2" },
+    { id: "boogle-client", composer: "andreapollastri/boogle-client", title: "Boogle Client", summary: "Sends the errors of the app to your Boogle", docs: "https://github.com/andreapollastri/boogle-client", kind: "laravel", php: "8.2", commands: [{ id: "test", title: "Send a test" }] },
+    { id: "checkin-client", composer: "andreapollastri/checkin-client", title: "Checkin Client", summary: "Sign in to the app with your Checkin", docs: "https://github.com/andreapollastri/checkin-client", kind: "laravel", php: "8.2", commands: [{ id: "status", title: "Status" }] },
+    { id: "cache-wp", composer: "cipi/cache-wp", title: "Cipi Cache for WordPress", summary: "Clears the pages Cipi keeps when you publish", docs: "https://cipi.sh/docs/page-cache", kind: "wordpress", php: "8.1" },
+  ];
+  const HAS = {
+    acme: { larapilot: "6.2.1", "cipi-agent": "2.1.1", "boogle-client": "1.1.0" },
+    "acme-api": { "cipi-agent": "2.1.1", checkpoint: "1.3.1" },
+    crm: { larapilot: "6.2.1", "cipi-agent": "2.1.1", "boogle-client": "1.1.0" },
+    "acme-shop": { "cipi-agent": "2.1.1" },
+    invoicing: { larapilot: "6.2.1" },
+    portal: { partitura: "1.0.0" },
+    blog: { "cache-wp": "1.3.0" },
+    status: { "cipi-sdk": "1.26" },
+  };
+  const UNSET = { "boogle-client": { acme: ["BOOGLE_PROJECT_KEY"], crm: ["BOOGLE_PROJECT_KEY"] } };
+  function packages(only) {
+    const kinds = { laravel: ["laravel", "php"], symfony: ["symfony", "php"], wordpress: ["wordpress"] };
+    const of = (s) => CATALOGUE.filter((p) => (kinds[s.framework] ?? (s.name === "status" ? ["php"] : [])).includes(p.kind)).map((p) => ({
+      id: p.id,
+      ...(HAS[s.name]?.[p.id] ? { version: HAS[s.name][p.id], ...(UNSET[p.id]?.[s.name] ? { unset: UNSET[p.id][s.name] } : {}) } : {}),
+    }));
+    const chosen = sites.filter((s) => !only || s.name === only).map((s) => ({ site: s.name, packages: of(s) })).filter((s) => s.packages.length);
+    return { type: "packages", packages: CATALOGUE, sites: chosen.sort((a, b) => a.site.localeCompare(b.site)) };
+  }
+  function changePackage(site, id, change) {
+    const has = { ...HAS[site] };
+    if (change === "remove") delete has[id];
+    else has[id] = has[id] ?? "1.0.0";
+    HAS[site] = has;
+    return { type: "job_started", job_id: "job-package" };
+  }
+  const packageLog = [
+    "$ composer require andreapollastri/larapilot --dev",
+    "./composer.json has been updated",
+    "Running composer update andreapollastri/larapilot",
+    "Lock file operations: 9 installs, 0 updates, 0 removals",
+    "  - Locking andreapollastri/larapilot (6.2.1)",
+    "  - Locking laravel/boost (v2.11.2)",
+    "Generating optimized autoload files",
+    "$ php artisan larapilot:install",
+    " INFO Larapilot installed successfully.",
+    "$ php artisan boost:install",
+    "$ php artisan larapilot:update",
+    " INFO Larapilot is up to date.",
+  ];
+  const doctorLog = ["$ php artisan larapilot:doctor --human", "| config | OK |", "| boost | OK |", "| hooks | OK |", "| skills | OK |"];
   const tinkerLog = [
     String.raw`Illuminate\Support\Collection^ {#6431`,
     "  #items: array:3 [",
@@ -430,6 +484,7 @@
     { id: "ngrok", display_name: "ngrok", installed: true, version: "3.39.13", binaries: ["ngrok"] },
     { id: "zrok", display_name: "zrok", installed: true, version: "2.0.11", binaries: ["zrok2"] },
     { id: "adminer", display_name: "Adminer", installed: true, version: "6.3.2", binaries: [], web_tool: { domain: "adminer.test", conflict: null } },
+    { id: "cipi-cli", display_name: "Cipi CLI", installed: true, version: "v1.9.1", binaries: ["cipi-cli"] },
     { id: "bun", display_name: "Bun", installed: false, external: true, external_path: "/opt/homebrew/bin/bun", version: "1.3.2", binaries: ["bun", "bunx"] },
     { id: "pnpm", display_name: "pnpm", installed: false, version: null, binaries: ["pnpm", "pnpx"] },
   ];
@@ -637,6 +692,10 @@
   };
   const firstPage = (args, log) => ((args?.cursor ?? 0) === 0 ? log : []);
   const jobStatus = (args) => {
+    if (args?.jobId === "job-package" || args?.jobId === "job-larapilot-doctor") {
+      const log = args.jobId === "job-package" ? packageLog : doctorLog;
+      return { type: "job_progress", state: "succeeded", phase: "", log: firstPage(args, log), next_cursor: log.length, error: null };
+    }
     if (args?.jobId === "job-tinker") {
       return { type: "job_progress", state: "succeeded", phase: "Done", log: firstPage(args, tinkerLog), next_cursor: tinkerLog.length, error: null };
     }
@@ -877,6 +936,9 @@
     list_proxies: () => ({ type: "proxies", proxies: gui ? guiProxies : [], rules: gui ? guiProxyRules : [] }),
     create_site: () => ({ type: "job_started", job_id: "job-create" }),
     run_tinker: () => ({ type: "job_started", job_id: "job-tinker" }),
+    list_packages: ({ site }) => packages(site),
+    change_package: ({ site, package: id, change }) => changePackage(site, id, change),
+    run_package_command: ({ package: id }) => ({ type: "job_started", job_id: id === "larapilot" ? "job-larapilot-doctor" : "job-package" }),
     job_status: jobStatus,
     daemon_info: () => ({
       type: "info", dns_addr: "127.0.0.1:5353", tld: "test",

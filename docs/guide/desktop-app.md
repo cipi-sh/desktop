@@ -112,7 +112,11 @@ The **Editor** submenu defaults to the Preferred editor set in [Settings](#setti
 
 ### Tooling
 
-Installs self-contained developer tools - Composer, Bun, pnpm, the Laravel installer, WP-CLI, cloudflared (used by [Share](#share)), and the ngrok and zrok tunnel agents - onto your PATH alongside PHP, each managed by Cipi (install / update / uninstall) so they don't collide with system installs. Node.js isn't listed here: it has its own [Node](#node) page. See [Tooling](tooling.md).
+Installs self-contained developer tools - Composer, Bun, pnpm, the Laravel installer, WP-CLI, cloudflared (used by [Share](#share)), the ngrok and zrok tunnel agents, and `cipi-cli` for your Cipi servers - onto your PATH alongside PHP, each managed by Cipi (install / update / uninstall) so they don't collide with system installs. Node.js isn't listed here: it has its own [Node](#node) page. See [Tooling](tooling.md).
+
+### Suite
+
+The packages of the Cipi suites, such as Larapilot, Partitura and the Cipi agent: which of your sites have each, and **Add to site** for the others. Below them, the apps you can host on a server of yours, such as Mario, Johnny and Hub, with **Connect** for those that have a connector in [Servers](servers.md). See [The Cipi suites](suite.md).
 
 ### Proxies
 
@@ -205,7 +209,7 @@ Two are enough: **⌘K** (`Ctrl+K`) goes to any page or thing by typing, and **�
 | Close window | `⌘W` | `Ctrl+W` | Hide the window to the tray |
 | Close dialog | `Esc` | `Esc` | Dismiss the open modal |
 
-`⌘1`…`⌘9` are: **1** Overview, **2** PHP, **3** Sites, **4** Tooling, **5** Services, **6** Mail, **7** Insights, **8** Settings, **9** Doctor. Node, Proxies, Share, and LAN have no digit - reach them from the sidebar or the command palette.
+`⌘1`…`⌘9` are: **1** Overview, **2** PHP, **3** Sites, **4** Tooling, **5** Services, **6** Mail, **7** Insights, **8** Settings, **9** Doctor. Node, Suite, Proxies, Share, and LAN have no digit - reach them from the sidebar or the command palette.
 
 > [!NOTE]
 > **Quitting the app**

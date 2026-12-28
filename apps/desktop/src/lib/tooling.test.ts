@@ -172,6 +172,10 @@ describe("toolDescription", () => {
       "adminer",
       "Web-based database manager for your MySQL, MariaDB and PostgreSQL services. Runs on your default PHP version.",
     ],
+    [
+      "cipi-cli",
+      "The command line of your Cipi servers (cipi-cli): apps, deploys, databases and certificates from the terminal",
+    ],
     ["unknown", ""],
   ])("%s", (id, expected) => {
     expect(toolDescription(id)).toBe(expected);
@@ -250,6 +254,7 @@ const KNOWN_TOOL_IDS = [
   "go",
   "laravel-cli",
   "adminer",
+  "cipi-cli",
 ];
 
 describe("categoryOf", () => {
@@ -266,6 +271,7 @@ describe("categoryOf", () => {
     ngrok: "tunnels",
     zrok: "tunnels",
     adminer: "general",
+    "cipi-cli": "general",
   };
 
   it.each(KNOWN_TOOL_IDS.filter((id) => id !== NODE_TOOL))("maps %s to its section", (id) => {

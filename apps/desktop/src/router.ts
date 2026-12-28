@@ -60,6 +60,12 @@ export const router = createRouter({
       component: () => import("@/views/ToolingView.vue"),
     },
     {
+      path: "/suite",
+      name: "suite",
+      meta: { title: "nav.suite" },
+      component: () => import("@/views/SuiteView.vue"),
+    },
+    {
       path: "/services",
       name: "services",
       meta: { title: "nav.services" },

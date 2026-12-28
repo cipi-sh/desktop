@@ -9,6 +9,7 @@ import DumpsWindowView from "@/views/DumpsWindowView.vue";
 import MailsViewerView from "@/views/MailsViewerView.vue";
 import TrayPanelView from "@/views/TrayPanelView.vue";
 import WelcomeView from "@/views/WelcomeView.vue";
+import PackageJobDialog from "@/components/suite/PackageJobDialog.vue";
 import Toaster from "@/components/ui/Toaster.vue";
 import Spinner from "@/components/ui/Spinner.vue";
 import { useDaemon } from "@/composables/useDaemon";
@@ -146,6 +147,7 @@ onUnmounted(() => {
   <WelcomeView v-else-if="needsOnboarding" />
   <template v-else>
     <AppShell />
+    <PackageJobDialog />
   </template>
   <Toaster />
 </template>

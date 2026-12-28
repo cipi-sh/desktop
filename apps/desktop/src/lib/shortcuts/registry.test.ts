@@ -28,7 +28,7 @@ function fakeCtx(view: ViewActions = {}): ShortcutCtx {
 
 describe("VIEW_TARGETS", () => {
   it("covers the main views as palette navigation targets", () => {
-    expect(VIEW_TARGETS).toHaveLength(13);
+    expect(VIEW_TARGETS).toHaveLength(14);
     expect(VIEW_TARGETS[0]?.path).toBe("/overview");
     expect(VIEW_TARGETS[VIEW_TARGETS.length - 1]?.path).toBe("/doctor");
     expect(VIEW_TARGETS.map((v) => v.path)).not.toContain("/about");
@@ -77,7 +77,7 @@ describe("commandsForScope", () => {
     const main = commandsForScope(all, "main", false).filter((c) =>
       c.id.startsWith("nav:"),
     );
-    expect(main).toHaveLength(13);
+    expect(main).toHaveLength(14);
     expect(main.filter((c) => c.chord)).toHaveLength(9);
     for (const id of ["nav:/integrations", "nav:/proxies", "nav:/lan"]) {
       const command = main.find((c) => c.id === id);

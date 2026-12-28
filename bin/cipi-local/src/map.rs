@@ -213,6 +213,14 @@ pub fn to_request(cmd: &Command) -> Result<Request, ClientError> {
                 "tinker streams a job, not a single IPC exchange".to_owned(),
             ));
         }
+        Command::Packages {
+            action: crate::cli::PackagesAction::List { site },
+        } => Request::ListPackages { site: site.clone() },
+        Command::Packages { .. } => {
+            return Err(ClientError::Usage(
+                "packages streams a job, not a single IPC exchange".to_owned(),
+            ));
+        }
         Command::Mcp => {
             return Err(ClientError::Usage(
                 "mcp runs its own protocol loop, not a single IPC exchange".to_owned(),
@@ -2158,6 +2166,9 @@ pub fn render(resp: &Response, json: bool) -> Rendered {
             *ahead_of_stable,
             *source,
         )),
+        Response::Packages { packages, sites } => {
+            Rendered::ok(crate::packages_cmd::format_packages(packages, sites))
+        }
         Response::Proxies { proxies, rules } => Rendered::ok(format_proxies(proxies, rules)),
         Response::Routes { rules } => Rendered::ok(format_routes(rules, None)),
         Response::ResponseHeaders { headers } => {
@@ -8238,6 +8249,12 @@ mod tests {
             Command::Tinker {
                 site: None,
                 execute: "1".into(),
+            },
+            Command::Packages {
+                action: crate::cli::PackagesAction::Install {
+                    package: "larapilot".into(),
+                    site: None,
+                },
             },
             Command::Mcp,
             Command::Init,

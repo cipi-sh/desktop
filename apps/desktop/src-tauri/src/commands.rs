@@ -1818,6 +1818,48 @@ pub async fn run_tinker(site: String, code: String) -> Result<Response, GuiError
     finish(exchange(&Request::RunTinker { site, code }).await?)
 }
 
+/// The packages of the Cipi suites, and which ones each site takes and has.
+#[tauri::command]
+pub async fn list_packages(site: Option<String>) -> Result<Response, GuiError> {
+    finish(exchange(&Request::ListPackages { site }).await?)
+}
+
+/// Install, update or remove a package of `site`; replies with the job to poll
+/// via [`job_status`].
+#[tauri::command]
+pub async fn change_package(
+    site: String,
+    package: String,
+    change: cipi_ipc::PackageChange,
+) -> Result<Response, GuiError> {
+    finish(
+        exchange(&Request::ChangePackage {
+            site,
+            package,
+            change,
+        })
+        .await?,
+    )
+}
+
+/// Run one of the commands of a package of `site`; replies with the job to poll
+/// via [`job_status`].
+#[tauri::command]
+pub async fn run_package_command(
+    site: String,
+    package: String,
+    command: String,
+) -> Result<Response, GuiError> {
+    finish(
+        exchange(&Request::RunPackageCommand {
+            site,
+            package,
+            command,
+        })
+        .await?,
+    )
+}
+
 // ── host helpers ───────────────────────────────────────────────────────────
 
 fn validated_project_directory(path: String) -> Result<PathBuf, GuiError> {

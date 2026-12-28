@@ -1292,6 +1292,7 @@ export type Response =
   | { type: "network_settings"; settings: NetworkSettings }
   | { type: "network_test"; result: NetworkTestResult }
   | { type: "job_started"; job_id: string }
+  | { type: "packages"; packages: PackageInfo[]; sites: SitePackages[] }
   | {
       type: "job_progress";
       state: JobState;
@@ -1355,6 +1356,51 @@ export interface GroupsState {
 
 /** Self-update release channel (mirrors `cipi_ipc::Channel`). */
 export type UpdateChannel = "stable" | "edge";
+
+/** crates/cipi-ipc/src/suite.rs - PackageChange. */
+export type PackageChange = "install" | "update" | "remove";
+
+/** crates/cipi-ipc/src/suite.rs - PackageCommand. */
+export interface PackageCommand {
+  id: string;
+  title: string;
+}
+
+/** crates/cipi-ipc/src/suite.rs - PackageInfo. */
+export interface PackageInfo {
+  id: string;
+  composer: string;
+  title: string;
+  summary: string;
+  docs: string;
+  /** The projects it is for: `laravel`, `symfony`, `wordpress` or `php`. */
+  kind: string;
+  /** The oldest PHP it runs on. */
+  php: string;
+  dev?: boolean;
+  /** Its page in the application, such as `/larapilot`. */
+  page?: string;
+  commands?: PackageCommand[];
+}
+
+/** crates/cipi-ipc/src/suite.rs - SitePackage. */
+export interface SitePackage {
+  id: string;
+  /** Absent when the site does not have it. */
+  version?: string;
+  /** There only because another package needs it. */
+  indirect?: boolean;
+  /** Why it cannot be installed as the site is now. */
+  blocked?: string;
+  /** What it waits for that has no value in the site's `.env`. */
+  unset?: string[];
+}
+
+/** crates/cipi-ipc/src/suite.rs - SitePackages. */
+export interface SitePackages {
+  site: string;
+  packages: SitePackage[];
+}
 
 /** crates/cipi-ipc/src/status.rs - ToolStatus. */
 export interface ToolStatus {
@@ -1703,6 +1749,7 @@ export interface NetworkTestResult {
   via?: string;
   source: ProxySource;
 }
+export type PackagesResponse = Extract<Response, { type: "packages" }>;
 export type JobStartedResponse = Extract<Response, { type: "job_started" }>;
 export type JobProgressResponse = Extract<Response, { type: "job_progress" }>;
 export type TunnelsResponse = Extract<Response, { type: "tunnels" }>;

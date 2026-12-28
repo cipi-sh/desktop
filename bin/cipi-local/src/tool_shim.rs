@@ -1,10 +1,10 @@
-//! `node`, `npm`, `npx`, `pnpm`, `pnpx`, `bun`, `bunx`, `ngrok`, `zrok2`, `go`
-//! and `gofmt` multi-call shims.
+//! `node`, `npm`, `npx`, `pnpm`, `pnpx`, `bun`, `bunx`, `ngrok`, `zrok2`,
+//! `cipi-cli`, `go` and `gofmt` multi-call shims.
 //!
 //! `{data}/bin/<name>` is a symlink to *this* `cipi-local` binary. Invoked under one
 //! of those names, cipi resolves the same target the daemon used to link
 //! directly (the global default Node's `bin/<name>`, the pnpm/Bun root, the
-//! ngrok/zrok binary, or the managed Go root's `bin/<name>`), fills in the outbound proxy environment from
+//! ngrok/zrok/cipi-cli binary, or the managed Go root's `bin/<name>`), fills in the outbound proxy environment from
 //! `{data}/network.env` when the caller has none, then `exec`s the real binary
 //! with `argv[0]` preserved (pnpx and bunx dispatch on it). No Go variables
 //! are set, so `GOPATH` and friends keep Go's defaults. Unix-only.
@@ -33,6 +33,8 @@ pub(crate) enum TargetKind {
     Ngrok,
     /// `zrok2`: the managed zrok v2 agent.
     Zrok,
+    /// `cipi-cli`: the managed command line of Cipi servers.
+    CipiCli,
     /// `go`, `gofmt`: the managed Go root.
     Go,
 }
@@ -46,6 +48,7 @@ pub(crate) fn target_kind(name: &str) -> Option<TargetKind> {
         "bun" | "bunx" => Some(TargetKind::Bun),
         "ngrok" => Some(TargetKind::Ngrok),
         "zrok2" => Some(TargetKind::Zrok),
+        "cipi-cli" => Some(TargetKind::CipiCli),
         "go" | "gofmt" => Some(TargetKind::Go),
         _ => None,
     }
@@ -87,6 +90,7 @@ pub(crate) fn resolve_target(
         TargetKind::Bun => Ok(root("bun")?.join("bun")),
         TargetKind::Ngrok => binary("ngrok", "ngrok"),
         TargetKind::Zrok => binary("zrok", "zrok2"),
+        TargetKind::CipiCli => binary("cipi-cli", "cipi-cli"),
         TargetKind::Go => Ok(root("go")?.join("bin").join(name)),
     }
 }
@@ -115,7 +119,7 @@ fn no_default_reason(load_error: Option<&cipi_config::ConfigError>) -> String {
     }
 }
 
-/// If `argv[0]` names a Node, pnpm, Bun, ngrok, zrok, or Go command, exec the
+/// If `argv[0]` names a Node, pnpm, Bun, ngrok, zrok, cipi-cli, or Go command, exec the
 /// managed tool and return its exit code on failure (on success `exec` never
 /// returns); otherwise `None`, so `main` falls through to the next shim / CLI.
 #[must_use]
@@ -214,6 +218,7 @@ mod tests {
             ("bunx", Some(TargetKind::Bun)),
             ("ngrok", Some(TargetKind::Ngrok)),
             ("zrok2", Some(TargetKind::Zrok)),
+            ("cipi-cli", Some(TargetKind::CipiCli)),
             ("go", Some(TargetKind::Go)),
             ("gofmt", Some(TargetKind::Go)),
             ("golang", None),
@@ -222,6 +227,7 @@ mod tests {
             ("php", None),
             ("nodejs", None),
             ("cipi", None),
+            ("cipi-local", None),
         ] {
             assert_eq!(target_kind(name), kind, "{name}");
         }
@@ -267,6 +273,8 @@ mod tests {
         touch(&ngrok);
         let zrok2 = dirs.data.join("tools/zrok/zrok2");
         touch(&zrok2);
+        let cipi_cli = dirs.data.join("tools/cipi-cli/cipi-cli");
+        touch(&cipi_cli);
         let go_bin = dirs.data.join("tools/go/go/bin");
         touch(&go_bin.join("go"));
         touch(&go_bin.join("gofmt"));
@@ -282,6 +290,7 @@ mod tests {
             ("bunx", bun_root.join("bun")),
             ("ngrok", ngrok),
             ("zrok2", zrok2),
+            ("cipi-cli", cipi_cli),
             ("go", go_bin.join("go")),
             ("gofmt", go_bin.join("gofmt")),
         ] {
@@ -316,7 +325,7 @@ mod tests {
     fn missing_tools_are_errors() {
         let tmp = tempfile::tempdir().unwrap();
         let dirs = dirs_at(tmp.path());
-        for name in ["node", "pnpm", "bunx", "ngrok", "zrok2", "go"] {
+        for name in ["node", "pnpm", "bunx", "ngrok", "zrok2", "cipi-cli", "go"] {
             assert!(resolve_target(&dirs, name, target_kind(name).unwrap()).is_err());
         }
     }

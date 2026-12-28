@@ -9,7 +9,9 @@ import {
   KeyRound,
   Laptop,
   LayoutDashboard,
+  Package,
   GitBranch,
+  PocketKnife,
   Server,
   Settings,
   Share2,
@@ -30,6 +32,7 @@ export const PAGE_ICONS: Readonly<Record<string, Component>> = {
   "/node": Hexagon,
   "/services": Database,
   "/tooling": Wrench,
+  "/suite": Package,
   "/mail": Inbox,
   "/insights": Gauge,
   "/doctor": Stethoscope,
@@ -42,4 +45,5 @@ export const AREA_ICONS: Readonly<Record<string, Component>> = {
   servers: Server,
   vault: KeyRound,
   git: GitBranch,
+  toolbox: PocketKnife,
 };

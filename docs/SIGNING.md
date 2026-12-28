@@ -35,14 +35,15 @@ scripts/release-mac.sh
 
 The first pushes the version without a tag, so `release.yml` does not start. The
 second builds, signs and notarizes on your Mac, checks the result as the Mac of
-whoever downloads it would, and leaves the draft. Publishing it creates the tag:
+whoever downloads it would, and leaves the draft. `scripts/signing.sh` gets the
+Mac ready for it, once. Publishing it creates the tag:
 `release.yml` sees that the version is out and builds nothing, and `updates.yml`
 runs as usual. `--check` says what is missing without building.
 
 The draft has the Mac app only, with no Linux packages and no headless archives.
 Copies installed from those hear of the version but find nothing to install.
 
-The [README](../README.md#5-publish-it-from-your-mac) goes through it from the
+The [README](../README.md#3-publish-it-from-your-mac) goes through it from the
 start.
 
 ## What the repository needs
@@ -64,7 +65,7 @@ Settings → Secrets and variables → Actions. They are the same as for Cipi 2.
 
 **Check who issued the certificate.** Those of Apple's first Developer ID
 authority stop working on 1 February 2027: the
-[README](../README.md#1-get-the-certificate) says how to tell, and to replace it.
+[README](../README.md#1-get-this-mac-ready-once) says how to tell, and to replace it.
 After that, set `MAC_CERTIFICATE_P12` and `MAC_CERTIFICATE_PASSWORD` again. The
 identity's name stays the same.
 
@@ -107,20 +108,27 @@ version. Do not delete that release.
 ## Building a signed app on your Mac
 
 ```bash
-export APPLE_SIGNING_IDENTITY="Developer ID Application: Your Name (AB12CD34EF)"
-export APPLE_ID="you@example.com" APPLE_PASSWORD="abcd-efgh-ijkl-mnop" APPLE_TEAM_ID="AB12CD34EF"
+scripts/signing.sh
+```
+
+```bash
 scripts/build-mac.sh
 ```
 
-Without those variables the script makes an unsigned app, for your own Mac only.
+The first is for once. The second finds the certificate and the login in the
+keychain. The [README](../README.md#sign-the-app-with-your-own-certificate) goes
+through both, and says what each error means. Without a certificate the script
+makes an unsigned app, for your own Mac only.
 
-To notarize with an App Store Connect API key, set these in place of the three
-`APPLE_ID`, `APPLE_PASSWORD` and `APPLE_TEAM_ID`:
+These say otherwise, for both and for `scripts/release-mac.sh`:
 
-```bash
-export APPLE_API_KEY="ABC123DEFG" APPLE_API_ISSUER="00000000-0000-0000-0000-000000000000"
-export APPLE_API_KEY_PATH="$HOME/keys/AuthKey_ABC123DEFG.p8"
-```
+| Variable | What for |
+|---|---|
+| `APPLE_SIGNING_IDENTITY` | Another certificate: its name, or its 40-character code |
+| `CIPI_NOTARY_PROFILE` | Another login saved with `notarytool store-credentials`, in place of `cipi-notary` |
+| `APPLE_API_KEY`, `APPLE_API_ISSUER`, `APPLE_API_KEY_PATH` | An App Store Connect API key in place of the login: its Key ID, the Issuer ID, and where the `.p8` file is |
+| `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` | Or an Apple ID, an app-specific password and the Team ID, for a Mac without a keychain of its own |
+| `SKIP_NOTARIZE=1` | `build-mac.sh` signs and stops there |
 
-The [README](../README.md#sign-the-app-with-your-own-certificate) goes through it
-from the start: the certificate, the checks, and what each error means.
+The `.dmg` that GitHub builds is signed, and the app in it notarized. The one of
+these scripts is notarized itself too, so macOS does not ask about it either.

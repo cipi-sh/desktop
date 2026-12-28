@@ -7,12 +7,14 @@ import {
   FileCog,
   FileDown,
   FileInput,
+  FolderCheck,
   FolderMinus,
   FolderTree,
   Gauge,
   Layers,
   Plus,
   Route,
+  ScanSearch,
   ScrollText,
   Share2,
   SquareTerminal,
@@ -132,6 +134,12 @@ watch([menuOpen, newGroupOpen], ([menu, popover]) => {
 onBeforeUnmount(() => {
   layerOpen.value = false;
 });
+
+/** Opens the Toolbox on this site: its page, or its folder. */
+function checkInToolbox(tool: "site" | "project"): void {
+  const { document_root: path, php } = props.site;
+  void router.push({ path: `/toolbox/${tool}`, query: tool === "site" ? { url: siteUrl(props.site, props.report) } : { path, php } });
+}
 
 /** Set when New group… is picked: the closing menu must then skip its focus
  *  restore, or refocusing the `···` trigger counts as a focus-outside for the
@@ -314,6 +322,12 @@ async function closeLan(name: string): Promise<void> {
               </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
+          <DropdownMenuItem data-testid="check-site-item" @select="checkInToolbox('site')">
+            <ScanSearch class="size-4" /> {{ $t("sites.actions.checkSite") }}
+          </DropdownMenuItem>
+          <DropdownMenuItem data-testid="check-project-item" @select="checkInToolbox('project')">
+            <FolderCheck class="size-4" /> {{ $t("sites.actions.checkProject") }}
+          </DropdownMenuItem>
           <DropdownMenuItem v-if="site.is_wordpress" @select="openWpAdmin(site, report)">
             <UserRound class="size-4" /> WP Admin
           </DropdownMenuItem>

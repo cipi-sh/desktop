@@ -813,7 +813,7 @@ document root.
 | `idle_timeout` | integer | The site's idle timeout in minutes, overriding `[site_process_defaults].idle_minutes`. Absent follows the default. |
 | `wake_on_shared` | boolean | Whether share and LAN requests may start the site's processes, overriding the default. Absent follows the default. |
 | `project_trust` | string | `sha256:<hex>` of the `.cipi.toml` `[[processes]]` block you last approved. Written by Cipi. |
-| `[[...processes]]` | array of tables | The definitions, in order. Same keys as the [project file's `[[processes]]`](./project-file#processes): `name`, `command`, `cwd`, `kind`, `mode`, `ready`, `stop_signal`, `stop_grace`. Defaults are omitted. |
+| `[[...processes]]` | array of tables | The definitions, in order. Same keys as the [project file's `[[processes]]`](./project-file.md#processes): `name`, `command`, `cwd`, `kind`, `mode`, `ready`, `stop_signal`, `stop_grace`. Defaults are omitted. |
 
 ```toml
 [site_processes.linked.acme-shop]

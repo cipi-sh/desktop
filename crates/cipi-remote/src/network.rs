@@ -107,30 +107,38 @@ impl Network {
 /// user typed and nowhere else.
 pub(crate) fn build(proxy: &ResolvedProxy) -> Result<reqwest::Client, RemoteError> {
     let urls: Vec<&ProxyUrl> = proxy.http.iter().chain(proxy.https.iter()).collect();
-    let trouble = |e: reqwest::Error| {
-        RemoteError::new(
-            ErrorKind::Local,
-            format!(
-                "The proxy in Settings cannot be used: {}",
-                scrub(&e.to_string(), &urls)
-            ),
-        )
-    };
+    through(reqwest::Client::builder(), proxy)
+        .and_then(reqwest::ClientBuilder::build)
+        .map_err(|e| {
+            RemoteError::new(
+                ErrorKind::Local,
+                format!(
+                    "The proxy in Settings cannot be used: {}",
+                    scrub(&e.to_string(), &urls)
+                ),
+            )
+        })
+}
+
+/// What every client of the app has in common: its name, the proxy of the
+/// settings, and no redirect followed by itself.
+pub fn through(
+    builder: reqwest::ClientBuilder,
+    proxy: &ResolvedProxy,
+) -> Result<reqwest::ClientBuilder, reqwest::Error> {
     let bypass = reqwest::NoProxy::from_string(&proxy.bypass.join(","));
-    let mut builder = reqwest::Client::builder()
+    let mut builder = builder
         .user_agent(USER_AGENT)
         .connect_timeout(Duration::from_secs(12))
         .redirect(reqwest::redirect::Policy::none())
         .no_proxy();
     if let Some(url) = &proxy.http {
-        let http = reqwest::Proxy::http(url.as_str()).map_err(trouble)?;
-        builder = builder.proxy(http.no_proxy(bypass.clone()));
+        builder = builder.proxy(reqwest::Proxy::http(url.as_str())?.no_proxy(bypass.clone()));
     }
     if let Some(url) = &proxy.https {
-        let https = reqwest::Proxy::https(url.as_str()).map_err(trouble)?;
-        builder = builder.proxy(https.no_proxy(bypass));
+        builder = builder.proxy(reqwest::Proxy::https(url.as_str())?.no_proxy(bypass));
     }
-    builder.build().map_err(trouble)
+    Ok(builder)
 }
 
 #[cfg(test)]

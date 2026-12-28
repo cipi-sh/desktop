@@ -35,11 +35,19 @@ a database client. See [Coming from Cipi for Mac 2](https://github.com/cipi-sh/d
   SQLite and Redis, here or on a server, through an SSH tunnel when it takes one.
 - **Passwords a server says once** go into the vault with a click, as SSH and database
   connections that open.
+- **Toolbox**: check a page for security, speed, search, accessibility and privacy, and a
+  project for vulnerable packages, versions no longer supported and a `.env` that lost
+  its example. DNS and mail records, certificates, requests and ports, and fifteen
+  tools to convert, generate and try.
+- **The Cipi suites**: Larapilot, Partitura, Checkpoint, the Cipi agent and the other
+  packages go into a site, are set up, updated and run from its inspector, from the new
+  **Suite** page or with `cipi-local packages`. Mario, Johnny, Hub and the other apps you
+  host open from there too. `cipi-cli` installs from Tooling.
 - **A command palette** (⌘K) over everything: pages, sites, servers, passwords.
 
 ### Changed
 
-- **A new window**: four areas, Local, Servers, Vault and Git, in Cipi's own
+- **A new window**: five areas, Local, Servers, Vault, Git and Toolbox, in Cipi's own
   colours, light and dark.
 - The first run asks what you came for, and sets this computer up from one click.
 - Folders and sites of Cipi 2 are offered for the new local environment. Its

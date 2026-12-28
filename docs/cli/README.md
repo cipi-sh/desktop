@@ -47,6 +47,7 @@ The exceptions are the two passthrough commands. Anything after [`coverage`](cov
 | [Exec and Which](exec.md) | `exec php`, `exec composer`, `which php` |
 | [Tinker](tinker.md) | `tinker -e` |
 | [Tooling](tooling.md) | `tools`, `install tool`, `uninstall tool`, `adminer open`, `adminer domain`, `path install`, `path uninstall`, `path print` |
+| [Packages](packages.md) | `packages list`, `packages install`, `packages update`, `packages remove`, `packages run` |
 | [Services](services.md) | `services`, `service available`, `service install`, `service change-version`, `service uninstall`, `service start`, `service stop`, `service restart`, `service set-port`, `service set`, `service unset`, `service overrides`, `service logs`, `service add`, `service remove`, `service set-autostart`, `service set-site` |
 | [Databases](db.md) | `db list`, `db create`, `db drop`, `db backup`, `db restore`, `db import`, `db snapshot create`/`list`/`restore`/`delete`/`keep` |
 | [S3 storage](s3.md) | `s3 buckets`, `s3 create-bucket`, `s3 drop-bucket`, `s3 bucket-stats`, `s3 creds` |

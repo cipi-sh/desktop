@@ -4,6 +4,7 @@ const click = (page, text) => page.getByText(text, { exact: true }).first().clic
 export const SHOTS = [
   { name: "overview", route: "/overview" },
   { name: "sites", route: "/sites" },
+  { name: "suite", route: "/suite" },
   { name: "server-app", route: "/servers/a1b2c3d4e5/apps/shop/deploy" },
   { name: "vault", route: "/vault/passwords", steps: async (page) => { await click(page, "Shop admin"); await page.mouse.move(900, 780); } },
   {
@@ -25,6 +26,15 @@ export const SHOTS = [
       await page.waitForTimeout(1500);
       await click(page, "orders");
       await page.waitForTimeout(1000);
+    },
+  },
+  {
+    name: "toolbox",
+    route: "/toolbox/site",
+    steps: async (page) => {
+      await page.getByLabel("Address of the page").fill("acme.example");
+      await page.getByRole("button", { name: "Check", exact: true }).click();
+      await page.getByTestId("site-report").waitFor();
     },
   },
   { name: "git", route: "/git", steps: (page) => page.getByRole("main").getByRole("button").first().waitFor() },

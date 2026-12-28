@@ -387,7 +387,7 @@ async fn run_streamed(
 /// newline and the pipe is then closed; with `None`, stdin is `/dev/null`. The
 /// write runs alongside the readers and stops with the run on cancel or
 /// timeout.
-/// Also used by [`crate::tinker`].
+/// Also used by [`crate::tinker`] and [`crate::suite`].
 pub(crate) async fn run_command_streamed(
     id: &str,
     mut cmd: tokio::process::Command,
@@ -590,6 +590,48 @@ fn resolve_composer(
     }
     crate::tools::external::find_in_path(user_dirs, "composer", data_bin, data_root)
         .map(Composer::External)
+}
+
+/// What a job that runs Composer in a project needs around it.
+pub(crate) struct ProjectTools {
+    /// The Composer to run; `None` when there is neither a managed one nor one
+    /// on the user's PATH.
+    pub(crate) composer: Option<PathBuf>,
+    /// The `PATH` that puts the project's PHP first.
+    pub(crate) path: std::ffi::OsString,
+    /// Composer's own folder.
+    pub(crate) home: PathBuf,
+}
+
+/// Gathers the [`ProjectTools`] of a job that works in a project that is there
+/// already, with a `php` in `job_dir` that is `php_cli`. Used by
+/// [`crate::suite`].
+pub(crate) async fn project_tools(
+    job_dir: &Path,
+    php_cli: &Path,
+    state: &DaemonState,
+) -> Result<ProjectTools, String> {
+    let dirs = &state.dirs;
+    let user_dirs = crate::tools::external::resolve_user_path()
+        .await
+        .unwrap_or_default();
+    let data_bin = tools::bin_dir(dirs);
+    let composer = resolve_composer(
+        &tools::composer::phar_path(dirs),
+        &user_dirs,
+        &data_bin,
+        &dirs.data,
+    );
+    let phar = composer.as_ref().and_then(Composer::managed_phar);
+    let job_bin = build_job_bin(state.lang(), job_dir, php_cli, phar)?;
+    Ok(ProjectTools {
+        path: composed_path(&job_bin, None, &data_bin, &user_dirs, None),
+        composer: composer.map(|found| match found {
+            Composer::Managed(_) => job_bin.join("composer"),
+            Composer::External(bin) => bin,
+        }),
+        home: tools::laravel::composer_home(dirs),
+    })
 }
 
 /// Compose `PATH` = `<per-job bin> : [<node bin>] : <{data}/bin> : <user PATH> :

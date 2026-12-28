@@ -50,9 +50,14 @@ pub async fn run(site: Option<&str>, execute: &str, json: bool) -> ExitCode {
         },
     };
 
+    submit_and_follow(&Request::RunTinker { site, code }, json).await
+}
+
+/// Ask the daemon for a job, print its output as it comes, and pick the exit
+/// code. Also used by [`crate::packages_cmd`].
+pub(crate) async fn submit_and_follow(request: &Request, json: bool) -> ExitCode {
     let mut interrupts = ctrl_c_presses().await;
-    let request = Request::RunTinker { site, code };
-    let submit = transport::exchange(&request);
+    let submit = transport::exchange(request);
     tokio::pin!(submit);
     let mut cancel_requested = false;
     let reply = loop {
@@ -107,7 +112,7 @@ pub fn site_for_dir<'a>(roots: &'a [(String, PathBuf)], dir: &Path) -> Option<&'
 
 /// The site containing the current directory. `Err` carries the exit code
 /// after the failure has been reported.
-async fn site_here(json: bool) -> Result<Option<String>, ExitCode> {
+pub(crate) async fn site_here(json: bool) -> Result<Option<String>, ExitCode> {
     let Ok(cwd) = std::env::current_dir() else {
         return Ok(None);
     };

@@ -4,12 +4,13 @@ Cipi installs developer tools - **Composer**, **Node.js** (`node`/`npm`/`npx`),
 **Bun** (`bun`/`bunx`), **pnpm** (`pnpm`/`pnpx`), the **Laravel installer** (`laravel`), **WP-CLI**
 (`wp`), **cloudflared** (the Cloudflare Tunnel connector used by
 [sharing](../guide/sharing.md)), the **ngrok** (`ngrok`) and **zrok**
-(`zrok2`) tunnel agents, and **Go** (`go`/`gofmt`) - as self-contained binaries
+(`zrok2`) tunnel agents, **Go** (`go`/`gofmt`) and the **Cipi CLI** (`cipi-cli`,
+for your Cipi servers) - as self-contained binaries
 on your `PATH`, plus the official **Laravel CLI**, which New site uses for
 Laravel Rust and Go and which is kept off your `PATH`, and the **Adminer**
 database manager, which Cipi serves on `adminer.test`. Each is identified by a
 short `id`: `composer`, `node`, `bun`, `pnpm`, `laravel`, `wp-cli`,
-`cloudflared`, `ngrok`, `zrok`, `go`, `laravel-cli`, or `adminer`. The
+`cloudflared`, `ngrok`, `zrok`, `go`, `laravel-cli`, `adminer`, or `cipi-cli`. The
 [Tooling guide](../guide/tooling.md) covers the model in depth; this page is the
 command reference.
 
@@ -43,6 +44,7 @@ rustup       1.29.0 (cargo 1.96.0, rustc 1.96.0)  rustup,cargo,rustc  -
 go           external 1.27.4                      go,gofmt            /usr/local/go/bin/go
 laravel-cli  0.5.0                                -                   -
 adminer      v6.3.2                               -                   -
+cipi-cli     v1.9.1                               cipi-cli            -
 ```
 
 `laravel-cli` and `adminer` provide no commands, so `COMMANDS` shows `-`.
@@ -64,7 +66,7 @@ Add `--json` for machine-readable output.
 
 | Command | Description | Example |
 | --- | --- | --- |
-| `cipi-local install tool <ID>` | Install the tool's latest version, then expose its commands on `PATH` - a **verified release download** for `node` / `bun` / `pnpm` / `composer` / `cloudflared` / `ngrok` / `zrok` / `go`, or a **Composer build** (`create-project`) for `laravel` / `wp-cli`. **Idempotent** - run again to update to the current latest. For `node` the new release is installed beside the old one and an existing default is kept, so select it with `cipi-local node use <version>` to move the `node`/`npm`/`npx` shims. | `cipi-local install tool node` |
+| `cipi-local install tool <ID>` | Install the tool's latest version, then expose its commands on `PATH` - a **verified release download** for `node` / `bun` / `pnpm` / `composer` / `cloudflared` / `ngrok` / `zrok` / `go` / `cipi-cli`, or a **Composer build** (`create-project`) for `laravel` / `wp-cli`. **Idempotent** - run again to update to the current latest. For `node` the new release is installed beside the old one and an existing default is kept, so select it with `cipi-local node use <version>` to move the `node`/`npm`/`npx` shims. | `cipi-local install tool node` |
 | `cipi-local uninstall tool <ID>` | Remove the tool's files and its `PATH` commands. `cloudflared` is refused while any tunnel is running, and keeps your Cloudflare login and tunnels. | `cipi-local uninstall tool bun` |
 
 ```sh
@@ -79,12 +81,13 @@ cipi-local install tool ngrok       # the ngrok agent
 cipi-local install tool zrok        # the zrok agent (zrok2)
 cipi-local install tool go          # go + gofmt (run again to update)
 cipi-local install tool adminer     # Adminer, served on adminer.test
+cipi-local install tool cipi-cli    # the command line of your Cipi servers
 cipi-local install tool node        # run again to add the newest LTS beside the old one
 cipi-local node use 24              # then select it; the default isn't moved for you
 cipi-local uninstall tool bun       # remove bun and prune its shims
 ```
 
-`<ID>` is one of `composer`, `node`, `bun`, `pnpm`, `laravel`, `wp-cli`, `cloudflared`, `ngrok`, `zrok`, `rustup`, `go`, `laravel-cli`, or `adminer`. An unknown
+`<ID>` is one of `composer`, `node`, `bun`, `pnpm`, `laravel`, `wp-cli`, `cloudflared`, `ngrok`, `zrok`, `rustup`, `go`, `laravel-cli`, `adminer`, or `cipi-cli`. An unknown
 id returns a `not_found` error.
 
 `cipi-local install tool laravel-cli` downloads the latest official Laravel CLI

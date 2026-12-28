@@ -80,6 +80,7 @@ const stack = computed<NavItem[]>(() => [
   { to: "/node", label: t("nav.node"), icon: PAGE_ICONS["/node"], badge: nodeUpdates.value },
   { to: "/services", label: t("nav.services"), icon: PAGE_ICONS["/services"] },
   { to: "/tooling", label: t("nav.tooling"), icon: PAGE_ICONS["/tooling"], badge: toolUpdates.value },
+  { to: "/suite", label: t("nav.suite"), icon: PAGE_ICONS["/suite"] },
 ]);
 
 const activity = computed<NavItem[]>(() => [

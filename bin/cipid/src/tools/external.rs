@@ -467,7 +467,7 @@ mod tests {
     async fn proxy_env_script_prints_parseable_lines() {
         let args = proxy_env_invocation("/bin/dash");
         let script = format!(
-            "http_proxy=http://p:1 NO_PROXY=corp.com; export http_proxy NO_PROXY; {}",
+            "unset https_proxy; http_proxy=http://p:1 NO_PROXY=corp.com; export http_proxy NO_PROXY; {}",
             args.last().unwrap()
         );
         let out = capture_until_end("/bin/sh", &sh(&script)).await.unwrap();

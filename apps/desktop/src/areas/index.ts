@@ -5,6 +5,7 @@ import { AREA_ICONS } from "@/lib/pageIcons";
 
 import { gitArea } from "./git";
 import { serversArea } from "./servers";
+import { toolboxArea } from "./toolbox";
 import type { Area } from "./types";
 import { vaultArea } from "./vault";
 
@@ -20,4 +21,4 @@ export const localArea: Area = {
 };
 
 /** The rail, top to bottom. */
-export const AREAS: readonly Area[] = [localArea, serversArea, vaultArea, gitArea];
+export const AREAS: readonly Area[] = [localArea, serversArea, vaultArea, gitArea, toolboxArea];

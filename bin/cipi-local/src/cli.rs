@@ -145,8 +145,8 @@ pub enum Command {
     /// List local managed services and their status.
     Services,
     /// List installable dev tools (Composer, Node, Bun, pnpm, Laravel, WP-CLI,
-    /// cloudflared, ngrok, zrok, rustup, Go, Laravel CLI, Adminer) and their
-    /// install status.
+    /// cloudflared, ngrok, zrok, rustup, Go, Laravel CLI, Adminer, Cipi CLI)
+    /// and their install status.
     Tools,
     /// Manage installed Node versions and defaults.
     Node {
@@ -362,6 +362,13 @@ pub enum Command {
             allow_hyphen_values = true
         )]
         execute: String,
+    },
+    /// The packages of the Cipi suites (Larapilot, Partitura, the Cipi agent and
+    /// the others) in your sites.
+    Packages {
+        /// The packages action.
+        #[command(subcommand)]
+        action: PackagesAction,
     },
     /// Print the absolute path of the binary `cipi-local exec` would use, resolved
     /// the same way (current directory's site, or `--site <name>`). With
@@ -1634,6 +1641,47 @@ pub enum PhpAction {
     },
 }
 
+/// Action of `cipi-local packages`.
+#[derive(clap::Subcommand, Debug, Clone, PartialEq, Eq)]
+pub enum PackagesAction {
+    /// List the packages each site can take, and the version of those it has.
+    List {
+        /// Only this site.
+        site: Option<String>,
+    },
+    /// Install a package in a site with Composer (or WP-CLI, for `WordPress`)
+    /// and set it up. Prints the output as it runs; Ctrl-C cancels it.
+    Install {
+        /// The package, as `packages list` names it, e.g. `larapilot`.
+        package: String,
+        /// Site name. Defaults to the site containing the current directory.
+        site: Option<String>,
+    },
+    /// Update a package to the latest version the site's constraint allows.
+    Update {
+        /// The package, as `packages list` names it.
+        package: String,
+        /// Site name. Defaults to the site containing the current directory.
+        site: Option<String>,
+    },
+    /// Remove a package from a site. The files its setup wrote stay.
+    Remove {
+        /// The package, as `packages list` names it.
+        package: String,
+        /// Site name. Defaults to the site containing the current directory.
+        site: Option<String>,
+    },
+    /// Run one of a package's commands, e.g. `packages run larapilot doctor`.
+    Run {
+        /// The package, as `packages list` names it.
+        package: String,
+        /// The command, as `packages list` names it.
+        command: String,
+        /// Site name. Defaults to the site containing the current directory.
+        site: Option<String>,
+    },
+}
+
 /// Action of `cipi-local php pool`.
 #[derive(clap::Subcommand, Debug, Clone)]
 pub enum PhpPoolAction {
@@ -1767,10 +1815,10 @@ pub enum UninstallTarget {
         version: String,
     },
     /// Uninstall a dev tool (`composer`, `node`, `bun`, `pnpm`, `laravel`, `wp-cli`,
-    /// `cloudflared`, `ngrok`, `zrok`, `go`, `adminer`).
+    /// `cloudflared`, `ngrok`, `zrok`, `go`, `adminer`, `cipi-cli`).
     Tool {
         /// Tool id: `composer`, `node`, `bun`, `pnpm`, `laravel`, `wp-cli`,
-        /// `cloudflared`, `ngrok`, `zrok`, `go`, or `adminer`.
+        /// `cloudflared`, `ngrok`, `zrok`, `go`, `adminer`, or `cipi-cli`.
         id: String,
     },
 }
@@ -1789,8 +1837,8 @@ pub enum InstallTarget {
         legacy: bool,
     },
     /// Install a dev tool (`composer`, `node`, `bun`, `pnpm`, `laravel`, `wp-cli`,
-    /// `cloudflared`, `ngrok`, `zrok`, `rustup`, `go`, `laravel-cli`, `adminer`)
-    /// at its latest release.
+    /// `cloudflared`, `ngrok`, `zrok`, `rustup`, `go`, `laravel-cli`, `adminer`,
+    /// `cipi-cli`) at its latest release.
     ///
     /// Run it again to update a tool. For a rustup already on your machine it
     /// updates the stable Rust toolchain (`rustup update stable`).
@@ -1799,8 +1847,8 @@ pub enum InstallTarget {
     /// the Laravel Installer.
     Tool {
         /// Tool id: `composer`, `node`, `bun`, `pnpm`, `laravel`, `wp-cli`,
-        /// `cloudflared`, `ngrok`, `zrok`, `rustup`, `go`, `laravel-cli`, or
-        /// `adminer`.
+        /// `cloudflared`, `ngrok`, `zrok`, `rustup`, `go`, `laravel-cli`,
+        /// `adminer`, or `cipi-cli`.
         id: String,
         /// Optional Node release selector, e.g. 24, v24.1.0, lts/* or lts/iron.
         version: Option<String>,

@@ -53,6 +53,7 @@ pub mod site_domains;
 pub mod site_processes;
 pub mod startup;
 pub mod state;
+pub mod suite;
 pub mod tinker;
 pub mod tld_change;
 pub mod tool_updates;

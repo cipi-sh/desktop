@@ -41,6 +41,9 @@ import {
   setSiteProcessSettings,
   phpLogs,
   runTinker,
+  listPackages,
+  changePackage,
+  runPackageCommand,
   siteProcessLogs,
   startSiteProcesses,
   stopSiteProcesses,
@@ -733,6 +736,17 @@ describe("site process commands", () => {
     invokeMock.mockResolvedValue({ type: "job_started", job_id: "job-7" });
     await expect(runTinker("acme", "User::count()")).resolves.toBe("job-7");
     expect(invokeMock).toHaveBeenCalledWith("run_tinker", { site: "acme", code: "User::count()" });
+  });
+
+  it("the packages of the suites are asked for by site and by id", async () => {
+    invokeMock.mockResolvedValue({ type: "packages", packages: [], sites: [] });
+    await expect(listPackages()).resolves.toMatchObject({ sites: [] });
+    expect(invokeMock).toHaveBeenLastCalledWith("list_packages", { site: null });
+    invokeMock.mockResolvedValue({ type: "job_started", job_id: "job-8" });
+    await expect(changePackage("acme", "larapilot", "install")).resolves.toBe("job-8");
+    expect(invokeMock).toHaveBeenLastCalledWith("change_package", { site: "acme", package: "larapilot", change: "install" });
+    await expect(runPackageCommand("acme", "larapilot", "doctor")).resolves.toBe("job-8");
+    expect(invokeMock).toHaveBeenLastCalledWith("run_package_command", { site: "acme", package: "larapilot", command: "doctor" });
   });
 
   it("runTinker rejects a reply that is not a job", async () => {

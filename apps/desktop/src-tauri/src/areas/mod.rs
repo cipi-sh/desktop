@@ -11,6 +11,7 @@ pub mod db;
 pub mod git;
 pub mod servers;
 pub mod ssh;
+pub mod toolbox;
 pub mod vault;
 
 use std::path::PathBuf;

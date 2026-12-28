@@ -912,6 +912,38 @@ pub enum Request {
         /// The PHP code to run, without an opening `<?php` tag.
         code: String,
     },
+    /// The packages of the Cipi suites, and which ones each site takes and has.
+    /// Read from the sites' files, so nothing is run. Returns
+    /// [`super::Response::Packages`].
+    ListPackages {
+        /// Only this site, when given.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        site: Option<String>,
+    },
+    /// Install, update or remove a package of the suites in a site, with the
+    /// site's PHP version. Only the packages [`Self::ListPackages`] names are
+    /// accepted. Returns [`super::Response::JobStarted`]; output and the outcome
+    /// are polled via [`Self::JobStatus`].
+    ChangePackage {
+        /// Site name.
+        site: String,
+        /// The package's id.
+        package: String,
+        /// What to do with it.
+        change: crate::PackageChange,
+    },
+    /// Run one of the commands of an installed package of the suites. Returns
+    /// [`super::Response::JobStarted`]. The job is private, since what a package
+    /// says of a site can hold its settings: [`Self::AgentJobStatus`] never
+    /// reports it.
+    RunPackageCommand {
+        /// Site name.
+        site: String,
+        /// The package's id.
+        package: String,
+        /// The command's id.
+        command: String,
+    },
     /// Check for an available Cipi self-update. Returns
     /// [`super::Response::UpdateStatus`] reporting the latest stable and edge
     /// versions, the active channel preference, and whether an update is
@@ -1684,6 +1716,9 @@ mod variant_name_pinning {
             Request::JobCancel { .. } => {}
             Request::AgentJobStatus { .. } => {}
             Request::RunTinker { .. } => {}
+            Request::ListPackages { .. } => {}
+            Request::ChangePackage { .. } => {}
+            Request::RunPackageCommand { .. } => {}
             Request::CheckUpdate { .. } => {}
             Request::CachedUpdateStatus => {}
             Request::SetUpdateChannel { .. } => {}
@@ -2084,6 +2119,17 @@ mod variant_name_pinning {
         pin(Request::RunTinker {
             site: "app".into(),
             code: "User::count()".into(),
+        });
+        pin(Request::ListPackages { site: None });
+        pin(Request::ChangePackage {
+            site: "app".into(),
+            package: "larapilot".into(),
+            change: crate::PackageChange::Install,
+        });
+        pin(Request::RunPackageCommand {
+            site: "app".into(),
+            package: "larapilot".into(),
+            command: "doctor".into(),
         });
         pin(Request::CheckUpdate {
             channel: Some(crate::Channel::Edge),

@@ -41,6 +41,7 @@ cipi-doctor    = { path = "../../crates/cipi-doctor" }
 cipi-i18n      = { path = "../../crates/cipi-i18n" }
 cipi-mail      = { path = "../../crates/cipi-mail" }
 cipi-insights  = { path = "../../crates/cipi-insights" }
+cipi-suite     = { path = "../../crates/cipi-suite" }
 cipi-update    = { path = "../../crates/cipi-update" }
 cipi-release-manifest = { path = "../../crates/cipi-release-manifest" }
 thiserror      = { workspace = true }

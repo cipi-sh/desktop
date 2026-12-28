@@ -9,19 +9,20 @@
 #
 # It makes no Linux packages. release.yml makes those too, on GitHub.
 #
-# What it needs it finds by itself (docs/SIGNING.md). To say otherwise, set:
-#   APPLE_SIGNING_IDENTITY   the certificate, when the keychain has more than one
-#   APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID
-#   APPLE_API_KEY, APPLE_API_ISSUER, APPLE_API_KEY_PATH   in place of those three
-#   TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+# scripts/signing.sh gets the certificate and the login with Apple ready, once.
+# To use others, see scripts/lib/apple.sh. The key that signs updates is in
+# ~/.tauri/cipi-updater.key, or in TAURI_SIGNING_PRIVATE_KEY and
+# TAURI_SIGNING_PRIVATE_KEY_PASSWORD (docs/SIGNING.md).
 #
 # macOS comes with bash 3.2: nothing newer than that here, and `set -e` does not
 # stop at a subshell that fails.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+. scripts/lib/apple.sh
 
 repo=cipi-sh/desktop
 update_key="$HOME/.tauri/cipi-updater.key"
+unset SKIP_NOTARIZE
 
 step() { printf '\n==> %s\n' "$*"; }
 ok() { printf '  ok  %s\n' "$*"; }
@@ -35,7 +36,7 @@ check_only=
 case "${1:-}" in
   "") ;;
   --check) check_only=1 ;;
-  -h | --help) sed -n '3,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h | --help) sed -n '3,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *) die "unknown argument: $1 (try --help)" ;;
 esac
 
@@ -90,42 +91,16 @@ fi
 
 # ── Apple ────────────────────────────────────────────────────────────────────
 step "Apple"
-identities="$(security find-identity -v -p codesigning | grep '"Developer ID Application: ' || true)"
-if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
-  identities="$(grep -F -- "$APPLE_SIGNING_IDENTITY" <<< "$identities" || true)"
-fi
-case "$(grep -c . <<< "$identities" || true)" in
-  0) problem "no Developer ID Application certificate in the keychain${APPLE_SIGNING_IDENTITY:+ called $APPLE_SIGNING_IDENTITY} (README.md, Sign the app with your own certificate)" ;;
-  1)
-    name="${identities#*\"}"; name="${name%\"*}"
-    export APPLE_SIGNING_IDENTITY="${APPLE_SIGNING_IDENTITY:-$name}"
-    export APPLE_TEAM_ID="${APPLE_TEAM_ID:-$(sed -n 's/^.*(\([A-Z0-9]\{10\}\))$/\1/p' <<< "$name")}"
-    ok "$name"
-    ;;
-  *)
-    problem "more than one certificate. Set APPLE_SIGNING_IDENTITY to the 40-character code of one:"
-    printf '%s\n' "$identities" >&2
-    ;;
-esac
-
-if [ -n "${APPLE_API_KEY:-}" ] && [ -n "${APPLE_API_ISSUER:-}" ] && [ -n "${APPLE_API_KEY_PATH:-}" ]; then
-  unset APPLE_ID APPLE_PASSWORD
-  account=(--key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER")
+if ! find_certificate; then
+  problem "$cert_problem: scripts/signing.sh"
 else
-  # As the README has it saved: the account of that item is the Apple ID.
-  item="$(security find-generic-password -s cipi-notarization 2> /dev/null || true)"
-  export APPLE_ID="${APPLE_ID:-$(sed -n 's/^ *"acct"<blob>="\(.*\)"$/\1/p' <<< "$item")}"
-  export APPLE_PASSWORD="${APPLE_PASSWORD:-$(security find-generic-password -s cipi-notarization -w 2> /dev/null || true)}"
-  account=(--apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "${APPLE_TEAM_ID:-}")
-fi
-if [ -z "${APPLE_API_KEY_PATH:-}" ] && { [ -z "$APPLE_ID" ] || [ -z "$APPLE_PASSWORD" ]; }; then
-  problem 'no password to notarize with: security add-generic-password -a "you@example.com" -s cipi-notarization -w'
-elif [ -n "${APPLE_TEAM_ID:-}" ]; then
+  ok "$cert_name"
+  [ "$cert_g2" = 1 ] || printf '      It stops signing on 1 February 2027: scripts/signing.sh\n'
   # Now, and not after half an hour of building.
-  if xcrun notarytool history "${account[@]}" > "$tmp/notarytool" 2>&1; then
+  if find_login; then
     ok "Apple accepts the login"
   else
-    problem "Apple refuses the login: $(grep -m 1 . "$tmp/notarytool" || true)"
+    problem "no login to notarize with ($login_problem): scripts/signing.sh"
   fi
 fi
 
@@ -163,7 +138,7 @@ if [ -n "$check_only" ]; then
 fi
 
 # ── Build ────────────────────────────────────────────────────────────────────
-step "Building, signing and notarizing: minutes, or hours the first time"
+step "Building, signing and notarizing"
 scripts/build-mac.sh
 
 app=target/release/bundle/macos/Cipi.app
@@ -171,19 +146,10 @@ dmg="target/release/bundle/dmg/Cipi_${version}_aarch64.dmg"
 [ -d "$app" ] || die "$app is not there"
 [ -f "$dmg" ] || die "$dmg is not there"
 
-# What the Mac of whoever downloads it will ask.
-accepted() {
-  codesign --verify --deep --strict "$1" \
-    && xcrun stapler validate -q "$1" \
-    && spctl -a -t exec -vv "$1" > "$tmp/spctl" 2>&1 \
-    && grep -q "source=Notarized Developer ID" "$tmp/spctl"
-}
-
 step "Checking"
-accepted "$app" || die "macOS would not open $app: see If it does not work, in README.md"
 built="$("$app/Contents/MacOS/cipi-local" --version)" || die "the signed cipi-local does not run"
 case "$built" in
-  *"$version"*) ok "signed, notarized, and it says $built" ;;
+  *"$version"*) ok "the app runs, and says $built" ;;
   *) die "the app says $built, not $version" ;;
 esac
 
@@ -197,7 +163,7 @@ cp "$dmg" "$out/files/$name.dmg"
 # Without the attributes a Mac in daily use adds to files.
 COPYFILE_DISABLE=1 /usr/bin/tar -czpf "$out/files/$name.app.tar.gz" -C "$(dirname "$app")" Cipi.app
 /usr/bin/tar -xpf "$out/files/$name.app.tar.gz" -C "$tmp"
-accepted "$tmp/Cipi.app" || die "the app does not pass the checks once out of $name.app.tar.gz"
+gatekeeper_accepts "$tmp/Cipi.app" || die "the app does not pass the checks once out of $name.app.tar.gz"
 
 scripts/sign-update.sh "$out/files/$name.app.tar.gz"
 node scripts/release-notes.mjs --version "$version" --out "$out/files" --archive "$out/files/$name.app.tar.gz" \

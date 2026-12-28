@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeft, Search } from "lucide-vue-next";
-import { computed, ref, watch } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import { computed, nextTick, ref, watch } from "vue";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 
 import PageHeader from "@/components/PageHeader.vue";
 import FilterChips from "@/components/ui/FilterChips.vue";
@@ -47,6 +47,18 @@ const asking = ref(false);
 function connect(connector: Connector): void {
   chosen.value = connector;
   asking.value = true;
+}
+/** The Suite page asks for one by its key. */
+const route = useRoute();
+const wanted = route.query.connect;
+if (typeof wanted === "string") {
+  const stop = watch(catalog, (all) => {
+    if (!all) return;
+    void nextTick(() => stop());
+    const connector = all.find((c) => c.key === wanted);
+    if (connector) connect(connector);
+    else useToast().info("This build has no connector for it yet", "Update Cipi Desktop to connect it.");
+  }, { immediate: true });
 }
 function saved(account: Account): void {
   useToast().success(`${account.name} connected`, accountState(account).detail || undefined);

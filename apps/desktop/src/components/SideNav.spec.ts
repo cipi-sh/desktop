@@ -157,6 +157,7 @@ describe("SideNav", () => {
       "Node",
       "Services",
       "Tooling",
+      "Suite",
       "Mail",
       "Insights",
     ]);

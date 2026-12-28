@@ -60,10 +60,11 @@
 
 [Cipi](https://cipi.sh) turns a VPS into a place for Laravel, PHP and Node apps. This is its desktop companion, for the whole life of an app.
 
-- **[Local](docs/guide/desktop-app.md)**: every project in a folder at `https://<name>.test`, each with its own PHP and Node. MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch and S3 storage, without Docker. Mail capture, Xdebug, insights on slow and repeated queries, public links and phones on your network.
+- **[Local](docs/guide/desktop-app.md)**: every project in a folder at `https://<name>.test`, each with its own PHP and Node. MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch and S3 storage, without Docker. Mail capture, Xdebug, insights on slow and repeated queries, public links and phones on your network. The [packages of the Cipi suites](docs/guide/suite.md), such as Larapilot and Partitura, go into a site with a click.
 - **[Servers](docs/guide/servers.md)**: what [cipi/gui](https://github.com/cipi-sh/gui) does, without a panel to host. Apps, deploys with their live output, domains and certificates, `.env`, databases, backups, and the server itself, through the [Cipi API](https://github.com/cipi-sh/api).
 - **[Vault](docs/guide/vault.md)**: passwords, one-time codes, [SSH connections](docs/guide/ssh.md) and [databases](docs/guide/databases.md), in projects, encrypted on your computer. With a terminal, SFTP, and a client for SQL and Redis that can go through SSH.
 - **[Git](docs/guide/git.md)**: your repositories, and which server runs which branch.
+- **[Toolbox](docs/guide/toolbox.md)**: what is wrong with a page or a project and how to fix it, DNS and mail records, certificates, ports, and the converters and generators of every day.
 
 Cipi stays CLI-first. All of Local is in the [`cipi-local`](docs/cli/README.md) command, and what the app does on a server you can still do with `cipi` over SSH. Removing the app leaves your projects and servers as they are.
 
@@ -83,7 +84,7 @@ Open it, and it asks what you came for. [Getting started](docs/guide/getting-sta
 
 ## What stays on your computer
 
-- **No account and no telemetry.** Cipi talks to your servers, to the providers you connect, and to GitHub for updates and downloads.
+- **No account and no telemetry.** Cipi talks to your servers, to the providers you connect, and to GitHub for updates and downloads. A tool of the Toolbox that asks another service names it.
 - **Nothing runs as root** in everyday use. Your password is asked once, to trust the local certificate authority, to resolve `.test` and to answer on ports 80 and 443. [Exactly what that does](docs/guide/elevation.md).
 - **API tokens and the vault's key** are in the macOS Keychain, or in the keyring of your Linux desktop. The **vault** is one encrypted file. Give it a master password and nobody opens it without: not Cipi, not whoever signs in as you.
 - **Updates are signed**, and are installed when you say so.
@@ -121,16 +122,31 @@ flowchart LR
 
 ## Sign the app with your own certificate
 
-macOS opens an app from the internet without complaint only if a developer Apple knows has signed it, and Apple has checked it (*notarized* it). You need a paid [Apple Developer Program](https://developer.apple.com/programs/) membership and, to build here, a Mac with Apple silicon.
+macOS opens an app from the internet without complaint only if a developer Apple knows has signed it, and Apple has checked it (*notarized* it). You need a paid [Apple Developer Program](https://developer.apple.com/programs/) membership, as its **Account Holder**, and a Mac with Apple silicon to build here.
 
-### 1. Get the certificate
+### 1. Get this Mac ready, once
 
-It is the one called **Developer ID Application**. *Apple Development*, *Apple Distribution* and *Developer ID Installer* are for other things. Only the Account Holder of the team can make it.
+```bash
+scripts/signing.sh
+```
 
-- **In Xcode**: Settings → Accounts → your team → **Manage Certificates…** → **+** → **Developer ID Application**.
-- **Or on the web**: [Certificates](https://developer.apple.com/account/resources/certificates/list) → **+** → **Developer ID Application** → **G2 Sub-CA**, with a request made in Keychain Access → Certificate Assistant → *Request a Certificate From a Certificate Authority…*. Open the file you download to add it to the keychain.
+It goes through it with you: it looks for the certificate and opens the pages where you make one, saves the login Apple checks the app with, and tries a signature. If macOS asks whether `codesign` may use the key, choose **Always Allow**. Run it again whenever you like: what is done stays done, and `--check` only says what is missing.
 
-See that this Mac has it, with its private key:
+Then keep a copy of the certificate: Keychain Access → My Certificates → export **Developer ID Application**, with its key, as a `.p12`. Opening that file, and running the script again, is also how another Mac becomes able to sign.
+
+> [!IMPORTANT]
+> **An older certificate stops working on 1 February 2027.** That day the authority that issued Apple's first Developer ID certificates [expires](https://developer.apple.com/news/?id=w4atic4c). The script says if yours is one of those: make another, choosing **G2 Sub-CA**, and the scripts use that one. Apps you have already signed and notarized keep working. **Do not revoke** the old one.
+
+<details>
+<summary>The same, by hand</summary>
+
+**The certificate** is the one called *Developer ID Application*. *Apple Development*, *Apple Distribution* and *Developer ID Installer* are for other things.
+
+1. In **Keychain Access**, choose Certificate Assistant → *Request a Certificate From a Certificate Authority…*, write your email, choose **Saved to disk**. This also makes the private key, which stays in this Mac's keychain.
+2. On the [certificates page](https://developer.apple.com/account/resources/certificates/add) choose **Developer ID Application**, then **G2 Sub-CA**, and upload that file.
+3. Download the certificate and double-click it.
+
+This must show it, with your name and the ten characters of your **Team ID**:
 
 ```bash
 security find-identity -v -p codesigning
@@ -140,65 +156,35 @@ security find-identity -v -p codesigning
 1) 0123ABCD… "Developer ID Application: Your Name (AB12CD34EF)"
 ```
 
-What is between the quotes is your **signing identity**, and the ten characters at the end are your **Team ID**.
-
-> [!IMPORTANT]
-> **An older certificate may stop working on 1 February 2027.** That day the authority that issued Apple's first Developer ID certificates [expires](https://developer.apple.com/news/?id=w4atic4c). Look at who issued yours:
->
-> ```bash
-> security find-certificate -c "Developer ID Application" -p | openssl x509 -noout -issuer -enddate
-> ```
->
-> `OU=G2` is the new one. `OU=Apple Certification Authority` is the old one: make another certificate now, as above, and use that. Apps you have already signed and notarized keep working.
-
-### 2. Let the build talk to Apple
-
-Notarizing needs an **app-specific password**, not the one of your Apple Account. Make it on [account.apple.com](https://account.apple.com) → Sign-In and Security → App-Specific Passwords, and keep it in the keychain. The command asks you for it, so it does not end up in the history of your terminal:
+**The login** takes an app-specific password, not the one of your Apple Account: make it on [account.apple.com](https://account.apple.com) → Sign-In and Security → App-Specific Passwords. This asks for it, and keeps it in the keychain:
 
 ```bash
-security add-generic-password -a "you@example.com" -s cipi-notarization -w
+xcrun notarytool store-credentials cipi-notary --apple-id "you@example.com" --team-id AB12CD34EF
 ```
 
-An App Store Connect API key works too: [docs/SIGNING.md](docs/SIGNING.md#building-a-signed-app-on-your-mac).
+A login you saved for another app of the same team works too: `export CIPI_NOTARY_PROFILE=its-name`. So does [an App Store Connect API key](docs/SIGNING.md#building-a-signed-app-on-your-mac).
 
-### 3. Build
+</details>
+
+### 2. Build
 
 With [Rust and Node](CONTRIBUTING.md) installed, and PHP 8.3 or newer with Composer for the providers:
-
-```bash
-export APPLE_SIGNING_IDENTITY="Developer ID Application: Your Name (AB12CD34EF)"
-export APPLE_TEAM_ID="AB12CD34EF"
-export APPLE_ID="you@example.com"
-export APPLE_PASSWORD="$(security find-generic-password -s cipi-notarization -w)"
-```
 
 ```bash
 scripts/build-mac.sh
 ```
 
-It builds the app and its helpers, signs each of them, sends the app to Apple, waits for the answer and attaches it. Usually that takes minutes; the first time an account does it, it can take hours. The files are in `target/release/bundle`: `macos/Cipi.app`, and the `.dmg` to give out in `dmg/`.
+It builds the app and its helpers, signs each of them, has Apple check the app and then the `.dmg`, attaches the answers, and asks macOS whether it would open them. Apple usually takes minutes; the first time an account does it, it can take hours. At the end it prints where the two files are: the `.dmg` is the one to give out.
 
-### 4. Check it
+To try something on this Mac only, `SKIP_NOTARIZE=1 scripts/build-mac.sh` signs without waiting for Apple.
 
-```bash
-codesign --verify --deep --strict --verbose=2 target/release/bundle/macos/Cipi.app
-```
+The real test is another Mac: download the `.dmg` with a browser, and open the app with a double click.
 
-```bash
-xcrun stapler validate target/release/bundle/macos/Cipi.app
-```
+### 3. Publish it from your Mac
 
-```bash
-spctl -a -t exec -vv target/release/bundle/macos/Cipi.app
-```
+`scripts/release-mac.sh` does step 2, then leaves a **draft** release on GitHub with the `.dmg` and the files that installed copies update from.
 
-The last one must say `accepted` and `source=Notarized Developer ID`. The `.dmg` is signed but not notarized itself: the app inside is what macOS checks.
-
-### 5. Publish it from your Mac
-
-`scripts/release-mac.sh` does steps 3 and 4 by itself, then leaves a **draft** release on GitHub with the `.dmg` and the files that installed copies update from. It finds the certificate and the password in the keychain: there is nothing to export.
-
-Besides what step 3 needs, it uses the [GitHub command line](https://cli.github.com), with `gh auth login` done once, and minisign:
+It also uses the [GitHub command line](https://cli.github.com), with `gh auth login` done once, and minisign:
 
 ```bash
 brew install gh minisign
@@ -251,7 +237,7 @@ gh release edit v3.0.0 --repo cipi-sh/desktop --draft=false
 > [!NOTE]
 > This makes **the Mac app only**. Copies on Linux, and those without the app, hear of the version but find nothing to install. Once people use those, release from GitHub.
 
-### 6. Or let GitHub do it, for Linux too
+### 4. Or let GitHub do it, for Linux too
 
 [`release.yml`](.github/workflows/release.yml) builds and signs everything once the repository has your certificate. In Keychain Access → My Certificates, export **Developer ID Application** as a `.p12` with a password, then:
 
@@ -269,19 +255,20 @@ gh secret set MAC_SIGNING_IDENTITY
 
 The same goes for `APPLE_ID`, `APPLE_PASSWORD` and `APPLE_TEAM_ID`. Each command asks for its value. Then delete the `.p12`, or keep it with your passwords: whoever has it and its password can sign as you.
 
-It needs the key that signs updates too, as in step 5. Then `scripts/release.sh --version 3.0.0`, without `--no-tag`, starts it: [docs/SIGNING.md](docs/SIGNING.md) has the rest.
+It needs the key that signs updates too, as in step 3. Then `scripts/release.sh --version 3.0.0`, without `--no-tag`, starts it: [docs/SIGNING.md](docs/SIGNING.md) has the rest.
 
 ### If it does not work
 
 | It says | Why |
 |---|---|
-| `0 valid identities found` | The certificate is here without its private key. Make it on this Mac, or bring the `.p12` over from the Mac that made it |
-| `ambiguous (matches …)` | Two certificates have the same name, such as the old one and its replacement. Delete the old one, or put the 40-character code of `find-identity` in `APPLE_SIGNING_IDENTITY` |
+| `no Developer ID Application certificate in the keychain` | Or it is there without its private key. Make it on this Mac, or bring the `.p12` over from the Mac that made it |
+| `ambiguous (matches …)` | You signed by hand, and two certificates have the same name. The scripts choose the newer; by hand, give `codesign` the 40-character code of `security find-identity -v -p codesigning` |
 | `unable to build chain to self-signed root` | Apple's intermediate certificate is missing: install *Developer ID - G2* from [Apple PKI](https://www.apple.com/certificateauthority/) |
-| `errSecInternalComponent` | The keychain is locked, usually over SSH: `security unlock-keychain` |
-| `HTTP status code: 401` | Apple refused the login: use an app-specific password, and the Team ID of the certificate |
-| `status: Invalid` | Apple found something. `xcrun notarytool log <submission id> --apple-id … --team-id …` says what |
-| `source=Unnotarized Developer ID` | Signed, not notarized: one of the three `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` was not set |
+| `errSecInternalComponent` | The keychain is locked, usually over SSH: `security unlock-keychain`. Or macOS asked for the key and the answer was no: choose **Always Allow** |
+| `HTTP status code: 401` | Apple refused the login: use an app-specific password. A new password of your Apple Account cancels those you had: make another, and run `scripts/signing.sh` |
+| `HTTP status code: 403` | Apple has new terms for you to accept: sign in to [developer.apple.com](https://developer.apple.com/account) |
+| `Apple says Invalid` | Apple found something, and what follows says what |
+| `source=Unnotarized Developer ID` | Signed, not notarized: `SKIP_NOTARIZE` was set |
 
 ## Credits and licence
 

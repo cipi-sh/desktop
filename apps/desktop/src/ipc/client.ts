@@ -10,13 +10,14 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 
 import { t } from "@/i18n";
 import type {
+  AddableServiceType,
   AppLifecycle,
   AutostartState,
-  CliPathStatus,
   AvailablePhpResponse,
+  BucketStats,
+  CliPathStatus,
   CreateSiteSpec,
   DaemonDiagnostics,
-  BucketStats,
   DatabaseSummary,
   DbSnapshotsResponse,
   Diagnosis,
@@ -28,6 +29,7 @@ import type {
   GroupsState,
   GuiLogs,
   IdeOption,
+  InfoResponse,
   InsightsOverview,
   InsightsRange,
   InsightsRequestDetail,
@@ -35,9 +37,10 @@ import type {
   InsightsSort,
   InsightsStatusResponse,
   InsightsThresholds,
-  InfoResponse,
   JobProgressResponse,
   LanSite,
+  LaravelGoStatus,
+  LaravelRustStatus,
   MailDetail,
   MailSummary,
   MajorLine,
@@ -45,38 +48,37 @@ import type {
   MigrationPlan,
   MigrationPreview,
   MigrationTool,
+  NamedTunnelsResponse,
   NetworkSettings,
   NetworkTestResult,
   NodeRelease,
   NodeSiteEntry,
   NodeSiteResponse,
-  ReleaseNotesResponse,
-  RemoteSetupCode,
   OutboundProxyMode,
-  AddableServiceType,
-  S3Credentials,
+  PackageChange,
+  PackagesResponse,
   PhpExtInfo,
   PhpVersion,
-  PreviousSetup,
   PhpVersionsResponse,
-  LaravelRustStatus,
-  LaravelGoStatus,
+  PreviousSetup,
   ProjectConfig,
   ProxyEntry,
   ProxyRuleEntry,
+  ReleaseNotesResponse,
+  RemoteSetupCode,
   Response,
   ResponseHeaderEntry,
+  RouteRuleEntry,
+  S3Credentials,
+  ServiceAvailability,
+  ServiceStatus,
+  SetupState,
+  SiteEntry,
   SiteProcessDefaultField,
   SiteProcessDefaults,
   SiteProcessDefaultsState,
   SiteProcessesEntry,
   SiteProcessSpec,
-  RouteRuleEntry,
-  ServiceAvailability,
-  ServiceStatus,
-  SetupState,
-  SiteEntry,
-  NamedTunnelsResponse,
   StatusReport,
   TitleBarStyle,
   ToolStatus,
@@ -1229,6 +1231,30 @@ export async function jobCancel(jobId: string): Promise<void> {
 export async function runTinker(site: string, code: string): Promise<string> {
   const r = ensureOk(await call<Response>("run_tinker", { site, code }));
   if (r.type !== "job_started") throw new IpcError("unexpected response to run_tinker");
+  return r.job_id;
+}
+
+/**
+ * The packages of the Cipi suites, and which ones each site takes and has; one
+ * site's when `site` is given.
+ */
+export async function listPackages(site?: string): Promise<PackagesResponse> {
+  const r = ensureOk(await call<Response>("list_packages", { site: site ?? null }));
+  if (r.type !== "packages") throw new IpcError("unexpected response to list_packages");
+  return r;
+}
+
+/** Installs, updates or removes a package of a site; returns the job to poll. */
+export async function changePackage(site: string, packageId: string, change: PackageChange): Promise<string> {
+  const r = ensureOk(await call<Response>("change_package", { site, package: packageId, change }));
+  if (r.type !== "job_started") throw new IpcError("unexpected response to change_package");
+  return r.job_id;
+}
+
+/** Runs a command of a package of a site; returns the job to poll. */
+export async function runPackageCommand(site: string, packageId: string, command: string): Promise<string> {
+  const r = ensureOk(await call<Response>("run_package_command", { site, package: packageId, command }));
+  if (r.type !== "job_started") throw new IpcError("unexpected response to run_package_command");
   return r.job_id;
 }
 

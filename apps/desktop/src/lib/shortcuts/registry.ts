@@ -80,7 +80,7 @@ export interface Command {
 }
 
 /** Main-window palette navigation targets (not in sidebar order). Nine bind
- *  ⌘1…⌘9 via an explicit `digit`; Node, Proxies, Share and LAN have no digit (the
+ *  ⌘1…⌘9 via an explicit `digit`; Node, Suite, Proxies, Share and LAN have no digit (the
  *  digit slots are full), so they are reachable from the command palette only. */
 export const VIEW_TARGETS: { path: string; titleKey: string; digit?: number }[] = [
   { path: "/overview", titleKey: "nav.overview", digit: 1 },
@@ -88,6 +88,7 @@ export const VIEW_TARGETS: { path: string; titleKey: string; digit?: number }[] 
   { path: "/node", titleKey: "nav.node" },
   { path: "/sites", titleKey: "nav.sites", digit: 3 },
   { path: "/tooling", titleKey: "nav.tooling", digit: 4 },
+  { path: "/suite", titleKey: "nav.suite" },
   { path: "/services", titleKey: "nav.services", digit: 5 },
   { path: "/proxies", titleKey: "nav.proxies" },
   { path: "/mail", titleKey: "nav.mail", digit: 6 },
@@ -98,12 +99,13 @@ export const VIEW_TARGETS: { path: string; titleKey: string; digit?: number }[] 
   { path: "/doctor", titleKey: "nav.doctor", digit: 9 },
 ];
 
-/** The rail's areas in order: Command+Option+1 to 4 (Control+Alt on Linux). */
+/** The rail's areas in order: Command+Option+1 to 5 (Control+Alt on Linux). */
 export const AREA_TARGETS: { id: string; label: string; path: string }[] = [
   { id: "local", label: "Local", path: "/overview" },
   { id: "servers", label: "Servers", path: "/servers" },
   { id: "vault", label: "Vault", path: "/vault" },
   { id: "git", label: "Git", path: "/git" },
+  { id: "toolbox", label: "Toolbox", path: "/toolbox" },
 ];
 
 const GROUP_KEYS: Record<string, string> = {

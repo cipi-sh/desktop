@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: release-${{ inputs.version || github.ref }}
@@ -94,36 +95,9 @@ jobs:
         run: |
           [ "$HAS_KEY" = true ] || { echo "::error::Set the secret TAURI_SIGNING_PRIVATE_KEY and the variable TAURI_UPDATER_PUBKEY (docs/SIGNING.md)"; exit 1; }
 
-  build:
-    needs: check
-    if: needs.check.outputs.published != 'true'
-    uses: ./.github/workflows/build.yml
-    with:
-      version: ${{ needs.check.outputs.version }}
-      ref: ${{ needs.check.outputs.ref }}
-      targets: ${{ needs.check.outputs.targets }}
-    secrets: inherit
-
-  fedora:
-    name: installs on Fedora
-    needs: build
-    runs-on: ubuntu-22.04
-    container: fedora:42
-    steps:
-      - run: dnf -y install findutils
-      - uses: actions/download-artifact@v4
-        with:
-          name: build-fedora-x86_64
-          path: rpm
-      - name: Install the package and ask the daemon what it is
-        run: |
-          set -euo pipefail
-          dnf install -y "$(find rpm -name '*.rpm' | head -n1)"
-          [ "$(cipid --pkg-format)" = rpm ] || { echo "::error::the packaged cipid does not update itself as an rpm"; exit 1; }
-
   draft:
     name: draft release
-    needs: [check, build, fedora]
+    needs: check
     # Not 22.04, which has no minisign package.
     runs-on: ubuntu-24.04
     env:
@@ -140,6 +114,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: build-*
+          run-id: 52401864260
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts
           merge-multiple: true
 

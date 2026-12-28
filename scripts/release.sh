@@ -155,6 +155,15 @@ cargo run -q -p xtask -- version-check "$TAG"
 # ---------------------------------------------------------------------------
 sed -i.bak "s/^## \[${VERSION}\] - unreleased\$/## [${VERSION}] - $(date +%F)/" CHANGELOG.md
 rm -f CHANGELOG.md.bak
+
+# The site says the version (tools/docs-site).
+if command -v php >/dev/null 2>&1; then
+  step "Building the site"
+  php tools/docs-site/build.php >/dev/null || warn "the site did not build; build it and commit site/ on its own"
+else
+  warn "no php here: build the site elsewhere (php tools/docs-site/build.php) and commit site/"
+fi
+
 step "Committing version bump"
 MANIFESTS=(
   "Cargo.toml"
@@ -163,6 +172,7 @@ MANIFESTS=(
   "apps/desktop/package.json"
   "apps/desktop/package-lock.json"
   "CHANGELOG.md"
+  "site"
 )
 git add -- "${MANIFESTS[@]}"
 

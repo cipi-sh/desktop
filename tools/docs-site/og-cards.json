@@ -1,0 +1,212 @@
+[
+    {
+        "slug": "404.html",
+        "title": "Page not found",
+        "kicker": "Cipi Desktop",
+        "path": "/404.html"
+    },
+    {
+        "slug": "ai-agents",
+        "title": "Let the agent {see the result}",
+        "kicker": "Docs · Terminal and agents",
+        "path": "/docs/ai-agents/"
+    },
+    {
+        "slug": "cli",
+        "title": "cipi-local, {all of it}",
+        "kicker": "Docs · Terminal and agents",
+        "path": "/docs/cli/"
+    },
+    {
+        "slug": "coming-from",
+        "title": "Bring your sites {from Herd, Valet, Lerd}",
+        "kicker": "Docs · Start",
+        "path": "/docs/coming-from/"
+    },
+    {
+        "slug": "compare",
+        "title": "Which one {for you?}",
+        "kicker": "Docs · Start",
+        "path": "/docs/compare/"
+    },
+    {
+        "slug": "database-client",
+        "title": "Look inside. {Change with care.}",
+        "kicker": "Docs · The rest of your day",
+        "path": "/docs/database-client/"
+    },
+    {
+        "slug": "debugging",
+        "title": "Xdebug {is a switch}",
+        "kicker": "Docs · See what happens",
+        "path": "/docs/debugging/"
+    },
+    {
+        "slug": "docs",
+        "title": "Local PHP, {without the setup.}",
+        "kicker": "Docs",
+        "path": "/docs/"
+    },
+    {
+        "slug": "doctor",
+        "title": "What is wrong, {and the fix}",
+        "kicker": "Docs · See what happens",
+        "path": "/docs/doctor/"
+    },
+    {
+        "slug": "first-site",
+        "title": "From a folder {to shop.test}",
+        "kicker": "Docs · Start",
+        "path": "/docs/first-site/"
+    },
+    {
+        "slug": "git",
+        "title": "What each repository {is waiting for}",
+        "kicker": "Docs · The rest of your day",
+        "path": "/docs/git/"
+    },
+    {
+        "slug": "headless",
+        "title": "No window {needed}",
+        "kicker": "Docs · Terminal and agents",
+        "path": "/docs/headless/"
+    },
+    {
+        "slug": "home",
+        "title": "Every project {on its own .test}",
+        "kicker": "Local PHP development",
+        "path": "/"
+    },
+    {
+        "slug": "how-it-works",
+        "title": "One service. {Not root.}",
+        "kicker": "Docs · Under the hood",
+        "path": "/docs/how-it-works/"
+    },
+    {
+        "slug": "https",
+        "title": "A padlock {on .test}",
+        "kicker": "Docs · Sites",
+        "path": "/docs/https/"
+    },
+    {
+        "slug": "insights",
+        "title": "It found {the N+1}",
+        "kicker": "Docs · See what happens",
+        "path": "/docs/insights/"
+    },
+    {
+        "slug": "install",
+        "title": "Install {on macOS and Linux}",
+        "kicker": "Docs · Start",
+        "path": "/docs/install/"
+    },
+    {
+        "slug": "lan",
+        "title": "Scan it. {Hold it.}",
+        "kicker": "Docs · Show it",
+        "path": "/docs/lan/"
+    },
+    {
+        "slug": "mail",
+        "title": "Mail that {never leaves}",
+        "kicker": "Docs · Behind them",
+        "path": "/docs/mail/"
+    },
+    {
+        "slug": "new-project",
+        "title": "From nothing {to a site}",
+        "kicker": "Docs · Sites",
+        "path": "/docs/new-project/"
+    },
+    {
+        "slug": "node-and-tools",
+        "title": "Node per project, {no nvm}",
+        "kicker": "Docs · Sites",
+        "path": "/docs/node-and-tools/"
+    },
+    {
+        "slug": "php",
+        "title": "One PHP {for each site}",
+        "kicker": "Docs · Sites",
+        "path": "/docs/php/"
+    },
+    {
+        "slug": "privacy",
+        "title": "No account. {No telemetry.}",
+        "kicker": "Docs · Under the hood",
+        "path": "/docs/privacy/"
+    },
+    {
+        "slug": "processes",
+        "title": "Four terminals {fewer}",
+        "kicker": "Docs · Sites",
+        "path": "/docs/processes/"
+    },
+    {
+        "slug": "project-file",
+        "title": "Clone it. {cipi-local init.}",
+        "kicker": "Docs · Sites",
+        "path": "/docs/project-file/"
+    },
+    {
+        "slug": "proxies",
+        "title": "localhost:3000, {with a name}",
+        "kicker": "Docs · Sites",
+        "path": "/docs/proxies/"
+    },
+    {
+        "slug": "servers",
+        "title": "From .test {to production}",
+        "kicker": "Docs · The rest of your day",
+        "path": "/docs/servers/"
+    },
+    {
+        "slug": "services",
+        "title": "MySQL, Redis, S3. {No Docker.}",
+        "kicker": "Docs · Behind them",
+        "path": "/docs/services/"
+    },
+    {
+        "slug": "sharing",
+        "title": "A link to {your laptop}",
+        "kicker": "Docs · Show it",
+        "path": "/docs/sharing/"
+    },
+    {
+        "slug": "sites",
+        "title": "A folder {with an address}",
+        "kicker": "Docs · Sites",
+        "path": "/docs/sites/"
+    },
+    {
+        "slug": "ssh",
+        "title": "A terminal, {and its files}",
+        "kicker": "Docs · The rest of your day",
+        "path": "/docs/ssh/"
+    },
+    {
+        "slug": "suite",
+        "title": "One click, {and set up}",
+        "kicker": "Docs · The rest of your day",
+        "path": "/docs/suite/"
+    },
+    {
+        "slug": "toolbox",
+        "title": "Stop pasting tokens {into websites}",
+        "kicker": "Docs · The rest of your day",
+        "path": "/docs/toolbox/"
+    },
+    {
+        "slug": "updates",
+        "title": "It tells you. {You decide.}",
+        "kicker": "Docs · Under the hood",
+        "path": "/docs/updates/"
+    },
+    {
+        "slug": "vault",
+        "title": "Everything about a client, {locked}",
+        "kicker": "Docs · The rest of your day",
+        "path": "/docs/vault/"
+    }
+]

@@ -123,6 +123,16 @@ jobs:
       - name: Build
         run: npm run build
 
+  # The site of tools/docs-site: a link to a page or a guide that is not there fails it.
+  site:
+    name: site
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: php tools/docs-site/build.php
+
   # The host of the provider connectors against the real package, prepared as a
   # release does it. This image has the PHP and the Composer the script needs.
   connectors:

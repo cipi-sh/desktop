@@ -1,0 +1,2004 @@
+# Cipi Desktop 3.0.0 — the documentation
+
+Source: https://desktop.web.ap.it/
+
+# AI agents
+
+URL: https://desktop.web.ap.it/docs/ai-agents/
+
+An MCP server for Claude Code, Cursor and the others: an agent creates sites, sets PHP, reads mail, dumps and slow queries on your computer. Off by default.
+
+Turn it on
+
+It is off until you say so: Settings › Integrations and security › AI agents (MCP). Then tell your agent, once.
+
+Claude Code
+claude mcp add --scope user cipi-local -- cipi-local mcp
+
+Cursor, VS Code and others
+{
+ "mcpServers": {
+ "cipi-local": {
+ "command": "cipi-local",
+ "args": ["mcp"]
+ }
+ }
+}
+
+Then ask
+
+ “Make a Laravel site called crm, with a MySQL database.”
+
+ “Open the orders page and tell me why it is slow.” It reads the queries that Insights recorded.
+
+ “Send the password reset and check the mail.”
+
+ “Take a snapshot, then try the migration.”
+
+ “The queue is stuck: look at the log of the worker.”
+
+What it can and cannot do
+
+It canIt cannot
+Create and link sites, set PHP, HTTPS and domainsRemove a site, or stop serving a folder
+Create a database and take a snapshotDrop a database, or restore one
+Start and restart services and processesStop them, or start those you keep manual
+Read requests, dumps, logs and captured mailDelete them
+Send a path to a port of this computerSend it elsewhere, or open a public link
+
+So a mistake can be undone, and nothing it does through Cipi sends your data off this computer. Every tool says whether it only reads, so your agent can ask you before the others.
+
+ The switch is a convenience and not a wall: an agent that can run commands on your computer can also run cipi-local. What it is allowed to run is decided in the agent.
+
+ All the tools: guide/ai-agents.md
+
+---
+
+# In the terminal
+
+URL: https://desktop.web.ap.it/docs/cli/
+
+The cipi-local command does what the app does: sites, PHP, HTTPS, databases, mail, tunnels. The commands of every day, JSON output and exit codes for scripts.
+
+The ones you use
+
+ToType
+See the sitescipi-local sites
+Serve a folder of projects, or onecipi-local park ~/Sites · cipi-local link invoices
+Apply the file of a projectcipi-local init
+Change the PHP of a sitecipi-local use shop 8.3
+Turn HTTPS oncipi-local secure shop
+Run something on the PHP and Node of the projectcipi-local exec php artisan migrate · cipi-local exec npm ci
+Make a database, or a copy of itcipi-local db create mysql shop · cipi-local db snapshot create mysql shop
+Read the mailcipi-local mail list
+Give out a linkcipi-local tunnel share shop
+Find out what is wrongcipi-local doctor
+
+All of them
+
+GroupCommands
+Sitessites park unpark link unlink root front-controller domain route header proxy
+Projectinit processes packages migrate laravel-rust laravel-go
+PHP and Nodeuse install update uninstall list php node tools exec which tinker xdebug coverage
+Servicesservices service db s3 adminer mail
+Sharingtunnel lan remote-setup
+This computerstatus doctor secure unsecure elevate unelevate tld path network daemon restart mcp
+
+Each one explains itself with --help.
+
+In a script
+
+--json works on every command except exec and coverage, which pass everything on.
+
+Terminal
+cipi-local sites --json
+cipi-local doctor --json || echo 'something needs you'
+
+It ends withWhen
+0It went well
+1It did not, or doctor found a problem
+2Something you typed is not valid
+69The service is not running
+74Something else went wrong while talking to it
+
+When it wants sudo
+
+Only for what the system guards: elevate, unelevate, tld, uninstall. Everything else is yours, and must not be run as root.
+
+Why cipi-local
+
+cipi is the command on a server, and cipi-cli the one that talks to it from here. This one is for your computer.
+
+ Every command, every option: cli/README.md
+
+---
+
+# Coming from another tool
+
+URL: https://desktop.web.ap.it/docs/coming-from/
+
+Bring your sites from Laravel Herd, Laravel Valet, Lerd, Flock or EnvKit into Cipi Desktop: PHP versions, HTTPS, domains, services. The other tool stays as it is.
+
+The files of the other tool are only read. Cipi does not edit, stop or uninstall anything, so you can try it for a week and go back.
+
+Every site at once
+
+For Herd and Valet (on a Mac), Lerd and Flock: Sites › Import from…, or
+
+Terminal
+cipi-local migrate herd
+
+In place of herd: valet, lerd or flock. You first see the plan, and nothing changes until you accept it:
+
+ the folders Cipi would park, and the sites it would link;
+
+ for each site, whether a .cipi.toml is written, or the one it already has is applied;
+
+ the proxies, made again with their HTTPS;
+
+ the conflicts, such as a name that is taken. Those sites are skipped, the others go on.
+
+One project at a time
+
+This works for EnvKit too, and it is the careful way. New site › Existing folder, choose the project, and a line says that another tool knows it, with Import them and a preview of the file Cipi would write. In a terminal:
+
+Terminal
+cd ~/Code/shop
+cipi-local init
+
+What comes along
+
+FromImportedListed as left out
+HerdName, PHP, HTTPS, aliases, services of herd.ymlWorkspaces, integrations, application server
+ValetName, PHP, HTTPS, extra linksA LocalValetDriver.php of yours
+LerdPHP, Node, HTTPS, domains, services, queue, schedule and Horizon workersContainer settings, FrankenPHP, Reverb and Stripe workers, custom services
+FlockPHP, Node, HTTPS, aliases and subdomainsSites that are not PHP, workers, web root
+EnvKitPHP, extensions, domains, database engines, processes, scheduler, queuephp.ini values, tasks, hooks
+
+What Cipi has no equivalent for is listed with the reason, so nothing goes missing in silence. Commands to run, such as a queue worker, are shown in full and imported only if you allow them.
+
+ Databases do not move by themselves. Export them from the old tool, then import the file in Services or with cipi-local db import mysql shop shop.sql.gz.
+
+Two tools, one port
+
+Only one program at a time can answer on ports 80 and 443. While the other tool runs, Cipi serves on 8080 and 8443, and Doctor says who holds the ports. When you are ready to switch:
+
+ Import first. The import reads files that an uninstaller deletes.
+
+ Stop the other tool, and turn off its start at login.
+
+ In Cipi, Doctor › Fix beside Ports 80 and 443, or sudo cipi-local elevate.
+
+On a Mac, if the other tool had taken .test, Cipi keeps a copy of that setting and puts it back when you uninstall. A Mac with a few years of Homebrew, Valet and MAMP on it may want a clean-up first.
+
+From Yerd
+
+Cipi Desktop is based on Yerd, and the two work alike. There is no bulk import: park the same folders, link the same sites, and copy a .yerd.toml by hand into a .cipi.toml. Keep one of the two running at a time, for the ports.
+
+ The whole guide, tool by tool: guide/importing-from-other-tools.md
+
+---
+
+# Cipi Desktop, Herd, Yerd, Lerd and Valet
+
+URL: https://desktop.web.ap.it/docs/compare/
+
+An honest comparison of local PHP environments: Cipi Desktop, Laravel Herd, Yerd, Lerd and Laravel Valet. Where each one is the better choice, and where Cipi is.
+
+Side by side
+
+Cipi DesktopHerdYerdLerdValet
+Runs onmacOS, LinuxmacOS, WindowsmacOS, LinuxLinux, macOS, WSL2macOS
+Price, sourceFree, MITFree, with a paid Pro; closedFree, MITFree, MITFree, MIT
+How it runs PHPNativeNativeNativeIn rootless Podman; native on macOS if you wantNative, from Homebrew
+PHP per site8.2–8.5, and 7.4–8.1 on request7.4 and later8.2–8.5, and 7.4–8.1 on requestYesWhat Homebrew has
+Databases, Redis, searchIncludedIn ProIncluded, with ClickHouse and ElasticsearchIncluded, from a storeYours to install
+Mail, dumps, queriesIncludedIn ProIncludedIncluded, with a flame-graph profiler—
+A copy of the site per branch—Workspaces—Git worktrees—
+One file per project.cipi.tomlherd.yml.yerd.toml.lerd.yaml.valetrc
+Vault, SSH, database client, GitIncluded————
+Deploys toYour own servers, with CipiLaravel Cloud, Forge———
+
+Read from the sites and the repositories of the five in December 2026. They all move quickly: check the one you are about to choose, and tell us what is out of date here.
+
+When to choose another
+
+You work on Windows, or on an Intel Mac
+
+Cipi does not run there. Herd has a real Windows app; Lerd works through WSL2.
+
+You keep five branches open at once
+
+Herd’s workspaces and Lerd’s worktrees give each branch its own address and database by themselves. Cipi serves a second worktree like any other folder, but you link it, and you make its database.
+
+You want what you run to be in containers
+
+Lerd does it well, without Docker and without root. Cipi runs everything as normal programs of your account: faster to start and simpler to look into, with less of a wall around it.
+
+You want the local environment, and nothing else
+
+Then look at Yerd. Cipi Desktop is based on it, and the part that serves your sites is much the same. Yerd stays on that one thing and speaks six languages; Cipi is in English.
+
+You want as little as possible
+
+Valet is a few megabytes and a command, on a Mac where you already look after Homebrew.
+
+When to choose this one
+
+ You are tired of ten apps. The passwords of a client, the terminal of their server, their database and their repository are in the window where their project runs.
+
+ You move between a Mac and Linux, or your team does: the same app and the same file on both.
+
+ You want everything without a licence. Databases, mail, request insights, Xdebug: all of it is in the app, and there is no paid version.
+
+ You deploy to servers of your own. With Cipi on them, a project knows which app runs it, and how far behind it is.
+
+Where it comes from
+
+The local environment is based on Yerd by Forjed, under the MIT licence, and Cipi downloads the builds of PHP and of the databases that Forjed publishes. What is added here is the rest of the window: the vault, SSH, the database client, Git, the toolbox and the servers. Thank you to everybody who works on it.
+
+Laravel, Herd and Valet belong to their owners. Cipi Desktop has no tie with them, nor with Lerd.
+
+Decided? Bring your sites. The other tool stays as it is.
+
+---
+
+# The database client
+
+URL: https://desktop.web.ap.it/docs/database-client/
+
+Browse and edit MySQL, MariaDB, PostgreSQL, SQLite and Redis from Cipi Desktop, on your computer or behind SSH, with changes reviewed as SQL before they run.
+
+Connect
+
+The services of this computer are at the top of the list: click and you are in. For another one, New connection, and paste an address or the .env of a Laravel project. Test goes step by step, so you see which one fails.
+
+MySQL, MariaDB, PostgreSQL, SQLite, Redis and Valkey. A database that only its server can reach goes through one of your SSH connections.
+
+Look, and change
+
+Sort, filter, follow a foreign key, open a long text or a JSON in full. Double-click a cell to change it. Nothing is saved until you review it: Cipi shows the SQL, and runs all of it or none.
+
+Mark a connection as Production and every change asks first, saying where it is about to happen. Mark it Read-only and nothing can change.
+
+Write SQL
+
+With the names of your tables completed. ⌘ ↵ runs the statement you are on (Ctrl on Linux), Explain says how the server would do it, Stop stops it there too. A DELETE without a WHERE asks if you mean it.
+
+In and out
+
+Export a table or a result as CSV, JSON or SQL, or the whole database. Import a dump, after reading what it would drop. Copy tables from one connection to another.
+
+ The whole guide: guide/databases.md
+
+---
+
+# Xdebug, coverage and Tinker
+
+URL: https://desktop.web.ap.it/docs/debugging/
+
+Turn Xdebug on for one PHP version with a switch in Cipi Desktop, set up VS Code or PhpStorm, run tests with coverage and try code against a Laravel app.
+
+Xdebug
+
+Xdebug
+~ $ cipi-local xdebug on 8.4
+PHP 8.4 (default) on modes: debug start: always
+Your IDE should listen on port 9003 by default
+# set a breakpoint, load the page
+~ $ cipi-local xdebug off 8.4
+
+Or the switch on the PHP page. It works on PHP 8.2 and newer. While it is off it is not loaded at all, so it costs nothing.
+
+VS Code
+
+Install the PHP Debug extension, add this file to the project, and start Listen for Xdebug.
+
+.vscode/launch.json
+{
+ "version": "0.2.0",
+ "configurations": [
+ { "name": "Listen for Xdebug", "type": "php", "request": "launch", "port": 9003 }
+ ]
+}
+
+PhpStorm
+
+Click Start Listening for PHP Debug Connections and load the page. It asks once whether to accept the connection.
+
+In both, there are no paths to map: PHP runs on the same files you are editing.
+
+Only when you ask
+
+By default every request looks for your editor. With --trigger only those that carry XDEBUG_TRIGGER do, in the address or from a browser extension:
+
+Terminal
+cipi-local xdebug on 8.4 --trigger
+cipi-local xdebug on 8.4 --mode debug,develop
+
+The other modes are there too: profile and trace write a file for each request, so use them with --trigger.
+
+Coverage
+
+Every version from 8.2 comes with pcov, which is loaded only by these commands:
+
+Terminal
+cipi-local coverage artisan test --coverage
+cipi-local coverage vendor/bin/phpunit --coverage-text
+php8.4cover vendor/bin/pest --coverage # on a version you choose
+
+Tinker
+
+A line of code inside a Laravel application, on the PHP of its site. In the app, ⋯ › Tinker, which remembers the last ones.
+
+Tinker
+~/Sites/shop $ cipi-local tinker -e 'User::count()'
+42
+
+ Modes, ports, profiles: guide/xdebug.md
+
+---
+
+# What Cipi Desktop is
+
+URL: https://desktop.web.ap.it/docs/
+
+A local PHP environment for macOS and Linux: your projects on .test with HTTPS, PHP and Node per site, databases, mail and request insights, without containers.
+
+You tell Cipi where you keep your projects. From then on every folder in there is a site: the name of the folder, then .test. It finds out what the project is, serves the right directory, runs it on the PHP you choose and gives it a certificate your browser trusts.
+
+What is in it
+
+PartWhat you get
+SitesA .test address for every project, more domains and wildcards, HTTPS, headers and routing rules
+PHP and NodePHP 8.2 to 8.5 side by side, 7.4 to 8.1 if you ask for them, one per site; Node from the .nvmrc of the project; Composer, Bun, pnpm, WP-CLI
+ServicesMySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch, S3 storage and Reverb, as normal programs of your computer
+MailWhat your projects send is caught here and never leaves
+InsightsEvery request timed; N+1, repeated and slow queries found; dumps and logs as they happen
+DebuggingXdebug with a switch, coverage with a command, code against a Laravel app
+SharingA public link through Cloudflare, ngrok or zrok; a code to scan for a phone on your network
+One file per project.cipi.toml: a colleague clones it, runs cipi-local init, and has the same site
+The rest of your dayA vault for passwords and codes, SSH, a database client, Git and a toolbox
+
+On its own, or with Cipi servers
+
+Cipi Desktop is part of Cipi, the deploy platform for PHP. You do not need a Cipi server to use it, nor an account of any kind: this site is about the app on its own, as your local environment.
+
+If you have servers with Cipi, the same app runs them too. That part stays out of the way until you connect one.
+
+How it is made
+
+A small service, cipid, does the work: it answers your browser, resolves the .test names, starts PHP and the databases. It runs as you, never as root. The app and the cipi-local command both talk to it, so what you change in one is there in the other. How it works has the whole picture.
+
+It is open source under the MIT licence, and it is based on Yerd by Forjed.
+
+Where to start
+
+ Install itmacOS or Linux, with the app or without.
+ Your first siteFrom a folder to an address in the browser.
+ Coming from another toolHerd, Valet, Lerd, Flock or EnvKit: bring your sites.
+ CompareWhat the others do better, and what this does.
+
+---
+
+# When something is wrong
+
+URL: https://desktop.web.ap.it/docs/doctor/
+
+A .test site does not open, the certificate is not trusted, a port is taken: Doctor in Cipi Desktop says what is wrong and gives the command that fixes it.
+
+A computer where the last step was skipped
+~ $ cipi-local doctor
+⚠ Privileged ports not bound
+ → sudo cipi-local elevate ports
+⚠ Local CA not trusted
+ → sudo cipi-local elevate trust
+⚠ Resolver not installed
+ → sudo cipi-local elevate resolver
+~ $ sudo cipi-local elevate
+# trust, names and ports, in one go
+
+What Cipi can repair without your password, cipi-local doctor fix repairs. In the app it is Run safe fixes.
+
+The site does not open
+
+“Server not found”
+
+The name .test does not lead here. sudo cipi-local elevate resolver sends it to Cipi. If a VPN or a company tool manages your DNS, it may take the setting back: meanwhile, http://localhost:8080/~shop.test works without it.
+
+Another page answers, or none
+
+Apache, nginx, Herd or Valet has ports 80 and 443. Doctor says so. Stop it, then sudo cipi-local elevate ports.
+
+“Your connection is not private”
+
+The browser does not know Cipi’s certificates yet. See Firefox, and the browsers of Linux.
+
+Cipi’s own 404
+
+The name arrives, and no site has it. A subdomain has to be added to its site; cipi-local sites lists what is there.
+
+PHP does not answer
+
+Doctor names the version whose workers stopped, and starts them again. The log says why:
+
+Terminal
+cipi-local php --help # the log and the settings of a version
+cipi-local restart daemon # last resort: a moment without sites
+
+Still stuck
+
+Open an issue with the output of cipi-local status and cipi-local doctor. Look them over first: they hold the names of your sites and of your account.
+
+ Every check, one by one: guide/diagnostics.md
+
+---
+
+# Your first site
+
+URL: https://desktop.web.ap.it/docs/first-site/
+
+From a folder of PHP projects to an address in the browser, with HTTPS, a database and the mail caught: in the app and in the terminal.
+
+Projects you already have
+
+If you chose their folder in the setup, they are there already: open Sites and click one. To add another folder, Add existing on the same page.
+
+A folder of projects
+~ $ cipi-local park ~/Sites
+ok
+~ $ cipi-local sites
+NAME KIND PHP SECURE SERVED DOCROOT
+blog parked 8.4 (default) false / /home/dev/Sites/blog
+shop parked 8.4 (default) false public /home/dev/Sites/shop
+
+Each folder inside ~/Sites is now a site. ~/Sites/shop answers at http://shop.test, from its public directory, because Cipi saw that it is a Laravel application. Add a folder and its site appears; delete it and the site goes.
+
+A project that lives elsewhere is linked on its own:
+
+Terminal
+cd ~/Code/invoices
+cipi-local link
+
+A project that does not exist yet
+
+New site creates it and serves it: Laravel, WordPress, Slim, CodeIgniter or CakePHP. It installs what is missing on the way, Composer and Node included. See New project.
+
+New site, from the button to the last field.
+
+Turn HTTPS on
+
+It is a switch in the details of the site, or one command:
+
+HTTPS
+~ $ cipi-local secure shop
+ok
+~ $ curl -sI https://shop.test | head -1
+HTTP/2 200
+
+The browser shows the padlock, and http:// goes to https://. For Laravel, set APP_URL=https://shop.test in the .env.
+
+Give it a database
+
+ Services › Add service, and pick MySQL, MariaDB or PostgreSQL.
+
+ New database.
+
+ Copy for .env, and paste it in the project.
+
+In a terminal: cipi-local service install mysql 8.4, then cipi-local db create mysql shop.
+
+See the mail it sends
+
+Point the project at Cipi’s own mail server and every message it sends shows up on the Mail page, instead of reaching somebody:
+
+.env
+MAIL_MAILER=smtp
+MAIL_HOST=127.0.0.1
+MAIL_PORT=2525
+MAIL_ENCRYPTION=null
+
+What next
+
+ Write it downA .cipi.toml, so that a colleague gets the same site with one command.
+ Vite and the queueStart with the site, stop when you leave it alone.
+ Look at the queriesCipi times every request and finds the N+1.
+ Show it to someoneA public link, with a password if you want.
+
+---
+
+# Git
+
+URL: https://desktop.web.ap.it/docs/git/
+
+See what each repository needs in Cipi Desktop: changes to commit, commits to push, conflicts to resolve. Stage by line, and stop before a secret is committed.
+
+It uses the git of your computer, with your settings, your credentials and your hooks. Fetch all asks every remote what is new.
+
+Commit
+
+The changes with the diff beside them. Stage a file, a piece, or some lines. Cipi stops before you commit a .env, or something that looks like a key or a token.
+
+Branches
+
+Create, switch, merge, rename and delete them; pull and push with how many commits each would move. If your changes are in the way of a switch, it offers to put them aside. A branch whose commits are nowhere else is not deleted without telling you.
+
+Conflicts
+
+Both sides of each one, and you take the first, the second, or both. Abort puts everything back as it was.
+
+And the servers
+
+If you have servers with Cipi, a repository shows which application runs which branch, and the commits a deploy would bring.
+
+ The whole guide: guide/git.md
+
+---
+
+# Without the app
+
+URL: https://desktop.web.ap.it/docs/headless/
+
+Install only the service and the cipi-local command on a computer without a desktop: a virtual machine, a Mac mini in a cupboard, a shared test box.
+
+Install
+
+As yourself, not as root:
+
+$curl -fsSL https://raw.githubusercontent.com/cipi-sh/desktop/main/scripts/install.sh | sh
+It goes in ~/.cipi/bin, and the download is checked against the sums of the release. It needs Linux with systemd and glibc 2.34 or newer, x86-64 or arm64, or a Mac with Apple silicon.
+
+Start it with the computer
+
+Linux
+cipi-local daemon install
+
+macOS
+sudo ~/.cipi/bin/cipi-local daemon install
+
+From then on it is there after every start, also if nobody signs in. It still runs as you.
+
+A box to test on
+~ $ cipi-local install php 8.4
+~ $ cipi-local park ~/sites
+~ $ cipi-local service install mariadb
+~ $ cipi-local sites
+NAME KIND PHP SECURE SERVED DOCROOT
+blog parked 8.4 (default) false public /home/dev/sites/blog
+
+Names, ports, certificates
+
+sudo does not look in your folders, so write the whole path:
+
+Terminal
+sudo ~/.cipi/bin/cipi-local elevate
+
+Or do without: http://localhost:8080/~blog.test needs no rights at all, and in a test you can say which site you want in a header.
+
+Terminal
+curl -H "X-Cipi-Site: blog.test" http://localhost:8080/
+
+Update, and the log
+
+Terminal
+cipi-local update --yes
+journalctl --user -u cipi -f # Linux
+
+ This is a place to develop and to test, not a web server for the public: its databases have no password. For production there is Cipi.
+
+One or the other: the script stops if the app is already installed on that computer.
+
+ Options, updates, removal: guide/headless.md
+
+---
+
+# Cipi Desktop: local PHP development on .test
+
+URL: https://desktop.web.ap.it/
+
+Your PHP projects on .test with HTTPS, a PHP and a Node version for each, databases, mail capture and N+1 detection. Without Docker. Free, open source, for macOS and Linux.
+
+v3.0.0On Linux too, and with everything a local site needs
+ Every project,on its own .test
+
+ Cipi Desktop serves the PHP projects on your computer: HTTPS the browser trusts, the PHP and the Node each one needs, the databases behind them, the mail they send, and the query that slows them down. Without Docker, and without a web server to configure.
+
+ Download
+ Watch it work
+
+ macOS on Apple silicon · Ubuntu, Debian, Fedora, Arch · free and open source
+
+ Finds its way around
+ Laravel
+Symfony
+WordPress
+Statamic
+Drupal
+CodeIgniter
+CakePHP
+Slim
+Magento
+
+ Why
+ Monday morning,
+minus the set-up
+
+ A project should open when you type its name. Usually there is a morning in between: a version, a port, a certificate, a container that will not start.
+
+ “this one still needs PHP 7.4”
+
+ Give it 7.4
+
+ And 8.5 to the one beside it. They run at the same time, each with its own Node, and cipi-local exec picks the right one in the terminal.
+
+ “your connection is not private”
+
+ It is, now
+
+ A switch, and the padlock is there. Passkeys, secure cookies and webhooks behave as they will in production.
+
+ “port 3306 is already in use”
+
+ Ask Doctor who has it
+
+ It checks ports, names, certificates and PHP, and gives you the command that fixes each one.
+
+ “I mailed four thousand customers”
+
+ You did not
+
+ What your projects send is caught here, and you read it as they would have. It never leaves the computer.
+
+ “it is slow, but only sometimes”
+
+ Forty-eight times the same query
+
+ Every request is timed, and the N+1 comes with its file and its line. Nothing to add to the project.
+
+ “how do I run this locally?”
+
+ One command
+
+ The set-up is a file in the repository. Whoever clones it types cipi-local init and has your site.
+
+ How it works
+ Your folder, and an address
+
+ You keep working on your own files, with your own editor. Cipi answers when the browser asks for shop.test.
+
+ The same, typed
+~ $ cipi-local park ~/Sites
+ok
+~ $ cipi-local use shop 8.4
+ok
+~ $ cipi-local secure shop
+ok
+~ $ cipi-local db create mysql shop
+ok
+~ $ curl -sI https://shop.test | head -1
+HTTP/2 200
+
+ The browser asks for shop.test
+
+ .test namecertificatecipid
+
+ One service, written in Rust, that runs as you and never as root. It is the web server, the names and the certificates.
+
+ It hands the request on
+
+ PHP 8.4PHP 7.4Vitelocalhost:3000
+
+ Each site to its own version, or to whatever listens on a port.
+
+ Behind the project
+
+ MySQLPostgreSQLRedisS3mail
+
+ Normal programs of your computer, that answer to this computer only.
+
+ Piece by piece
+
+ Install
+The app, and with one click the service, the newest PHP and the terminal commands.
+
+ Choose your folder
+Every project in it becomes a site. Nothing is moved, nothing is changed.
+
+ Type your password, once
+For the certificates, the names and the ports. Or skip it, and work without.
+
+ Open shop.test
+There it is. Add a folder tomorrow, and its site is there too.
+
+ 01 · Sites
+ The one from 2019 and the one from this morning
+
+ Each site has its PHP, its Node, its domains and its certificate. Cipi looks at the project and serves the right directory, so a Laravel application and a WordPress stand side by side without a line of configuration.
+
+ PHP 8.2 to 8.5 together, and 7.4 to 8.1 if you ask for them
+
+ Node from the .nvmrc, without nvm
+
+ Subdomains, wildcards, headers and routes, without nginx
+
+ New sites from Laravel, WordPress, Slim, CodeIgniter or CakePHP; Laravel in Rust and Go too
+
+ Sites
+
+ 02 · Services
+ The database, without the container
+
+ Pick a service and a version, and it is running. The lines of the .env are ready to paste, with the database in them.
+
+ MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Meilisearch
+
+ S3 storage and Laravel Reverb, on the certificate of the site
+
+ Snapshots, for the migration you do not trust
+
+ Vite, Horizon and the queue start with the site and stop when you leave it
+
+ Services
+
+ 03 · Insights
+ It finds the N+1 before your customers do
+
+ Add a site to Insights and use it. Cipi times every request, sees every query, and points at the line. No package to install, and none to forget in production.
+
+ N+1, repeated, slow and enormous queries
+
+ Where the time goes: PHP, database, calls to others, waiting
+
+ dump() in a window of its own, so the page stays whole
+
+ Xdebug with a switch, coverage with a command
+
+ A prompt to copy, for the agent that writes with you
+
+ Insights
+
+ 04 · The project file
+ “Works on my machine” becomes a file
+
+ Write the set-up once and commit it with the code. PHP, Node, HTTPS, domains, services and the commands that run beside it: applied with one command, on a Mac or on Linux.
+
+ It adds and updates, and never removes what is yours
+
+ Shows every command it would run, and asks first
+
+ Change the site in the app, and the file follows
+
+ Reads the files of Herd, Valet, Lerd, Flock and EnvKit
+
+ The project file
+
+ .cipi.toml
+name = "invoices"
+php = "8.4"
+secure = true
+node = "24"
+domains = ["api.invoices"]
+
+[services]
+mysql = "8.4"
+redis = "*"
+
+[[processes]]
+name = "vite"
+command = "npm run dev"
+ready = { file = "public/hot" }
+
+ A colleague’s first day
+~/Code/invoices $ cipi-local init
+applied: linked invoices
+applied: PHP 8.4
+applied: HTTPS on
+applied: domain api.invoices.test
+installed: mysql 8.4.13.1
+installed: redis 9.2.2
+
+ 05 · Show it
+ To a client, to Stripe, to your phone
+
+ Give a site a public address for as long as a call lasts, or scan a code and hold it in your hand. Both are off until you turn them on.
+
+ Cloudflare without an account, or on your own domain
+
+ ngrok and zrok, with their fixed addresses
+
+ A password for the ones that are not for everybody
+
+ Phones and other computers on your network, by scanning a code
+
+ Share a site
+
+ 06 · The rest of your day
+ And the ten apps you keep open beside it
+
+ The password of the client, the terminal of their server, their database, their repository. They are in the same window, and you can ignore every one of them.
+
+ Passwords, tokens and one-time codes by project, in one encrypted file on your disk. It reads 1Password, Bitwarden and the others.
+
+ Tabs and split panes, files over SFTP beside them, keys from the vault or from your agent.
+
+ Local databases already connected, remote ones through SSH. Changes are reviewed as SQL before they run.
+
+ What each repository is waiting for: changes, commits to push, conflicts. It stops you before you commit a secret.
+
+ JWT, cron, regular expressions, DNS, certificates. What you type stays on your computer.
+
+ Security, speed, search and accessibility of a page, on .test too, before anybody else sees it.
+
+ Larapilot, Checkpoint and the other packages of the family, added to a site with a click.
+
+ If you deploy with Cipi: applications, releases and logs, from the window where you wrote them.
+
+ One key for everything: a site, a tool, a password, a command.
+
+ 07 · Terminal and agents
+ What you can click, you can type
+
+ cipi-local does what the app does, with JSON for your scripts. And your AI agent can use it through MCP: create the site, read the mail it sent, find the slow query.
+
+ Off until you turn it on
+
+ No tool deletes anything, or opens a link to the outside
+
+ Claude Code, Cursor, VS Code and whoever speaks MCP
+
+ The same environment without a window, for a box in a cupboard
+
+ AI agents
+
+ Claude Code
+claude mcp add --scope user cipi-local -- cipi-local mcp
+
+ Then ask
+“Make a Laravel site called crm, with a MySQL database.”
+“Open the orders page and tell me why it is slow.”
+“Send the password reset, and check the mail.”
+“Take a snapshot, then try the migration.”
+
+ Yours
+ No account. No telemetry. No cloud of ours.
+
+ Projects, databases, mail, passwords: files on your disk, and nobody hears how you use them. What the app downloads is signed, and checked before it runs.
+
+ What leaves your computer, and when
+
+ Never rootOne small helper asks for your password, and ends
+ Closed to the networkDatabases and mail answer to this computer only
+ Without admin rightsIt works on a company laptop too
+ Clean to removeOne command takes back what it set
+ Easy to tryIt reads your sites from Herd or Valet, and leaves them there
+ Open source, MITAll in one repository, no paid version
+
+ 7PHP versions, side by side
+
+ 8services, one click each
+
+ 0containers
+
+ 0accounts to create
+
+ QuestionsAsked before installing
+
+ Do I need a Cipi server?
+No. Cipi Desktop is a local environment on its own: no server, no account, nothing to sign in to. If you have servers with Cipi, the same app runs them too.
+Is it free?
+Yes, all of it: databases, mail, request insights, sharing, the vault. It is open source under the MIT licence and there is no paid version.
+Does it use Docker?
+No. PHP, Node and the databases run as normal programs of your account, on your own files. Nothing to synchronise, and no virtual machine that eats your memory. See how it works.
+I use Herd, or Valet. Do I have to start again?
+No. Cipi reads your sites from Herd, Valet, Lerd, Flock or EnvKit, shows you what it would do, and leaves the other tool as it is.
+Is it only for Laravel?
+No. Any PHP project works, and Cipi finds the web root of Laravel, Symfony, WordPress, Drupal, CakePHP, CodeIgniter, Magento and others by itself. Anything that listens on a port, a Node application for example, can have a name and a certificate too.
+Why does it ask for my password?
+Once, for three things only the system can do: trust the certificates of your sites, send .test names to Cipi, and answer on ports 80 and 443. The service itself never runs as root. You can also say no, and work without.
+Windows? Intel Macs?
+Not supported. Cipi Desktop runs on macOS 13 or later with Apple silicon, and on Linux. The comparison says what to use instead.
+How does it differ from Yerd?
+The part that serves your sites is based on Yerd by Forjed, and we thank them for it. Around it Cipi adds the vault, SSH, a database client, Git, the toolbox and the servers. If you want only the local environment, Yerd is a good choice.
+
+ Compared with Herd, Yerd, Lerd and Valet
+
+ Open your folder.
+They are all there.
+
+ A few minutes, one password, and every project you have answers to its name.
+
+ Install it See the source
+
+---
+
+# How it works
+
+URL: https://desktop.web.ap.it/docs/how-it-works/
+
+What runs when Cipi Desktop is on: a service in Rust that is your web server, your .test names and your certificates, PHP-FPM per version, and no root.
+
+What happens when you open shop.test
+
+ The browser asks who shop.test is. The system passes the question to Cipi, which answers 127.0.0.1.
+
+ It connects to port 443. Cipi has a certificate for that name, or makes one there and then.
+
+ Cipi knows which folder the name belongs to. An image or a stylesheet it sends itself.
+
+ For the rest, it hands the request to the PHP of that site, and gives you the answer.
+
+There is no nginx, no Apache and no dnsmasq in the way, so there is no file of theirs to edit either.
+
+The pieces
+
+What it is
+cipidThe service: web server, .test names, certificates, mail, and the one that starts PHP and the databases
+cipi-localThe command. It asks the service, over a socket that only you can open
+The appThe same, with a window. Close it, and your sites stay up
+cipi-helperThe only part that ever runs as root: it does one thing, when you type your password, and it ends
+
+PHP is PHP-FPM, a group of workers for each version. A crash in one version does not reach the sites of another.
+
+What needs your password
+
+macOSLinux
+Trust the certificatesThe keychainThe store of the system
+Send .test to CipiA file in /etc/resolversystemd-resolved, or NetworkManager
+Answer on 80 and 443Two small forwarders of launchdA capability on cipid
+
+Terminal
+sudo cipi-local elevate # all three
+sudo cipi-local unelevate # and back
+
+Without administrator rights
+
+A company laptop may never give you that password. Everything still works on port 8080:
+
+ http://localhost:8080/~shop.test opens a site;
+
+ http://localhost:8080/ lists them all.
+
+One site at a time in each browser, and without HTTPS.
+
+Where things are
+
+macOSLinux
+Settings~/Library/Application Support/sh.cipi.Cipi/cipi.toml~/.config/cipi/cipi.toml
+PHP, services and their data, certificates~/Library/Application Support/sh.cipi.Cipi~/.local/share/cipi
+
+On Linux the service is a systemd one, of your user: systemctl --user status cipi.
+
+The source
+
+Everything is in one repository, under the MIT licence: the service and the command in Rust, the app in Tauri and Vue. The local environment is based on Yerd by Forjed, who also build the PHP and the databases it downloads.
+
+ The service, in depth: guide/daemon.md
+
+---
+
+# HTTPS
+
+URL: https://desktop.web.ap.it/docs/https/
+
+Trusted HTTPS for every .test site in Cipi Desktop: a certificate authority made on your computer, a certificate per site, no mkcert and no warnings.
+
+Turn it on
+
+HTTPS
+~ $ cipi-local secure shop
+ok
+# https://shop.test: the padlock is there, http:// redirects
+
+Or the HTTPS switch in the details of a site. cipi-local unsecure shop turns it off.
+
+For Laravel, remember APP_URL=https://shop.test. On a WordPress or a CodeIgniter site, Cipi changes the address the application has stored.
+
+Why the browser trusts it
+
+On its first start Cipi makes a certificate authority for this computer, and the setup asks your password to add it to those the system trusts. From then on each site gets a certificate of its own, signed by it, the first time somebody opens it.
+
+ The key of the authority never leaves your computer, and only your account can read it.
+
+ It can sign certificates for sites, and no other authorities.
+
+ Wildcards such as *.shop.test are covered when you add them to the site.
+
+Skipped it in the setup?
+
+Terminal
+sudo cipi-local elevate trust
+
+Firefox, and the browsers of Linux
+
+They keep a list of their own, and Cipi adds itself to it. It needs certutil, which many distributions leave out. If the browser still complains, install it and trust again:
+
+Ubuntu, Debian
+sudo apt install libnss3-tools
+
+Fedora
+sudo dnf install nss-tools
+
+A browser you have never opened has no list yet: open it once first.
+
+When PHP calls another site
+
+An application that calls https://api.test with cURL finds the certificate good too, because Cipi’s PHP knows the authority. Node does not look there; if it complains, cipi-local status prints the path of the certificate, for NODE_EXTRA_CA_CERTS.
+
+Why .test
+
+The name is reserved: it can never exist on the internet, so sending it to your computer hides nobody’s site. You can choose another ending, cipi-local tld --help says how.
+
+ Certificates, in depth: guide/https.md
+
+---
+
+# Insights
+
+URL: https://desktop.web.ap.it/docs/insights/
+
+Time every request of a local PHP site and find N+1, duplicate and slow queries, with nothing to add to the project. Dumps, jobs, logs and mail as they happen.
+
+Record a site
+
+ Open Insights and choose Add a site.
+
+ Use the site as you normally would.
+
+ Come back.
+
+No package, no provider, no line in your code. Only the sites you add are recorded, the others keep their speed. What is recorded stays on your computer for 24 hours, then it is deleted.
+
+The timing works for any PHP project. Queries are seen as they pass through PDO, so any framework is fine; routes, jobs, views and cache need Laravel.
+
+The overview
+
+The middle request and the slow ones, what failed, how many queries a request makes, and how the time divides between PHP, the database, calls to others and the wait for a free worker. The first request after a pause pays for starting PHP: it is set aside, so it does not spoil the numbers.
+
+What it flags
+
+When
+N+1The same query from the same line, five times or more in one request, with other values
+DuplicateExactly the same query, twice
+Slow queryMore than 100 ms
+Large readA thousand rows or more, without a LIMIT
+Too many queriesMore than 50 in one request
+
+You can change every number. Each one says the file and the line: click to open it in your editor, or Copy AI prompt to hand it over with all it takes to fix it. Dismiss the ones you have decided to live with.
+
+Inside a request
+
+Everything that happened, in order and in time: middleware, controller, queries with their values, cache, logs, calls to other services, jobs sent to the queue.
+
+dump(), without spoiling the page
+
+The Live feed shows the dump() and dd() of your code beside the queries that ran around them, in a window of its own if you want it next to the editor (⇧ ⌘ D, or Ctrl Shift D). Your page and your JSON stay clean.
+
+ On PHP 7.4, 8.0 and 8.1 Insights times the requests, and does not see queries or dumps.
+
+ The whole guide: guide/laravel-dumps.md
+
+---
+
+# Install
+
+URL: https://desktop.web.ap.it/docs/install/
+
+Install Cipi Desktop on macOS (Apple silicon) or Linux: the .dmg, the .deb, the .rpm, the Arch package, or the service without the app. And how to take it away.
+
+What you need
+
+Runs on
+macOS13 or later, on Apple silicon. There is no build for Intel Macs.
+Linuxx86-64 or arm64: Ubuntu 22.04, Debian 12, Fedora 42, Arch, or newer (glibc 2.35)
+WindowsNot supported. Other tools are.
+
+macOS
+
+ Download Cipi_MacOS_AppleSilicon_v….dmg from the latest release.
+
+ Open it and drag Cipi to Applications.
+
+ Open Cipi. macOS may ask you to allow its service in System Settings › General › Login Items.
+
+Linux
+
+Download the package of your distribution from the latest release and install it with your package manager, so that it brings what it needs.
+
+Ubuntu, Debian
+sudo apt install ./Cipi_Linux_x86_64_v*.deb
+
+Fedora
+sudo dnf install ./Cipi_Linux_x86_64_v*.rpm
+
+Arch
+sudo pacman -U ./Cipi_Linux_x86_64_v*.pkg.tar.zst
+
+On an arm64 computer the files are called Arm64 in place of x86_64, for Debian, Ubuntu and Fedora.
+
+The first time
+
+Cipi asks what you came for. For a local environment choose Set up this computer; the other two, a Cipi server and the vault, stay one click away.
+
+ Install. The service, the newest PHP and the terminal commands, with one click.
+
+ Projects. Choose the folder you keep them in. Nothing is moved or changed.
+
+ HTTPS and addresses. Your password, once, for three things: to trust the certificates of your sites, to send .test names to Cipi, and to answer on ports 80 and 443.
+
+ No password to give? Skip the third step. Your sites still work, at http://localhost:8080/~shop.test. Without administrator rights says how.
+
+Coming from Herd, Valet or another tool that is still running? They want the same ports. Read Coming from another tool first.
+
+In the terminal
+
+The setup puts cipi-local on your PATH, with php, composer and the other tools you install. Open a new terminal, and look:
+
+Is it there?
+~ $ cipi-local status
+daemon running (pid 4821, up 2h 13m, rss 6.2 MB)
+tld .test
+http 80
+https 443
+dns 127.0.0.1:1053
+sites 3 parked, 1 linked, 2 secured
+php
+ 8.5 (default) running pid 4830
+
+For a computer without a screen there is the service without the app:
+
+$curl -fsSL https://raw.githubusercontent.com/cipi-sh/desktop/main/scripts/install.sh | sh
+
+Take it away
+
+Terminal
+sudo cipi-local uninstall
+
+It stops the service, takes back the certificate, the .test names and the ports, and asks before it deletes its settings, its PHP versions and its databases. Then move the app to the Trash, or remove the package. Your projects are never touched.
+
+ The databases of your projects live in Cipi’s services. Back them up before you go.
+
+ The whole guide: guide/getting-started.md
+
+---
+
+# On your phone
+
+URL: https://desktop.web.ap.it/docs/lan/
+
+Open a local .test site on a phone or another computer of the same network: scan a code, or set the device up to use the .test names and the certificate.
+
+The phone beside you
+~ $ cipi-local lan enable
+~ $ cipi-local lan open shop
+shop is open on the LAN at http://192.168.1.42:7400
+Scan this on a phone on the same network:
+
+Only the sites you open are reachable this way, and only from your own network. Each one keeps its port, so a bookmark on the phone still works tomorrow.
+
+It is plain http://, on the address of your computer. If the application writes shop.test in its links, set APP_URL to that address while you test, and build the frontend: the Vite server does not leave your computer.
+
+Another computer, with the real names
+
+A second Mac or a Linux computer can use https://shop.test as you do. Create setup code, or cipi-local remote-setup, prints a command to run there. It trusts your certificates and sends .test to you; the code works once, for 15 minutes.
+
+For this, your computer has to answer on ports 80 and 443 from outside too. On a Mac:
+
+Terminal
+sudo cipi-local elevate lan
+
+When you are done
+
+Terminal
+cipi-local lan disable
+
+ This is off until you turn it on. Do not leave it on in a café: databases and mail are never exposed, your sites are. This part is recent, and still marked as beta.
+
+ Firewall, ports, other systems: cli/lan.md
+
+---
+
+# Mail
+
+URL: https://desktop.web.ap.it/docs/mail/
+
+Cipi Desktop catches every email your local projects send, with nothing to install: read the HTML, the text, the headers and the attachments. Nothing goes out.
+
+Point the project at it
+
+.env
+MAIL_MAILER=smtp
+MAIL_HOST=127.0.0.1
+MAIL_PORT=2525
+MAIL_ENCRYPTION=null
+
+It is on from the start: no user, no password, no encryption. Whatever can send mail to a port works, in any language. The page has the same lines under Setup.
+
+Read it
+
+As a customer would, or as a developer: the HTML, its source, the plain text and the headers, each in a tab. Attachments open. Light and Dark show how the message looks in both.
+
+Images that come from elsewhere are blocked until you load them, so opening a message tells nobody; those of your own .test sites show at once.
+
+The number of unread ones is in the sidebar and in the menu bar. The mailbox can have a window of its own, to keep beside the browser.
+
+In the terminal, or in a test
+
+Mail
+~ $ cipi-local mail list
+ID FROM SUBJECT
+000003 Example <hi@example.com> Password Reset
+000002 shop@acme.test Your order shipped
+~ $ cipi-local mail show 000003
+From: Example <hi@example.com>
+To: you@app.test
+Subject: Password Reset
+
+Your OTP is 416063.
+
+With --json a script can read them. cipi-local mail clear empties the box.
+
+ The whole guide: guide/mail.md
+
+---
+
+# New project
+
+URL: https://desktop.web.ap.it/docs/new-project/
+
+Create a Laravel, WordPress, Slim, CodeIgniter or CakePHP project in Cipi Desktop, with its tools, its database and its .test address. Laravel in PHP, Rust or Go.
+
+What you can start from
+
+StarterWhat happens
+LaravelThe Laravel installer, with your starter kit, tests, database and Node release
+Laravel, in Rust or GoThe official Laravel CLI; Cipi starts the server of the application when you open the site
+WordPressDownloaded, configured and installed, with its database and an administrator
+Slim, CodeIgniter, CakePHPThe Composer template of the framework
+
+The second step shows the options of what you picked, and the command they add up to. If a tool is missing, Composer or Node or Rust, it is listed there with a button that installs it.
+
+Laravel
+
+The options are those of laravel new: no kit, React, Vue, Svelte, Livewire or one of the community; authentication or none; Pest or PHPUnit; SQLite, MySQL, MariaDB, PostgreSQL or SQL Server; npm, Bun or pnpm; Git and Boost. It needs PHP 8.3 or newer.
+
+Laravel in Rust, Laravel in Go
+
+These applications have a server of their own, so there is no PHP to choose. Cipi gives them the same .test address, certificate, domains and links, forwards the requests, and builds and starts the application on the first visit. Rust needs 1.99, Go 1.27: the app installs both.
+
+Terminal
+cipi-local laravel-rust --help
+cipi-local laravel-go --help
+
+WordPress
+
+Give the site a title and the administrator a name; choose MySQL or MariaDB, a version and a language. Cipi creates the database, starting the service if it has to, and leaves you signed in.
+
+Meanwhile
+
+Close the window if you like. The work goes on, the sidebar shows it, and a notice tells you how it ended. When it is done, the project file writes down how the site is set up, for whoever clones it next.
+
+ The whole guide: guide/sites.md
+
+---
+
+# Node and the other tools
+
+URL: https://desktop.web.ap.it/docs/node-and-tools/
+
+Node.js per project from .nvmrc, plus Composer, Bun, pnpm, the Laravel installer, WP-CLI, Go and Rust, installed by Cipi Desktop without Homebrew or nvm.
+
+Node, as the project asks
+
+Releases of Node live side by side. For each project Cipi looks, in this order, at:
+
+ its .nvmrc;
+
+ its .node-version;
+
+ what you chose for the site;
+
+ the default.
+
+Terminal
+cipi-local install tool node 24
+cipi-local install tool node lts/jod
+cipi-local node use 24 # the default
+cipi-local node use 22 --site blog # only this site
+
+In a terminal, plain node and npm are the default. cipi-local exec npm run build uses the one of the project you are in.
+
+The others
+
+ToolTo install itGives you
+Composercomposercomposer
+Laravel installerlaravellaravel
+WP-CLIwp-cliwp
+Bun, pnpmbun, pnpmbun, bunx, pnpm, pnpx
+Gogogo, gofmt
+Rustrustuprustup, cargo, rustc
+Tunnelscloudflared, ngrok, zrokthe same names; zrok2 for zrok
+Admineradminerthe database manager, at adminer.test
+Cipi CLIcipi-clicipi-cli, for servers with Cipi
+
+Terminal
+cipi-local install tool composer
+cipi-local tools # what is there, and what is not
+
+A tool you installed yourself is found and used, marked External. Updates are announced, never installed behind your back.
+
+ Tool by tool: guide/tooling.md
+
+---
+
+# PHP versions
+
+URL: https://desktop.web.ap.it/docs/php/
+
+PHP 8.2 to 8.5 side by side in Cipi Desktop, 7.4 to 8.1 on request, one version per site, settings per version, custom extensions and the terminal.
+
+Install a version
+
+PHP
+~ $ cipi-local install php 8.4
+PHP 8.4 done
+ok
+~ $ cipi-local use shop 8.4
+ok
+
+Or PHP › Install PHP. The builds are self-contained: no Homebrew, no package of your distribution, nothing compiled here. They are signed, and checked before they run.
+
+You ask for 8.4 and get its newest patch. When a newer one comes out, Cipi tells you; cipi-local update php 8.4 installs it.
+
+One per site
+
+A site follows the default version until you choose another one in its details, or with cipi-local use shop 8.3. cipi-local use 8.5, without a site, changes the default.
+
+In the terminal
+
+php and composer are the default version. Inside a project that uses another one, exec runs the right one:
+
+Terminal
+cd ~/Sites/shop
+cipi-local exec php artisan migrate
+cipi-local exec composer install
+cipi-local which php
+
+Settings
+
+Shared defaults hold for every version: memory, upload size, execution time. A version can have its own on top. No php.ini to look for:
+
+Terminal
+cipi-local php ini set 8.4 apc.shm_size 128M
+
+Only the version you change restarts, so the other sites do not notice.
+
+Extensions
+
+What Laravel, Symfony and WordPress ask for is already in: intl, gd, imagick, redis, sodium, opcache, swoole, the drivers of MySQL, PostgreSQL and SQLite. php -m has the list. One of yours goes in as a file:
+
+Terminal
+cipi-local php ext add 8.4 ~/lib/scrypt.so
+
+PHP 7.4, 8.0 and 8.1
+
+They no longer get security fixes, so Cipi installs them only if you say you know:
+
+Terminal
+cipi-local install php 7.4 --legacy
+
+A site can use them; they cannot be the default. Insights times their requests without seeing the queries, and there is no Xdebug or coverage for them.
+
+ All the settings and the list of extensions: guide/php-versions.md
+
+---
+
+# Privacy and security
+
+URL: https://desktop.web.ap.it/docs/privacy/
+
+Cipi Desktop has no account and no telemetry. What stays on your computer, what is downloaded and from where, and what to mind on a shared network.
+
+What stays here
+
+Your projects, the databases, the captured mail, the requests that Insights records, the vault: all of it is in files on your disk. The app does not report what you do, nor how often, to anybody.
+
+What goes out
+
+WhenTo whom
+It looks for a new version of itself, every few hoursGitHub
+You install PHP, a service or a tool, or it looks for their updatesGitHub, nodejs.org, go.dev, getcomposer.org, npm, MongoDB, ngrok
+You share a siteCloudflare, ngrok or zrok, whichever you chose: the visits pass through them
+You check a projectosv.dev and endoflife.date, with the names and versions of its packages
+You use a tool of the toolbox that looks something upThe one written under its title
+You connect a serverThat server, and nobody else
+
+Behind a company proxy, Settings › Network, or cipi-local network proxy --help.
+
+What it downloads is checked
+
+PHP and Cipi itself are signed: a file with the wrong signature or the wrong sum is not installed. On macOS the app is notarized by Apple.
+
+Where secrets are
+
+ The vault is encrypted, with its key in the keychain of your system or behind your master password.
+
+ The key of the certificate authority is readable by you alone. Keep it so: whoever has it can pretend to be any site to your browser.
+
+ The local databases have no password, and answer to this computer only.
+
+On a network that is not yours
+
+Nothing here answers to other computers unless you turn on LAN or share a site. Both show in the sidebar while they are on. Turn them off before you sit down in a café.
+
+You found a hole
+
+Please write to us before you write about it: open a private report on GitHub.
+
+---
+
+# Vite, queues and the rest
+
+URL: https://desktop.web.ap.it/docs/processes/
+
+Run Vite, Horizon, a queue worker or the scheduler with a site in Cipi Desktop: they start on the first request and stop when you leave the project alone.
+
+With the site
+~ $ cipi-local processes add acme-shop vite "npm run dev" --ready file:public/hot
+~ $ cipi-local processes add acme-shop horizon "php artisan horizon"
+# you open https://acme-shop.test …
+~ $ cipi-local processes list
+acme-shop: ready, idle timeout 15 min (default), tunnel/LAN wake on (default)
+ NAME KIND MODE STATE PID COMMAND
+ vite daemon on_request running 48213 npm run dev
+ horizon daemon on_request running 48231 php artisan horizon
+
+The first time you open the site, Cipi starts both, shows a waiting page while they get ready, then your page. Fifteen minutes after the last visit it stops them. A project you are not working on costs nothing.
+
+Add one
+
+In the details of a site, Processes › Add process. The common ones are ready to pick: Vite, Horizon, queue worker, scheduler, Reverb, migrations.
+
+When it runs
+
+StartsStops
+On requestWith the first visitWhen the site has been quiet for 15 minutes
+AlwaysWith CipiWhen you stop it
+ManualWhen you say soWhen you stop it
+
+A command that ends, such as php artisan migrate --force, is run once: it comes first, and the site waits for it to finish well.
+
+When it is ready
+
+Cipi serves the page once the command says it is up: a file that appears (file:public/hot, the best one for Vite), a port that answers (tcp:5173), some seconds (delay:5), or simply that it is still running.
+
+When it goes wrong
+
+The site shows which command failed and the end of what it printed, with a button to try again: often it is an npm install you forgot. Who looks from outside, through a link or the network, sees only that the site is not available.
+
+Terminal
+cipi-local processes logs acme-shop vite -n 50
+cipi-local processes restart acme-shop horizon # after you changed a job
+
+For the whole team
+
+Put them in the project file, and whoever clones the project has them too, after reading them and saying yes.
+
+ Time limits, signals, logs: guide/site-processes.md
+
+---
+
+# One file per project
+
+URL: https://desktop.web.ap.it/docs/project-file/
+
+Commit a .cipi.toml and everybody gets the same site with cipi-local init: PHP and Node versions, HTTPS, domains, services, processes. Every key explained.
+
+A colleague’s first day
+~ $ git clone git@github.com:acme/invoices.git && cd invoices
+Cloning into 'invoices'…
+~/Code/invoices $ cipi-local init
+Applying /home/dev/Code/invoices/.cipi.toml
+applied: linked invoices
+applied: PHP 8.4
+applied: HTTPS on
+applied: domain api.invoices.test
+installed: mysql 8.4.13.1
+installed: redis 9.2.2
+done: 6 applied, 0 unchanged, 0 warning(s), 0 failed
+
+The file
+
+.cipi.toml
+name = "invoices"
+php = "8.4"
+secure = true
+node = "24"
+domains = ["api.invoices"]
+extensions = ["redis"]
+
+[services]
+mysql = "8.4"
+redis = "*"
+
+[[processes]]
+name = "vite"
+command = "npm run dev"
+ready = { file = "public/hot" }
+
+Every key is optional, and an empty file is a valid one.
+
+KeyWhat it does
+nameThe address of the site. Without it, the name of the folder
+phpIts version, installed if it is missing
+nodeA major, a full version, "lts/*" or a named LTS
+secureHTTPS
+domainsMore addresses, without the .test: "admin.invoices", "*.invoices"
+extensionsPHP extensions the project needs. Cipi checks them and says if one is missing
+[headers]Headers added to every response
+[proxy_rules]A path and the port that answers it: "/app" = "http://127.0.0.1:8080"
+[services]An engine and its version. "8.4" is any 8.4, "*" is any at all
+[[processes]]Commands that run with the site: see Vite, queues and the rest
+idle_timeoutMinutes without a visit before those commands stop
+
+A key Cipi does not know is an error that names it, so phpp = "8.4" does not pass in silence.
+
+Write one
+
+Run cipi-local init in a project without the file: it asks a few questions, with the answers of the site you already have, and shows the result before it writes it. From the app, ⋯ › Export to .cipi.toml writes it from the site as it is.
+
+From then on, change the PHP or the domains of the site as you always do, and the file follows. Comments of yours are lost when it does.
+
+What applying it does
+
+It adds and it updates; it never removes. A domain you added for yourself stays. Run it twice and the second time everything is unchanged. It creates no databases: that is cipi-local db create mysql invoices.
+
+ The commands in [[processes]] run on the computer of whoever applies the file. So Cipi prints each one in full and asks first, and asks again if somebody changes them. Read them, above all in a repository you do not know.
+
+ Every key, every rule: project-file.md
+
+---
+
+# Proxies
+
+URL: https://desktop.web.ap.it/docs/proxies/
+
+Give a .test name and trusted HTTPS to anything on a port of your computer, a Node server, a container, Reverb, or answer a path of a site with it.
+
+A name for a port
+
+Terminal
+cipi-local proxy add docs http://localhost:3000
+cipi-local secure docs # https://docs.test
+
+The name can have dots, api.account, and take more domains and headers like a site.
+
+A path of a site
+
+Everything on shop.test goes to PHP, except what is below /app:
+
+Terminal
+cipi-local proxy add shop /app http://127.0.0.1:8080
+
+This is what a WebSocket server wants: same address, same certificate, so cookies work and there is no cross-origin setting to write. For Laravel Reverb you do not even need this: add it from Services and the rule comes with it.
+
+Good to know
+
+ WebSockets go through, and the server behind sees the original host and the address of the visitor in the usual X-Forwarded-* headers.
+
+ If nothing answers on the port you get a 502 at once, not a page that hangs.
+
+ Without administrator rights Cipi itself uses 8080 and 8443: move the server that wants one of the two.
+
+ A service that Cipi starts for you is a process; a service that something else starts is a proxy. Often you want both.
+
+ The whole guide: guide/proxies.md
+
+---
+
+# Servers, if you have them
+
+URL: https://desktop.web.ap.it/docs/servers/
+
+Cipi Desktop also runs servers with Cipi: applications, deploys, databases and certificates, from the window where you develop. Optional, and off until you connect one.
+
+What it adds
+
+Applications, deploys and rollbacks, databases, certificates, backups, logs, firewall: what the server’s own panel does, without a panel to host. The app talks to the server’s API over HTTPS, with a token kept in the keychain of your system. Nothing sits in between.
+
+And it closes the circle with your projects: the page of a local site lists the applications that run it, says if they are behind, and shows the commits a deploy would bring.
+
+Connect one
+
+On the server, make a token:
+
+On the server
+sudo cipi api token create --name=desktop --full-access
+
+In the app, Servers › Connect a server: its address, and the token.
+
+What Cipi is
+
+An open-source platform that turns a VPS into a place to deploy PHP: isolated applications, releases without downtime, queues, certificates. It has docs of its own, with a section on this app and servers.
+
+ The whole guide: guide/servers.md
+
+---
+
+# Databases and services
+
+URL: https://desktop.web.ap.it/docs/services/
+
+MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch, S3 storage and Laravel Reverb on your computer without Docker, with backups and snapshots.
+
+Which ones
+
+ServiceName in the terminalPort
+MySQLmysql3306
+MariaDBmariadb3306
+PostgreSQL, also with PostGISpostgres5432
+Redis (it is Valkey, and your client does not notice)redis6379
+MongoDBmongodb27017
+Meilisearchmeilisearch7700
+S3 storageversitygw7070
+Laravel Reverb, one for each sitereverbthe next free one
+
+MySQL and MariaDB want the same port: change it for one of the two if you need both.
+
+A database
+~ $ cipi-local service install mysql 8.4
+mysql 8.4 done
+ok
+~ $ cipi-local db create mysql invoices
+ok
+~ $ cipi-local db list mysql
+invoices
+
+They answer on 127.0.0.1 only, so nobody on your network sees them, and the databases ask for no password: root, or postgres, and an empty one. That is right for a laptop and for nothing else.
+
+The lines for the .env
+
+Click a service, pick a database, Copy for .env. For Laravel the block is complete.
+
+Copies, imports, snapshots
+
+Terminal
+cipi-local db backup mysql shop shop.sql.gz
+cipi-local db import mysql shop dump-from-a-colleague.sql
+cipi-local db snapshot create mysql shop before-upgrade
+cipi-local db snapshot list mysql shop
+
+A snapshot is a copy that stays in Cipi: take one before a migration you are not sure of, and go back in seconds. Restoring takes one of the present state first, so you can change your mind.
+
+Browse data opens the database in Cipi’s own client. mysql, psql, mongosh and the others are in your terminal, and already know where to connect.
+
+S3 storage
+
+For the code that uploads to a bucket. Each bucket is a folder of your disk, and the keys are made for you:
+
+Terminal
+cipi-local s3 create-bucket user-uploads
+cipi-local s3 creds --show-secret
+
+In Laravel add AWS_ENDPOINT=http://127.0.0.1:7070 and AWS_USE_PATH_STYLE_ENDPOINT=true; the app has the whole block to copy.
+
+Laravel Reverb
+
+Add service › Reverb, then the site. Cipi runs it, and answers wss://shop.test/app with it, on the certificate of the site. The lines for the server and for Echo are side by side, ready to copy.
+
+Versions and settings
+
+Change the version of a service and its data stays; a new major of PostgreSQL starts empty, with the old data kept beside it. Your own settings survive an update:
+
+Terminal
+cipi-local service set mysql max_allowed_packet 256M
+cipi-local service restart mysql
+
+ Every service, every setting: guide/services.md
+
+---
+
+# Share a site
+
+URL: https://desktop.web.ap.it/docs/sharing/
+
+Give a local .test site a public HTTPS link through Cloudflare, ngrok or zrok, with a password, a stable address on your domain and webhooks that arrive.
+
+A public link
+~ $ cipi-local install tool cloudflared
+~ $ cipi-local tunnel share shop
+Cloudflare done
+https://calm-river-1234.trycloudflare.com
+~ $ cipi-local tunnel password shop 's3cret'
+~ $ cipi-local tunnel stop shop
+
+No account, nothing to open on the router. Or Share in the app, which shows the code to scan as well.
+
+Through whom
+
+What it takesGood for
+Cloudflare, quick linkNothingShowing something now. The address changes every time
+Cloudflare, your domainAn account with the domain on itAn address that stays, such as demo.example.com
+ngrokIts tokenA fixed address, also on the free plan
+zrokIts tokenAn open-source service, which you can host
+
+A site can have several at once. Tokens are typed once, under Providers.
+
+Mind who can see it
+
+ Anyone with the link gets in, unless you set a password. The browser asks for it; any username is fine.
+
+ Stop it when you are done. Quick links do not come back by themselves when Cipi restarts.
+
+Before you send it
+
+ Build the frontend, with npm run build. The Vite server stays on your computer, and without it the page arrives without its style.
+
+ The pages you keep for yourself, Debugbar or Telescope, become public, because every visitor seems to come from your computer. Turn them off, or set a password.
+
+ Links inside mail and jobs still say shop.test: they come from APP_URL.
+
+The rest takes care of itself: Laravel gets the public address and HTTPS with nothing to configure, and WordPress is told its new name for those visits only.
+
+ Your own domain, limits, webhooks: guide/sharing.md
+
+---
+
+# Sites
+
+URL: https://desktop.web.ap.it/docs/sites/
+
+How a folder becomes a site on .test in Cipi Desktop: parked folders, linked projects, web roots, more domains, wildcards, headers and routing rules.
+
+Park a folder, or link a project
+
+Parking a folder makes a site of everything inside it, now and later:
+
+cipi-local park ~/Sites
+~/Sites/blog → http://blog.test
+~/Sites/shop → http://shop.test
+~/Sites/laravel.com → http://laravel.test
+
+A folder named after a domain loses the .com. You can park more than one folder; cipi-local unpark stops serving one, and deletes nothing.
+
+Linking gives an address to one project, wherever it is, with a name you choose:
+
+Terminal
+cd ~/Code/invoices-2024
+cipi-local link invoices # http://invoices.test
+
+A name has letters, digits and hyphens. In the app both are under Add existing.
+
+Everything about a site
+
+Click a site for its details: open it in the browser, in your editor, in a terminal or in the file manager; change its PHP, its Node, its HTTPS. Stars and groups keep a long list in order. The ⋯ menu has the rest, from the web root to the public link.
+
+The web root
+
+Most frameworks do not serve their root folder. Cipi looks at the project and picks the right one:
+
+FrameworkServed from
+Laravel, Symfony, CodeIgniter 4public/
+CakePHPwebroot/
+Drupal with Composer, Yii2web/
+Magento 2pub/
+WordPress, plain PHPthe project itself
+
+It keeps looking: clone a project into a parked folder and it is served correctly a second later. To decide yourself, ⋯ › Change web root…, or cipi-local root shop web; --auto gives it back to Cipi.
+
+More domains
+
+A site answers at its own name and nothing else, until you add to it: another name, a subdomain, a wildcard for an application with a tenant per subdomain.
+
+Domains
+~ $ cipi-local domain add invoices api.invoices.test
+ok
+~ $ cipi-local domain add invoices '*.invoices.test'
+ok
+~ $ cipi-local domain list invoices
+invoices: invoices.test (primary), api.invoices.test, *.invoices.test
+
+An exact name wins over a wildcard, so admin.invoices.test can belong to another site.
+
+Headers and routes
+
+A frontend on app.test that calls api.test needs one header, and there is no nginx file to look for:
+
+Terminal
+cipi-local header set api Access-Control-Allow-Origin https://app.test
+
+A routing rule says who answers below a path when no file does: an old portal with its API in a folder, or a frontend that has its own router.
+
+Terminal
+cipi-local route add portal /api api/index.php
+cipi-local route add dashboard / index.html
+
+WordPress, already signed in
+
+On a WordPress site, WP Admin opens the dashboard as its administrator, without the sign-in page. It is on for the sites that Cipi creates; for the others, turn on WordPress auto-login in the details.
+
+ Every setting of a site: guide/sites.md
+
+---
+
+# SSH and files
+
+URL: https://desktop.web.ap.it/docs/ssh/
+
+A terminal on your servers and their files over SFTP, inside Cipi Desktop: connections and keys in the vault, jump hosts, split panes, fingerprints checked.
+
+Add a server
+
+Vault › SSH › New connection. Paste the command you use now, ssh -p 2222 deploy@web.example.com, and the form fills itself. The servers of your ~/.ssh/config come in all together from Import.
+
+To go somewhere once, type its address in the search box and press Enter.
+
+How it signs in
+
+ With your SSH agent and the keys in ~/.ssh, as you do now;
+
+ with a key kept in the vault, which is never written on the disk;
+
+ with a password, saved or asked each time;
+
+ through another server first, if that is the only way in.
+
+The first time, Cipi shows the fingerprint of the server before it sends anything. If a server you know shows up with another one, it stops and says so.
+
+The terminal
+
+Each server is a tab that stays connected while you work elsewhere. Split it in up to four, keep the commands you repeat as snippets, reconnect with a click. On a server you marked Production, pasting several lines asks first.
+
+The files
+
+Drop files to upload them. Open a text file, change it, save: it is written back, and if somebody changed it in the meantime you decide which one stays.
+
+Keys
+
+Keys makes them, Ed25519 or others, and puts the public half on a server for you, so that it stops asking for a password.
+
+ The whole guide: guide/ssh.md
+
+---
+
+# Packages for your sites
+
+URL: https://desktop.web.ap.it/docs/suite/
+
+Add Larapilot, Partitura, Checkpoint and the other packages of the family to a local site from Cipi Desktop: Composer on the right PHP, then their setup.
+
+PackageForWhat it does
+LarapilotLaravelSpecs, backlog and quality checks for the agents that write the application
+PartituraSymfonyThe same, for Symfony
+CheckpointLaravelA security scan of code, settings and packages
+Boogle ClientLaravelSends the errors of the application to your Boogle
+Checkin ClientLaravelSign in with your Checkin
+Cipi Agent, Cipi Cache, Cipi SDKPHP, Laravel, WordPressFor applications on a server with Cipi
+
+In the terminal
+
+Terminal
+cd ~/Sites/blog
+cipi-local packages install larapilot
+cipi-local packages run larapilot doctor
+cipi-local packages list
+
+Any other package is Composer as always: cipi-local exec composer require … runs it on the PHP of the site. If a step fails or you cancel, look at composer.json in Git before going on.
+
+The ones that want a server
+
+Mario, Johnny, Hub, Boogle, Hackly, IndieStats, Newsletter, Checkin and Studio run on a server of yours. They are at the foot of this page.
+
+ The whole guide: guide/suite.md
+
+---
+
+# The toolbox
+
+URL: https://desktop.web.ap.it/docs/toolbox/
+
+Check a site or a project, read a certificate, decode a token, write a cron line, turn curl into Laravel: the small tools of every day, on your computer.
+
+Under its title, each tool says what it sends and to whom. Most send nothing. ⌘ K (Ctrl K on Linux) opens one by name, or by a word such as base64.
+
+Check a site
+
+Security, speed, search, accessibility, privacy, and what to fix first. It works on a public address and on a .test one, before anybody else sees it. The report copies as Markdown.
+
+Check a project
+
+Packages with a known hole and the version that closes it; how long your PHP and your Laravel are still supported; what is in .env.example and not in .env. Of your .env it reads the names, never the values.
+
+The rest
+
+Look upDNS and mail records (SPF, DKIM, DMARC), a certificate, an HTTP request from a pasted curl, who holds a port
+ConvertBase64, URL, JSON and PHP arrays, curl to the Http facade, dates, upper and lower case in all their forms
+GenerateAPP_KEY, passwords, UUID and ULID, hashes, QR codes
+TryA cron line, a regular expression, a JWT, a password against its hash, two texts side by side
+
+Passwords, secrets and tokens are forgotten when you leave the page.
+
+ Every tool: guide/toolbox.md
+
+---
+
+# Updates
+
+URL: https://desktop.web.ap.it/docs/updates/
+
+How Cipi Desktop updates itself, PHP, Node and the databases: it tells you, you decide when, and the files are signed. Stable and edge channels.
+
+Cipi itself
+
+The app shows what is new and asks. On Linux it installs the package of your distribution, so it asks for your password. In a terminal:
+
+Terminal
+cipi-local update # is there a new one?
+cipi-local update --yes # install it
+
+The sites stop for the moment in which the service restarts. Your projects, databases and settings stay as they are.
+
+PHP, Node and the tools
+
+Cipi looks for newer builds twice a day, and marks those that have one.
+
+Terminal
+cipi-local update php 8.4 # or all of them, without a number
+cipi-local install tool composer # again: it brings the newest
+
+You asked for PHP 8.4, and you stay on 8.4: only its last number changes.
+
+Databases
+
+A service stays on its version until you change it. Take a copy first, then:
+
+Terminal
+cipi-local service available mysql
+cipi-local service change-version mysql 8.4
+
+Stable, or edge
+
+Stable is what you get. Edge brings the versions we are about to release, for who likes to find the problems first: Settings, or cipi-local update --edge --yes. --stable goes back, from the next stable version on.
+
+From Cipi 2
+
+Cipi for Mac 2 was an app for servers, with a smaller local environment. Version 3 keeps your servers, and offers to bring the sites over; local databases have to be exported first. The guide to the upgrade says how.
+
+What changes in each version is in the changelog.
+
+---
+
+# The vault
+
+URL: https://desktop.web.ap.it/docs/vault/
+
+An encrypted vault in Cipi Desktop for passwords, tokens, one-time codes, SSH keys and databases, by project. One file on your computer, sent nowhere.
+
+What it keeps
+
+Passwords, tokens with the day they expire, notes, one-time codes, SSH connections and keys, databases. Each one can have a project, a folder, tags and fields of yours. A project gathers what belongs to one job, and you can export it on its own to hand it over.
+
+One-time codes
+
+Paste the key a site shows beside its QR code, or the otpauth:// link, and the code of the second factor is there under the password. More than one if you need: another account, the root user of a cloud.
+
+The lock
+
+Without a master password the vault opens for whoever uses your account: its key is in the macOS Keychain, or in the keyring of your Linux desktop. Security › Set a master password makes it ask, when Cipi starts, when you have been away, when the computer sleeps.
+
+ If you forget the master password, what is in the vault is lost. Nobody can reset it, because nobody else has it.
+
+Bring yours
+
+Import & export reads 1Password, Bitwarden and Vaultwarden, LastPass, KeePass and KeePassXC, Dashlane, Proton Pass, NordPass, the browsers, any CSV, and your ~/.ssh/config. You see what is new before anything is saved.
+
+Delete the exported file afterwards: it is plain text.
+
+Take a copy
+
+There is no cloud, so there is no other copy unless you make one. A backup is encrypted with a password you choose for it; keep it somewhere else.
+
+How it is encrypted
+
+XChaCha20-Poly1305 with a random key; the master password locks that key through Argon2id. The code is open to read.
+
+ The whole guide: guide/vault.md

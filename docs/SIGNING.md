@@ -31,17 +31,20 @@ certificate:
 ```bash
 scripts/release.sh --version 3.1.0 --no-tag
 scripts/release-mac.sh
+gh workflow run release.yml --repo cipi-sh/desktop -f version=3.1.0
 ```
 
 The first pushes the version without a tag, so `release.yml` does not start. The
 second builds, signs and notarizes on your Mac, checks the result as the Mac of
 whoever downloads it would, and leaves the draft. `scripts/signing.sh` gets the
-Mac ready for it, once. Publishing it creates the tag:
+Mac ready for it, once. The third has GitHub build the Linux packages and headless
+archives from the commit of the draft, and add them to it. Publish when it has
+ended. That creates the tag:
 `release.yml` sees that the version is out and builds nothing, and `updates.yml`
 runs as usual. `--check` says what is missing without building.
 
-The draft has the Mac app only, with no Linux packages and no headless archives.
-Copies installed from those hear of the version but find nothing to install.
+The draft has no headless archive for a Mac. Copies installed from one hear of
+the version but find nothing to install.
 
 The [README](../README.md#3-publish-it-from-your-mac) goes through it from the
 start.

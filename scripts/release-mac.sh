@@ -7,7 +7,7 @@
 #   scripts/release-mac.sh --check                # is everything ready? builds nothing
 #   scripts/release-mac.sh
 #
-# It makes no Linux packages. release.yml makes those too, on GitHub.
+# It makes no Linux packages. release.yml adds them to the draft, on GitHub.
 #
 # scripts/signing.sh gets the certificate and the login with Apple ready, once.
 # To use others, see scripts/lib/apple.sh. The key that signs updates is in
@@ -187,8 +187,11 @@ fi
 
 cat << END
 
-Nobody sees it yet. Download the .dmg from the draft, try it, better on another
-Mac, then publish:
+Nobody sees it yet. Have GitHub add the Linux packages to it, and wait for them:
+
+  gh workflow run release.yml --repo $repo -f version=$version
+
+Download the .dmg from the draft, try it, better on another Mac, then publish:
 
   gh release edit $tag --repo $repo --draft=false
 END

@@ -124,7 +124,8 @@ jobs:
   draft:
     name: draft release
     needs: [check, build, fedora]
-    runs-on: ubuntu-22.04
+    # Not 22.04, which has no minisign package.
+    runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       VERSION: ${{ needs.check.outputs.version }}

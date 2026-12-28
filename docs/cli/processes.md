@@ -146,7 +146,7 @@ the matching default. Changes apply from the next start or stop.
 ## See also
 
 - [Site Processes guide](../guide/site-processes.md)
-- [Project file `[[processes]]`](../project-file#processes) to commit processes
+- [Project file `[[processes]]`](../project-file.md#processes) to commit processes
   with a project
 - [Config file `[site_processes]`](../configuration.md#site_processes) for how they
   are stored

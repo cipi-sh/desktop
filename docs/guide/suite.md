@@ -41,8 +41,6 @@ A package that another one brought in has no **Remove**: it goes with the other.
 
 ### Good to know
 
-- **Checkin Client** is not on Packagist. Cipi adds its Git repository to the `composer.json` of the project.
-- **Boogle Client** needs Guzzle 7. On an app with Guzzle 8, Composer takes it back to 7.
 - A package that needs a newer PHP than the site's says so. Change the [PHP of the site](php-versions.md) first.
 
 ## Apps for a server of yours

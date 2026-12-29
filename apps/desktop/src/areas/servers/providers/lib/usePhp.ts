@@ -11,14 +11,16 @@ const parts = (version: string): [number, number] => {
   return [major ?? 0, minor ?? 0];
 };
 
-/** The newest PHP the connectors run on. */
-export function newestFor(versions: readonly string[]): string | null {
+/** The newest PHP the connectors run on. It may become the only one here, so a
+ *  `partial` one, without Xdebug, coverage or Insights yet, comes last. */
+export function newestFor(versions: readonly string[], partial: readonly string[] = []): string | null {
   const order = (a: string, b: string): number => parts(b)[0] - parts(a)[0] || parts(b)[1] - parts(a)[1];
   const fits = versions.filter((v) => {
     const [major, minor] = parts(v);
     return major > OLDEST[0] || (major === OLDEST[0] && minor >= OLDEST[1]);
   });
-  return [...fits].sort(order)[0] ?? null;
+  const complete = fits.filter((v) => !partial.includes(v));
+  return [...(complete.length ? complete : fits)].sort(order)[0] ?? null;
 }
 
 const version = ref<string | null>(null);
@@ -50,7 +52,8 @@ export function usePhp(): Php {
       if (installing.value) return;
       problem.value = null;
       try {
-        version.value = newestFor((await availablePhp()).available);
+        const { available, partial } = await availablePhp();
+        version.value = newestFor(available, partial);
         if (!version.value) problem.value = "There is no PHP to install just now. Check the connection and try again.";
       } catch (e) {
         problem.value = problemOf(e).message;

@@ -1,6 +1,14 @@
 # Coming from Cipi for Mac 2
 
-Cipi 2 offers version 3 like any other update. The first time it opens:
+Cipi 2 can't update itself to version 3, even if it offers to: updates are signed
+with a new key, which it doesn't know. Install version 3 in its place:
+
+1. Export your [local databases](#databases), if you want to keep them.
+2. Quit Cipi, but don't uninstall it.
+3. Download the `.dmg` of the [latest release](https://github.com/cipi-sh/desktop/releases/latest),
+   drag **Cipi** to Applications and choose **Replace**.
+
+The first time it opens:
 
 - **Servers** are there already, with their tokens: both versions keep them in the
   Keychain, as profiles shared with [cipi-cli](https://github.com/cipi-sh/cli).
@@ -27,8 +35,8 @@ Cipi 2 offers version 3 like any other update. The first time it opens:
 Local databases do not move by themselves. They are intact on your Mac, in
 `~/Library/Application Support/Cipi`, and Cipi 3 never writes there.
 
-If you have not updated yet, export them first, as you usually do. If you have,
-start the old server by hand, once. For **MariaDB** (Cipi 2's default):
+If you still have version 2, export them first, as you usually do. If you have
+version 3 already, start the old server by hand, once. For **MariaDB** (Cipi 2's default):
 
 ```bash
 cd ~/Library/Application\ Support/Cipi

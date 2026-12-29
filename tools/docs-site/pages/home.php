@@ -64,7 +64,7 @@ return [
       <div class="card reveal">
         <div class="was">“this one still needs PHP 7.4”</div>
         <h3>Give it 7.4</h3>
-        <p>And 8.5 to the one beside it. They run at the same time, each with its own Node, and <code>cipi-local exec</code> picks the right one in the terminal.</p>
+        <p>And 8.5 to the one beside it. They run at the same time, each with its own Node, and <code>php</code> in the terminal is the one of the folder you are in.</p>
       </div>
       <div class="card reveal">
         <div class="was">“your connection is not private”</div>

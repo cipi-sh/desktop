@@ -67,8 +67,9 @@ See the sitescipi-local sites
 Serve a folder of projects, or onecipi-local park ~/Sites · cipi-local link invoices
 Apply the file of a projectcipi-local init
 Change the PHP of a sitecipi-local use shop 8.3
+See which PHP runs here, or try another in this terminalcipi-local use · cipi-local use 8.4 --terminal
 Turn HTTPS oncipi-local secure shop
-Run something on the PHP and Node of the projectcipi-local exec php artisan migrate · cipi-local exec npm ci
+Run something on the Node of the projectcipi-local exec npm ci
 Make a database, or a copy of itcipi-local db create mysql shop · cipi-local db snapshot create mysql shop
 Read the mailcipi-local mail list
 Give out a linkcipi-local tunnel share shop
@@ -168,6 +169,8 @@ Only one program at a time can answer on ports 80 and 443. While the other tool 
  Stop the other tool, and turn off its start at login.
 
  In Cipi, Doctor › Fix beside Ports 80 and 443, or sudo cipi-local elevate.
+
+ If php in the terminal is still the old one, put Cipi’s first.
 
 On a Mac, if the other tool had taken .test, Cipi keeps a copy of that setting and puts it back when you uninstall. A Mac with a few years of Homebrew, Valet and MAMP on it may want a clean-up first.
 
@@ -426,6 +429,10 @@ Terminal
 cipi-local php --help # the log and the settings of a version
 cipi-local restart daemon # last resort: a moment without sites
 
+php is another version than you expect
+
+cipi-local use, in the same folder, says which one runs and why. If it is another tool’s, put Cipi’s first.
+
 Still stuck
 
 Open an issue with the output of cipi-local status and cipi-local doctor. Look them over first: they hold the names of your sites and of your account.
@@ -629,7 +636,7 @@ minus the set-up
 
  Give it 7.4
 
- And 8.5 to the one beside it. They run at the same time, each with its own Node, and cipi-local exec picks the right one in the terminal.
+ And 8.5 to the one beside it. They run at the same time, each with its own Node, and php in the terminal is the one of the folder you are in.
 
  “your connection is not private”
 
@@ -1324,6 +1331,18 @@ Terminal
 cipi-local install tool composer
 cipi-local tools # what is there, and what is not
 
+Composer
+
+You get the newest, and Cipi says when there is a newer one. A project that needs another version gets it, and Composer stays there until you change it:
+
+Terminal
+cipi-local install tool composer 2.8.12
+cipi-local install tool composer # back to the newest
+
+In the app it is in PHP › In your terminal, with the list of versions. It runs on the PHP of the folder, so it installs the packages that fit the site.
+
+The ones you had
+
 A tool you installed yourself is found and used, marked External. Updates are announced, never installed behind your back.
 
  Tool by tool: guide/tooling.md
@@ -1355,13 +1374,26 @@ A site follows the default version until you choose another one in its details, 
 
 In the terminal
 
-php and composer are the default version. Inside a project that uses another one, exec runs the right one:
+php and composer follow the folder you are in, and so do laravel and wp. The first of these that applies wins:
+
+Which PHPSet it with
+1. The one of this terminal, until you close itcipi-local use 8.4 --terminal
+2. The one of the site the folder belongs tocipi-local use . 8.3
+3. The defaultcipi-local use 8.5
 
 Terminal
 cd ~/Sites/shop
-cipi-local exec php artisan migrate
-cipi-local exec composer install
-cipi-local which php
+cipi-local use # which one runs here, and why
+php artisan migrate # on the PHP of the site
+cipi-local use 8.4 --terminal # only here, to try
+cipi-local use --default --terminal # back to the site's
+
+Another php answers
+
+Herd’s or Homebrew’s comes first on your PATH. PHP › In your terminal says so, and Use Cipi’s puts it right from the next terminal. The same, typed:
+
+Terminal
+cipi-local path install --first
 
 Settings
 
@@ -1882,7 +1914,7 @@ cipi-local packages install larapilot
 cipi-local packages run larapilot doctor
 cipi-local packages list
 
-Any other package is Composer as always: cipi-local exec composer require … runs it on the PHP of the site. If a step fails or you cancel, look at composer.json in Git before going on.
+Any other package is Composer as always: composer require …, in the folder of the site, runs on its PHP. If a step fails or you cancel, look at composer.json in Git before going on.
 
 The ones that want a server
 
@@ -1945,7 +1977,7 @@ Terminal
 cipi-local update php 8.4 # or all of them, without a number
 cipi-local install tool composer # again: it brings the newest
 
-You asked for PHP 8.4, and you stay on 8.4: only its last number changes.
+You asked for PHP 8.4, and you stay on 8.4: only its last number changes. A Composer you chose by number stays there too, until you ask for the newest.
 
 Databases
 

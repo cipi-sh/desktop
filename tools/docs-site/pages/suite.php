@@ -19,7 +19,7 @@ return [
 ]) ?>
 <h2 id="terminal">In the terminal</h2>
 <?= code("cd ~/Sites/blog\ncipi-local packages install larapilot\ncipi-local packages run larapilot doctor\ncipi-local packages list") ?>
-<p>Any other package is Composer as always: <code>cipi-local exec composer require …</code> runs it on the PHP of the site. If a step fails or you cancel, look at <code>composer.json</code> in <a href="/docs/git/">Git</a> before going on.</p>
+<p>Any other package is Composer as always: <code>composer require …</code>, in the folder of the site, runs on its PHP. If a step fails or you cancel, look at <code>composer.json</code> in <a href="/docs/git/">Git</a> before going on.</p>
 <h2 id="hosted">The ones that want a server</h2>
 <p>Mario, Johnny, Hub, Boogle, Hackly, IndieStats, Newsletter, Checkin and Studio run on a server of yours. They are at the foot of this page.</p>
 <?= guide('guide/suite.md', 'The whole guide:') ?>

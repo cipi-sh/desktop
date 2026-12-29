@@ -42,6 +42,7 @@ return [
   <li><strong>Import first.</strong> The import reads files that an uninstaller deletes.</li>
   <li><strong>Stop the other tool</strong>, and turn off its start at login.</li>
   <li>In Cipi, <strong>Doctor</strong> › <strong>Fix</strong> beside <em>Ports 80 and 443</em>, or <code>sudo cipi-local elevate</code>.</li>
+  <li>If <code>php</code> in the terminal is still the old one, <a href="/docs/php/#first">put Cipi’s first</a>.</li>
 </ol>
 <p>On a Mac, if the other tool had taken <code>.test</code>, Cipi keeps a copy of that setting and puts it back when you uninstall. A Mac with a few years of Homebrew, Valet and MAMP on it may want <a href="https://cipi.sh/docs/desktop-clean-mac">a clean-up first</a>.</p>
 

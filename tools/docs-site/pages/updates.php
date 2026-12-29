@@ -15,7 +15,7 @@ return [
 <h2 id="tools">PHP, Node and the tools</h2>
 <p>Cipi looks for newer builds twice a day, and marks those that have one.</p>
 <?= code("cipi-local update php 8.4             # or all of them, without a number\ncipi-local install tool composer      # again: it brings the newest") ?>
-<p>You asked for PHP <code>8.4</code>, and you stay on 8.4: only its last number changes.</p>
+<p>You asked for PHP <code>8.4</code>, and you stay on 8.4: only its last number changes. A Composer you chose by number stays there too, until you ask for the newest.</p>
 
 <h2 id="services">Databases</h2>
 <p>A service stays on its version until you change it. Take a <a href="/docs/services/#databases">copy</a> first, then:</p>

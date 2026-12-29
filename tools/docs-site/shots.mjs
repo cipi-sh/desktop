@@ -22,6 +22,7 @@ export const SHOTS = [
   { name: "site", route: "/sites", steps: (page) => main(page).getByText("acme-shop.test", { exact: true }).first().click() },
   { name: "new-site", route: "/sites", steps: (page) => page.getByRole("button", { name: "New site" }).first().click() },
   { name: "php", route: "/php", steps: (page) => main(page).getByText("PHP 8.4", { exact: true }).first().click() },
+  { name: "php-terminal", route: "/php", steps: (page) => page.locator('[data-key="terminal"]').click() },
   { name: "node", route: "/node" },
   { name: "tooling", route: "/tooling" },
   { name: "services", route: "/services", steps: (page) => main(page).getByText("MySQL", { exact: true }).first().click() },

@@ -36,6 +36,9 @@ return [
 <p>Doctor names the version whose workers stopped, and starts them again. The log says why:</p>
 <?= code("cipi-local php --help          # the log and the settings of a version\ncipi-local restart daemon      # last resort: a moment without sites") ?>
 
+<h3 id="other-php"><code>php</code> is another version than you expect</h3>
+<p><code>cipi-local use</code>, in the same folder, says which one runs and why. If it is another tool’s, <a href="/docs/php/#first">put Cipi’s first</a>.</p>
+
 <h2 id="report">Still stuck</h2>
 <p>Open an <a href="<?= REPO ?>/issues">issue</a> with the output of <code>cipi-local status</code> and <code>cipi-local doctor</code>. Look them over first: they hold the names of your sites and of your account.</p>
 <?= guide('guide/diagnostics.md', 'Every check, one by one:') ?>

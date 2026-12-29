@@ -45,6 +45,7 @@ const selected = ref<PhpVersion>("");
 const acknowledged = ref(false);
 
 const legacyPicked = computed(() => legacy.value.some((c) => c.version === selected.value));
+const partialPicked = computed(() => supported.value.some((c) => c.partial && c.version === selected.value));
 const hasChoices = computed(() => supported.value.length > 0 || legacy.value.length > 0);
 const anyInstallable = computed(() =>
   [...supported.value, ...legacy.value].some((c) => !c.installed),
@@ -65,7 +66,7 @@ async function load(): Promise<void> {
   acknowledged.value = false;
   try {
     const r = await availablePhp();
-    const c = installChoices(r.available, r.legacy ?? [], r.installed);
+    const c = installChoices(r.available, r.legacy ?? [], r.installed, r.partial);
     supported.value = c.supported;
     legacy.value = c.legacy;
     selected.value = c.defaultChoice;
@@ -168,6 +169,10 @@ const groups = computed(() =>
           </div>
         </section>
       </RadioGroupRoot>
+
+      <p v-if="partialPicked" class="mt-4 px-1 text-xs text-muted-foreground" data-testid="partial-note">
+        {{ $t("php.install.partial", { version: selected }) }}
+      </p>
 
       <div
         v-if="legacyPicked"

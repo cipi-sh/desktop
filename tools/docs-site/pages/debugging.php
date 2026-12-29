@@ -16,7 +16,7 @@ return [
     ['o' => [['# set a breakpoint, load the page', 'dim']], 'd' => 900],
     ['c' => 'cipi-local xdebug off 8.4'],
 ], ['title' => 'Xdebug']) ?>
-<p>Or the switch on the <strong>PHP</strong> page. It works on PHP 8.2 and newer. While it is off it is not loaded at all, so it costs nothing.</p>
+<p>Or the switch on the <strong>PHP</strong> page. It works on PHP 8.2 to 8.5, and on 8.6 <a href="/docs/php/#versions">when Xdebug is out for it</a>. While it is off it is not loaded at all, so it costs nothing.</p>
 
 <h3 id="vscode">VS Code</h3>
 <p>Install the <strong>PHP Debug</strong> extension, add this file to the project, and start <em>Listen for Xdebug</em>.</p>

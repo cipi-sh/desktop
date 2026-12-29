@@ -1,6 +1,6 @@
 # Debugging with Xdebug
 
-Cipi ships [**Xdebug**](https://xdebug.org) 3.5 for PHP 8.2-8.5, so you can
+Cipi ships [**Xdebug**](https://xdebug.org) 3.5 for PHP 8.2 to 8.5, so you can
 step-debug your `.test` sites, profile slow requests, or debug a CLI command
 without building or registering an extension yourself. It's a **per-version
 switch**: turn it on for the PHP version you're debugging, and every other
@@ -286,8 +286,10 @@ Xdebug is built for **PHP 8.2, 8.3, 8.4 and 8.5** on:
 - **macOS** on Apple Silicon
 - **Linux** on x86_64 and aarch64
 
-It isn't available for [legacy PHP](php-versions.md#legacy-php-versions) (7.4,
-8.0, 8.1) or on Intel Macs. Those versions show as **not available** in
+PHP 8.6 needs Xdebug 3.6, which has no stable release yet:
+[Cipi has it once it does](php-versions.md#a-php-that-has-just-come-out). It isn't
+available for [legacy PHP](php-versions.md#legacy-php-versions) (7.4, 8.0, 8.1)
+or on Intel Macs either. Those versions show as **not available** in
 `cipi-local xdebug status` and the desktop app, and `cipi-local xdebug on` explains why. The
 `.so` is downloaded from the [`forjedio/yerd-php-ext`](https://github.com/forjedio/yerd-php-ext)
 releases, verified by SHA-256, and stored at

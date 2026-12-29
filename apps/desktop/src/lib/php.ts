@@ -115,6 +115,8 @@ export function bannerCopy(updates: PhpUpdate[]): BannerCopy | null {
 export interface InstallChoice {
   version: PhpVersion;
   installed: boolean;
+  /** Xdebug, coverage or Insights isn't out for it yet. */
+  partial?: boolean;
 }
 
 /** The install dialog's two groups and the row picked when it opens. */
@@ -126,24 +128,39 @@ export interface InstallChoices {
 
 /**
  * Group the installable versions for the install dialog, newest first, marking
- * the installed ones. The initial pick is the newest uninstalled supported
- * version, else the newest uninstalled legacy one, else nothing.
+ * the installed ones and those Xdebug, coverage or Insights isn't out for yet.
+ * The initial pick is the newest uninstalled supported version, else the newest
+ * uninstalled legacy one, else nothing.
  */
 export function installChoices(
   available: PhpVersion[],
   legacy: PhpVersion[],
   installed: PhpVersion[],
+  partial: PhpVersion[] = [],
 ): InstallChoices {
   const have = new Set(installed);
   const group = (vs: PhpVersion[]): InstallChoice[] =>
     [...new Set(vs)]
       .sort((a, b) => comparePhpVersions(b, a))
-      .map((version) => ({ version, installed: have.has(version) }));
+      .map((version) => ({
+        version,
+        installed: have.has(version),
+        ...(partial.includes(version) ? { partial: true } : {}),
+      }));
   const supported = group(available);
   const legacyGroup = group(legacy);
   const pick =
     supported.find((c) => !c.installed) ?? legacyGroup.find((c) => !c.installed) ?? null;
   return { supported, legacy: legacyGroup, defaultChoice: pick?.version ?? "" };
+}
+
+/**
+ * The version for a computer that has none: the newest with Xdebug, coverage
+ * and Insights, else the newest there is.
+ */
+export function firstVersion(available: PhpVersion[], partial: PhpVersion[] = []): PhpVersion | undefined {
+  const newest = [...available].sort((a, b) => comparePhpVersions(b, a));
+  return newest.find((v) => !partial.includes(v)) ?? newest[0];
 }
 
 /** A parsed `Downloading {file}: X MB[ / Y MB]` progress line. */

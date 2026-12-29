@@ -556,7 +556,9 @@ pub async fn set_thresholds(state: &DaemonState, t: &cipi_ipc::InsightsThreshold
 }
 
 /// `InsightsOverview`: computed under the aggregator lock; `ext_available`
-/// is whether the site's PHP version has an extension build (not legacy).
+/// is whether the site's PHP version can load the extension: not a legacy one,
+/// nor a PHP so new that the extension isn't out for it, which shows as a file
+/// that is missing although capture asks for it.
 pub async fn overview(state: &DaemonState, site: &str, range: InsightsRange) -> Response {
     let mut overview = state
         .insights
@@ -564,12 +566,16 @@ pub async fn overview(state: &DaemonState, site: &str, range: InsightsRange) -> 
         .lock()
         .await
         .overview(site, range, now_ms());
-    overview.ext_available = state
+    let capture = state.config.lock().await.dumps.enabled;
+    let php = state
         .router
         .read()
         .await
         .get(site)
-        .is_some_and(|s| !s.php().is_legacy());
+        .map(cipi_core::Site::php);
+    overview.ext_available = php.is_some_and(|v| {
+        !v.is_legacy() && (!capture || crate::ext_install::so_path(&state.dirs, v).is_file())
+    });
     Response::InsightsOverview {
         overview: Box::new(overview),
     }

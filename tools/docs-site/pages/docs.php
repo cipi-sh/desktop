@@ -14,7 +14,7 @@ return [
 <h2 id="box">What is in it</h2>
 <?= table(['Part', 'What you get'], [
     ['<a href="/docs/sites/">Sites</a>', 'A <code>.test</code> address for every project, more domains and wildcards, <a href="/docs/https/">HTTPS</a>, headers and routing rules'],
-    ['<a href="/docs/php/">PHP</a> and <a href="/docs/node-and-tools/">Node</a>', 'PHP 8.2 to 8.5 side by side, 7.4 to 8.1 if you ask for them, one per site; Node from the <code>.nvmrc</code> of the project; Composer, Bun, pnpm, WP-CLI'],
+    ['<a href="/docs/php/">PHP</a> and <a href="/docs/node-and-tools/">Node</a>', 'PHP 8.2 to 8.6 side by side, 7.4 to 8.1 if you ask for them, one per site; Node from the <code>.nvmrc</code> of the project; Composer, Bun, pnpm, WP-CLI'],
     ['<a href="/docs/services/">Services</a>', 'MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch, S3 storage and Reverb, as normal programs of your computer'],
     ['<a href="/docs/mail/">Mail</a>', 'What your projects send is caught here and never leaves'],
     ['<a href="/docs/insights/">Insights</a>', 'Every request timed; N+1, repeated and slow queries found; dumps and logs as they happen'],

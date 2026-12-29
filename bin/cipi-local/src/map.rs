@@ -2078,7 +2078,8 @@ pub fn render(resp: &Response, json: bool) -> Rendered {
             available,
             installed,
             legacy,
-        } => Rendered::ok(format_available_php(available, installed, legacy)),
+            partial,
+        } => Rendered::ok(format_available_php(available, installed, legacy, partial)),
         Response::PhpExtensions { by_version } => Rendered::ok(format_php_extensions(by_version)),
         Response::Error { code: c, message } => Rendered::err(format!("error ({c:?}): {message}")),
         Response::RemoteSetup {
@@ -3327,6 +3328,7 @@ fn format_available_php(
     available: &[PhpVersion],
     installed: &[PhpVersion],
     legacy: &[PhpVersion],
+    partial: &[PhpVersion],
 ) -> String {
     if available.is_empty() && legacy.is_empty() {
         return crate::t!("cli-map-php-none-available");
@@ -3338,7 +3340,17 @@ fn format_available_php(
             v.to_string()
         }
     };
-    let mut out = available.iter().map(&tag).collect::<Vec<_>>().join("\n");
+    let mut out = available
+        .iter()
+        .map(|v| {
+            if partial.contains(v) {
+                format!("{}  {}", tag(v), crate::t!("cli-map-php-partial"))
+            } else {
+                tag(v)
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
     if !legacy.is_empty() {
         if !out.is_empty() {
             out.push_str("\n\n");
@@ -5806,6 +5818,7 @@ mod tests {
                 ],
                 installed: vec![PhpVersion::new(8, 4)],
                 legacy: vec![],
+                partial: vec![PhpVersion::new(8, 5)],
             },
             false,
         );
@@ -5814,6 +5827,10 @@ mod tests {
         assert!(r.stdout.contains("\n8.3") || r.stdout.starts_with("8.3"));
         assert!(!r.stdout.contains("8.3 (installed)"));
         assert!(!r.stdout.contains("8.5 (installed)"));
+        assert!(r
+            .stdout
+            .ends_with("8.5  (no Xdebug, coverage or Insights yet)"));
+        assert_eq!(r.stdout.matches("no Xdebug").count(), 1);
         assert!(!r.stdout.contains("Legacy"), "no legacy section when empty");
 
         let empty = render(
@@ -5821,6 +5838,7 @@ mod tests {
                 available: vec![],
                 installed: vec![],
                 legacy: vec![],
+                partial: vec![],
             },
             false,
         );
@@ -5834,6 +5852,7 @@ mod tests {
                 available: vec![PhpVersion::new(8, 4), PhpVersion::new(8, 5)],
                 installed: vec![PhpVersion::new(8, 1)],
                 legacy: vec![PhpVersion::new(7, 4), PhpVersion::new(8, 1)],
+                partial: vec![],
             },
             false,
         );

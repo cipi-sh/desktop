@@ -131,6 +131,8 @@ describe("small things", () => {
   it("takes the newest PHP the connectors run on", () => {
     expect(newestFor(["7.4", "8.2", "8.3", "8.10", "8.5"])).toBe("8.10");
     expect(newestFor(["7.4", "8.2"])).toBeNull();
+    expect(newestFor(["8.4", "8.5", "8.6"], ["8.6"])).toBe("8.5");
+    expect(newestFor(["8.2", "8.6"], ["8.6"])).toBe("8.6");
   });
 
   it("keeps a scope out of the address, and one name for the same", () => {

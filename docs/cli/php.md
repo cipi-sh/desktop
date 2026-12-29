@@ -171,7 +171,7 @@ than a broken pool. `add`/`remove` restart that version's running FPM pool.
 > [!TIP]
 > **Xdebug is built in**
 >
-> You don't need to register Xdebug yourself: Cipi ships it for PHP 8.2-8.5 and
+> You don't need to register Xdebug yourself: Cipi ships it for PHP 8.2 to 8.5 and
 > turns it on per version with [`cipi-local xdebug on`](xdebug.md). While a version's
 > managed Xdebug is on, `add` refuses an `xdebug.so` for that version, and
 > `cipi-local xdebug on` refuses while a hand-registered Xdebug is loaded, so it is
@@ -194,10 +194,10 @@ FPM (web) pool and its CLI.
 | `cipi-local php ini list` | List per-version overrides, directives, and pool sizes (same output as `cipi-local list php`). | `cipi-local php ini list` |
 
 ```sh
-cipi-local php ext add 8.3 /opt/php/pecl/mongodb.so          # 1. load the extension
-cipi-local php ini set 8.3 mongodb.debug stderr               # 2. configure it
+cipi-local php ext add 8.3 /opt/php/pecl/memcached.so         # 1. load the extension
+cipi-local php ini set 8.3 memcached.sess_prefix my-app.      # 2. configure it
 cipi-local php ini list
-cipi-local php ini unset 8.3 mongodb.debug
+cipi-local php ini unset 8.3 memcached.sess_prefix
 ```
 
 Names and values are **shape-validated** (no control characters or the ini

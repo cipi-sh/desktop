@@ -136,7 +136,8 @@ update never deletes it.
 >
 > Like the [`yerd-dump` extension](laravel-dumps.md#the-php-extension), pcov is ABI-specific: one build per
 > PHP minor, per OS, per architecture. If a build for your exact PHP version and
-> platform hasn't been published yet, the cover shim reports that pcov isn't
+> platform hasn't been published yet, as for
+> [PHP 8.6](php-versions.md#a-php-that-has-just-come-out), the cover shim reports that pcov isn't
 > installed for that version rather than running without coverage. The fetch is
 > best-effort and never blocks a PHP install.
 

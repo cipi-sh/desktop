@@ -196,6 +196,12 @@ pub enum Response {
         /// daemon, so the wire stays byte-identical for the stable-only case.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         legacy: Vec<PhpVersion>,
+        /// The `available` versions that Xdebug, code coverage or Insights isn't
+        /// published for on this computer yet, as happens in the first weeks of
+        /// a new PHP, ascending. Empty (and omitted) when they all have
+        /// everything, or when that couldn't be found out.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        partial: Vec<PhpVersion>,
     },
     /// Reply to [`crate::Request::ListPhpExtensions`] - registered custom
     /// extensions keyed by PHP version (ascending), each tagged with whether its
@@ -1285,6 +1291,7 @@ mod variant_name_pinning {
             available: vec![PhpVersion::new(8, 4), PhpVersion::new(8, 5)],
             installed: vec![PhpVersion::new(8, 5)],
             legacy: vec![],
+            partial: vec![],
         });
         pin_response(Response::PhpExtensions {
             by_version: BTreeMap::from([(

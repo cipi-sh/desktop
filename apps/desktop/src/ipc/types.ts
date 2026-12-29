@@ -1198,6 +1198,8 @@ export type Response =
       installed: PhpVersion[];
       /** Installable legacy (< 8.2) minors from php-legacy.json; omitted when none. */
       legacy?: PhpVersion[];
+      /** Available versions Xdebug, coverage or Insights isn't out for yet; omitted when none. */
+      partial?: PhpVersion[];
     }
   | {
       type: "php_extensions";

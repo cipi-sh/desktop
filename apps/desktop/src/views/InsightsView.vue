@@ -29,7 +29,7 @@ import { useTld } from "@/composables/useTld";
 import { useWideLayout } from "@/composables/useWideLayout";
 import { sitesAndParked } from "@/ipc/client";
 import type { InsightsIssue, InsightsRequestSummary, InsightsThresholds } from "@/ipc/types";
-import { formatCount, type IssueChipKey, issueFilter, timingOnly } from "@/lib/insights";
+import { formatCount, type IssueChipKey, issueFilter, timingOnly, timingOnlyYet } from "@/lib/insights";
 import { registerViewActions } from "@/lib/shortcuts/useViewActions";
 import { CHIP_TONE, cn } from "@/lib/utils";
 
@@ -40,6 +40,7 @@ const tld = useTld();
 
 const { data: sitesData } = useResource("sites", sitesAndParked);
 const sites = computed(() => sitesData.value?.sites ?? []);
+const sitePhp = computed(() => sites.value.find((s) => s.name === site.value)?.php);
 
 const insights = useInsights();
 const {
@@ -323,6 +324,9 @@ function changePort(): void {
       <div class="flex flex-col gap-4 px-6 py-5">
         <InfoBanner v-if="timingOnly(overview)" data-testid="timing-only">
           {{ $t("insights.view.timingOnly") }}
+        </InfoBanner>
+        <InfoBanner v-else-if="timingOnlyYet(overview, sitePhp)" data-testid="timing-only-yet">
+          {{ $t("insights.view.timingOnlyYet", { version: sitePhp }) }}
         </InfoBanner>
         <InfoBanner v-if="paused" variant="warning" data-testid="paused-banner">
           {{ $t("insights.view.pausedBanner") }}

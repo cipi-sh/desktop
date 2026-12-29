@@ -267,8 +267,7 @@ const HEADING = "mb-1.5 text-[10px] font-medium uppercase tracking-[0.6px] text-
         <template #uri><code>MONGODB_URI</code></template>
         <template #database><code>database</code></template>
         <template #dbVar><code>MONGODB_DATABASE</code></template>
-        <template #extension><code>mongodb.so</code></template>
-        <template #command><code>cipi-local php ext add &lt;version&gt; &lt;path&gt;</code></template>
+        <template #extension><code>mongodb</code></template>
       </i18n-t>
     </p>
 

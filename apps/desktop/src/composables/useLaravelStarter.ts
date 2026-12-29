@@ -73,12 +73,12 @@ const JS_RUNTIME_TOOLS: Record<JsRuntime, { id: string; name: string }[]> = {
 /** The Laravel installer only supports this window; anything outside it is hidden
  *  from the picker rather than offered and then failing mid-create. */
 const LARAVEL_MIN_PHP = "8.3";
-const LARAVEL_MAX_PHP = "8.5";
+const LARAVEL_MAX_PHP = "8.6";
 
 /**
  * The Laravel starter: kit, auth, testing, database, frontend runtime, Node,
  * git and Boost options, plus the `laravel new` command preview and the toolchain
- * gate (PHP 8.3-8.5, Composer, the Laravel installer). No authentication is only
+ * gate (PHP 8.3-8.6, Composer, the Laravel installer). No authentication is only
  * offered for the official kits (the installer ignores it with `--using`), and it
  * drops teams and class components, which the blank kits have no variant for.
  */

@@ -167,6 +167,7 @@ cli-map-php-overrides-default = (overrides default { $default })
 cli-map-php-default = PHP default
 cli-map-php-global = global { $value }
 cli-map-php-none-available = no installable PHP versions found for this platform
+cli-map-php-partial = (no Xdebug, coverage or Insights yet)
 cli-map-php-legacy-heading = Legacy (out of support - no coverage, no dumps, cannot be default):
 cli-map-php-ext-none = no custom PHP extensions registered
 cli-map-php-ext-missing = (missing!)

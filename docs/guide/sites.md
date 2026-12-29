@@ -86,7 +86,7 @@ Beyond registering folders you already have, the app can **scaffold a brand-new 
 > [!TIP]
 > **Prerequisites**
 >
-> Creating a Laravel site needs a PHP version between 8.3 and 8.5, **Composer**, and the **Laravel installer**, which Cipi's own Composer builds. The frontend build pulls in Node, Bun, or pnpm when it's missing. pnpm also needs Node, so choosing it installs whichever of the two is missing (a Node already on your `PATH` counts).
+> Creating a Laravel site needs a PHP version between 8.3 and 8.6, **Composer**, and the **Laravel installer**, which Cipi's own Composer builds. The frontend build pulls in Node, Bun, or pnpm when it's missing. pnpm also needs Node, so choosing it installs whichever of the two is missing (a Node already on your `PATH` counts).
 
 **Options** for Laravel:
 

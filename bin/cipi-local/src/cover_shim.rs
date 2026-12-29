@@ -266,12 +266,15 @@ mod tests {
         let legacy = prepare_cover_ini(&dirs, "8.1").unwrap_err();
         assert!(legacy.contains("legacy"), "got {legacy}");
         assert!(
-            !legacy.contains("background fetch"),
-            "legacy must not promise a fetch, got {legacy}"
+            !legacy.contains("when its service starts"),
+            "legacy must not promise a build, got {legacy}"
         );
 
         let supported = prepare_cover_ini(&dirs, "8.4").unwrap_err();
-        assert!(supported.contains("background fetch"), "got {supported}");
+        assert!(
+            supported.contains("when its service starts"),
+            "got {supported}"
+        );
     }
 
     #[test]

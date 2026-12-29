@@ -104,9 +104,10 @@ reply with it.
 ## Availability
 
 Xdebug is published for **PHP 8.2, 8.3, 8.4 and 8.5** on **macOS (Apple
-Silicon)** and **Linux (x86_64 and aarch64)**. It isn't available for
-[legacy PHP](../guide/php-versions.md#legacy-php-versions) (7.4 / 8.0 / 8.1) or
-on Intel Macs. `cipi-local xdebug status` shows those versions as `not available`.
+Silicon)** and **Linux (x86_64 and aarch64)**. It isn't out for
+[PHP 8.6](../guide/php-versions.md#a-php-that-has-just-come-out) yet, nor
+available for [legacy PHP](../guide/php-versions.md#legacy-php-versions) (7.4 /
+8.0 / 8.1) or on Intel Macs. `cipi-local xdebug status` shows those versions as `not available`.
 
 ## Errors
 

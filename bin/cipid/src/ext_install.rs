@@ -335,6 +335,35 @@ async fn place_from_manifest(
     Ok(true)
 }
 
+/// The `versions` that at least one bundled extension (Insights, coverage or
+/// Xdebug) isn't published for on `os`/`arch`, in their order. A manifest that
+/// can't be read says nothing about any version, so it counts for none.
+pub async fn partly_published(
+    dl: &dyn Downloader,
+    versions: &[PhpVersion],
+    os: &str,
+    arch: &str,
+) -> Vec<PhpVersion> {
+    let (dump, pcov, xdebug) = tokio::join!(
+        fetch_manifest(dl, DUMP_SPEC.manifest_name, DUMP_SPEC.label),
+        fetch_manifest(dl, PCOV_SPEC.manifest_name, PCOV_SPEC.label),
+        fetch_manifest(dl, XDEBUG_SPEC.manifest_name, XDEBUG_SPEC.label),
+    );
+    let manifests: Vec<Manifest> = [dump, pcov, xdebug].into_iter().flatten().collect();
+    versions
+        .iter()
+        .copied()
+        .filter(|v| {
+            let minor = v.to_string();
+            manifests.iter().any(|m| {
+                !m.files
+                    .iter()
+                    .any(|f| f.php == minor && f.os == os && f.arch == arch)
+            })
+        })
+        .collect()
+}
+
 /// Stage the bundled `xdebug.so` for `v`: fetch the Xdebug manifest, find the
 /// `(v, os, arch)` entry, and, unless the file on disk already matches its
 /// SHA-256, download and verify it into a [`StagedSo`] in the downloads dir.
@@ -607,6 +636,44 @@ mod tests {
                 reason: "no route".into(),
             })
         }
+    }
+
+    #[tokio::test]
+    async fn partly_published_names_the_versions_without_every_extension() {
+        let manifest = |minors: &[&str]| {
+            let files: Vec<_> = minors
+                .iter()
+                .map(|m| serde_json::json!({"name":"x.so","php":m,"os":"linux","arch":"x86_64","sha256":"00"}))
+                .collect();
+            serde_json::json!({ "files": files })
+                .to_string()
+                .into_bytes()
+        };
+        let versions = [(8, 4), (8, 5), (8, 6)].map(|(m, n)| PhpVersion::new(m, n));
+        let route = |name: &str, minors: &[&str]| (format!("/{name}"), manifest(minors));
+        let dl = FakeDownloader::new(
+            [
+                route("manifest.json", &["8.4", "8.5"]),
+                route("pcov-manifest.json", &["8.4", "8.5", "8.6"]),
+                route("xdebug-manifest.json", &["8.4", "8.5"]),
+            ]
+            .into_iter()
+            .collect(),
+        );
+        assert_eq!(
+            partly_published(&dl, &versions, "linux", "x86_64").await,
+            vec![PhpVersion::new(8, 6)]
+        );
+
+        // One manifest that can't be read doesn't mark every version.
+        let dl = FakeDownloader::new(
+            [route("pcov-manifest.json", &["8.4", "8.5", "8.6"])]
+                .into_iter()
+                .collect(),
+        );
+        assert!(partly_published(&dl, &versions, "linux", "x86_64")
+            .await
+            .is_empty());
     }
 
     #[tokio::test]

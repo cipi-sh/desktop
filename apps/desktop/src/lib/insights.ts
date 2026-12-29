@@ -24,6 +24,7 @@ import type {
 } from "@/ipc/types";
 import { basename, CATEGORY_LABEL, formatClock, projectRelative, rowBody, statusTone } from "@/lib/dumps";
 import { t } from "@/i18n";
+import { isLegacyVersion } from "@/lib/phpVersion";
 import type { ChipTone } from "@/lib/utils";
 
 /** The range picker's options, in order. */
@@ -262,6 +263,12 @@ export function statusLine(o: InsightsOverview): { cold: string | null; dropped:
  *  extension data, and the site's PHP version can load the extension. */
 export function timingOnly(o: InsightsOverview): boolean {
   return !o.ext_seen && o.ext_available && o.kpis.requests > 0;
+}
+
+/** Whether to say that the extension isn't here for the site's PHP: requests
+ *  arrived with timing only, on a version that is new rather than out of support. */
+export function timingOnlyYet(o: InsightsOverview, php: string | undefined): php is string {
+  return !!php && !isLegacyVersion(php) && !o.ext_seen && !o.ext_available && o.kpis.requests > 0;
 }
 
 /** A computed SVG for the latency chart. */

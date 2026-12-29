@@ -2262,6 +2262,7 @@
       "legacyNote": "out of support — for maintaining old projects",
       "versionLabel": "PHP version to install",
       "available": "Available",
+      "partial": "Sites, the terminal and Composer work on PHP {version}. Xdebug, code coverage and the queries in Insights are not out for it yet: Cipi adds them when they are.",
       "outOfSupport": "PHP {version} is out of support",
       "legacyWarning": "It may have unpatched security holes. It can't be the default, and has no coverage or dump capture. Use it only to maintain old projects.",
       "acknowledge": "I understand — install it anyway",
@@ -2633,6 +2634,7 @@
       "sections": "Insights sections",
       "show24h": "Show the last 24 hours",
       "timingOnly": "Timing only: install or update the Cipi PHP extension to see queries, dumps and cold starts.",
+      "timingOnlyYet": "Timing only: Cipi's PHP extension isn't here for PHP {version}. A new PHP can come out before it, and Cipi looks for it when its service starts. To see queries, dumps and cold starts now, use another version for this site.",
       "waitingBody": "Load any page on {domain} and it appears here. Static files are skipped.",
       "waitingTitle": "Waiting for the first request"
     }
@@ -3415,7 +3417,7 @@
       "server": "Server",
       "browser": "Browser (Echo) — via the site's /app proxy",
       "meilisearchHelp": "Install {scout} and {client}, then run {sync} and {import}. Cipi does not change project files or run Composer or Artisan for you.",
-      "mongodbHelp": "Install {package}, add a {connection} connection to {config} with its {dsn} from {uri} and its {database} from {dbVar}, and load a {extension} PHP extension with {command}. Cipi does not change project files or run Composer for you."
+      "mongodbHelp": "Install {package}, and add a {connection} connection to {config} with its {dsn} from {uri} and its {database} from {dbVar}. The {extension} extension is already in Cipi's PHP. Cipi does not change project files or run Composer for you."
     }
   }
 }

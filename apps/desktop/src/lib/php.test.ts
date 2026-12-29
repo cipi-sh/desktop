@@ -4,6 +4,7 @@ import type { PhpPoolStatus, PhpVersionsResponse } from "@/ipc/types";
 import {
   bannerCopy,
   configuredCount,
+  firstVersion,
   installChoices,
   listVersions,
   parseInstallLine,
@@ -168,12 +169,30 @@ describe("installChoices", () => {
     ]);
   });
 
+  it("marks a version that Xdebug, coverage or Insights is not out for", () => {
+    expect(installChoices(["8.5", "8.6"], [], [], ["8.6"]).supported).toEqual([
+      { version: "8.6", installed: false, partial: true },
+      { version: "8.5", installed: false },
+    ]);
+  });
+
   it.each([
     ["the newest uninstalled supported", ["8.4", "8.5"], ["8.1"], ["8.5"], "8.4"],
     ["the newest uninstalled legacy when supported are all in", ["8.5"], ["8.0", "8.1"], ["8.5"], "8.1"],
     ["nothing when everything is installed", ["8.5"], ["8.1"], ["8.5", "8.1"], ""],
   ])("picks %s", (_name, available, legacy, installed, expected) => {
     expect(installChoices(available, legacy, installed).defaultChoice).toBe(expected);
+  });
+});
+
+describe("firstVersion", () => {
+  it.each([
+    ["the newest", ["8.4", "8.5"], undefined, "8.5"],
+    ["the newest with everything", ["8.4", "8.5", "8.6"], ["8.6"], "8.5"],
+    ["the newest there is when none has everything", ["8.6", "8.7"], ["8.6", "8.7"], "8.7"],
+    ["nothing from an empty list", [], [], undefined],
+  ])("is %s", (_name, available, partial, expected) => {
+    expect(firstVersion(available, partial)).toBe(expected);
   });
 });
 

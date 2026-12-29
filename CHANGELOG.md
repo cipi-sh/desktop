@@ -20,6 +20,10 @@ a database client. See [Coming from Cipi for Mac 2](https://github.com/cipi-sh/d
   database, cache, search and storage engines, reverse proxies, wildcard domains,
   site processes, Laravel Rust and Laravel Go, mail capture, and new projects from
   a wizard.
+- **PHP 8.6**, next to 8.2 to 8.5 and, for old projects, 7.4 to 8.1. Xdebug, code
+  coverage and the queries of Insights are not out for 8.6 yet: Cipi gets them when they
+  are, says so where you choose a version, and sets up a new computer with the newest
+  PHP that has everything.
 - **`php` and `composer` follow the folder**: inside a site they run on the PHP that
   serves it. `cipi-local use 8.4 --terminal` changes one terminal only, until you
   close it, and `cipi-local use` says which PHP runs here and why.

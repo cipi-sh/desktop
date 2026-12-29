@@ -54,6 +54,7 @@ import {
   statusText,
   timelineChips,
   timingOnly,
+  timingOnlyYet,
 } from "./insights";
 
 function overview(patch: Partial<InsightsOverview> = {}): InsightsOverview {
@@ -235,6 +236,16 @@ describe("statusLine and timingOnly", () => {
     [{ ext_seen: false, ext_available: false }, false],
   ])("timingOnly(%o) is %s", (patch, expected) => {
     expect(timingOnly(overview(patch))).toBe(expected);
+  });
+
+  it.each([
+    [{ ext_seen: false, ext_available: false }, "8.6", true],
+    [{ ext_seen: false, ext_available: false }, "7.4", false],
+    [{ ext_seen: false, ext_available: true }, "8.6", false],
+    [{ ext_seen: true, ext_available: false }, "8.6", false],
+    [{ ext_seen: false, ext_available: false }, undefined, false],
+  ])("timingOnlyYet(%o, %s) is %s", (patch, php, expected) => {
+    expect(timingOnlyYet(overview(patch), php)).toBe(expected);
   });
 });
 

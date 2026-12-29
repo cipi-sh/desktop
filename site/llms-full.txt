@@ -194,7 +194,7 @@ Cipi DesktopHerdYerdLerdValet
 Runs onmacOS, LinuxmacOS, WindowsmacOS, LinuxLinux, macOS, WSL2macOS
 Price, sourceFree, MITFree, with a paid Pro; closedFree, MITFree, MITFree, MIT
 How it runs PHPNativeNativeNativeIn rootless Podman; native on macOS if you wantNative, from Homebrew
-PHP per site8.2–8.5, and 7.4–8.1 on request7.4 and later8.2–8.5, and 7.4–8.1 on requestYesWhat Homebrew has
+PHP per site8.2–8.6, and 7.4–8.1 on request7.4 and later8.2–8.6, and 7.4–8.1 on requestYesWhat Homebrew has
 Databases, Redis, searchIncludedIn ProIncluded, with ClickHouse and ElasticsearchIncluded, from a storeYours to install
 Mail, dumps, queriesIncludedIn ProIncludedIncluded, with a flame-graph profiler—
 A copy of the site per branch—Workspaces—Git worktrees—
@@ -291,7 +291,7 @@ Your IDE should listen on port 9003 by default
 # set a breakpoint, load the page
 ~ $ cipi-local xdebug off 8.4
 
-Or the switch on the PHP page. It works on PHP 8.2 and newer. While it is off it is not loaded at all, so it costs nothing.
+Or the switch on the PHP page. It works on PHP 8.2 to 8.5, and on 8.6 when Xdebug is out for it. While it is off it is not loaded at all, so it costs nothing.
 
 VS Code
 
@@ -354,7 +354,7 @@ What is in it
 
 PartWhat you get
 SitesA .test address for every project, more domains and wildcards, HTTPS, headers and routing rules
-PHP and NodePHP 8.2 to 8.5 side by side, 7.4 to 8.1 if you ask for them, one per site; Node from the .nvmrc of the project; Composer, Bun, pnpm, WP-CLI
+PHP and NodePHP 8.2 to 8.6 side by side, 7.4 to 8.1 if you ask for them, one per site; Node from the .nvmrc of the project; Composer, Bun, pnpm, WP-CLI
 ServicesMySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch, S3 storage and Reverb, as normal programs of your computer
 MailWhat your projects send is caught here and never leaves
 InsightsEvery request timed; N+1, repeated and slow queries found; dumps and logs as they happen
@@ -636,7 +636,7 @@ minus the set-up
 
  Give it 7.4
 
- And 8.5 to the one beside it. They run at the same time, each with its own Node, and php in the terminal is the one of the folder you are in.
+ And 8.6 to the one beside it. They run at the same time, each with its own Node, and php in the terminal is the one of the folder you are in.
 
  “your connection is not private”
 
@@ -722,7 +722,7 @@ There it is. Add a folder tomorrow, and its site is there too.
 
  Each site has its PHP, its Node, its domains and its certificate. Cipi looks at the project and serves the right directory, so a Laravel application and a WordPress stand side by side without a line of configuration.
 
- PHP 8.2 to 8.5 together, and 7.4 to 8.1 if you ask for them
+ PHP 8.2 to 8.6 together, and 7.4 to 8.1 if you ask for them
 
  Node from the .nvmrc, without nvm
 
@@ -1353,7 +1353,7 @@ A tool you installed yourself is found and used, marked External. Updates are an
 
 URL: https://desktop.cipi.sh/docs/php/
 
-PHP 8.2 to 8.5 side by side in Cipi Desktop, 7.4 to 8.1 on request, one version per site, settings per version, custom extensions and the terminal.
+PHP 8.2 to 8.6 side by side in Cipi Desktop, 7.4 to 8.1 on request, one version per site, settings per version, custom extensions and the terminal.
 
 Install a version
 
@@ -1367,6 +1367,15 @@ ok
 Or PHP › Install PHP. The builds are self-contained: no Homebrew, no package of your distribution, nothing compiled here. They are signed, and checked before they run.
 
 You ask for 8.4 and get its newest patch. When a newer one comes out, Cipi tells you; cipi-local update php 8.4 installs it.
+
+Which versions there are
+
+PHPWhat works
+8.6Sites, the terminal, Composer, Laravel. Xdebug, code coverage and the queries of Insights are not out for it yet: Cipi gets them when they are
+8.2 to 8.5Everything
+7.4 to 8.1Sites and the terminal, for old projects, when you ask for them
+
+cipi-local list php --available has the list of the moment. On a new computer, the setup installs the newest one that has everything.
 
 One per site
 
@@ -1406,7 +1415,7 @@ Only the version you change restarts, so the other sites do not notice.
 
 Extensions
 
-What Laravel, Symfony and WordPress ask for is already in: intl, gd, imagick, redis, sodium, opcache, swoole, the drivers of MySQL, PostgreSQL and SQLite. php -m has the list. One of yours goes in as a file:
+What Laravel, Symfony and WordPress ask for is already in: intl, gd, imagick, redis, sodium, opcache, swoole (not on 8.6 yet), the drivers of MySQL, PostgreSQL, SQLite and MongoDB. php -m has the list. One of yours goes in as a file:
 
 Terminal
 cipi-local php ext add 8.4 ~/lib/scrypt.so

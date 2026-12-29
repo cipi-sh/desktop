@@ -15,7 +15,7 @@ return [
     ['<strong>Runs on</strong>', 'macOS, Linux', 'macOS, Windows', 'macOS, Linux', 'Linux, macOS, WSL2', 'macOS'],
     ['<strong>Price, source</strong>', 'Free, MIT', 'Free, with a paid Pro; closed', 'Free, MIT', 'Free, MIT', 'Free, MIT'],
     ['<strong>How it runs PHP</strong>', 'Native', 'Native', 'Native', 'In rootless Podman; native on macOS if you want', 'Native, from Homebrew'],
-    ['<strong>PHP per site</strong>', '8.2–8.5, and 7.4–8.1 on request', '7.4 and later', '8.2–8.5, and 7.4–8.1 on request', 'Yes', 'What Homebrew has'],
+    ['<strong>PHP per site</strong>', '8.2–8.6, and 7.4–8.1 on request', '7.4 and later', '8.2–8.6, and 7.4–8.1 on request', 'Yes', 'What Homebrew has'],
     ['<strong>Databases, Redis, search</strong>', 'Included', 'In Pro', 'Included, with ClickHouse and Elasticsearch', 'Included, from a store', 'Yours to install'],
     ['<strong>Mail, dumps, queries</strong>', 'Included', 'In Pro', 'Included', 'Included, with a flame-graph profiler', '—'],
     ['<strong>A copy of the site per branch</strong>', '—', 'Workspaces', '—', 'Git worktrees', '—'],

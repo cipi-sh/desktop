@@ -12,6 +12,7 @@ import {
   pollJobToEnd,
 } from "@/ipc/client";
 import type { ToolStatus } from "@/ipc/types";
+import { firstVersion } from "@/lib/php";
 
 /** One row of the New site dialog's missing-tools step. */
 export interface PrereqRow {
@@ -109,9 +110,8 @@ export function useToolPrereqs(isOpen: () => boolean) {
     installingTool.value = "php";
     installLog.value = [];
     try {
-      const { available: versions } = await availablePhp();
-      const accepted = versions.filter(accept);
-      const version = accepted[accepted.length - 1];
+      const { available, partial } = await availablePhp();
+      const version = firstVersion(available.filter(accept), partial);
       if (!version) {
         toast.error(t("siteCreate.tools.phpFailed"), noneMessage);
         return false;

@@ -930,10 +930,14 @@ async fn available_php_with(
             .ok()
             .map(|body| cipi_php::available_minors(&body, os, arch, cipi_php::Channel::Legacy))
             .unwrap_or_default();
+    let available = cipi_php::available_minors(&listing, os, arch, cipi_php::Channel::Stable);
+    let (ext_os, ext_arch) = crate::ext_install::host_os_arch();
+    let partial = crate::ext_install::partly_published(dl, &available, ext_os, ext_arch).await;
     Response::AvailablePhp {
-        available: cipi_php::available_minors(&listing, os, arch, cipi_php::Channel::Stable),
+        available,
         installed: installed_versions(state),
         legacy,
+        partial,
     }
 }
 
@@ -9892,11 +9896,13 @@ Subject: Captured\r\n\r\nhi\r\n";
                 available,
                 installed,
                 legacy,
+                partial,
             } => {
                 assert_eq!(
                     available,
                     vec![PhpVersion::new(8, 3), PhpVersion::new(8, 5)]
                 );
+                assert!(partial.is_empty(), "no extension manifest → nothing to say");
                 assert_eq!(installed, vec![PhpVersion::new(8, 5)]);
                 assert!(
                     legacy.is_empty(),

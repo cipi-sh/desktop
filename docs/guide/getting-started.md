@@ -42,8 +42,9 @@ one click away.
 
 ### Set up this computer
 
-1. **Install.** The background service, the newest PHP and the terminal commands,
-   from one click. The service runs as you, never as root. macOS may ask you to
+1. **Install.** The background service, the newest PHP
+   [with everything](php-versions.md#a-php-that-has-just-come-out) and the terminal
+   commands, from one click. The service runs as you, never as root. macOS may ask you to
    allow it in System Settings › General › Login Items.
 2. **Projects.** Choose the folder you keep them in: every project inside opens at
    its own address, such as `shop.test`. Nothing is moved or changed.

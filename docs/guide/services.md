@@ -671,12 +671,10 @@ only, like every other engine.
 
 Laravel talks to MongoDB through the
 [`mongodb/laravel-mongodb`](https://www.mongodb.com/docs/drivers/php/laravel-mongodb/)
-package, which needs the `mongodb` PHP extension. Cipi doesn't bundle that
-extension: build or install `mongodb.so` (for example with PECL) and load it
-into a PHP version with [`cipi-local php ext add`](php-versions.md#custom-extensions):
+package. The `mongodb` PHP extension it needs is
+[in Cipi's PHP](php-versions.md#bundled-extensions):
 
 ```sh
-cipi-local php ext add 8.4 /path/to/mongodb.so
 composer require mongodb/laravel-mongodb
 ```
 

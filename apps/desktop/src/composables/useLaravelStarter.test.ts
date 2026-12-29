@@ -92,12 +92,12 @@ describe("useLaravelStarter PHP", () => {
     expect(starter.preferredPhp()).toBe("8.3");
   });
 
-  it("defaults to the newest supported PHP when the default is outside 8.3-8.5", async () => {
+  it("defaults to the newest supported PHP when the default is outside 8.3-8.6", async () => {
     const { starter } = await setup(["8.2", "8.3", "8.4"], "8.2");
     expect(starter.preferredPhp()).toBe("8.4");
     expect(starter.supportsPhp("8.2")).toBe(false);
-    expect(starter.supportsPhp("8.5")).toBe(true);
-    expect(starter.supportsPhp("8.6")).toBe(false);
+    expect(starter.supportsPhp("8.6")).toBe(true);
+    expect(starter.supportsPhp("8.7")).toBe(false);
   });
 });
 
@@ -330,13 +330,13 @@ describe("useLaravelStarter toolchain", () => {
 
   it("explains an installed PHP outside the window", async () => {
     const { starter } = await setup(["8.2"], "8.2");
-    expect(starter.prereqRows[0]?.sub).toBe("Installed, but not 8.3-8.5");
+    expect(starter.prereqRows[0]?.sub).toBe("Installed, but not 8.3-8.6");
     expect(starter.ready).toBe(false);
   });
 
   it("installs missing tools in dependency order", async () => {
     listTools.mockResolvedValueOnce([]).mockResolvedValue([tool("composer")]);
-    availablePhp.mockResolvedValue({ available: ["8.2", "8.4", "8.6"] });
+    availablePhp.mockResolvedValue({ available: ["8.2", "8.4", "8.7"] });
     installToolStreamed.mockImplementation(async (id: string) => `install-${id}`);
     pollJobToEnd.mockResolvedValue({ state: "succeeded", error: null });
     const { starter } = await setup([], "");

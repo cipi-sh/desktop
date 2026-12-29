@@ -4,8 +4,8 @@ return [
     'path' => '/docs/php/',
     'title' => 'PHP versions',
     'nav' => 'PHP',
-    'description' => 'PHP 8.2 to 8.5 side by side in Cipi Desktop, 7.4 to 8.1 on request, one version per site, settings per version, custom extensions and the terminal.',
-    'lead' => 'The new project wants 8.5, the one from 2019 stops at 7.4. Install both, and let each site have its own.',
+    'description' => 'PHP 8.2 to 8.6 side by side in Cipi Desktop, 7.4 to 8.1 on request, one version per site, settings per version, custom extensions and the terminal.',
+    'lead' => 'The new project wants 8.6, the one from 2019 stops at 7.4. Install both, and let each site have its own.',
     'og' => ['title' => 'One PHP {for each site}', 'kicker' => 'Docs · Sites'],
     'body' => function () { ?>
 <?= shot('php', 'PHP 8.4 in Cipi: its settings, its extra extensions, and the Xdebug switch') ?>
@@ -19,6 +19,14 @@ return [
 ], ['title' => 'PHP']) ?>
 <p>Or <strong>PHP</strong> › <strong>Install PHP</strong>. The builds are self-contained: no Homebrew, no package of your distribution, nothing compiled here. They are signed, and checked before they run.</p>
 <p>You ask for <code>8.4</code> and get its newest patch. When a newer one comes out, Cipi tells you; <code>cipi-local update php 8.4</code> installs it.</p>
+
+<h2 id="versions">Which versions there are</h2>
+<?= table(['PHP', 'What works'], [
+    ['<strong>8.6</strong>', 'Sites, the terminal, Composer, Laravel. Xdebug, code coverage and the queries of <a href="/docs/insights/">Insights</a> are not out for it yet: Cipi gets them when they are'],
+    ['<strong>8.2&nbsp;to&nbsp;8.5</strong>', 'Everything'],
+    ['<strong>7.4&nbsp;to&nbsp;8.1</strong>', 'Sites and the terminal, for old projects, <a href="#legacy">when you ask for them</a>'],
+]) ?>
+<p><code>cipi-local list php --available</code> has the list of the moment. On a new computer, the setup installs the newest one that has everything.</p>
 
 <h2 id="site">One per site</h2>
 <p>A site follows the <strong>default</strong> version until you choose another one in its details, or with <code>cipi-local use shop 8.3</code>. <code>cipi-local use 8.5</code>, without a site, changes the default.</p>
@@ -42,7 +50,7 @@ return [
 <p>Only the version you change restarts, so the other sites do not notice.</p>
 
 <h2 id="extensions">Extensions</h2>
-<p>What Laravel, Symfony and WordPress ask for is already in: <code>intl</code>, <code>gd</code>, <code>imagick</code>, <code>redis</code>, <code>sodium</code>, <code>opcache</code>, <code>swoole</code>, the drivers of MySQL, PostgreSQL and SQLite. <code>php -m</code> has the list. One of yours goes in as a file:</p>
+<p>What Laravel, Symfony and WordPress ask for is already in: <code>intl</code>, <code>gd</code>, <code>imagick</code>, <code>redis</code>, <code>sodium</code>, <code>opcache</code>, <code>swoole</code> (not on 8.6 yet), the drivers of MySQL, PostgreSQL, SQLite and MongoDB. <code>php -m</code> has the list. One of yours goes in as a file:</p>
 <?= code('cipi-local php ext add 8.4 ~/lib/scrypt.so') ?>
 
 <h2 id="legacy">PHP 7.4, 8.0 and 8.1</h2>

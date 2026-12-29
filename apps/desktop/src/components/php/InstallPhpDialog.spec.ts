@@ -84,6 +84,16 @@ describe("InstallPhpDialog", () => {
     expect(opens?.[opens.length - 1]).toEqual([false]);
   });
 
+  it("says what a new version does not have yet, only while it is picked", async () => {
+    availablePhp.mockResolvedValue({ available: ["8.5", "8.6"], legacy: [], installed: [], partial: ["8.6"] });
+    const w = await mountDialog();
+    expect(submit(w).text()).toBe("Install 8.6");
+    expect(w.get('[data-testid="partial-note"]').text()).toContain("PHP 8.6");
+    expect(submit(w).attributes("disabled")).toBeUndefined();
+    await pick(w, "8.5");
+    expect(w.find('[data-testid="partial-note"]').exists()).toBe(false);
+  });
+
   it("gates a legacy pick behind the acknowledgement", async () => {
     const w = await mountDialog();
     await pick(w, "8.0");

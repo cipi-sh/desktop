@@ -91,6 +91,12 @@ describe("useToolPrereqs", () => {
     expect(p.installLog.value).toEqual(["Installing PHP 8.4…", "Installed PHP 8.4"]);
   });
 
+  it("prefers a PHP with Xdebug, coverage and Insights", async () => {
+    availablePhp.mockResolvedValue({ available: ["8.5", "8.6"], partial: ["8.6"] });
+    await expect(useToolPrereqs(() => true).installPhp(() => true, "none")).resolves.toBe(true);
+    expect(installPhpWithProgress).toHaveBeenCalledWith("8.5", expect.any(Function));
+  });
+
   it("explains when no installable PHP is accepted", async () => {
     availablePhp.mockResolvedValue({ available: ["7.4"] });
     const p = useToolPrereqs(() => true);

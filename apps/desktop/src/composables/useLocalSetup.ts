@@ -16,9 +16,10 @@ import {
   type IpcError,
 } from "@/ipc/client";
 import type { AutostartState } from "@/ipc/types";
+import { firstVersion } from "@/lib/php";
 
 /**
- * The install step of the first run: the background service, the newest PHP and
+ * The install step of the first run: the background service, a recent PHP and
  * the terminal commands, one after the other from a single click. Whatever is
  * there already is left alone, so it can be run again after a failure or on a
  * computer that is half set up.
@@ -50,7 +51,7 @@ export interface UseLocalSetup {
 
 const DETAILS: Record<TaskId, string> = {
   service: "Serves your sites and runs PHP and the databases. It never runs as root.",
-  php: "The newest version. You can add others later and pick one for each site.",
+  php: "The newest version with everything for it. You can add others later and pick one for each site.",
   cli: "php, composer and cipi-local, ready to use in your shell.",
 };
 
@@ -107,23 +108,23 @@ export function useLocalSetup(): UseLocalSetup {
   async function installPhp(): Promise<void> {
     php.value = { state: "running", detail: "Finding the newest version…" };
     try {
-      const { available, installed } = await availablePhp();
+      const { available, installed, partial } = await availablePhp();
       const present = installed[installed.length - 1];
       if (present) {
         php.value = { state: "done", detail: `PHP ${present} is installed.` };
         return;
       }
-      const newest = available[available.length - 1];
-      if (!newest) {
+      const version = firstVersion(available, partial);
+      if (!version) {
         php.value = { state: "failed", detail: "No version could be listed. Check your connection, then try again." };
         return;
       }
-      php.value.detail = `Installing PHP ${newest}…`;
-      await installPhpWithProgress(newest, (lines) => {
+      php.value.detail = `Installing PHP ${version}…`;
+      await installPhpWithProgress(version, (lines) => {
         const line = lines[lines.length - 1];
         if (line) php.value.detail = line;
       });
-      php.value = { state: "done", detail: `PHP ${newest} is installed.` };
+      php.value = { state: "done", detail: `PHP ${version} is installed.` };
       await refresh();
     } catch (e) {
       php.value = { state: "failed", detail: (e as IpcError).message };

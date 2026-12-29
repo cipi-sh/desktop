@@ -97,7 +97,8 @@ These apply to the coverage front doors - `cipi-local coverage` and the `phpcove
 normal run instead.
 
 - If the resolved version has no published pcov build for your OS and
-  architecture yet, `cipi-local coverage` reports that pcov isn't installed for that
+  architecture yet, as [PHP 8.6](../guide/php-versions.md#a-php-that-has-just-come-out),
+  `cipi-local coverage` reports that pcov isn't installed for that
   version rather than running without coverage. The background fetch is
   best-effort and never blocks a PHP install.
 - **No legacy support.** pcov is not built for [legacy PHP versions](../guide/php-versions.md#legacy-php-versions)

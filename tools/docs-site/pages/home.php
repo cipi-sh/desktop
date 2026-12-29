@@ -36,7 +36,7 @@ return [
     <svg class="hero-mark" viewBox="0 0 64 64" aria-hidden="true">
       <path class="cell" d="M2 2h28v28H2zM2 34h28v28H2zM34 34h28v28H34z"/>
       <path fill="#84cc16" d="M34 2h28v28H34z"/><path fill="#14201a" d="M38 6h20v14h-8v3h4v3H42v-3h4v-3h-8z"/>
-      <?php foreach ([[2, 2, 'shop.test', 'PHP 8.4'], [2, 34, 'legacy.test', 'PHP 7.4'], [34, 34, 'blog.test', 'PHP 8.5']] as [$x, $y, $n, $v]): ?>
+      <?php foreach ([[2, 2, 'shop.test', 'PHP 8.4'], [2, 34, 'legacy.test', 'PHP 7.4'], [34, 34, 'blog.test', 'PHP 8.6']] as [$x, $y, $n, $v]): ?>
         <path class="cell-dot" d="M<?= $x + 3 ?> <?= $y + 3 ?>h2v2h-2z"/><text class="cell-text" x="<?= $x + 3 ?>" y="<?= $y + 21.4 ?>"><?= $n ?></text><text class="cell-sub" x="<?= $x + 3 ?>" y="<?= $y + 25 ?>"><?= $v ?></text>
       <?php endforeach ?>
     </svg>
@@ -64,7 +64,7 @@ return [
       <div class="card reveal">
         <div class="was">“this one still needs PHP 7.4”</div>
         <h3>Give it 7.4</h3>
-        <p>And 8.5 to the one beside it. They run at the same time, each with its own Node, and <code>php</code> in the terminal is the one of the folder you are in.</p>
+        <p>And 8.6 to the one beside it. They run at the same time, each with its own Node, and <code>php</code> in the terminal is the one of the folder you are in.</p>
       </div>
       <div class="card reveal">
         <div class="was">“your connection is not private”</div>
@@ -149,7 +149,7 @@ return [
         <h2>The one from 2019 and the one from this morning</h2>
         <p>Each site has its PHP, its Node, its domains and its certificate. Cipi looks at the project and serves the right directory, so a Laravel application and a WordPress stand side by side without a line of configuration.</p>
         <ul class="ticks">
-          <li><strong>PHP 8.2 to 8.5</strong> together, and 7.4 to 8.1 if you ask for them</li>
+          <li><strong>PHP 8.2 to 8.6</strong> together, and 7.4 to 8.1 if you ask for them</li>
           <li><strong>Node</strong> from the <code>.nvmrc</code>, without nvm</li>
           <li>Subdomains, wildcards, headers and routes, without nginx</li>
           <li>New sites from Laravel, WordPress, Slim, CodeIgniter or CakePHP; Laravel in Rust and Go too</li>

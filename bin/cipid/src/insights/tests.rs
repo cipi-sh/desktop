@@ -574,6 +574,34 @@ async fn disabling_flushes_the_site() {
         .is_file());
 }
 
+/// A PHP can come out before the extension does: with capture on, its missing
+/// file says so. With capture off nothing was fetched, so it says nothing.
+#[tokio::test]
+async fn overview_tells_a_php_the_extension_is_not_out_for() {
+    let tmp = tempfile::tempdir().unwrap();
+    let state = state_in(tmp.path());
+    let php = PhpVersion::new(8, 6);
+    let site = Site::linked(SITE, "/srv/www/blog", php).unwrap();
+    state.router.write().await.insert(site).unwrap();
+    let available = || async {
+        match overview(&state, SITE, InsightsRange::OneDay).await {
+            Response::InsightsOverview { overview } => overview.ext_available,
+            other => panic!("{other:?}"),
+        }
+    };
+
+    state.config.lock().await.dumps.enabled = false;
+    assert!(available().await);
+
+    state.config.lock().await.dumps.enabled = true;
+    assert!(!available().await);
+
+    let so = crate::ext_install::so_path(&state.dirs, php);
+    std::fs::create_dir_all(so.parent().unwrap()).unwrap();
+    std::fs::write(&so, b"so").unwrap();
+    assert!(available().await);
+}
+
 #[tokio::test]
 async fn read_handlers_on_an_unknown_site_are_empty_and_create_nothing() {
     let tmp = tempfile::tempdir().unwrap();
@@ -584,7 +612,6 @@ async fn read_handlers_on_an_unknown_site_are_empty_and_create_nothing() {
         Response::InsightsOverview { overview } => {
             assert_eq!(overview.kpis.requests, 0);
             assert!(overview.series.iter().all(|p| p.count == 0));
-            assert!(overview.ext_available);
         }
         other => panic!("{other:?}"),
     }

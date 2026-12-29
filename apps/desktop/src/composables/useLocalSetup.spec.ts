@@ -64,6 +64,12 @@ describe("useLocalSetup", () => {
     expect(ipc.installCliToPath).not.toHaveBeenCalled();
   });
 
+  it("leaves out a PHP that Xdebug, coverage and Insights are not out for", async () => {
+    ipc.availablePhp.mockResolvedValue({ available: ["8.5", "8.6"], installed: [], partial: ["8.6"] });
+    await useLocalSetup().install();
+    expect(ipc.installPhpWithProgress).toHaveBeenCalledWith("8.5", expect.any(Function));
+  });
+
   it("does not install a second PHP", async () => {
     ipc.availablePhp.mockResolvedValue({ available: ["8.5"], installed: ["8.3"] });
     const setup = useLocalSetup();

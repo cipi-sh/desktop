@@ -1139,6 +1139,7 @@ fn response_available_php_byte_shape() {
         available: vec![PhpVersion::new(8, 4), PhpVersion::new(8, 5)],
         installed: vec![PhpVersion::new(8, 5)],
         legacy: vec![],
+        partial: vec![],
     };
     let s = serde_json::to_string(&r).unwrap();
     assert_eq!(
@@ -1154,11 +1155,28 @@ fn response_available_php_with_legacy_byte_shape() {
         available: vec![PhpVersion::new(8, 4), PhpVersion::new(8, 5)],
         installed: vec![PhpVersion::new(8, 5)],
         legacy: vec![PhpVersion::new(7, 4), PhpVersion::new(8, 1)],
+        partial: vec![],
     };
     let s = serde_json::to_string(&r).unwrap();
     assert_eq!(
         s,
         r#"{"type":"available_php","available":["8.4","8.5"],"installed":["8.5"],"legacy":["7.4","8.1"]}"#
+    );
+    assert_eq!(serde_json::from_str::<Response>(&s).unwrap(), r);
+}
+
+#[test]
+fn response_available_php_with_partial_byte_shape() {
+    let r = Response::AvailablePhp {
+        available: vec![PhpVersion::new(8, 5), PhpVersion::new(8, 6)],
+        installed: vec![],
+        legacy: vec![],
+        partial: vec![PhpVersion::new(8, 6)],
+    };
+    let s = serde_json::to_string(&r).unwrap();
+    assert_eq!(
+        s,
+        r#"{"type":"available_php","available":["8.5","8.6"],"installed":[],"partial":["8.6"]}"#
     );
     assert_eq!(serde_json::from_str::<Response>(&s).unwrap(), r);
 }

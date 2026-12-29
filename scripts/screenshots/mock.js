@@ -674,9 +674,9 @@
   };
   const availablePhp = () => {
     if (gui && !shot.onboarding) {
-      return { type: "available_php", available: ["8.2", "8.3", "8.4", "8.5"], installed: ["7.4", "8.3", "8.4"], legacy: ["7.4", "8.0", "8.1"] };
+      return { type: "available_php", available: ["8.2", "8.3", "8.4", "8.5", "8.6"], partial: ["8.6"], installed: ["7.4", "8.3", "8.4"], legacy: ["7.4", "8.0", "8.1"] };
     }
-    return { type: "available_php", available: ["8.2", "8.3", "8.4", "8.5"], installed: shot.onboarding ? [] : ["8.3", "8.4", "8.5"] };
+    return { type: "available_php", available: ["8.2", "8.3", "8.4", "8.5", "8.6"], partial: ["8.6"], installed: shot.onboarding ? [] : ["8.3", "8.4", "8.5"] };
   };
   const cliTools = [
     { id: "composer", display_name: "Composer", installed: true, version: "2.9.2", binaries: ["composer"] },

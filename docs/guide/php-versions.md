@@ -2,6 +2,31 @@
 
 Cipi runs **any number of PHP versions side by side** and lets you pick which one each site uses. PHP isn't bundled, so the install stays small. The first time you ask for a version, Cipi downloads a prebuilt, statically-linked PHP build from [Forjed's releases](https://github.com/forjedio/yerd-php/releases) (signed and checksummed) and supervises one PHP-FPM pool per version behind the [reverse proxy](sites.md).
 
+## Which versions there are
+
+| PHP | |
+| --- | --- |
+| **8.6** | Sites, the terminal and Composer. [Xdebug](xdebug.md), [code coverage](code-coverage.md) and the queries of [Insights](laravel-dumps.md) are [not out for it yet](#a-php-that-has-just-come-out) |
+| **8.2, 8.3, 8.4, 8.5** | Everything |
+| **7.4, 8.0, 8.1** | For old projects, [when you ask for them](#legacy-php-versions) |
+
+`cipi-local list php --available` has the list of the moment, and so does **Install PHP** in the app.
+
+### A PHP that has just come out
+
+A new PHP is there to install as soon as its build is published. Xdebug, code
+coverage and Cipi's Insights extension follow, each when it supports that version.
+Until then:
+
+- sites on it work, and Insights times their requests, without queries, dumps or
+  cold starts;
+- `cipi-local xdebug on` and `phpcover` say that there is no build for it;
+- `cipi-local list php --available` and **Install PHP** say so for that version;
+- on a new computer, the setup installs the newest version that has everything.
+
+Cipi looks for coverage and the Insights extension each time its service starts,
+and for Xdebug when you turn it on.
+
 ## In the desktop app
 
 The fastest way to manage PHP is the **PHP** page in the [desktop app](desktop-app.md#php). It's a live view of every installed version and the controls to change them, with no commands to remember.
@@ -103,11 +128,11 @@ The authoritative list for any install is `php -m` (via the
 It rarely changes between patch updates.
 
 <details>
-<summary><b>Full bundled extension list</b> (PHP 8.5; 8.4 is identical minus <code>lexbor</code> and <code>uri</code>)</summary>
+<summary><b>Full bundled extension list</b> (PHP 8.5; 8.6 has no <code>swoole</code> yet, and 8.2 to 8.4 have no <code>lexbor</code> and <code>uri</code>)</summary>
 
 Entries marked *(core)* are part of every standard PHP build; the rest are the
 extras Cipi's "bulk" build adds. Two extensions are **new in PHP 8.5** and absent
-on 8.4, as noted.
+on 8.4 and older, as noted. `swoole` doesn't support PHP 8.6 yet.
 
 | Extension | What it does |
 | --- | --- |
@@ -121,7 +146,6 @@ on 8.4, as noted.
 | `date` | *(core)* Date and time handling, including `DateTime` and timezone data. |
 | `dba` | Key/value database abstraction over dbm-style engines (GDBM and friends). |
 | `dom` | *(core)* Tree-based DOM API for reading and manipulating XML and HTML documents. |
-| `event` | libevent bindings for event-driven, non-blocking I/O loops. |
 | `exif` | Reads EXIF metadata (camera, orientation, GPS) embedded in image files. |
 | `ffi` | Foreign Function Interface: call native C libraries from PHP, as php-vips does with libvips. See [FFI and php-vips](#ffi-and-php-vips). |
 | `fileinfo` | *(core)* Detects a file's MIME type from its contents rather than its name. |
@@ -139,6 +163,7 @@ on 8.4, as noted.
 | `lexbor` | **New in PHP 8.5.** The Lexbor HTML5 engine powering the new `\Dom\HTMLDocument` parser. |
 | `libxml` | *(core)* The shared libxml2 foundation the other XML extensions build on. |
 | `mbstring` | Multibyte-safe string functions for UTF-8 and other encodings. |
+| `mongodb` | The MongoDB driver, which `mongodb/laravel-mongodb` builds on. |
 | `mysqli` | The improved, feature-complete MySQL/MariaDB driver. |
 | `mysqlnd` | The native driver backend that `mysqli` and PDO's MySQL driver run on. |
 | `openssl` | TLS, symmetric/asymmetric encryption, signatures, and X.509 certificate handling. |
@@ -185,12 +210,12 @@ on 8.4, as noted.
 Need something not in this set? Register your own with
 [`cipi-local php ext`](#custom-extensions).
 
-[Legacy versions](#legacy-php-versions) (7.4 / 8.0 / 8.1) ship a smaller, uniform
-extension set built once across all three EOL minors, dropping `ffi` and a few
+[Legacy versions](#legacy-php-versions) (7.4 / 8.0 / 8.1) ship a smaller
+extension set, dropping `ffi` and a few
 extensions that need PHP 8.0+ or a newer `swoole` than 7.4 can run.
 
 <details>
-<summary><b>Legacy build extension list</b> (7.4 / 8.0 / 8.1 - identical across all three)</summary>
+<summary><b>Legacy build extension list</b> (7.4 / 8.0 / 8.1 - the same across all three, but for the two noted)</summary>
 
 | Extension | What it does |
 | --- | --- |
@@ -202,7 +227,6 @@ extensions that need PHP 8.0+ or a newer `swoole` than 7.4 can run.
 | `curl` | Network transfers via libcurl (HTTP/S, FTP, and more); the default backend for Guzzle. |
 | `dba` | Key/value database abstraction over dbm-style engines (GDBM and friends). |
 | `dom` | Tree-based DOM API for reading and manipulating XML and HTML documents. |
-| `event` | libevent bindings for event-driven, non-blocking I/O loops. |
 | `exif` | Reads EXIF metadata (camera, orientation, GPS) embedded in image files. |
 | `fileinfo` | Detects a file's MIME type from its contents rather than its name. |
 | `filter` | Validates and sanitizes data with `filter_var()` (emails, URLs, ints, …). |
@@ -216,9 +240,10 @@ extensions that need PHP 8.0+ or a newer `swoole` than 7.4 can run.
 | `ldap` | LDAP directory client (OpenLDAP), including paged-results controls for Active Directory and similar servers. |
 | `mbregex` | Multibyte-aware regular expressions (the `mb_ereg*` functions). |
 | `mbstring` | Multibyte-safe string functions for UTF-8 and other encodings. |
+| `mongodb` | The MongoDB driver, which `mongodb/laravel-mongodb` builds on. |
 | `mysqli` | The improved, feature-complete MySQL/MariaDB driver. |
 | `mysqlnd` | The native driver backend that `mysqli` and PDO's MySQL driver run on. |
-| `opcache` | Caches compiled PHP bytecode in shared memory so scripts aren't re-parsed each request. |
+| `opcache` | Caches compiled PHP bytecode in shared memory so scripts aren't re-parsed each request. **8.0 and 8.1 only.** |
 | `openssl` | TLS, symmetric/asymmetric encryption, signatures, and X.509 certificate handling. |
 | `pcntl` | Unix process control (fork, signals, `waitpid`) for CLI worker processes. |
 | `pdo` | The database-access abstraction layer. |
@@ -228,7 +253,7 @@ extensions that need PHP 8.0+ or a newer `swoole` than 7.4 can run.
 | `pgsql` | Native PostgreSQL client library (libpq-backed `pg_*` functions). |
 | `phar` | PHP Archive support: bundle a whole application into one distributable file. |
 | `posix` | POSIX system-call bindings (users, groups, process info) on Unix. |
-| `protobuf` | Google Protocol Buffers runtime for compact, fast binary (de)serialization. |
+| `protobuf` | Google Protocol Buffers runtime for compact, fast binary (de)serialization. **8.1 only.** |
 | `readline` | Interactive line editing and history for CLI and REPL programs. |
 | `redis` | Client for the Redis / Valkey in-memory data store (phpredis). |
 | `session` | Server-side session state management. |
@@ -559,8 +584,8 @@ version - typically the settings of a custom extension. Loading and
 configuring one is two commands:
 
 ```sh
-cipi-local php ext add 8.3 /opt/php/pecl/mongodb.so   # load the extension
-cipi-local php ini set 8.3 mongodb.debug stderr       # configure it
+cipi-local php ext add 8.3 /opt/php/pecl/memcached.so      # load the extension
+cipi-local php ini set 8.3 memcached.sess_prefix my-app.   # configure it
 ```
 
 For Xdebug, use the built-in toggle instead: `cipi-local xdebug on 8.3` downloads and

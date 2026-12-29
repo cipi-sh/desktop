@@ -254,7 +254,8 @@ picked up without restarting Cipi.
 >
 > The extension is ABI-specific: there is one build per PHP minor, per OS, per
 > architecture. If a build for your exact PHP version and platform hasn't been
-> published yet, Cipi quietly skips that version, and its sites get timing only
+> published yet, as for [PHP 8.6](php-versions.md#a-php-that-has-just-come-out),
+> Cipi quietly skips that version, and its sites get timing only
 > until a matching build ships. The settings dialog shows, per installed PHP
 > version, whether the extension is present.
 >

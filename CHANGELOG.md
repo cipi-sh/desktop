@@ -5,17 +5,6 @@ also the text of its GitHub release, and its first sentences are what the app
 shows under *What's new*. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [3.0.1] - unreleased
-
-A new icon, and a site about the local environment.
-
-### Changed
-
-- **The icon** is the four squares of Cipi with a screen in the lime one, so that the app
-  is easy to tell from the rest of the family.
-- The local environment has a site of its own, with a comparison and a page for who comes
-  from Herd, Valet or Lerd: [desktop.cipi.sh](https://desktop.cipi.sh/).
-
 ## [3.0.0] - 2026-12-28
 
 Cipi for desktop is rebuilt: a complete local environment, now on Linux too, next
@@ -67,6 +56,10 @@ a database client. See [Coming from Cipi for Mac 2](https://github.com/cipi-sh/d
 
 - **A new window**: five areas, Local, Servers, Vault, Git and Toolbox, in Cipi's own
   colours, light and dark.
+- **A new icon**: the four squares of Cipi with a screen in the lime one, so that the app
+  is easy to tell from the rest of the family.
+- The local environment has a site of its own, with a comparison and a page for who comes
+  from Herd, Valet or Lerd: [desktop.cipi.sh](https://desktop.cipi.sh/).
 - The first run asks what you came for, and sets this computer up from one click.
 - Folders and sites of Cipi 2 are offered for the new local environment. Its
   databases stay where they are, and the guide says how to export them.

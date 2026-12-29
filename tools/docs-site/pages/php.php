@@ -24,8 +24,17 @@ return [
 <p>A site follows the <strong>default</strong> version until you choose another one in its details, or with <code>cipi-local use shop 8.3</code>. <code>cipi-local use 8.5</code>, without a site, changes the default.</p>
 
 <h2 id="terminal">In the terminal</h2>
-<p><code>php</code> and <code>composer</code> are the default version. Inside a project that uses another one, <code>exec</code> runs the right one:</p>
-<?= code("cd ~/Sites/shop\ncipi-local exec php artisan migrate\ncipi-local exec composer install\ncipi-local which php") ?>
+<p><code>php</code> and <code>composer</code> follow the folder you are in, and so do <code>laravel</code> and <code>wp</code>. The first of these that applies wins:</p>
+<?= table(['Which PHP', 'Set it with'], [
+    ['1. The one of <strong>this terminal</strong>, until you close it', '<code>cipi-local use 8.4 --terminal</code>'],
+    ['2. The one of <strong>the site</strong> the folder belongs to', '<code>cipi-local use . 8.3</code>'],
+    ['3. The <strong>default</strong>', '<code>cipi-local use 8.5</code>'],
+]) ?>
+<?= code("cd ~/Sites/shop\ncipi-local use                          # which one runs here, and why\nphp artisan migrate                     # on the PHP of the site\ncipi-local use 8.4 --terminal           # only here, to try\ncipi-local use --default --terminal     # back to the site's") ?>
+<?= shot('php-terminal', 'In your terminal: the php that runs there is Cipi’s, the three ways to choose its version, and Composer with its updates') ?>
+<h3 id="first">Another <code>php</code> answers</h3>
+<p>Herd’s or Homebrew’s comes first on your <code>PATH</code>. <strong>PHP</strong> › <strong>In your terminal</strong> says so, and <strong>Use Cipi’s</strong> puts it right from the next terminal. The same, typed:</p>
+<?= code('cipi-local path install --first') ?>
 
 <h2 id="settings">Settings</h2>
 <p><strong>Shared defaults</strong> hold for every version: memory, upload size, execution time. A version can have its own on top. No <code>php.ini</code> to look for:</p>

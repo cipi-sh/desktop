@@ -33,6 +33,12 @@ return [
     ['Cipi CLI', '<code>cipi-cli</code>', '<code>cipi-cli</code>, for servers with Cipi'],
 ]) ?>
 <?= code("cipi-local install tool composer\ncipi-local tools                       # what is there, and what is not") ?>
+<h2 id="composer">Composer</h2>
+<p>You get the newest, and Cipi says when there is a newer one. A project that needs another version gets it, and Composer stays there until you change it:</p>
+<?= code("cipi-local install tool composer 2.8.12\ncipi-local install tool composer            # back to the newest") ?>
+<p>In the app it is in <strong>PHP</strong> › <strong>In your terminal</strong>, with the list of versions. It runs on the <a href="/docs/php/#terminal">PHP of the folder</a>, so it installs the packages that fit the site.</p>
+
+<h2 id="yours">The ones you had</h2>
 <p>A tool you installed yourself is found and used, marked <strong>External</strong>. Updates are announced, never installed behind your back.</p>
 <?= guide('guide/tooling.md', 'Tool by tool:') ?>
 <?php },

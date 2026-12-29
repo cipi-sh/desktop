@@ -20,5 +20,7 @@ NODE_PATH="$(npm root --global)" node scripts/screenshots/shoot.mjs
 ```
 
 It takes every picture in `shots.mjs`, light and dark, into `docs/screenshots`.
-Name some to take only those. It needs [Playwright](https://playwright.dev) with
+Name some to take only those. `--shots=<file>` takes the ones of another list and
+`--out=<folder>` puts them elsewhere: [desktop.cipi.sh](../../tools/docs-site/README.md)
+has its own. It needs [Playwright](https://playwright.dev) with
 its Chromium. The committed ones are reduced to 256 colours, which keeps them small.

@@ -15,6 +15,7 @@
 
 <p align="center">
   <a href="https://github.com/cipi-sh/desktop/releases/latest"><strong>Download</strong></a> ·
+  <a href="https://desktop.cipi.sh/">Local development</a> ·
   <a href="docs/README.md">Guides</a> ·
   <a href="CHANGELOG.md">What's new</a> ·
   <a href="https://cipi.sh/docs/desktop-overview">Documentation</a>

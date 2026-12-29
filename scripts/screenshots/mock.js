@@ -663,7 +663,7 @@
   if (shot.onboarding) applyOnboarding();
   let fx = null;
   const load = async () => (fx ??= await import("/src/components/insights/fixtures.ts"));
-  const onSite = (args) => (args?.site ?? insightsSite) === "acme";
+  const onSite = (args) => (args?.site ?? insightsSite) === insightsSite;
   const pluginReply = (cmd) => {
     if (cmd.includes("theme")) return theme;
     if (cmd.includes("is_focused")) return true;

@@ -4,15 +4,23 @@
 //
 //   node scripts/screenshots/shoot.mjs            all of them
 //   node scripts/screenshots/shoot.mjs sites ssh  only those
+//
+// `--shots=<file>` takes the ones of another list, and `--out=<folder>` puts them
+// elsewhere: the site of tools/docs-site has its own.
 
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { SHOTS } from "./shots.mjs";
+const args = process.argv.slice(2);
+const flag = (name) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+const here = (path, fallback) => (path ? pathToFileURL(resolve(path)) : new URL(fallback, import.meta.url));
+
+const { SHOTS } = await import(here(flag("shots"), "./shots.mjs"));
 
 const desktop = new URL("../../apps/desktop/", import.meta.url);
-const out = new URL("../../docs/screenshots/", import.meta.url);
+const out = flag("out") ? pathToFileURL(`${resolve(flag("out"))}/`) : new URL("../../docs/screenshots/", import.meta.url);
 const need = createRequire(new URL("package.json", desktop));
 const { createServer } = await import(need.resolve("vite"));
 const { chromium } = playwright();
@@ -27,7 +35,7 @@ function playwright() {
   }
 }
 
-const wanted = process.argv.slice(2);
+const wanted = args.filter((arg) => !arg.startsWith("--"));
 const shots = SHOTS.filter((shot) => !wanted.length || wanted.includes(shot.name));
 // Tailwind reads its configuration from the current folder.
 process.chdir(fileURLToPath(desktop));
@@ -43,7 +51,7 @@ const browser = await chromium.launch();
 mkdirSync(out, { recursive: true });
 let failed = 0;
 
-for (const theme of ["light", "dark"]) {
+async function take(theme) {
   const context = await browser.newContext({
     viewport: { width: 1312, height: 860 },
     deviceScaleFactor: 2,
@@ -63,6 +71,8 @@ for (const theme of ["light", "dark"]) {
       console.error(`${shot.name}: ${error.message}`);
     });
     await page.clock.setFixedTime(new Date("2026-11-27T10:03:20Z"));
+    // Options that are not text (lists, objects) go to the made-up data as they are.
+    if (shot.data) await page.addInitScript((data) => { globalThis.__SHOT = data; }, shot.data);
     const query = new URLSearchParams({ theme, ...shot.options });
     await page.goto(`${server.resolvedUrls.local[0]}?${query}#${shot.route}`);
     try {
@@ -81,6 +91,7 @@ for (const theme of ["light", "dark"]) {
   await context.close();
 }
 
+await Promise.all(["light", "dark"].map(take));
 await browser.close();
 await server.close();
 process.exit(failed ? 1 : 0);

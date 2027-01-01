@@ -130,7 +130,7 @@ export interface KeptChange {
   removed: number;
   binary: boolean;
 }
-export const keepFiles = (site: string): Promise<string> => call("site_keep", { site });
+export const keepFiles = (site: string, among?: string[]): Promise<string> => call("site_keep", { site, among: among ?? null });
 export const keptChanges = (site: string, moment: string): Promise<KeptChange[]> =>
   call("site_keep_changes", { site, moment });
 export const keptFile = (site: string, moment: string, path: string): Promise<{ before: string | null; after: string | null }> =>

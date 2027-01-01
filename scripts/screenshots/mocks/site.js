@@ -257,7 +257,7 @@ class Order extends Model
   const MAILER = "app/Services/InvoiceMailer.php";
   const startRun = ({ turn, output }) => {
     const id = `run-${runs.size + 1}`;
-    const root = turn.site.startsWith("brief:") ? `/Users/dev/Briefs/${turn.site.slice(6)}` : `/Users/dev/Sites/${turn.site}`;
+    const root = turn.site === "agent:" ? "/Users/dev/Library/Application Support/cipi/agent" : turn.site.startsWith("brief:") ? `/Users/dev/Briefs/${turn.site.slice(6)}` : `/Users/dev/Sites/${turn.site}`;
     const say = (event) => output.onmessage({ event: "line", line: JSON.stringify(event) });
     const use = (tool, name, input) => say({ type: "assistant", message: { content: [{ type: "tool_use", id: tool, name, input }], usage: { input_tokens: 400, cache_read_input_tokens: 41_200, output_tokens: 180 } } });
     const result = (tool, content) => say({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: tool, content }] } });
@@ -275,7 +275,7 @@ class Order extends Model
       for (const { when, play: act } of globalThis.__PLAYS ?? []) {
         const match = when.exec(asked ?? "");
         if (!match) continue;
-        await act(match, { site: turn.site, root, use, result, stream });
+        await act(match, { site: turn.site, root, use, result, stream, turn });
         return over();
       }
       await stream("I'll look at how invoices are sent first.");
@@ -344,7 +344,7 @@ class Order extends Model
     return 0;
   };
 
-  globalThis.__MOCK_AREAS = {
+  const areas = {
     ...globalThis.__MOCK_AREAS,
     site_run: runCommand,
     site_run_stop: () => null,
@@ -449,6 +449,7 @@ class Order extends Model
         { id: "old-1", title: "Add a filter by status to the orders", agent: "claude", changed: NOW - 26 * 3_600_000 },
         { id: "old-2", title: "Why is the dashboard slow?", agent: "codex", changed: NOW - 4 * 86_400_000 },
       ] : []),
+      ...(globalThis.__CHATS?.[site] ?? []),
     ].map(({ id, title, agent, changed }) => ({ id, title, agent, changed })),
     assistant_chat: ({ site, id }) => chats.get(site)?.get(id) ?? {
       id, title: "Add a filter by status to the orders", agent: "claude", account: "claude", mode: "ask", model: null, effort: null, session: "old", changed: NOW,
@@ -462,4 +463,8 @@ class Order extends Model
     assistant_chat_remove: ({ site, id }) => void chats.get(site)?.delete(id),
     assistant_attach: (_, __, options) => `/Users/dev/Library/Application Support/cipi/${put(options).name}`,
   };
+  // The agent of every project keeps the files of many: see ./agent.js.
+  const { take, ...many } = globalThis.__MANY ?? {};
+  take?.(areas);
+  globalThis.__MOCK_AREAS = { ...areas, ...many };
 })();

@@ -1247,6 +1247,7 @@ dependencies = [
  "cipi-i18n",
  "cipi-image",
  "cipi-ipc",
+ "cipi-mcp",
  "cipi-platform",
  "cipi-remote",
  "cipi-secrets",

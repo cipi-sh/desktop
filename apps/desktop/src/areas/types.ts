@@ -5,8 +5,10 @@ import type { Command } from "@/lib/shortcuts/registry";
 
 export type AreaId =
   | "local"
+  | "agent"
   | "brief"
   | "tasks"
+  | "docs"
   | "servers"
   | "ssh"
   | "databases"
@@ -38,6 +40,8 @@ export interface Area {
   home: string;
   /** Palette and tooltip wording, e.g. "Your .test sites and their stack". */
   hint: string;
+  /** A line in the rail sets it, and those after it, apart. */
+  apart?: boolean;
   routes: RouteRecordRaw[];
   /** The contextual sidebar beside the rail. Without one the page takes the room. */
   nav?: Component;

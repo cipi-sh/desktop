@@ -1,12 +1,12 @@
 /** Reads what Cursor says with `--output-format stream-json`. */
-import { arr, cut, findTool, inSite, newTool, note, num, obj, setTodos, settle, str, wrote, write, type Chat, type Json, type ToolItem, type ToolKind } from "./items";
+import { arr, cut, findTool, inSite, newTool, note, num, obj, setTodos, settle, str, wrote, write, type Chat, type Json, type ToolItem, type ToolKind, type Ground } from "./items";
 
 const KINDS: Record<string, ToolKind> = {
   shell: "run", read: "read", ls: "read", write: "write", edit: "edit", delete: "edit", grep: "search", glob: "search",
   semSearch: "search", webSearch: "web", webFetch: "web", fetch: "web", task: "agent",
 };
 
-function toolOf(id: string, call: Json, root: string): ToolItem | null {
+function toolOf(id: string, call: Json, root: Ground): ToolItem | null {
   const key = Object.keys(call).find((k) => k.endsWith("ToolCall"));
   if (!key) return null;
   const name = key.slice(0, -"ToolCall".length);
@@ -34,7 +34,7 @@ function toolOf(id: string, call: Json, root: string): ToolItem | null {
 }
 
 /** Takes one line in. Returns whether the turn is over. */
-export function readCursor(chat: Chat, event: Json, root: string): boolean {
+export function readCursor(chat: Chat, event: Json, root: Ground): boolean {
   if (str(event.session_id)) chat.session = str(event.session_id);
   switch (event.type) {
     case "thinking":

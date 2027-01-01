@@ -9,13 +9,12 @@ import { cn } from "@/lib/utils";
 
 import { find } from "../code/fuzzy";
 import { baseName, folderOf } from "../code/paths";
-import type { CodeStore } from "../code/useCode";
-import type { Chat } from "./items";
+import type { Around, Chat } from "./items";
 import { useAssistants } from "./useAssistants";
 import type { ChatStore } from "./useChats";
 import { effortsOf, modelsOf, modesOf } from "./words";
 
-const props = defineProps<{ chat: Chat; store: ChatStore; code: CodeStore }>();
+const props = defineProps<{ chat: Chat; store: ChatStore; code: Around; page?: boolean }>();
 
 const toast = useToast();
 const { modelsFor } = useAssistants();
@@ -191,7 +190,7 @@ const SMALL = "h-7 min-w-0 cursor-pointer appearance-none truncate bg-transparen
 </script>
 
 <template>
-  <div class="relative border-t bg-background p-2.5" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="(over = false), attach([...($event.dataTransfer?.files ?? [])])">
+  <div class="relative bg-background p-2.5" :class="page ? 'mx-auto w-full max-w-[820px] pb-5' : 'border-t'" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="(over = false), attach([...($event.dataTransfer?.files ?? [])])">
     <div v-if="offers.length" role="listbox" class="absolute inset-x-2.5 bottom-full z-20 mb-1 border bg-popover py-1 shadow-lg">
       <button v-for="(o, i) in offers" :key="o.value" type="button" role="option" :aria-selected="i === at" class="flex h-7 w-full items-center gap-2 px-3 text-left text-[13px] aria-selected:bg-selected" @mousemove="at = i" @mousedown.prevent="take(o.value)">
         <span class="shrink-0">{{ o.name }}</span><span class="truncate text-xs text-faint">{{ o.hint }}</span>
@@ -213,9 +212,9 @@ const SMALL = "h-7 min-w-0 cursor-pointer appearance-none truncate bg-transparen
       <textarea
         ref="field"
         v-model="text"
-        rows="2"
+        :rows="page ? 3 : 2"
         class="scrollbar-slim block w-full resize-none bg-transparent px-3 pb-1 pt-2.5 text-[13.5px] leading-relaxed outline-none placeholder:text-faint"
-        :placeholder="busy ? 'Write what comes next' : 'Ask, or say what to change. @ for a file'"
+        :placeholder="busy ? 'Write what comes next' : page ? 'Ask, or say what to do. @ for a project' : 'Ask, or say what to change. @ for a file'"
         aria-label="Message to the assistant"
         data-testid="chat-field"
         @keydown="onKeydown"

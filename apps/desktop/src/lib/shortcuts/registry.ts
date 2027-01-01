@@ -103,6 +103,7 @@ export const VIEW_TARGETS: { path: string; titleKey: string; digit?: number }[] 
  *  Linux). Those after the tenth have no shortcut. */
 export const AREA_TARGETS: { id: string; label: string; path: string }[] = [
   { id: "local", label: "Local", path: "/overview" },
+  { id: "agent", label: "AI Agent", path: "/agent" },
   { id: "brief", label: "Brief", path: "/brief" },
   { id: "tasks", label: "Tasks", path: "/tasks" },
   { id: "servers", label: "Servers", path: "/servers" },

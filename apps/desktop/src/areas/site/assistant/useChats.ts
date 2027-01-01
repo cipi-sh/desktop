@@ -11,7 +11,7 @@ import {
 import { answerLine, CLAUDE_MODE, controlLine, forNow, messageLine, readClaude, rulesIn } from "./claude";
 import { readCodex } from "./codex";
 import { readCursor } from "./cursor";
-import { itemId, note, obj, settle, str, type Chat, type Json } from "./items";
+import { itemId, note, obj, settle, str, type Chat, type Ground, type Json } from "./items";
 
 const READERS = { claude: readClaude, codex: readCodex, cursor: readCursor };
 
@@ -29,9 +29,12 @@ export const allowed = kept<Record<string, string[]>>("cipi.assistant.allowed", 
 
 /** What a conversation needs to know of its site. */
 export interface Place {
-  root: string;
+  root: Ground;
   context: string;
   everyday: string[];
+  /** Of the agent of every project: only these, and whether it runs Cipi. */
+  among?: string[];
+  cipi?: boolean;
 }
 export interface Chats {
   list: Heading[];
@@ -139,7 +142,7 @@ function create(site: string) {
     chat.ask = null;
     chat.changed = Date.now();
     if (!chat.title) chat.title = (text.split("\n")[0] ?? "").slice(0, 80) || baseName(files[0] ?? "") || "Conversation";
-    const moment = chat.mode === "plan" ? null : await keepFiles(site).catch(() => null);
+    const moment = chat.mode === "plan" ? null : await keepFiles(site, place.among).catch(() => null);
     chat.items.push({ kind: "user", id: itemId(), text, files, moment });
     save(chat);
     const prompt = [before, text, files.length ? `Files I give you:\n${files.map((f) => `- ${f}`).join("\n")}` : ""].filter(Boolean).join("\n\n");
@@ -150,6 +153,7 @@ function create(site: string) {
           site, account: chat.account, mode: chat.mode, model: chat.model, effort: chat.effort, session: chat.session, prompt,
           context: place.context,
           allowed: chat.mode === "plan" ? [] : [...place.everyday, ...(allowed.value[site] ?? [])],
+          among: place.among ?? [], cipi: place.cipi ?? false,
           pictures: files.filter((f) => f.startsWith("/") && /\.(png|jpe?g|webp|gif)$/i.test(f)),
         },
         (said) => {

@@ -34,7 +34,7 @@ export function effortsOf(agent: Agent): { value: string; label: string }[] {
   return agent === "claude" ? [...all, { value: "max", label: "Max" }] : all;
 }
 
-const FRAMEWORKS: Record<string, string> = {
+export const FRAMEWORKS: Record<string, string> = {
   laravel: "a Laravel app", wordpress: "a WordPress site", symfony: "a Symfony app", laravel_rust: "a Laravel Rust app", laravel_go: "a Laravel Go app",
 };
 

@@ -466,6 +466,16 @@ fn read_logs_request(args: &Value) -> Result<Request, ArgError> {
     })
 }
 
+/// The names of the tools that only look.
+#[must_use]
+pub fn read_only_tools() -> Vec<&'static str> {
+    TOOLS
+        .iter()
+        .map(|t| t.name)
+        .filter(|name| annotations_for(name).get("readOnlyHint") == Some(&json!(true)))
+        .collect()
+}
+
 /// The MCP `annotations` for a tool, so clients can auto-approve safe calls.
 ///
 /// The spec defaults `destructiveHint` and `openWorldHint` to true, so every

@@ -1,11 +1,11 @@
 /** Reads what Claude Code says with `--output-format stream-json`. */
 import {
   arr, cut, findTool, inSite, itemId, newTool, note, num, obj, setTodos, settle, str, wrote, write,
-  type Ask, type Chat, type Json, type Question, type Todo, type ToolItem,
+  type Ask, type Chat, type Json, type Question, type Todo, type ToolItem, type Ground
 } from "./items";
 
 /** A tool of Claude Code as the chat shows it. */
-export function claudeTool(id: string, name: string, input: Json, root: string): ToolItem {
+export function claudeTool(id: string, name: string, input: Json, root: Ground): ToolItem {
   const path = str(input.file_path) || str(input.notebook_path) || str(input.path);
   const local = path ? inSite(path, root) : null;
   const detail = str(input.description);
@@ -75,7 +75,7 @@ export function questionsIn(input: Json): Question[] {
 }
 
 /** Takes one line in. Returns whether the turn is over. */
-export function readClaude(chat: Chat, event: Json, root: string): boolean {
+export function readClaude(chat: Chat, event: Json, root: Ground): boolean {
   const inner = str(event.parent_tool_use_id);
   switch (event.type) {
     case "system":

@@ -42,6 +42,9 @@ export interface Turn {
   context: string;
   allowed: string[];
   pictures: string[];
+  /** For the agent of every project. */
+  among?: string[];
+  cipi?: boolean;
 }
 export type Said = { event: "line"; line: string } | { event: "end"; status: number | null; complaint: string };
 export interface Heading {

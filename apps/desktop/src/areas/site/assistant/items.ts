@@ -132,9 +132,20 @@ export function settle(chat: Chat, state: "done" | "failed" = "done"): void {
   chat.ask = null;
 }
 
-/** A path as the site knows it, when it is in the site. */
-export function inSite(path: string, root: string): string {
-  return path.startsWith(`${root}/`) ? path.slice(root.length + 1) : path;
+/** What a conversation needs of the files around it: `@` offers the paths. */
+export interface Around {
+  code: { site: string; paths: string[]; recent: string[] };
+  readPaths: () => Promise<unknown>;
+  look: () => Promise<unknown>;
+}
+/** The folder a conversation works in, or those of many projects. */
+export type Ground = string | { name: string; root: string }[];
+/** A path as the site knows it, when it is in the site. Of many projects, it
+ *  starts with the name of the one: `shop/app/User.php`. */
+export function inSite(path: string, ground: Ground): string {
+  if (typeof ground === "string") return path.startsWith(`${ground}/`) ? path.slice(ground.length + 1) : path;
+  const mine = ground.filter((g) => path === g.root || path.startsWith(`${g.root}/`)).sort((a, b) => b.root.length - a.root.length)[0];
+  return mine ? mine.name + path.slice(mine.root.length) : path;
 }
 
 export type Json = Record<string, unknown>;

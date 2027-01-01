@@ -40,6 +40,39 @@ pub async fn all() -> Result<Vec<SiteEnv>, GuiError> {
 /// What the name of a brief without a project starts with: no site has a `:`.
 pub const LOOSE: &str = "brief:";
 
+/// What stands for every project at once where the name of one is expected.
+pub const EVERYWHERE: &str = "agent:";
+
+/// Every project of this computer, by the name it goes by here, and its
+/// folder. With `among`, only those.
+pub async fn everyone(among: &[String]) -> Result<Vec<(String, PathBuf)>, GuiError> {
+    let sites = all().await?;
+    let loose = std::fs::read_dir(loose_home())
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|f| f.path().is_dir())
+        .filter_map(|f| Some((f.file_name().into_string().ok()?, f.path())))
+        .filter(|(name, _)| is_plain(name))
+        .map(|(name, root)| (format!("{LOOSE}{name}"), root));
+    let mut found: Vec<(String, PathBuf)> = sites
+        .iter()
+        .map(|s| (s.name().to_owned(), s.root().to_path_buf()))
+        .chain(loose)
+        .filter(|(name, root)| (among.is_empty() || among.contains(name)) && root.is_dir())
+        .collect();
+    found.sort();
+    Ok(found)
+}
+
+/// Cipi's own commands, for work that is in no site.
+pub fn shims() -> Result<PathBuf, GuiError> {
+    let dirs = ActivePaths::new()
+        .resolve()
+        .map_err(|e| GuiError::internal(e.to_string()))?;
+    Ok(dirs.data.join("bin"))
+}
+
 /// Where the briefs without a project are.
 pub fn loose_home() -> PathBuf {
     crate::daemon::home_dir().unwrap_or_default().join("Briefs")

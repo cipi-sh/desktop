@@ -1,6 +1,7 @@
 import {
   Braces,
   ArrowLeftRight,
+  Bot,
   CodeXml,
   Database,
   Gauge,
@@ -48,6 +49,7 @@ export const PAGE_ICONS: Readonly<Record<string, Component>> = {
 /** The icon of each area of the rail, by its id. */
 export const AREA_ICONS: Readonly<Record<string, Component>> = {
   local: Laptop,
+  agent: Bot,
   brief: Lightbulb,
   tasks: ListChecks,
   servers: Server,

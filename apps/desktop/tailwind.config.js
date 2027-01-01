@@ -119,5 +119,12 @@ export default {
       },
     },
   },
-  plugins: [animate],
+  plugins: [
+    animate,
+    // Windows that are not tall: the default one, and the smallest.
+    ({ addVariant }) => {
+      addVariant("short", "@media (max-height: 920px)");
+      addVariant("tiny", "@media (max-height: 800px)");
+    },
+  ],
 };

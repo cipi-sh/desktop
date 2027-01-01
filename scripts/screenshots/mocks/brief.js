@@ -152,7 +152,7 @@ Half of the bookings are made on the page within two months, and the Monday queu
 
   // ── what the assistant does when it is about the brief ──
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-  globalThis.__PLAYS = [
+  (globalThis.__PLAYS ??= []).push(
     {
       when: /task in `(\.brief\/tasks\/[^`]+)`/,
       play: async ([, path], { site, root, use, result, stream }) => {
@@ -189,7 +189,7 @@ Half of the bookings are made on the page within two months, and the Monday queu
         await stream("Three tasks are in the backlog. The page with the runs comes first: the others need it.");
       },
     },
-  ];
+  );
 
   globalThis.__MOCK_AREAS = {
     ...globalThis.__MOCK_AREAS,

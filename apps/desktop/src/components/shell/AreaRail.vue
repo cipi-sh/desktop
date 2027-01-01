@@ -55,7 +55,7 @@ onMounted(() => {
 });
 
 const CELL =
-  "group relative flex w-full flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium leading-none transition-colors focus-visible:outline-offset-[-2px]";
+  "group relative flex w-full flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium short:gap-[3px] short:py-[5px] tiny:gap-0.5 tiny:py-[3px] leading-none transition-colors focus-visible:outline-offset-[-2px]";
 const ACTIVE = "bg-live text-[#14201A]";
 const IDLE = "text-rail-foreground hover:bg-white/[0.07] hover:text-[#E6EDE7]";
 </script>
@@ -63,13 +63,13 @@ const IDLE = "text-rail-foreground hover:bg-white/[0.07] hover:text-[#E6EDE7]";
 <template>
   <div class="flex h-full w-[76px] shrink-0 flex-col bg-rail text-[#F2F4F1] dark:border-r">
     <TitleBar variant="sidebar">
-      <div class="flex justify-center pb-4 pt-1">
+      <div class="flex justify-center pb-4 pt-1 short:pb-2.5">
         <CipiMark :size="30" class="text-[#F2F4F1]" />
       </div>
     </TitleBar>
 
-    <ul class="flex flex-1 flex-col gap-1 px-1.5" data-testid="area-rail">
-      <li v-for="(area, i) in AREAS" :key="area.id">
+    <ul class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1.5 [scrollbar-width:none] short:gap-0.5" data-testid="area-rail">
+      <li v-for="(area, i) in AREAS" :key="area.id" :class="area.apart && 'mt-1 border-t border-white/10 pt-1.5 short:mt-0.5 short:pt-1'">
         <button
           type="button"
           :class="[CELL, current === area.id ? ACTIVE : IDLE]"
@@ -78,7 +78,7 @@ const IDLE = "text-rail-foreground hover:bg-white/[0.07] hover:text-[#E6EDE7]";
           :data-testid="`area-${area.id}`"
           @click="open(area.id, area.home)"
         >
-          <component :is="area.icon" class="size-[19px]" aria-hidden="true" />
+          <component :is="area.icon" class="size-[19px] tiny:size-[17px]" aria-hidden="true" />
           {{ area.label }}
           <span
             v-if="signalOf(area)"

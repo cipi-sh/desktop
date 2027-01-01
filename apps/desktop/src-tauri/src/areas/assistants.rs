@@ -647,6 +647,98 @@ pub struct Turn {
     /// Pictures to look at, for the programs that take them as files.
     #[serde(default)]
     pictures: Vec<String>,
+    /// For the agent of every project: only these, and whether it has the
+    /// tools of Cipi.
+    #[serde(default)]
+    among: Vec<String>,
+    #[serde(default)]
+    cipi: bool,
+}
+
+/// Where a turn works, and with what.
+#[derive(Debug, Default)]
+struct Ground {
+    root: PathBuf,
+    shims: PathBuf,
+    /// The other folders it may work in.
+    reach: Vec<PathBuf>,
+    /// The program that serves the tools of Cipi.
+    cipi: Option<PathBuf>,
+}
+
+/// The name of Cipi among the tools of an assistant.
+const CIPI: &str = "cipi";
+
+async fn ground(app: &AppHandle, agent: Agent, turn: &Turn) -> Result<Ground, GuiError> {
+    if turn.site != site_env::EVERYWHERE {
+        let site = site_env::find(&turn.site).await?;
+        return Ok(Ground {
+            root: site.root().to_path_buf(),
+            shims: site.shims(),
+            ..Ground::default()
+        });
+    }
+    let ground = Ground {
+        root: app.state::<Areas>().folder().join("agent"),
+        shims: site_env::shims()?,
+        reach: site_env::everyone(&turn.among)
+            .await?
+            .into_iter()
+            .map(|(_, root)| root)
+            .collect(),
+        cipi: turn
+            .cipi
+            .then(|| crate::daemon::resolve_binary("cipi-local"))
+            .flatten(),
+    };
+    std::fs::create_dir_all(&ground.root).map_err(|e| GuiError::internal(e.to_string()))?;
+    if agent == Agent::Cursor {
+        // It takes its tools from a file, and cannot be told which only look.
+        let given = ground.cipi.as_ref().filter(|_| acts(turn.mode));
+        let servers = servers(given.map(PathBuf::as_path)).to_string();
+        put(&ground.root.join(".cursor/mcp.json"), servers.as_bytes())?;
+    }
+    Ok(ground)
+}
+
+/// Whether it may change things without a yes each time.
+fn acts(mode: Mode) -> bool {
+    matches!(mode, Mode::Edit | Mode::Auto)
+}
+
+fn servers(cipi: Option<&Path>) -> serde_json::Value {
+    let mut all = serde_json::Map::new();
+    if let Some(program) = cipi {
+        all.insert(
+            CIPI.to_owned(),
+            serde_json::json!({ "command": program, "args": ["mcp"] }),
+        );
+    }
+    serde_json::json!({ "mcpServers": all })
+}
+
+/// The settings of Codex for the folders and the tools of `ground`.
+fn codex_settings(mode: Mode, ground: &Ground) -> Vec<String> {
+    let mut all = Vec::new();
+    if acts(mode) && !ground.reach.is_empty() {
+        let roots = serde_json::json!(ground.reach);
+        all.push(format!("sandbox_workspace_write.writable_roots={roots}"));
+    }
+    if let Some(program) = &ground.cipi {
+        let of = |key: &str, value: serde_json::Value| format!("mcp_servers.{CIPI}.{key}={value}");
+        all.push(of("command", serde_json::json!(program)));
+        all.push(of("args", serde_json::json!(["mcp"])));
+        // It cannot ask: what it has is what it may use.
+        all.push(of(
+            "default_tools_approval_mode",
+            serde_json::json!("approve"),
+        ));
+        if !acts(mode) {
+            let look = serde_json::json!(cipi_mcp::read_only_tools());
+            all.push(of("enabled_tools", look));
+        }
+    }
+    all
 }
 
 /// Whether the program listens while it works, and so can ask.
@@ -660,7 +752,12 @@ fn given(text: Option<&String>) -> Option<&str> {
 }
 
 /// The arguments of `turn`, and what is written to the program at the start.
-fn arguments(agent: Agent, turn: &Turn, attachments: &Path) -> (Vec<String>, Option<String>) {
+fn arguments(
+    agent: Agent,
+    turn: &Turn,
+    attachments: &Path,
+    ground: &Ground,
+) -> (Vec<String>, Option<String>) {
     let mut args: Vec<String> = Vec::new();
     let mut add = |list: &[&str]| args.extend(list.iter().map(|a| (*a).to_owned()));
     let (model, effort) = (given(turn.model.as_ref()), given(turn.effort.as_ref()));
@@ -688,6 +785,16 @@ fn arguments(agent: Agent, turn: &Turn, attachments: &Path) -> (Vec<String>, Opt
                 Mode::Auto => "auto",
             }]);
             add(&["--add-dir", &attachments.to_string_lossy()]);
+            for folder in &ground.reach {
+                add(&["--add-dir", &folder.to_string_lossy()]);
+            }
+            if ground.cipi.is_some() {
+                let servers = servers(ground.cipi.as_deref());
+                add(&["--mcp-config", &servers.to_string()]);
+                for tool in cipi_mcp::read_only_tools() {
+                    add(&["--allowedTools", &format!("mcp__{CIPI}__{tool}")]);
+                }
+            }
             if let Some(model) = model {
                 add(&["--model", model]);
             }
@@ -721,6 +828,9 @@ fn arguments(agent: Agent, turn: &Turn, attachments: &Path) -> (Vec<String>, Opt
             }
             if let Some(effort) = effort {
                 add(&["-c", &format!("model_reasoning_effort=\"{effort}\"")]);
+            }
+            for setting in codex_settings(turn.mode, ground) {
+                add(&["-c", &setting]);
             }
             for picture in &turn.pictures {
                 add(&["--image", picture]);
@@ -783,13 +893,13 @@ pub async fn assistant_start(
         move || account(&folder, &id)
     })
     .await?;
-    let site = site_env::find(&turn.site).await?;
+    let ground = ground(&app, account.agent, &turn).await?;
     let (program, path) = program(account.agent).await?;
     let attachments = attachments(&app, &turn.site);
-    let (args, first) = arguments(account.agent, &turn, &attachments);
+    let (args, first) = arguments(account.agent, &turn, &attachments, &ground);
 
     // Cipi's php, composer and node first, then those of the user's terminal.
-    let path = format!("{}:{path}", site.shims().display());
+    let path = format!("{}:{path}", ground.shims.display());
     let mut command = command(&program, &path, &account, &folder);
     if let Some(key) = key_of(&app, &account).await? {
         command.env(account.agent.key_variable(), key);
@@ -797,7 +907,7 @@ pub async fn assistant_start(
     let speaks = listens(account.agent) || first.is_some();
     command
         .args(args)
-        .current_dir(site.root())
+        .current_dir(&ground.root)
         .stdin(if speaks {
             Stdio::piped()
         } else {
@@ -1089,7 +1199,40 @@ mod tests {
             context: "A Laravel site.".into(),
             allowed: Vec::new(),
             pictures: Vec::new(),
+            among: Vec::new(),
+            cipi: false,
         }
+    }
+
+    fn everywhere() -> Ground {
+        Ground {
+            reach: vec!["/s/shop".into(), "/s/my blog".into()],
+            cipi: Some("/opt/cipi-local".into()),
+            ..Ground::default()
+        }
+    }
+
+    #[test]
+    fn the_agent_of_every_project_reaches_them_and_cipi() {
+        let line = |agent, mode| {
+            let (args, _) = arguments(agent, &turn(mode), Path::new("/f"), &everywhere());
+            args
+        };
+        let claude = line(Agent::Claude, Mode::Ask);
+        assert!(claude.windows(2).any(|w| w == ["--add-dir", "/s/my blog"]));
+        assert!(claude.contains(
+            &r#"{"mcpServers":{"cipi":{"args":["mcp"],"command":"/opt/cipi-local"}}}"#.to_owned()
+        ));
+        // What changes something is asked for.
+        assert!(claude.contains(&"mcp__cipi__list_sites".to_owned()));
+        assert!(!claude.contains(&"mcp__cipi__create_site".to_owned()));
+
+        let looks = line(Agent::Codex, Mode::Ask).join("\n");
+        assert!(looks.contains("mcp_servers.cipi.enabled_tools=[\"list_sites\""));
+        assert!(!looks.contains("create_site") && !looks.contains("writable_roots"));
+        let acts = line(Agent::Codex, Mode::Edit).join("\n");
+        assert!(acts.contains(r#"writable_roots=["/s/shop","/s/my blog"]"#));
+        assert!(!acts.contains("enabled_tools"));
     }
 
     #[test]
@@ -1100,7 +1243,12 @@ mod tests {
             allowed: vec!["Bash(npm run build:*)".into(), "--bad".into()],
             ..turn(Mode::Edit)
         };
-        let (args, first) = arguments(Agent::Claude, &more, Path::new("/files"));
+        let (args, first) = arguments(
+            Agent::Claude,
+            &more,
+            Path::new("/files"),
+            &Ground::default(),
+        );
         let line = args.join(" ");
         assert!(line.contains("--permission-prompt-tool stdio --permission-mode acceptEdits"));
         assert!(line.contains("--model sonnet") && line.contains("--resume abc"));
@@ -1118,7 +1266,12 @@ mod tests {
             (Mode::Edit, "workspace-write"),
             (Mode::Auto, "workspace-write"),
         ] {
-            let (args, first) = arguments(Agent::Codex, &turn(mode), Path::new("/f"));
+            let (args, first) = arguments(
+                Agent::Codex,
+                &turn(mode),
+                Path::new("/f"),
+                &Ground::default(),
+            );
             assert_eq!(args[4], sandbox);
             assert_eq!(args.last().unwrap(), "-");
             assert_eq!(first.unwrap(), "A Laravel site.\n\n--force it");
@@ -1128,7 +1281,7 @@ mod tests {
             effort: Some("high".into()),
             ..turn(Mode::Edit)
         };
-        let (args, first) = arguments(Agent::Codex, &again, Path::new("/f"));
+        let (args, first) = arguments(Agent::Codex, &again, Path::new("/f"), &Ground::default());
         assert!(args
             .join(" ")
             .ends_with("-c model_reasoning_effort=\"high\" resume t1 -"));
@@ -1137,16 +1290,23 @@ mod tests {
 
     #[test]
     fn what_is_written_to_cursor_is_never_an_option() {
-        let (args, _) = arguments(Agent::Cursor, &turn(Mode::Ask), Path::new("/f"));
+        let (args, _) = arguments(
+            Agent::Cursor,
+            &turn(Mode::Ask),
+            Path::new("/f"),
+            &Ground::default(),
+        );
         assert!(args.join(" ").contains("--mode ask -- "));
         assert!(!args.iter().any(|a| a == "--force"));
         let bad = Turn {
             model: Some("--yolo".into()),
             ..turn(Mode::Plan)
         };
-        assert!(!arguments(Agent::Cursor, &bad, Path::new("/f"))
-            .0
-            .contains(&"--yolo".to_owned()));
+        assert!(
+            !arguments(Agent::Cursor, &bad, Path::new("/f"), &Ground::default())
+                .0
+                .contains(&"--yolo".to_owned())
+        );
     }
 
     #[test]

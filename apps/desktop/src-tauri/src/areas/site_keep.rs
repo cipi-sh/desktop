@@ -5,7 +5,9 @@
 //! repository is never touched, and a site without one can be taken back too.
 //! What the project tells Git to ignore is not kept.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use cipi_git::{Call, GitError, Quiet, Runner, SystemGit};
 use serde::Serialize;
@@ -185,24 +187,98 @@ fn read_changes(numbers: &str, kinds: &str) -> Vec<Changed> {
         .collect()
 }
 
+fn store(app: &AppHandle, site: &str) -> PathBuf {
+    let kept = app.state::<Areas>().folder().join("kept");
+    kept.join(format!("{site}.git"))
+}
+
 async fn with<T: Send + 'static>(
     app: &AppHandle,
     site: &str,
     f: impl FnOnce(&Keep) -> Result<T, GuiError> + Send + 'static,
 ) -> Result<T, GuiError> {
     let root = site_env::find(site).await?.root().to_path_buf();
-    let store = app
-        .state::<Areas>()
-        .folder()
-        .join("kept")
-        .join(format!("{site}.git"));
+    let store = store(app, site);
     blocking(move || f(&Keep::open(store, &root)?)).await
+}
+
+/// The moment of every project: a hash for each.
+type Moments = BTreeMap<String, String>;
+
+fn moments(token: &str) -> Result<Moments, GuiError> {
+    let all: Moments =
+        serde_json::from_str(token).map_err(|_| GuiError::internal("no such moment"))?;
+    all.values().try_for_each(|m| valid(m).map(|_| ()))?;
+    Ok(all)
+}
+
+/// How many projects are looked at together.
+const AT_ONCE: usize = 4;
+
+/// Does `f` in many projects. One that cannot be read does not keep the
+/// others from it.
+async fn each<T: Send + 'static>(
+    app: &AppHandle,
+    among: &[String],
+    f: impl Fn(&str, &Keep) -> Result<T, GuiError> + Send + Sync + 'static,
+) -> Result<Vec<T>, GuiError> {
+    let projects: Vec<(String, PathBuf, PathBuf)> = site_env::everyone(among)
+        .await?
+        .into_iter()
+        .map(|(name, root)| {
+            let store = store(app, &name);
+            (name, root, store)
+        })
+        .collect();
+    blocking(move || {
+        let next = Mutex::new(projects.into_iter());
+        let done = Mutex::new(Vec::new());
+        std::thread::scope(|scope| {
+            for _ in 0..AT_ONCE {
+                scope.spawn(|| loop {
+                    let taken = next.lock().unwrap_or_else(PoisonError::into_inner).next();
+                    let Some((name, root, store)) = taken else {
+                        break;
+                    };
+                    match Keep::open(store, &root).and_then(|keep| f(&name, &keep)) {
+                        Ok(one) => done
+                            .lock()
+                            .unwrap_or_else(PoisonError::into_inner)
+                            .push((name, one)),
+                        Err(e) => tracing::warn!("kept nothing of {name}: {}", e.message),
+                    }
+                });
+            }
+        });
+        let mut done = done.into_inner().unwrap_or_else(PoisonError::into_inner);
+        done.sort_by(|(a, _), (b, _)| a.cmp(b));
+        Ok(done.into_iter().map(|(_, one)| one).collect())
+    })
+    .await
+}
+
+/// `shop/app/User.php` is `app/User.php` of `shop`.
+fn whose(path: &str) -> Result<(&str, &str), GuiError> {
+    path.split_once('/')
+        .ok_or_else(|| GuiError::internal("no such project"))
 }
 
 /// Remembers the files of the site as they are. Returns the moment.
 #[tauri::command]
-pub async fn site_keep(app: AppHandle, site: String) -> Result<String, GuiError> {
-    with(&app, &site, Keep::now).await
+pub async fn site_keep(
+    app: AppHandle,
+    site: String,
+    among: Option<Vec<String>>,
+) -> Result<String, GuiError> {
+    if site != site_env::EVERYWHERE {
+        return with(&app, &site, Keep::now).await;
+    }
+    let all = each(&app, &among.unwrap_or_default(), |name, keep| {
+        Ok((name.to_owned(), keep.now()?))
+    })
+    .await?;
+    let all: Moments = all.into_iter().collect();
+    serde_json::to_string(&all).map_err(|e| GuiError::internal(e.to_string()))
 }
 
 /// What changed since `moment`.
@@ -212,7 +288,26 @@ pub async fn site_keep_changes(
     site: String,
     moment: String,
 ) -> Result<Vec<Changed>, GuiError> {
-    with(&app, &site, move |keep| keep.changes(valid(&moment)?)).await
+    if site != site_env::EVERYWHERE {
+        return with(&app, &site, move |keep| keep.changes(valid(&moment)?)).await;
+    }
+    let then = moments(&moment)?;
+    if then.is_empty() {
+        return Ok(Vec::new());
+    }
+    let names: Vec<String> = then.keys().cloned().collect();
+    let all = each(&app, &names, move |name, keep| {
+        let Some(then) = then.get(name) else {
+            return Ok(Vec::new());
+        };
+        let mut changes = keep.changes(then)?;
+        for change in &mut changes {
+            change.path = format!("{name}/{}", change.path);
+        }
+        Ok(changes)
+    })
+    .await?;
+    Ok(all.into_iter().flatten().collect())
 }
 
 /// A file at `moment` and now.
@@ -223,6 +318,13 @@ pub async fn site_keep_file(
     moment: String,
     path: String,
 ) -> Result<ThenAndNow, GuiError> {
+    let (site, moment, path) = if site == site_env::EVERYWHERE {
+        let (name, path) = whose(&path)?;
+        let then = moments(&moment)?.remove(name).unwrap_or_default();
+        (name.to_owned(), then, path.to_owned())
+    } else {
+        (site, moment, path)
+    };
     with(&app, &site, move |keep| {
         let after = site_env::inside(&keep.root, &path)
             .ok()
@@ -243,10 +345,23 @@ pub async fn site_keep_restore(
     moment: String,
     paths: Vec<String>,
 ) -> Result<(), GuiError> {
-    with(&app, &site, move |keep| {
-        keep.restore(valid(&moment)?, &paths)
-    })
-    .await
+    if site != site_env::EVERYWHERE {
+        return with(&app, &site, move |keep| {
+            keep.restore(valid(&moment)?, &paths)
+        })
+        .await;
+    }
+    let mut then = moments(&moment)?;
+    let mut by: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+    for path in &paths {
+        let (name, path) = whose(path)?;
+        by.entry(name).or_default().push(path.to_owned());
+    }
+    for (name, paths) in by {
+        let then = then.remove(name).unwrap_or_default();
+        with(&app, name, move |keep| keep.restore(valid(&then)?, &paths)).await?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -307,5 +422,20 @@ mod tests {
     fn a_moment_is_only_a_hash() {
         assert!(valid("--output=/etc/passwd").is_err());
         assert!(valid(&"a".repeat(40)).is_ok());
+        let hash = "b".repeat(40);
+        assert_eq!(
+            moments(&format!(r#"{{"shop":"{hash}"}}"#)).unwrap()["shop"],
+            hash
+        );
+        assert!(moments(r#"{"shop":"--bad"}"#).is_err());
+    }
+
+    #[test]
+    fn a_path_says_whose_it_is() {
+        assert_eq!(
+            whose("brief:gym/.brief/BRIEF.md").unwrap(),
+            ("brief:gym", ".brief/BRIEF.md")
+        );
+        assert!(whose("alone.php").is_err());
     }
 }

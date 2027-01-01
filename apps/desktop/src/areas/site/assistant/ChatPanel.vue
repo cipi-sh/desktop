@@ -14,19 +14,19 @@ import { cn } from "@/lib/utils";
 
 import { restoreKept } from "../api";
 import { baseName } from "../code/paths";
-import type { CodeStore } from "../code/useCode";
 import type { Agent, ReadyAccount } from "./api";
 import AccountsDialog from "./AccountsDialog.vue";
 import AskCard from "./AskCard.vue";
 import Composer from "./Composer.vue";
-import type { Item } from "./items";
+import type { Around, Item } from "./items";
 import ToolRow from "./ToolRow.vue";
 import { useAssistants } from "./useAssistants";
 import type { ChatStore } from "./useChats";
 import { AGENT_IDS, AGENTS } from "./words";
 
-/** The assistant of a site. */
-const props = defineProps<{ site: SiteEntry; store: ChatStore; code: CodeStore; letters: number; starters?: { name: string; text: string }[]; greeting?: string }>();
+/** The assistant of a site, beside it. As a `page` it is the one of every
+ *  project, and its conversations are listed elsewhere. */
+const props = defineProps<{ site?: SiteEntry; page?: boolean; store: ChatStore; code: Around; letters: number; starters?: { name: string; text: string }[]; greeting?: string }>();
 const emit = defineEmits<{ hide: []; compare: [moment: string, path: string]; file: [path: string, line?: number]; review: [] }>();
 
 const toast = useToast();
@@ -153,8 +153,8 @@ function download(): void {
 
 const STARTERS = computed(() => {
   if (props.starters) return props.starters;
-  const laravel = props.site.framework === "laravel";
-  const wordpress = props.site.framework === "wordpress";
+  const laravel = props.site?.framework === "laravel";
+  const wordpress = props.site?.framework === "wordpress";
   return [
     { name: "Explain this project", text: "Explain how this project is organised: what it does, where the main parts are, and how to run its tests. Be short." },
     { name: "Find what is broken", text: laravel ? "Look at storage/logs/laravel.log for recent errors, find the cause of the most frequent one and propose a fix." : wordpress ? "Look at wp-content/debug.log and the active theme and plugins for recent errors, and propose a fix for the most frequent one." : "Look for recent errors in the logs of this project, find the cause of the most frequent one and propose a fix." },
@@ -202,9 +202,13 @@ const pick = (agent: Agent): ReadyAccount[] => overview.value?.accounts.filter((
       </DropdownMenu>
       <span class="flex-1" />
       <span v-if="memory !== null && memory >= 50" class="px-1 text-[11px]" :class="memory >= 85 ? 'text-warning' : 'text-faint'" :title="`The assistant has ${memory}% of its memory taken. Start another conversation when you change subject.`">{{ memory }}%</span>
+      <slot name="tools" />
+      <button v-if="page && chat?.items.length" type="button" :class="TOOL" aria-label="Download the conversation" title="Download the conversation" @click="download"><Download class="size-3.5" /></button>
+      <template v-if="!page">
       <button type="button" :class="[TOOL, listing && 'bg-selected text-foreground']" aria-label="Conversations" title="Conversations" :aria-pressed="listing" @click="listing = !listing"><History class="size-3.5" /></button>
       <button type="button" :class="TOOL" aria-label="New conversation" title="New conversation" data-testid="new-chat" @click="start"><MessageSquarePlus class="size-3.5" /></button>
       <button type="button" :class="TOOL" aria-label="Hide the assistant" title="Hide the assistant" @click="emit('hide')"><PanelRightClose class="size-3.5" /></button>
+      </template>
     </header>
 
     <div v-if="listing" class="scrollbar-slim min-h-0 flex-1 overflow-y-auto py-1.5">
@@ -219,22 +223,22 @@ const pick = (agent: Agent): ReadyAccount[] => overview.value?.accounts.filter((
     </div>
 
     <div v-else ref="scroller" class="scrollbar-slim relative min-h-0 flex-1 overflow-y-auto" @scroll.passive="onScroll">
-      <div v-if="!chat?.items.length" class="flex min-h-full flex-col justify-end gap-4 p-4">
+      <div v-if="!chat?.items.length" class="flex min-h-full flex-col gap-4 p-4" :class="page ? 'mx-auto w-full max-w-[820px] justify-center' : 'justify-end'">
         <div v-if="overview && !ready" class="border bg-card p-4" data-testid="chat-setup">
-          <h3 class="text-[15px] font-semibold">Work on this site with an assistant</h3>
-          <p class="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">Claude Code, Codex or Cursor, with the subscription you already pay for or with an API key. It reads and changes the files of this site, and every change can be undone.</p>
+          <h3 class="text-[15px] font-semibold">{{ page ? "An assistant for all your projects" : "Work on this site with an assistant" }}</h3>
+          <p class="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">Claude Code, Codex or Cursor, with the subscription you already pay for or with an API key. It reads and changes the files of {{ page ? "your projects" : "this site" }}, and every change can be undone.</p>
           <Button size="sm" class="mt-3" data-testid="chat-connect" @click="accounts = true">Choose one</Button>
         </div>
         <template v-else-if="ready">
-          <div><h3 class="text-[15px] font-semibold">{{ greeting ?? `What shall we do on ${site.name}?` }}</h3><p class="mt-1 text-[13px] text-muted-foreground">Every change can be undone, message by message.</p></div>
-          <div class="divide-y border bg-card">
+          <div><h3 :class="page ? 'text-[24px] font-bold leading-tight' : 'text-[15px] font-semibold'">{{ greeting ?? `What shall we do on ${site?.name}?` }}</h3><p class="mt-1 text-[13px] text-muted-foreground"><slot name="said">Every change can be undone, message by message.</slot></p></div>
+          <div :class="page ? 'grid grid-cols-2 border-l border-t [&>button]:border-b [&>button]:border-r [&>button]:bg-card [&>button]:py-3.5' : 'divide-y border bg-card'">
             <button v-for="s in STARTERS" :key="s.name" type="button" class="block w-full px-3 py-2.5 text-left text-[13px] font-medium hover:bg-accent/60" @click="composer?.write(s.text)">{{ s.name }}</button>
           </div>
         </template>
         <p v-else class="flex items-center gap-2 text-[13px] text-muted-foreground"><Spinner class="size-4" /> Looking for your assistants…</p>
       </div>
 
-      <div v-else class="space-y-3 p-3.5" data-testid="chat-items">
+      <div v-else class="space-y-3 p-3.5" :class="page && 'mx-auto w-full max-w-[820px] py-6'" data-testid="chat-items">
         <template v-for="item in shown" :key="item.id">
           <div v-if="item.kind === 'user'" class="ml-6 select-text border-l-2 border-l-live bg-muted px-3 py-2 text-[13.5px] leading-relaxed">
             <p class="whitespace-pre-wrap break-words">{{ item.text }}</p>
@@ -273,17 +277,17 @@ const pick = (agent: Agent): ReadyAccount[] => overview.value?.accounts.filter((
       <button v-if="!following && chat?.items.length" type="button" class="sticky bottom-3 left-1/2 -ml-4 grid size-8 place-items-center border bg-card shadow-md hover:bg-accent" aria-label="Go to the end" title="Go to the end" @click="toEnd"><ArrowDown class="size-4" /></button>
     </div>
 
-    <div v-if="chat?.items.length && !listing" class="flex h-7 shrink-0 items-center gap-3 border-t px-3 text-xs text-muted-foreground">
+    <div v-if="chat?.items.length && !listing && (!page || (chat.cost && paying?.pays === 'key'))" class="flex h-7 shrink-0 items-center gap-3 px-3 text-xs text-muted-foreground" :class="page ? 'mx-auto w-full max-w-[820px]' : 'border-t'">
       <button v-if="letters" type="button" class="hover:text-foreground hover:underline" @click="emit('review')">{{ letters }} {{ letters === 1 ? "change" : "changes" }} to commit</button>
       <span class="flex-1" /><span v-if="chat.cost && paying?.pays === 'key'" title="What this conversation cost so far">${{ chat.cost.toFixed(2) }}</span>
-      <button type="button" class="text-faint hover:text-foreground" aria-label="Download the conversation" title="Download the conversation" @click="download"><Download class="size-3.5" /></button>
+      <button v-if="!page" type="button" class="text-faint hover:text-foreground" aria-label="Download the conversation" title="Download the conversation" @click="download"><Download class="size-3.5" /></button>
     </div>
-    <Composer v-if="chat && ready && !listing" ref="composer" :chat="chat" :store="store" :code="code" />
+    <Composer v-if="chat && ready && !listing" ref="composer" :chat="chat" :store="store" :code="code" :page="page" />
 
     <AccountsDialog v-model:open="accounts" :agent="chat?.agent ?? 'claude'" @use="use" />
     <ConfirmDialog :open="back !== null" title="Put the files back?" confirm-label="Put them back" tone="danger" :icon="RotateCcw" @update:open="!$event && (back = null)" @confirm="restore">
       {{ back?.paths.length === 1 ? `${baseName(back.paths[0] ?? "")} goes` : `${back?.paths.length ?? 0} files go` }} back to how they were before that message. Whatever you changed in them since then goes too. The database and the commands it ran are not undone.
     </ConfirmDialog>
-    <ConfirmDialog :open="going !== null" title="Delete the conversation?" confirm-label="Delete" tone="danger" :icon="Trash2" @update:open="!$event && (going = null)" @confirm="going && store.remove(going)">The files of the site stay as they are.</ConfirmDialog>
+    <ConfirmDialog :open="going !== null" title="Delete the conversation?" confirm-label="Delete" tone="danger" :icon="Trash2" @update:open="!$event && (going = null)" @confirm="going && store.remove(going)">The files stay as they are.</ConfirmDialog>
   </section>
 </template>

@@ -1,5 +1,5 @@
 /** Reads what Codex says with `codex exec --json`. */
-import { arr, cut, findTool, inSite, newTool, note, num, obj, setTodos, settle, str, wrote, type Chat, type Json, type ToolItem } from "./items";
+import { arr, cut, findTool, inSite, newTool, note, num, obj, setTodos, settle, str, wrote, type Chat, type Json, type ToolItem, type Ground } from "./items";
 
 /** `bash -lc 'npm test'` as `npm test`. */
 function bare(command: string): string {
@@ -28,7 +28,7 @@ export function sidesOf(diff: string): { before: string; after: string } {
   return { before: before.join("\n"), after: after.join("\n") };
 }
 
-function toolOf(item: Json, root: string): ToolItem[] {
+function toolOf(item: Json, root: Ground): ToolItem[] {
   const id = str(item.id);
   switch (item.type) {
     case "command_execution":
@@ -53,7 +53,7 @@ function toolOf(item: Json, root: string): ToolItem[] {
 }
 
 /** Takes one line in. Returns whether the turn is over. */
-export function readCodex(chat: Chat, event: Json, root: string): boolean {
+export function readCodex(chat: Chat, event: Json, root: Ground): boolean {
   switch (event.type) {
     case "thread.started":
       chat.session = str(event.thread_id) || chat.session;

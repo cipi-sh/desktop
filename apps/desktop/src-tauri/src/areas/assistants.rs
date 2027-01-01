@@ -928,7 +928,7 @@ pub(super) fn end_group(group: u32) {
 pub(super) fn end_group(_: u32) {}
 
 /// A name that is safe as a folder: a site's is already, an id is ours.
-fn plain(name: &str) -> String {
+pub(super) fn plain(name: &str) -> String {
     name.chars()
         .map(|c| {
             if c.is_ascii_alphanumeric() || "-_.".contains(c) {

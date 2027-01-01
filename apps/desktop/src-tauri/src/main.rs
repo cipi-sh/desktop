@@ -64,6 +64,7 @@ fn main() {
         }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             Some(vec![AUTOSTART_ARG]),
@@ -389,6 +390,12 @@ fn main() {
             areas::site_keep::site_keep_restore,
             areas::site_run::site_run,
             areas::site_run::site_run_stop,
+            areas::security::security_state,
+            areas::security::security_scan,
+            areas::security::security_stop,
+            areas::security::security_watch,
+            areas::security::security_ignore,
+            areas::security::security_seen,
             areas::api::api_send,
             areas::api::api_stop,
             areas::api::api_load,
@@ -606,6 +613,7 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     set_main_window_icon(app);
     app.manage(areas::Areas::new(areas_dir(app)?));
     areas::vault::start(app.handle());
+    areas::security::start(app.handle());
     #[cfg(target_os = "linux")]
     disable_webview_zoom(app);
     #[cfg(target_os = "macos")]

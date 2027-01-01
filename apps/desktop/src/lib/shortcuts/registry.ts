@@ -108,6 +108,7 @@ export const AREA_TARGETS: { id: string; label: string; path: string }[] = [
   { id: "api", label: "API", path: "/api" },
   { id: "vault", label: "Passwords", path: "/vault/passwords" },
   { id: "git", label: "Git", path: "/git" },
+  { id: "security", label: "Security", path: "/security" },
   { id: "toolbox", label: "Toolbox", path: "/toolbox" },
 ];
 

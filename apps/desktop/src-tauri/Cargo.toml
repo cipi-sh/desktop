@@ -28,6 +28,7 @@ cipi-vault    = { path = "../../../crates/cipi-vault" }
 # Without `image-data`: only text is copied.
 arboard       = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
 cipi-checks   = { path = "../../../crates/cipi-checks" }
+cipi-guard    = { path = "../../../crates/cipi-guard" }
 base64        = { workspace = true }
 cipi-git      = { path = "../../../crates/cipi-git" }
 cipi-connectors = { path = "../../../crates/cipi-connectors" }
@@ -49,6 +50,9 @@ tauri-plugin-single-instance  = "2"
 tauri-plugin-opener           = "2"
 tauri-plugin-dialog           = "2"
 tauri-plugin-autostart        = "2"
+# What the watch over the sites finds while the window is closed. 2.5 asks for
+# a newer Tauri than the one the rest is tried with.
+tauri-plugin-notification     = "~2.4"
 
 interprocess = { workspace = true }
 tokio        = { workspace = true, features = ["rt", "rt-multi-thread", "io-util", "macros", "net", "process", "sync", "time"] }

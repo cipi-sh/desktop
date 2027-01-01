@@ -60,6 +60,8 @@ pub struct Field {
 /// A request to make.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(default)]
+// Each is a switch of its own in the form of a request.
+#[allow(clippy::struct_excessive_bools)]
 pub struct Ask {
     /// `example.com` is `https://example.com/`.
     pub url: String,
@@ -165,7 +167,7 @@ pub struct Hop {
 
 /// Milliseconds: to the first byte of the last answer, and to the end of it
 /// with every redirect before.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 pub struct Timing {
     /// To the first byte.
     pub first_byte: u64,
@@ -174,7 +176,7 @@ pub struct Timing {
 }
 
 /// An answer, as it came.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct Exchange {
     /// The address that answered in the end.
     pub url: String,

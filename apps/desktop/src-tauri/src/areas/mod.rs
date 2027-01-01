@@ -12,6 +12,7 @@ pub mod connectors;
 pub mod db;
 pub mod git;
 pub mod local_shell;
+pub mod security;
 pub mod servers;
 pub mod site_code;
 pub mod site_env;

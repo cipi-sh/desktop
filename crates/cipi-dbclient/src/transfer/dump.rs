@@ -1,10 +1,11 @@
 use std::path::Path;
 
 use async_trait::async_trait;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::files::Output;
 use super::format::Inserts;
+use super::mask::{is_schema, MaskRule, Masking, Masks};
 use super::Reporter;
 use crate::conn::{execute, fetch, Connection, Flow, RowExt, Sink};
 use crate::error::DbError;
@@ -12,8 +13,10 @@ use crate::schema::{self, definition, postgres, Object, TableEntry, TableKind};
 use crate::sql::dialect::Dialect;
 use crate::value::{Column, Kind, Row, Value};
 
-/// What goes into a dump.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+/// What goes into a dump. A word it does not know is an error: a misspelt
+/// `masks` must not let everything through.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct DumpOptions {
     /// The tables and views; empty for the whole database, with its routines.
     #[serde(default)]
@@ -24,6 +27,25 @@ pub struct DumpOptions {
     pub data: bool,
     /// Whether to drop what is there under the same name first.
     pub drop: bool,
+    /// The columns to make anonymous on the way.
+    #[serde(default)]
+    pub masks: Vec<MaskRule>,
+    /// Tables to make without their rows. Without a schema, those of that name
+    /// in every schema.
+    #[serde(default)]
+    pub skip_data: Vec<TableName>,
+}
+
+/// What a dump or a copy wrote.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct Written {
+    /// The rows.
+    pub rows: u64,
+    /// The values in them that were made anonymous.
+    pub masked: u64,
+    /// What came out otherwise than the rules asked, e.g. NULL in a column of
+    /// numbers.
+    pub notes: Vec<String>,
 }
 
 /// A table by name.
@@ -110,15 +132,116 @@ impl Target for ToServer<'_> {
     }
 }
 
-/// Writes a database, or some of its tables, to a file of SQL. Returns how
-/// many rows it wrote.
+/// What is not to go out as it is, checked against the database.
+struct Kept {
+    masks: Masks,
+    /// The tables whose rows stay where they are, with their schema.
+    empty: Vec<(String, String)>,
+    notes: Vec<String>,
+}
+
+impl Kept {
+    /// Finds every table and column that the options name. One that is not
+    /// there is an error, before anything is written: it may be misspelt, and
+    /// then what it was for would go out.
+    async fn new(
+        conn: &mut dyn Connection,
+        dialect: Dialect,
+        options: &DumpOptions,
+    ) -> Result<Self, DbError> {
+        let mut kept = Self {
+            masks: Masks::new(Vec::new()),
+            empty: Vec::new(),
+            notes: Vec::new(),
+        };
+        if options.masks.is_empty() && options.skip_data.is_empty() {
+            return Ok(kept);
+        }
+        let found = schema::objects(conn, dialect).await?;
+        let parts = if dialect == Dialect::Postgres {
+            postgres::parts(conn).await?
+        } else {
+            Vec::new()
+        };
+        for table in &options.skip_data {
+            for (schema, name) in named(&found.tables, Some(&table.schema), &table.name)? {
+                kept.empty.extend(with_parts(&parts, schema, name));
+            }
+        }
+        for rule in &options.masks {
+            for (schema, name) in named(&found.tables, rule.schema.as_deref(), &rule.table)? {
+                for (schema, table) in with_parts(&parts, schema, name) {
+                    kept.masks.rules.push(MaskRule {
+                        schema: Some(schema),
+                        table,
+                        ..rule.clone()
+                    });
+                }
+            }
+        }
+        for entry in &found.tables {
+            let (schema, name) = (&entry.schema, &entry.name);
+            if kept.masks.rules.iter().any(|r| r.is_for(schema, name)) {
+                let table = schema::table(conn, dialect, schema, name).await?;
+                let notes = kept.masks.of(dialect, &table)?.notes;
+                if options.data && options.wants(schema, name) && !kept.is_empty(schema, name) {
+                    kept.notes.extend(notes);
+                }
+            }
+        }
+        Ok(kept)
+    }
+
+    fn is_empty(&self, schema: &str, name: &str) -> bool {
+        self.empty.iter().any(|(s, n)| s == schema && n == name)
+    }
+}
+
+/// The tables with a name, in one schema or in all.
+fn named<'a>(
+    tables: &'a [TableEntry],
+    schema: Option<&str>,
+    name: &str,
+) -> Result<Vec<(&'a str, &'a str)>, DbError> {
+    let found: Vec<_> = tables
+        .iter()
+        .filter(|t| t.kind == TableKind::Table && t.name == name && is_schema(schema, &t.schema))
+        .map(|t| (t.schema.as_str(), t.name.as_str()))
+        .collect();
+    if found.is_empty() {
+        return Err(DbError::Invalid(format!(
+            "There is no table {name} here, so nothing was copied. Look at the tables again."
+        )));
+    }
+    Ok(found)
+}
+
+/// A table and those that hold some of its rows: `PostgreSQL` keeps the rows
+/// of a partitioned table in tables of their own.
+fn with_parts(parts: &[[String; 4]], schema: &str, name: &str) -> Vec<(String, String)> {
+    let mut all = vec![(schema.to_owned(), name.to_owned())];
+    let mut next = 0;
+    while let Some((schema, name)) = all.get(next).cloned() {
+        for [to_schema, to, part_schema, part] in parts {
+            let part = (part_schema.clone(), part.clone());
+            if *to_schema == schema && *to == name && !all.contains(&part) {
+                all.push(part);
+            }
+        }
+        next += 1;
+    }
+    all
+}
+
+/// Writes a database, or some of its tables, to a file of SQL.
 pub async fn dump(
     conn: &mut dyn Connection,
     dialect: Dialect,
     options: &DumpOptions,
     path: &Path,
     reporter: &mut Reporter,
-) -> Result<u64, DbError> {
+) -> Result<Written, DbError> {
+    let kept = Kept::new(conn, dialect, options).await?;
     let mut target = ToFile {
         out: Output::create(path).await?,
         dialect,
@@ -132,9 +255,9 @@ pub async fn dump(
     );
     target.out.write(b"-- Exported by Cipi\n").await?;
     target.out.write(from.as_bytes()).await?;
-    let rows = write(conn, dialect, options, &mut target, reporter).await?;
+    let written = write(conn, dialect, options, kept, &mut target, reporter).await?;
     target.out.finish().await?;
-    Ok(rows)
+    Ok(written)
 }
 
 fn name_of(dialect: Dialect) -> &'static str {
@@ -153,17 +276,20 @@ pub async fn copy(
     dialect: Dialect,
     options: &DumpOptions,
     reporter: &mut Reporter,
-) -> Result<u64, DbError> {
-    write(from, dialect, options, &mut ToServer { conn: to }, reporter).await
+) -> Result<Written, DbError> {
+    let kept = Kept::new(from, dialect, options).await?;
+    let mut target = ToServer { conn: to };
+    write(from, dialect, options, kept, &mut target, reporter).await
 }
 
 async fn write(
     conn: &mut dyn Connection,
     dialect: Dialect,
     options: &DumpOptions,
+    kept: Kept,
     target: &mut dyn Target,
     reporter: &mut Reporter,
-) -> Result<u64, DbError> {
+) -> Result<Written, DbError> {
     // One moment in time for everything, however long it takes.
     let (before, header): (&[&str], &[&str]) = match dialect {
         Dialect::Mysql => (
@@ -200,9 +326,9 @@ async fn write(
     for sql in header {
         target.sql(sql).await?;
     }
-    let result = contents(conn, dialect, options, target, reporter).await;
+    let result = contents(conn, dialect, options, kept, target, reporter).await;
     let _ = execute(conn, "ROLLBACK", &[]).await;
-    let rows = result?;
+    let written = result?;
     match dialect {
         Dialect::Mysql => {
             target.sql("SET foreign_key_checks = 1").await?;
@@ -214,16 +340,17 @@ async fn write(
             target.sql("PRAGMA foreign_keys = ON").await?;
         }
     }
-    Ok(rows)
+    Ok(written)
 }
 
 async fn contents(
     conn: &mut dyn Connection,
     dialect: Dialect,
     options: &DumpOptions,
+    kept: Kept,
     target: &mut dyn Target,
     reporter: &mut Reporter,
-) -> Result<u64, DbError> {
+) -> Result<Written, DbError> {
     let found = schema::objects(conn, dialect).await?;
     let (tables, views): (Vec<_>, Vec<_>) = found
         .tables
@@ -231,7 +358,11 @@ async fn contents(
         .filter(|t| options.wants(&t.schema, &t.name))
         .partition(|t| matches!(t.kind, TableKind::Table | TableKind::Foreign));
     if options.data {
-        let known: Option<Vec<u64>> = tables.iter().map(|t| t.rows).collect();
+        let known: Option<Vec<u64>> = tables
+            .iter()
+            .filter(|t| !kept.is_empty(&t.schema, &t.name))
+            .map(|t| t.rows)
+            .collect();
         reporter.total(known.map(|rows| rows.iter().sum()));
     }
     let mut writing = Writing {
@@ -240,13 +371,17 @@ async fn contents(
         options,
         target,
         reporter,
-        rows: 0,
+        written: Written {
+            notes: kept.notes.clone(),
+            ..Written::default()
+        },
+        kept,
     };
     match dialect {
         Dialect::Postgres => writing.postgres(&tables, &views).await?,
         _ => writing.others(&tables, &views, &found).await?,
     }
-    Ok(writing.rows)
+    Ok(writing.written)
 }
 
 struct Writing<'a> {
@@ -255,7 +390,8 @@ struct Writing<'a> {
     options: &'a DumpOptions,
     target: &'a mut dyn Target,
     reporter: &'a mut Reporter,
-    rows: u64,
+    kept: Kept,
+    written: Written,
 }
 
 impl Writing<'_> {
@@ -529,6 +665,9 @@ impl Writing<'_> {
     }
 
     async fn data(&mut self, schema: &str, name: &str, only: &str) -> Result<(), DbError> {
+        if self.kept.is_empty(schema, name) {
+            return Ok(());
+        }
         let table = schema::table(self.conn, self.dialect, schema, name).await?;
         let full = self.dialect.table(schema, name);
         let columns: Vec<String> = table
@@ -540,6 +679,8 @@ impl Writing<'_> {
         if columns.is_empty() {
             return Ok(());
         }
+        // Against the table as it is now, so the places are those of its rows.
+        let masking = self.kept.masks.of(self.dialect, &table)?;
         self.reporter.item(name);
         let clause = if self.dialect == Dialect::Postgres && table.columns.iter().any(|c| c.auto) {
             " OVERRIDING SYSTEM VALUE"
@@ -555,12 +696,15 @@ impl Writing<'_> {
             target: self.target,
             inserts: Inserts::new(self.dialect, &full).with_clause(clause),
             kinds: kinds.collect(),
+            masking,
             reporter: self.reporter,
             count: 0,
+            masked: 0,
         };
         let sql = format!("SELECT {} FROM {only}{full}", columns.join(", "));
         self.conn.run(sql.as_bytes(), &[], &mut sink).await?;
-        self.rows += sink.count;
+        self.written.rows += sink.count;
+        self.written.masked += sink.masked;
         if let Some(sql) = sink.inserts.rest() {
             self.target.sql(&sql).await?;
         }
@@ -572,13 +716,20 @@ struct Rows<'a> {
     target: &'a mut dyn Target,
     inserts: Inserts,
     kinds: Vec<Kind>,
+    masking: Masking,
     reporter: &'a mut Reporter,
     count: u64,
+    masked: u64,
 }
 
 #[async_trait]
 impl Sink for Rows<'_> {
     async fn columns(&mut self, columns: &[Column]) -> Result<(), DbError> {
+        if !self.masking.is_empty() && columns.len() != self.kinds.len() {
+            return Err(DbError::invalid(
+                "The table changed while it was being read. Start again.",
+            ));
+        }
         // The table knows its columns better than the result does.
         let columns: Vec<Column> = columns
             .iter()
@@ -589,8 +740,9 @@ impl Sink for Rows<'_> {
         Ok(())
     }
 
-    async fn rows(&mut self, rows: Vec<Row>) -> Result<Flow, DbError> {
-        for row in &rows {
+    async fn rows(&mut self, mut rows: Vec<Row>) -> Result<Flow, DbError> {
+        for row in &mut rows {
+            self.masked += self.masking.apply(row)?;
             if let Some(sql) = self.inserts.add(row) {
                 self.target.sql(&sql).await?;
             }
@@ -641,7 +793,7 @@ fn in_order(mut waiting: Vec<(String, String)>) -> Vec<(String, String)> {
     out
 }
 
-fn mentions(sql: &str, name: &str) -> bool {
+pub(super) fn mentions(sql: &str, name: &str) -> bool {
     let inside = |c: char| c.is_alphanumeric() || c == '_';
     sql.match_indices(name).any(|(at, _)| {
         let before = sql.get(..at).and_then(|s| s.chars().next_back());

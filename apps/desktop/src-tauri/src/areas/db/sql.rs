@@ -7,6 +7,7 @@ use cipi_dbclient::ddl::{self, Action};
 use cipi_dbclient::edit::{self, Change};
 use cipi_dbclient::schema::{self, Database, Names, Object, Objects, Table, User};
 use cipi_dbclient::script::{self, Found, Ran};
+use cipi_dbclient::transfer::{self, Suggested};
 use cipi_dbclient::{Cell, Engine, Input, Lane};
 use serde::Serialize;
 use tauri::AppHandle;
@@ -18,6 +19,7 @@ use crate::error::GuiError;
 /// does not hold up the rest and can be stopped alone.
 pub(super) const BROWSE: &str = "browse";
 const COUNT: &str = "count";
+const PEOPLE: &str = "people";
 
 /// How many rows of one result go to the UI.
 const MOST_ROWS: usize = 50_000;
@@ -88,6 +90,22 @@ pub async fn db_names(
     let mut lane = session.lane(BROWSE, &database).await?;
     let dialect = lane.dialect();
     schema::names(&mut lane, dialect)
+        .await
+        .map_err(session.told())
+}
+
+/// What would be made anonymous in a copy of a database, and which tables are
+/// best left without their rows.
+#[tauri::command]
+pub async fn db_suggest_masks(
+    app: AppHandle,
+    connection: Connection,
+    database: String,
+) -> Result<Suggested, GuiError> {
+    let session = session(&app, &connection).await?;
+    let mut lane = session.lane(PEOPLE, &database).await?;
+    let dialect = lane.dialect();
+    transfer::suggest(&mut lane, dialect)
         .await
         .map_err(session.told())
 }

@@ -6,13 +6,19 @@ mod dump;
 mod files;
 mod format;
 mod load;
+mod mask;
+mod suggest;
 
 pub use csv::{load_csv, preview_csv, CsvOptions, CsvPreview, NullText};
-pub use dump::{copy, dump, DumpOptions, TableName};
+pub use dump::{copy, dump, DumpOptions, TableName, Written};
 pub(crate) use files::Lines;
 pub use files::Output;
 pub use format::{export, Format};
 pub use load::{inspect, load, Inspected, LoadOptions, Loaded, Problem};
+pub use mask::{Mask, MaskRule};
+pub use suggest::{
+    suggest, suggest_masks, suggest_skips, Blocked, Confidence, Listed, Skip, Suggested, Suggestion,
+};
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};

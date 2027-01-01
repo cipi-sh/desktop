@@ -9,7 +9,7 @@ use cipi_dbclient::browse::{all_rows, Query};
 use cipi_dbclient::redis;
 use cipi_dbclient::transfer::{
     self, CsvOptions, CsvPreview, DumpOptions, Format, Inspected, LoadOptions, Problem, Progress,
-    Reporter,
+    Reporter, Written,
 };
 use cipi_dbclient::{classify, expand_home, DbError};
 use serde::{Deserialize, Serialize};
@@ -97,6 +97,22 @@ pub struct Outcome {
     skipped: Vec<String>,
     failed: u64,
     problems: Vec<Problem>,
+    /// The values that were made anonymous on the way.
+    masked: u64,
+    /// What came out otherwise than asked, in sentences.
+    notes: Vec<String>,
+}
+
+impl From<Written> for Outcome {
+    fn from(written: Written) -> Self {
+        Self {
+            count: written.rows,
+            unit: "row",
+            masked: written.masked,
+            notes: written.notes,
+            ..Self::default()
+        }
+    }
 }
 
 /// A job as the UI shows it.
@@ -396,7 +412,7 @@ impl Work {
             Task::Dump { options, path } => {
                 transfer::dump(lane, dialect, &options, &expand_home(&path), reporter)
                     .await
-                    .map(counted("row"))
+                    .map(Outcome::from)
             }
             Task::Copy {
                 options,
@@ -420,7 +436,7 @@ impl Work {
                 let mut to = target.lane(&self.lane, &to_database).await?;
                 transfer::copy(lane, &mut to, dialect, &options, reporter)
                     .await
-                    .map(counted("row"))
+                    .map(Outcome::from)
             }
             Task::Load { path, options } => {
                 let path = expand_home(&path);
@@ -431,6 +447,7 @@ impl Work {
                     skipped: loaded.skipped,
                     failed: loaded.failed,
                     problems: loaded.problems,
+                    ..Outcome::default()
                 })
             }
             Task::LoadCsv {
@@ -476,5 +493,59 @@ fn kept(keys: u64) -> Vec<String> {
         0 => Vec::new(),
         1 => vec!["1 key was already there and was left alone".to_owned()],
         n => vec![format!("{n} keys were already there and were left alone")],
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cipi_dbclient::transfer::Mask;
+
+    #[test]
+    fn a_copy_says_what_to_make_anonymous() {
+        let task = |options: serde_json::Value| {
+            serde_json::from_value::<Task>(serde_json::json!({
+                "type": "copy", "to": "local:mysql:3306", "to_database": "shop", "options": options,
+            }))
+        };
+        let plain = serde_json::json!({
+            "tables": [], "structure": true, "data": true, "drop": true,
+        });
+        let read = task(plain.clone());
+        assert!(matches!(read, Ok(Task::Copy { options, .. }) if options.masks.is_empty()));
+
+        let mut full = plain.clone();
+        full["masks"] = serde_json::json!([
+            { "table": "users", "column": "email", "mask": "email" },
+            { "schema": "shop", "table": "usermeta", "column": "meta_value", "mask": "phone",
+              "where_column": "meta_key", "in_values": ["billing_phone"] },
+        ]);
+        full["skip_data"] = serde_json::json!([{ "schema": "", "name": "sessions" }]);
+        let read = task(full);
+        assert!(matches!(read, Ok(Task::Copy { options, .. })
+            if options.masks.len() == 2
+                && options.masks.iter().any(|m| m.mask == Mask::Phone)
+                && options.skip_data.len() == 1));
+
+        // A misspelt word must not let everything through.
+        let mut wrong = plain;
+        wrong["mask"] = serde_json::json!([]);
+        assert!(task(wrong).is_err());
+    }
+
+    #[test]
+    fn an_outcome_counts_what_was_made_anonymous() {
+        let outcome = Outcome::from(Written {
+            rows: 3,
+            masked: 2,
+            notes: vec!["users.phone became NULL.".to_owned()],
+        });
+        assert_eq!(
+            serde_json::to_value(outcome).unwrap_or_default(),
+            serde_json::json!({
+                "count": 3, "unit": "row", "skipped": [], "failed": 0, "problems": [],
+                "masked": 2, "notes": ["users.phone became NULL."],
+            })
+        );
     }
 }

@@ -39,6 +39,7 @@ fn whole() -> DumpOptions {
         structure: true,
         data: true,
         drop: true,
+        ..DumpOptions::default()
     }
 }
 
@@ -96,7 +97,7 @@ async fn a_dump_makes_the_same_database_again() {
             let rows = dump(&mut lane, client.dialect(), &whole(), &path, &mut reporter)
                 .await
                 .unwrap();
-            assert_eq!(rows, 8, "{engine:?}");
+            assert_eq!((rows.rows, rows.masked), (8, 0), "{engine:?}");
             assert!(heard.lock().unwrap().iter().any(|p| p.item == "orders"));
 
             let (other, _) = fresh(engine, "dump_again").await;
@@ -167,7 +168,7 @@ async fn some_tables_can_be_picked_and_copied() {
         )
         .await
         .unwrap();
-        assert_eq!(rows, 2, "{engine:?}");
+        assert_eq!(rows.rows, 2, "{engine:?}");
         drop(to);
         let mut lane = other.lane("t", "").await.unwrap();
         let found = objects(&mut lane, other.dialect()).await.unwrap();
@@ -477,7 +478,7 @@ async fn a_million_rows_stream_and_stop() {
         )
         .await
         .unwrap();
-        assert_eq!(rows, 300_000, "{engine:?}");
+        assert_eq!(rows.rows, 300_000, "{engine:?}");
         let mut text = String::new();
         flate2::read::GzDecoder::new(std::fs::File::open(&path).unwrap())
             .read_to_string(&mut text)

@@ -1,0 +1,108 @@
+# The page of a site
+
+Everything about one site without leaving Cipi: its code, its settings, what is online, its security, and a wizard that gets it running.
+
+Open it from **Local › Sites**: **Code** and **Terminal** on a site go to its page, and so does **Set up with the wizard**. <kbd>⌘K</kbd> (`Ctrl+K`) and the name of a site opens it from anywhere.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/site-code-dark.png">
+  <img src="../screenshots/site-code-light.png" alt="The code of a site, with the assistant beside it and a terminal below">
+</picture>
+
+| Tab | What is in it |
+|---|---|
+| **Set up** | the [wizard](#set-up-with-the-wizard) |
+| **Code** | the files, the editor, terminals and an [assistant](#the-assistant) |
+| **.env** | [its settings](#the-settings). In WordPress it is **wp-config** |
+| **API** | the [APIs](api.md) found in it, and its collections |
+| **Security** | the [problems found](security.md) in it |
+| **Online** | [what the server has](#what-is-online), and its database brought here |
+
+**Database**, on the right, opens its database in [Databases](databases.md).
+
+## Set up with the wizard
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/site-setup-dark.png">
+  <img src="../screenshots/site-setup-light.png" alt="The wizard: what a Laravel site is missing, each step with its tick">
+</picture>
+
+It looks at the files, the settings and the services of this computer, and lists what is missing. Untick what you do not want, and **Set it up** does the rest, one step at a time.
+
+- **Laravel**: Composer packages, `.env` and its key, HTTPS, the database with its tables and its example data, mail, Redis, the queue worker, the scheduled tasks, Reverb, and the front end.
+- **WordPress**: HTTPS, the database, `wp-config.php`, the installation with the login you choose, the address left by a copy of the real site, mail, and the scheduled tasks.
+- **The others**: packages, database and HTTPS.
+
+Mail goes to [the mail catcher](mail.md), so nothing reaches a customer. The worker and the scheduled tasks become [site processes](site-processes.md), which run whenever Cipi does.
+
+A step that fails stops only the steps that need it, and says why. Do it again as often as you like: what is done already is left alone. A database on another computer is never changed.
+
+## The code
+
+- The **files**, with what Git says of each one. Right-click for the rest: new, rename, move to the trash, **Terminal here**, **Edit the image**.
+- **Tabs** keep what you have not saved, also if you close Cipi.
+- <kbd>⌘P</kbd> goes to a file, and `:20` after its name to a line. <kbd>⇧⌘F</kbd> searches and replaces in every file.
+- **Saving** PHP checks it, and a mistake is marked at its line. If you want it, Pint or Prettier tidy the file as well, when the project has them.
+- If something else changed the file in the meantime, you see both versions and choose.
+- **Changes** compares with the last commit. **Review and commit** continues in [Git](git.md).
+
+**Terminals** open in the folder of the site, with its versions of PHP and Node. **Run** has the usual commands of its framework, and the scripts of `composer.json` and `package.json`.
+
+Your own editor is still one click away, in the **⋯** of the site.
+
+## The settings
+
+The values of `.env` by group, with the secret ones hidden until you ask. Above them is what does not fit how the site is served: an `APP_URL` with another address, a database that does not run, the port of another mail catcher. Each one has a button that corrects it.
+
+It also says what `.env.example` has and your file does not, and when Laravel is using a cached copy of its settings. **The file as text** is there for whoever prefers it. In WordPress, the same page changes the constants of `wp-config.php`.
+
+## The assistant
+
+**Claude Code**, **Codex** and **Cursor**, as their makers ship them, working on the files of this site.
+
+Sign in with the subscription you already pay for, or add an API key: it is kept in the keychain of this computer. You can have more accounts of the same one, for example yours and the one of your company. If an assistant is not installed, Cipi installs it.
+
+| | |
+|---|---|
+| **Plan** | reads and proposes, and changes nothing |
+| **Ask first** | asks before each change and each command |
+| **Edit** | changes files on its own, and asks before commands |
+| **Autopilot** | goes to the end |
+
+Not all of them can stop to ask. Cipi says so where you choose: with Codex, for example, *Edit* and *Autopilot* work in the folder of the site only, and *Autopilot* may also use the network.
+
+Write `@` for a file, paste a picture, or select some code and send it. Every change shows its diff, and **Undo** puts the files back as they were before a message. How they were is kept apart from your repository.
+
+> What you write, and the files the assistant reads, go to the company that makes it, with your account.
+
+## What is online
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/site-online-dark.png">
+  <img src="../screenshots/site-online-light.png" alt="What is online of a site, compared with what is here, and its database">
+</picture>
+
+For a site that is also on one of [your servers](servers.md), or that you would like to put there:
+
+- **where the code is**: here, on the remote and on the server, with the commits that are missing in each place;
+- **the one thing to do next**, with its button: commit, push, pull or deploy;
+- **what differs**: the version of PHP, and the names of the settings that are in one place only. Their values are not shown;
+- for a site that is not online yet, **the steps to get there**, one after the other.
+
+Cipi recognises the app by its repository. If it cannot, choose it by hand.
+
+### Bring the online database here
+
+**The online database, here** makes a copy through SSH. Nothing changes online.
+
+- **With the people made up**: names, e-mails, phone numbers, addresses and keys become others of the same shape. The same value always becomes the same one, so the relations still hold. You see which columns are changed, and can correct the choice.
+- **As it is**, when you need the real data. Delete it when you are done.
+
+What was here is saved first. Then the site is pointed to the copy, and a WordPress gets its local address back.
+
+It takes an [SSH connection](ssh.md) to the server and the password of the database. Cipi finds them when the API token of the server may read the settings of the app; otherwise choose a connection you have.
+
+## See also
+
+- [Sites](sites.md): adding them, domains, PHP versions, groups
+- [Security](security.md), [API](api.md) and [Images](images.md), which start from your sites

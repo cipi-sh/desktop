@@ -1020,6 +1020,8 @@
       "unparkTitle": "Unpark {folder}?",
       "linkFailed": "Link failed",
       "linked": "Linked {site}",
+      "linkedSetUp": "Set it up",
+      "linkedHint": "Database, mail, queue and the rest, in one go.",
       "applying": "Applying .cipi.toml for {site}",
       "applyState": "apply {state}",
       "applyFailed": "Couldn't apply .cipi.toml",
@@ -1558,7 +1560,8 @@
       "installMissing": "Install missing tools",
       "createSite": "Create site",
       "cancelling": "Cancelling…",
-      "openInEditor": "Open in editor",
+      "setUp": "Set up",
+      "setUpTitle": "Database, mail, queue and scheduled tasks, in one go",
       "files": "Files",
       "wpAdminTitle": "Signs you in as the site's admin when possible",
       "openSite": "Open site"

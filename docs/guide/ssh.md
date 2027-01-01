@@ -1,6 +1,6 @@
 # SSH and files
 
-**Vault** → **SSH** keeps your servers, opens a terminal on them, and moves files to and from them. It does not need the `ssh` command, or anything installed on the server.
+**SSH**, in the left column, keeps your servers, opens a terminal on them, and moves files to and from them. It does not need the `ssh` command, or anything installed on the server.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../screenshots/terminal-dark.png">
@@ -36,8 +36,9 @@ If a server you know shows another key, Cipi stops. It is a reinstalled server, 
 
 ## The terminal
 
-Each server opens in a tab, which stays connected while you work elsewhere in Cipi. The sidebar lists the open ones.
+Each server opens in a tab, which stays connected while you work elsewhere in Cipi. The sidebar lists every connection by project, with its name and address, and the open ones on top.
 
+- A tab has the name you gave the connection. A second one on the same server gets a number.
 - Split it to the right or down, up to four terminals over one connection.
 - **Snippets** are commands you keep, for every server or for one.
 - Pasting several lines on a server marked **Production** asks first.

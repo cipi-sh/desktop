@@ -304,6 +304,11 @@ async function openSite(name: string): Promise<void> {
   await toastOnError(t("sites.view.openSiteFailed"), () => openInBrowser(siteUrl(site, report.value)));
 }
 
+function openPage(name: string, tab: "code" | "setup"): void {
+  newSiteOpen.value = false;
+  void router.push({ name: "site", params: { name, tab } });
+}
+
 /** Opens the page of a site on its code, with a terminal when asked for. */
 function openEditorFor(name: string): void {
   void router.push({ name: "site", params: { name, tab: "code" } });
@@ -753,7 +758,10 @@ async function onLink(request: LinkRequest): Promise<void> {
       toast.error(t("sites.view.linkFailed"), (e as IpcError).message);
       return;
     }
-    toast.success(t("sites.view.linked", { site: name }));
+    toast.success(t("sites.view.linked", { site: name }), t("sites.view.linkedHint"), 12_000, {
+      label: t("sites.view.linkedSetUp"),
+      run: () => openPage(name, "setup"),
+    });
     await reload();
     void refreshCandidates();
     selectedName.value = name;
@@ -1322,6 +1330,7 @@ const inspectorProps = computed(() => {
     />
 
     <NewSiteDialog
+      @page="openPage"
       v-model:open="newSiteOpen"
       :existing-names="siteNames"
       :parked-folders="parked"

@@ -5,6 +5,52 @@ also the text of its GitHub release, and its first sentences are what the app
 shows under *What's new*. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] - unreleased
+
+A site has a page of its own, so you can work on it without leaving Cipi: a wizard that
+sets it up, an editor with terminals and an assistant, its settings, and what is online.
+SSH, Databases and Passwords are areas of their own, next to three new ones: API, Images
+and Security.
+
+### Added
+
+- **Set up with the wizard**: what a site is missing, done in one go. Packages, `.env`,
+  HTTPS, the database, mail, Redis, the queue worker, the scheduled tasks and the front
+  end; for WordPress also its configuration, its installation and its login.
+- **The code of a site**, inside Cipi: files, tabs, search and replace, a check of PHP
+  when you save, Pint and Prettier, what changed since the last commit, and terminals with
+  the PHP and Node of the site.
+- **An assistant** beside the code: Claude Code, Codex or Cursor, with the subscription
+  you have or an API key. Every change can be undone, message by message.
+- **Settings**: the `.env` of a site, or its `wp-config.php`, with what does not fit how
+  the site is served and a button that corrects it.
+- **Online**: where the code is between here, the remote and the server, what differs, the
+  one thing to do next, and the steps for a site that is not online yet.
+- **The online database, here**, through SSH: as it is, or with the people in it made up.
+- **API**: a client for APIs, with collections, environments and checks. It finds the APIs
+  of your sites, and reads and writes OpenAPI, Swagger and Postman.
+- **Security**: a watch over all your sites, in five stages, with Checkpoint for Laravel
+  and the releases of WordPress.org for WordPress. Each problem comes with the way to solve
+  it. It is off until you turn it on.
+- **Images**: remove the background, enhance, colours, looks, crop, tilt, and save as WebP,
+  AVIF, JPEG, PNG or ICO while you see what it weighs. The heavy pictures of a site are
+  made lighter together, and the code that names them follows.
+
+### Changed
+
+- **SSH, Databases and Passwords** are areas of their own, in place of Vault. The sidebar of
+  the first two lists every connection by project, with its name and address.
+- **Toolbox** starts from one box: write what you need, or paste what you have and it says
+  which tool reads it. Tools can be pinned, and every one has an example.
+- **Code** and **Terminal** of a site open inside Cipi. Your own editor is in the menu.
+
+### Fixed
+
+- A server saved after the SSH page had been closed once had no name in its tab, and was
+  not in the list.
+- The tools of the Toolbox read addresses with a password or an IPv6 host wrong, rounded
+  large numbers in JSON, and lost some options of `curl`.
+
 ## [3.0.0] - 2026-12-28
 
 Cipi for desktop is rebuilt: a complete local environment, now on Linux too, next

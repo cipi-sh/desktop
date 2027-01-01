@@ -4,6 +4,20 @@ const click = (page, text) => page.getByText(text, { exact: true }).first().clic
 export const SHOTS = [
   { name: "overview", route: "/overview" },
   { name: "sites", route: "/sites" },
+  {
+    name: "site-code",
+    route: "/sites/crm/code?path=app/Services/InvoiceMailer.php",
+    steps: async (page) => {
+      await page.getByTestId("toggle-dock").click();
+      await page.getByTestId("chat-field").fill("Send invoices in copy to the accounting address of the customer");
+      await page.getByTestId("chat-send").click();
+      await page.getByTestId("allow").click();
+      await page.getByTestId("chat-changes").waitFor();
+      await page.waitForTimeout(1000);
+    },
+  },
+  { name: "site-setup", route: "/sites/crm/setup", steps: (page) => page.getByTestId("setup-start").waitFor() },
+  { name: "site-online", route: "/sites/crm/online", steps: (page) => page.getByTestId("bring-start").waitFor() },
   { name: "suite", route: "/suite" },
   { name: "server-app", route: "/servers/a1b2c3d4e5/apps/shop/deploy" },
   { name: "vault", route: "/vault/passwords", steps: async (page) => { await click(page, "Shop admin"); await page.mouse.move(900, 780); } },
@@ -35,6 +49,25 @@ export const SHOTS = [
       await page.getByLabel("Address of the page").fill("acme.example");
       await page.getByRole("button", { name: "Check the page", exact: true }).click();
       await page.getByTestId("site-report").waitFor();
+    },
+  },
+  {
+    name: "api",
+    route: "/api/r/r-customers",
+    steps: async (page) => {
+      await page.getByTestId("send").click();
+      await page.waitForTimeout(1200);
+    },
+  },
+  { name: "security", route: "/security", steps: (page) => page.waitForTimeout(1800) },
+  {
+    name: "images",
+    route: "/images?site=crm&path=storage/app/public/products/mug-green.jpg",
+    steps: async (page) => {
+      await page.getByTestId("tab-cut").click();
+      await page.getByTestId("cut").click();
+      await page.getByTestId("put-back").waitFor();
+      await page.waitForTimeout(600);
     },
   },
   { name: "git", route: "/git", steps: (page) => page.getByRole("main").getByRole("button").first().waitFor() },

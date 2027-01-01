@@ -15,6 +15,7 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 
 ## Local
 
+- [The page of a site](guide/site-page.md): the wizard, the editor, its settings, the assistant, what is online
 - [Sites](guide/sites.md), [PHP versions](guide/php-versions.md), [Node](guide/node.md), [HTTPS](guide/https.md), [DNS](guide/dns.md)
 - [Services](guide/services.md): databases, caches, search, storage
 - [Reverse proxies](guide/proxies.md), [access by localhost](guide/localhost-access.md), [sharing](guide/sharing.md)
@@ -24,17 +25,20 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 - [`.cipi.toml`, a project's file](guide/project-file.md), and [all its settings](project-file.md)
 - [Coming from Herd, Valet and others](guide/importing-from-other-tools.md)
 
-## Servers, Vault and Git
+## Servers, connections and repositories
 
 - [Your servers](guide/servers.md): connect them, their apps, deploys, what runs where
 - [Providers](guide/providers.md): Cloudflare, Hetzner, AWS and 26 more
 - [The vault](guide/vault.md): passwords, one-time codes, projects, import and export
 - [SSH](guide/ssh.md): terminals, files, keys and jump hosts
 - [Databases](guide/databases.md): a client for SQL and Redis
+- [API](guide/api.md): requests, collections and checks, from and to OpenAPI and Postman
 - [Git](guide/git.md): your repositories, and the servers that run them
 
-## Toolbox
+## Security, images and tools
 
+- [Security](guide/security.md): the problems of your sites, looked for all the time
+- [Images](guide/images.md): edit pictures, remove a background, make them lighter
 - [The toolbox](guide/toolbox.md): checks of a site and of a project, and the small tools of every day
 
 ## Below the surface

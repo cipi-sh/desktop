@@ -6,7 +6,7 @@ return [
     'nav' => 'Brief',
     'description' => 'Write what a project has to do in Cipi Desktop: questions, thoughts, drawings and documents, as plain text in the repository, read by you and by your AI assistant.',
     'lead' => 'What it is, who it is for, what has to work first, what stays out. Before the code there is this, and it is worth writing down where the code will be.',
-    'og' => ['title' => 'Before the code, {this}', 'kicker' => 'Docs · Plan it'],
+    'og' => ['title' => 'Write it down, {before the code}', 'kicker' => 'Docs · Plan it'],
     'body' => function () { ?>
 <?= film('plan') ?>
 <h2 id="write">Write in it</h2>

@@ -4,9 +4,9 @@ return [
     'path' => '/docs/',
     'title' => 'What Cipi Desktop is',
     'nav' => 'What it is',
-    'description' => 'A local PHP environment for macOS and Linux: your projects on .test with HTTPS, PHP and Node per site, databases, mail and request insights, without containers.',
-    'lead' => 'An app that serves the projects on your computer at addresses such as <code>shop.test</code>, with the PHP each one needs and the databases behind them. No containers, no web server to configure.',
-    'og' => ['title' => 'Local PHP, {without the setup.}', 'kicker' => 'Docs'],
+    'description' => 'A local PHP environment for macOS and Linux, and the tools of a project beside it: editor, AI assistant, databases, SSH, API client, security. Without containers.',
+    'lead' => 'An app that serves the projects on your computer at addresses such as <code>shop.test</code>, with the PHP each one needs and the databases behind them. And beside them, in the same window, the tools you would open ten other apps for.',
+    'og' => ['title' => 'Your projects, {and all they ask for}', 'kicker' => 'Docs'],
     'body' => function () { ?>
 <p>You tell Cipi where you keep your projects. From then on every folder in there is a site: the name of the folder, then <code>.test</code>. It finds out what the project is, serves the right directory, runs it on the PHP you choose and gives it a certificate your browser trusts.</p>
 <?= shot('sites', 'The Sites page: ten projects, each with its address, its PHP and Node versions, its framework and HTTPS') ?>
@@ -21,7 +21,20 @@ return [
     ['<a href="/docs/debugging/">Debugging</a>', 'Xdebug with a switch, coverage with a command, code against a Laravel app'],
     ['<a href="/docs/sharing/">Sharing</a>', 'A public link through Cloudflare, ngrok or zrok; a <a href="/docs/lan/">code to scan</a> for a phone on your network'],
     ['<a href="/docs/project-file/">One file per project</a>', '<code>.cipi.toml</code>: a colleague clones it, runs <code>cipi-local init</code>, and has the same site'],
-    ['The rest of your day', 'A <a href="/docs/vault/">vault</a> for passwords and codes, <a href="/docs/ssh/">SSH</a>, a <a href="/docs/database-client/">database client</a>, <a href="/docs/git/">Git</a> and a <a href="/docs/toolbox/">toolbox</a>'],
+]) ?>
+
+<h2 id="beside">What is beside it</h2>
+<p>Each of these has its place in the left column, and they know the same projects.</p>
+<?= table(['Part', 'What you get'], [
+    ['<a href="/docs/setup/">The wizard</a>', 'Sets up a project that was just cloned: packages, <code>.env</code>, database, mail, queue, scheduled tasks'],
+    ['<a href="/docs/code/">Code</a>', 'The files of a site, a terminal with its PHP, its <code>.env</code> by group'],
+    ['<a href="/docs/assistant/">The assistant</a>', 'Claude Code, Codex or Cursor with the account you have, on one site or on all of them'],
+    ['<a href="/docs/brief/">Brief</a>, <a href="/docs/tasks/">Tasks</a>, <a href="/docs/project-docs/">Docs</a>', 'What a project has to do, what is left, and how it works: text files in its repository'],
+    ['<a href="/docs/online/">Online</a>', 'What is on the server and what is not, and the online database here without the personal data'],
+    ['<a href="/docs/security/">Security</a>', 'Your sites looked at all day, with what to change and why'],
+    ['<a href="/docs/ssh/">SSH</a>, <a href="/docs/database-client/">Databases</a>, <a href="/docs/vault/">Passwords</a>', 'Your servers by name, their databases, and what opens them in one encrypted file'],
+    ['<a href="/docs/api/">API</a>', 'Requests and collections, with the OpenAPI file of your sites found by itself'],
+    ['<a href="/docs/git/">Git</a>, <a href="/docs/images/">Images</a>, <a href="/docs/toolbox/">Toolbox</a>', 'What each repository waits for, lighter pictures, and the small tools of every day'],
 ]) ?>
 
 <h2 id="alone">On its own, or with Cipi servers</h2>
@@ -34,6 +47,7 @@ return [
 
 <h2 id="start">Where to start</h2>
 <?= cards([
+    ['/try/', 'Try it here', 'The app in the browser, on made-up projects.', 'pointer'],
     ['/docs/install/', 'Install it', 'macOS or Linux, with the app or without.', 'laptop'],
     ['/docs/first-site/', 'Your first site', 'From a folder to an address in the browser.', 'rocket'],
     ['/docs/coming-from/', 'Coming from another tool', 'Herd, Valet, Lerd, Flock or EnvKit: bring your sites.', 'swap'],

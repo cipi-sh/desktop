@@ -40,7 +40,7 @@ $ld = [
 ];
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -77,19 +77,19 @@ $ld = [
 <link rel="preload" href="/assets/fonts/SchibstedGrotesk.woff2" as="font" type="font/woff2" crossorigin>
 
 <link rel="stylesheet" href="<?= e(asset('site.css')) ?>">
-<script>(function(){try{var t=localStorage.getItem('cipi-desktop-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script>(function(){try{var t=localStorage.getItem('cipi-desktop-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.classList.replace('no-js','js');})();</script>
 <?= json_ld($ld) ?>
 </head>
 <body class="layout-<?= e($layout) ?>">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="header-in">
-    <a class="brand" href="/" aria-label="Cipi Desktop, home"><?= logo() ?><span>Cipi Desktop</span><span class="ver">v<?= e(VERSION) ?></span></a>
+    <a class="brand" href="/"><?= logo() ?><span>Cipi Desktop</span><span class="ver">v<?= e(VERSION) ?></span></a>
     <nav class="main-nav" aria-label="Main">
       <?php foreach ($header as [$href, $label]): ?><a href="<?= $href ?>"<?= ($href === $path || ($href === '/docs/' && $isDocs && ! in_array($path, array_column($header, 0), true))) ? ' aria-current="page"' : '' ?>><?= e($label) ?></a><?php endforeach ?>
     </nav>
     <div class="header-actions">
-      <button type="button" class="search-btn" data-search aria-label="Search the docs"><?= icon('search') ?><span class="label">Search the docs…</span><kbd data-kbd>Ctrl K</kbd></button>
+      <button type="button" class="search-btn" data-search><?= icon('search') ?><span class="label">Search the docs…</span><kbd data-kbd>Ctrl K</kbd></button>
       <a class="icon-btn" href="<?= REPO ?>" aria-label="Cipi Desktop on GitHub"><?= icon('github') ?></a>
       <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark"><?= icon('moon', 'theme-dark').icon('sun', 'theme-light') ?></button>
       <button type="button" class="icon-btn menu-btn" data-menu aria-label="Menu" aria-expanded="false"><?= icon('menu') ?></button>
@@ -101,7 +101,7 @@ $ld = [
 <div class="docs">
   <nav class="docs-nav" aria-label="Documentation">
     <?php foreach ($GLOBALS['docsNav'] as $sec => $items): ?>
-      <h5><?= e($sec) ?></h5>
+      <p class="nav-title"><?= e($sec) ?></p>
       <ul><?php foreach ($items as $item): ?><li><a href="<?= $item['path'] ?>"<?= $item['path'] === $path ? ' aria-current="page"' : '' ?>><?= e($item['label']) ?></a></li><?php endforeach ?></ul>
     <?php endforeach ?>
   </nav>
@@ -121,7 +121,7 @@ $ld = [
   </main>
   <aside class="toc" aria-label="On this page">
     <?php if (count($page['toc']) > 1): ?>
-      <h5>On this page</h5>
+      <p class="nav-title">On this page</p>
       <ul><?php foreach ($page['toc'] as $t): ?><li class="<?= $t['level'] === 3 ? 'sub' : '' ?>"><a href="#<?= e($t['id']) ?>"><?= e($t['text']) ?></a></li><?php endforeach ?></ul>
     <?php endif ?>
     <a class="edit" href="<?= REPO ?>/edit/main/<?= e($page['file']) ?>"><?= icon('edit') ?>Edit this page</a>
@@ -129,10 +129,10 @@ $ld = [
 </div>
 <?php else: ?>
 <nav class="docs-nav mobile-only" aria-label="Menu">
-  <h5>Cipi Desktop</h5>
+  <p class="nav-title">Cipi Desktop</p>
   <ul><?php foreach ($header as [$href, $label]): ?><li><a href="<?= $href ?>"><?= e($label) ?></a></li><?php endforeach ?><li><a href="<?= REPO ?>">GitHub</a></li></ul>
   <?php foreach ($GLOBALS['docsNav'] as $sec => $items): ?>
-    <h5><?= e($sec) ?></h5>
+    <p class="nav-title"><?= e($sec) ?></p>
     <ul><?php foreach ($items as $item): ?><li><a href="<?= $item['path'] ?>"><?= e($item['label']) ?></a></li><?php endforeach ?></ul>
   <?php endforeach ?>
 </nav>

@@ -3,276 +3,322 @@
         "slug": "404.html",
         "title": "Page not found",
         "kicker": "Cipi Desktop",
-        "path": "/404.html"
+        "path": "/404.html",
+        "picture": "sites"
     },
     {
         "slug": "ai-agents",
         "title": "Let the agent {see the result}",
         "kicker": "Docs · Terminal and agents",
-        "path": "/docs/ai-agents/"
+        "path": "/docs/ai-agents/",
+        "picture": "sites"
     },
     {
         "slug": "api",
         "title": "It finds {your API} by itself",
         "kicker": "Docs · The rest of your day",
-        "path": "/docs/api/"
+        "path": "/docs/api/",
+        "picture": "api"
     },
     {
         "slug": "assistant",
         "title": "The assistant {you already pay for}",
         "kicker": "Docs · Write it",
-        "path": "/docs/assistant/"
+        "path": "/docs/assistant/",
+        "picture": "agent"
     },
     {
         "slug": "brief",
-        "title": "Before the code, {this}",
+        "title": "Write it down, {before the code}",
         "kicker": "Docs · Plan it",
-        "path": "/docs/brief/"
+        "path": "/docs/brief/",
+        "picture": "brief"
     },
     {
         "slug": "cli",
         "title": "cipi-local, {all of it}",
         "kicker": "Docs · Terminal and agents",
-        "path": "/docs/cli/"
+        "path": "/docs/cli/",
+        "picture": "sites"
     },
     {
         "slug": "code",
-        "title": "The change that took {longer to open}",
+        "title": "An editor {where the site is}",
         "kicker": "Docs · Write it",
-        "path": "/docs/code/"
+        "path": "/docs/code/",
+        "picture": "site-code"
     },
     {
         "slug": "coming-from",
         "title": "Bring your sites {from Herd, Valet, Lerd}",
         "kicker": "Docs · Start",
-        "path": "/docs/coming-from/"
+        "path": "/docs/coming-from/",
+        "picture": "sites"
     },
     {
         "slug": "compare",
         "title": "Which one {for you?}",
         "kicker": "Docs · Start",
-        "path": "/docs/compare/"
+        "path": "/docs/compare/",
+        "picture": "sites"
     },
     {
         "slug": "database-client",
         "title": "Look inside. {Change with care.}",
         "kicker": "Docs · The rest of your day",
-        "path": "/docs/database-client/"
+        "path": "/docs/database-client/",
+        "picture": "database"
     },
     {
         "slug": "debugging",
         "title": "Xdebug {is a switch}",
         "kicker": "Docs · See what happens",
-        "path": "/docs/debugging/"
+        "path": "/docs/debugging/",
+        "picture": "sites"
     },
     {
         "slug": "docs",
-        "title": "Local PHP, {without the setup.}",
+        "title": "Your projects, {and all they ask for}",
         "kicker": "Docs",
-        "path": "/docs/"
+        "path": "/docs/",
+        "picture": "sites"
     },
     {
         "slug": "doctor",
         "title": "What is wrong, {and the fix}",
         "kicker": "Docs · See what happens",
-        "path": "/docs/doctor/"
+        "path": "/docs/doctor/",
+        "picture": "doctor"
     },
     {
         "slug": "first-site",
         "title": "From a folder {to shop.test}",
         "kicker": "Docs · Start",
-        "path": "/docs/first-site/"
+        "path": "/docs/first-site/",
+        "picture": "new-site"
     },
     {
         "slug": "git",
         "title": "What each repository {is waiting for}",
         "kicker": "Docs · The rest of your day",
-        "path": "/docs/git/"
+        "path": "/docs/git/",
+        "picture": "git"
     },
     {
         "slug": "headless",
         "title": "No window {needed}",
         "kicker": "Docs · Terminal and agents",
-        "path": "/docs/headless/"
+        "path": "/docs/headless/",
+        "picture": "sites"
     },
     {
         "slug": "home",
         "title": "From git clone to online, {in one window}",
         "kicker": "For macOS and Linux",
-        "path": "/"
+        "path": "/",
+        "picture": "sites"
     },
     {
         "slug": "how-it-works",
         "title": "One service. {Not root.}",
         "kicker": "Docs · Under the hood",
-        "path": "/docs/how-it-works/"
+        "path": "/docs/how-it-works/",
+        "picture": "sites"
     },
     {
         "slug": "https",
         "title": "A padlock {on .test}",
         "kicker": "Docs · Sites",
-        "path": "/docs/https/"
+        "path": "/docs/https/",
+        "picture": "sites"
     },
     {
         "slug": "images",
         "title": "Lighter, cropped, {cut out}",
         "kicker": "Docs · The rest of your day",
-        "path": "/docs/images/"
+        "path": "/docs/images/",
+        "picture": "images"
     },
     {
         "slug": "insights",
         "title": "It found {the N+1}",
         "kicker": "Docs · See what happens",
-        "path": "/docs/insights/"
+        "path": "/docs/insights/",
+        "picture": "insights-requests"
     },
     {
         "slug": "install",
         "title": "Install {on macOS and Linux}",
         "kicker": "Docs · Start",
-        "path": "/docs/install/"
+        "path": "/docs/install/",
+        "picture": "welcome"
     },
     {
         "slug": "lan",
         "title": "Scan it. {Hold it.}",
         "kicker": "Docs · Show it",
-        "path": "/docs/lan/"
+        "path": "/docs/lan/",
+        "picture": "lan"
     },
     {
         "slug": "mail",
         "title": "Mail that {never leaves}",
         "kicker": "Docs · Behind them",
-        "path": "/docs/mail/"
+        "path": "/docs/mail/",
+        "picture": "mail"
     },
     {
         "slug": "new-project",
         "title": "From nothing {to a site}",
         "kicker": "Docs · Sites",
-        "path": "/docs/new-project/"
+        "path": "/docs/new-project/",
+        "picture": "new-site"
     },
     {
         "slug": "node-and-tools",
         "title": "Node per project, {no nvm}",
         "kicker": "Docs · Sites",
-        "path": "/docs/node-and-tools/"
+        "path": "/docs/node-and-tools/",
+        "picture": "node"
     },
     {
         "slug": "online",
         "title": "The real database, {without the people}",
         "kicker": "Docs · Write it",
-        "path": "/docs/online/"
+        "path": "/docs/online/",
+        "picture": "site-online"
     },
     {
         "slug": "php",
         "title": "One PHP {for each site}",
         "kicker": "Docs · Sites",
-        "path": "/docs/php/"
+        "path": "/docs/php/",
+        "picture": "php"
     },
     {
         "slug": "privacy",
         "title": "No account. {No telemetry.}",
         "kicker": "Docs · Under the hood",
-        "path": "/docs/privacy/"
+        "path": "/docs/privacy/",
+        "picture": "sites"
     },
     {
         "slug": "processes",
         "title": "Four terminals {fewer}",
         "kicker": "Docs · Sites",
-        "path": "/docs/processes/"
+        "path": "/docs/processes/",
+        "picture": "sites"
     },
     {
         "slug": "project-docs",
         "title": "Docs that know {when they are old}",
         "kicker": "Docs · Plan it",
-        "path": "/docs/project-docs/"
+        "path": "/docs/project-docs/",
+        "picture": "docs"
     },
     {
         "slug": "project-file",
         "title": "Clone it. {cipi-local init.}",
         "kicker": "Docs · Sites",
-        "path": "/docs/project-file/"
+        "path": "/docs/project-file/",
+        "picture": "sites"
     },
     {
         "slug": "proxies",
         "title": "localhost:3000, {with a name}",
         "kicker": "Docs · Sites",
-        "path": "/docs/proxies/"
+        "path": "/docs/proxies/",
+        "picture": "proxies"
     },
     {
         "slug": "security",
         "title": "What is not safe, {and where}",
         "kicker": "Docs · Write it",
-        "path": "/docs/security/"
+        "path": "/docs/security/",
+        "picture": "security"
     },
     {
         "slug": "servers",
         "title": "From .test {to production}",
         "kicker": "Docs · The rest of your day",
-        "path": "/docs/servers/"
+        "path": "/docs/servers/",
+        "picture": "server"
     },
     {
         "slug": "services",
         "title": "MySQL, Redis, S3. {No Docker.}",
         "kicker": "Docs · Behind them",
-        "path": "/docs/services/"
+        "path": "/docs/services/",
+        "picture": "services"
     },
     {
         "slug": "setup",
         "title": "Cloned this morning. {Running now.}",
         "kicker": "Docs · Sites",
-        "path": "/docs/setup/"
+        "path": "/docs/setup/",
+        "picture": "site-setup"
     },
     {
         "slug": "sharing",
         "title": "A link to {your laptop}",
         "kicker": "Docs · Show it",
-        "path": "/docs/sharing/"
+        "path": "/docs/sharing/",
+        "picture": "share"
     },
     {
         "slug": "sites",
         "title": "A folder {with an address}",
         "kicker": "Docs · Sites",
-        "path": "/docs/sites/"
+        "path": "/docs/sites/",
+        "picture": "site"
     },
     {
         "slug": "ssh",
         "title": "A terminal, {and its files}",
         "kicker": "Docs · The rest of your day",
-        "path": "/docs/ssh/"
+        "path": "/docs/ssh/",
+        "picture": "terminal"
     },
     {
         "slug": "suite",
         "title": "One click, {and set up}",
         "kicker": "Docs · The rest of your day",
-        "path": "/docs/suite/"
+        "path": "/docs/suite/",
+        "picture": "suite"
     },
     {
         "slug": "tasks",
         "title": "The backlog, {worked through}",
         "kicker": "Docs · Plan it",
-        "path": "/docs/tasks/"
+        "path": "/docs/tasks/",
+        "picture": "tasks"
     },
     {
         "slug": "toolbox",
         "title": "Stop pasting tokens {into websites}",
         "kicker": "Docs · The rest of your day",
-        "path": "/docs/toolbox/"
+        "path": "/docs/toolbox/",
+        "picture": "toolbox"
     },
     {
         "slug": "try",
         "title": "Try it {before you install it}",
         "kicker": "The app, in the browser",
-        "path": "/try/"
+        "path": "/try/",
+        "picture": "site-setup"
     },
     {
         "slug": "updates",
         "title": "It tells you. {You decide.}",
         "kicker": "Docs · Under the hood",
-        "path": "/docs/updates/"
+        "path": "/docs/updates/",
+        "picture": "sites"
     },
     {
         "slug": "vault",
         "title": "Everything about a client, {locked}",
         "kicker": "Docs · The rest of your day",
-        "path": "/docs/vault/"
+        "path": "/docs/vault/",
+        "picture": "vault"
     }
 ]

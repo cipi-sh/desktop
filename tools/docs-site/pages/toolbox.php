@@ -8,8 +8,10 @@ return [
     'lead' => 'The JWT you were about to paste in a stranger’s website, the cron line you never remember. They are here, and what you type stays here.',
     'og' => ['title' => 'Stop pasting tokens {into websites}', 'kicker' => 'Docs · The rest of your day'],
     'body' => function () { ?>
-<?= shot('toolbox', 'The Toolbox: checks of a site and of a project, and the tools to convert, generate and try') ?>
-<p>Under its title, each tool says what it sends and to whom. Most send nothing. <kbd>⌘</kbd> <kbd>K</kbd> (<kbd>Ctrl</kbd> <kbd>K</kbd> on Linux) opens one by name, or by a word such as <code>base64</code>.</p>
+<?= film('toolbox') ?>
+<h2 id="find">Paste what you have</h2>
+<p>The first page is one box. Write a word, or paste what you have in your hands: a JWT, a <code>curl</code>, a date, a hash, a domain. It says what it looks like and which tools read it, and <kbd>Enter</kbd> opens the tool with your text in it. What you paste is read on this computer.</p>
+<p>The star on a tool keeps it on top. Under its title, each tool says what it sends and to whom. Most send nothing. <kbd>⌘</kbd> <kbd>K</kbd> (<kbd>Ctrl</kbd> <kbd>K</kbd> on Linux) opens one by name, or by a word such as <code>base64</code>.</p>
 
 <h2 id="site">Check a site</h2>
 <?= shot('site-check', 'The check of a page: points for security, speed, search, accessibility and privacy, and what to fix first') ?>

@@ -386,7 +386,7 @@ function table(array $head, array $rows): string
     $h = '<tr>'.implode('', array_map(static fn (string $c): string => '<th>'.$c.'</th>', $head)).'</tr>';
     $b = implode('', array_map(static fn (array $r): string => '<tr>'.implode('', array_map(static fn (string $c): string => '<td>'.$c.'</td>', $r)).'</tr>', $rows));
 
-    return '<div class="table-wrap"><table><thead>'.$h.'</thead><tbody>'.$b.'</tbody></table></div>';
+    return '<div class="table-wrap"><table>'.(implode('', $head) === '' ? '' : '<thead>'.$h.'</thead>').'<tbody>'.$b.'</tbody></table></div>';
 }
 
 /** @param list<array{0:string,1:string,2:string,3?:string}> $items  [href, title, text, icon] */

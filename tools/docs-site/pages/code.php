@@ -6,7 +6,7 @@ return [
     'nav' => 'Code',
     'description' => 'Edit a PHP project inside Cipi Desktop: files, tabs, search and replace, terminals with the right PHP, the .env by group, and a diff with the last commit.',
     'lead' => 'The files of a site, a terminal and an assistant, in the window where the site already is. For the change that is not worth opening another program for, and for some that are.',
-    'og' => ['title' => 'The change that took {longer to open}', 'kicker' => 'Docs · Write it'],
+    'og' => ['title' => 'An editor {where the site is}', 'kicker' => 'Docs · Write it'],
     'body' => function () { ?>
 <?= film('code') ?>
 <h2 id="files">Files, tabs, search</h2>

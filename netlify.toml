@@ -9,7 +9,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Frame-Options = "DENY"
+    X-Frame-Options = "SAMEORIGIN"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
@@ -30,6 +30,23 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# The app in the browser (npm run demo:build in apps/desktop), which the films of the site open in a frame. What is
+# in its assets/ has the hash of its content in its name.
+[[headers]]
+  for = "/demo/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/demo/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/demo/played.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 # Pictures are asked for with the fingerprint of their content (?v=…), so a week under their name is safe.
 [[headers]]

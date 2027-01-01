@@ -346,7 +346,7 @@ An honest comparison of local PHP environments: Cipi Desktop, Laravel Herd, Yerd
 
 Side by side
 
-Cipi DesktopHerdYerdLerdValet
+WhatCipi DesktopHerdYerdLerdValet
 Runs onmacOS, LinuxmacOS, WindowsmacOS, LinuxLinux, macOS, WSL2macOS
 Price, sourceFree, MITFree, with a paid Pro; closedFree, MITFree, MITFree, MIT
 How it runs PHPNativeNativeNativeIn rootless Podman; native on macOS if you wantNative, from Homebrew
@@ -355,7 +355,7 @@ Databases, Redis, searchIncludedIn ProIncluded, with ClickHouse and Elasticsearc
 Mail, dumps, queriesIncludedIn ProIncludedIncluded, with a flame-graph profiler—
 A copy of the site per branch—Workspaces—Git worktrees—
 One file per project.cipi.tomlherd.yml.yerd.toml.lerd.yaml.valetrc
-Vault, SSH, database client, GitIncluded————
+Passwords, SSH, database client, GitIncluded————
 Deploys toYour own servers, with CipiLaravel Cloud, Forge———
 
 Read from the sites and the repositories of the five in December 2026. They all move quickly: check the one you are about to choose, and tell us what is out of date here.
@@ -384,17 +384,19 @@ Valet is a few megabytes and a command, on a Mac where you already look after Ho
 
 When to choose this one
 
- You are tired of ten apps. The passwords of a client, the terminal of their server, their database and their repository are in the window where their project runs.
+ You are tired of ten apps. The code of a project, its database, its server, its API, its board and the passwords of the client are in the window where the project runs.
 
  You move between a Mac and Linux, or your team does: the same app and the same file on both.
 
  You want everything without a licence. Databases, mail, request insights, Xdebug: all of it is in the app, and there is no paid version.
 
- You deploy to servers of your own. With Cipi on them, a project knows which app runs it, and how far behind it is.
+ You work with an assistant. Claude Code, Codex or Cursor sit beside the code, read the brief and the docs of the project, and can look at the site they are changing.
+
+ You deploy to servers of your own. With Cipi on them, a project knows which app runs it, and how far behind it is; and the online database comes here without the people in it.
 
 Where it comes from
 
-The local environment is based on Yerd by Forjed, under the MIT licence, and Cipi downloads the builds of PHP and of the databases that Forjed publishes. What is added here is the rest of the window: the vault, SSH, the database client, Git, the toolbox and the servers. Thank you to everybody who works on it.
+The local environment is based on Yerd by Forjed, under the MIT licence, and Cipi downloads the builds of PHP and of the databases that Forjed publishes. What is added here is the rest of the window: the editor and the assistant, the brief, the board and the docs, security, SSH, databases, the API client, passwords, Git, images, the toolbox and the servers. Thank you to everybody who works on it.
 
 Laravel, Herd and Valet belong to their owners. Cipi Desktop has no tie with them, nor with Lerd.
 
@@ -408,6 +410,7 @@ URL: https://desktop.cipi.sh/docs/database-client/
 
 Browse and edit MySQL, MariaDB, PostgreSQL, SQLite and Redis from Cipi Desktop, on your computer or behind SSH, with changes reviewed as SQL before they run.
 
+Local, or through SSH. It plays on the app itself: stop it, and try for yourself.
 Connect
 
 The services of this computer are at the top of the list: click and you are in. For another one, New connection, and paste an address or the .env of a Laravel project. Test goes step by step, so you see which one fails.
@@ -427,6 +430,8 @@ With the names of your tables completed. ⌘ ↵ runs the statement you are on (
 In and out
 
 Export a table or a result as CSV, JSON or SQL, or the whole database. Import a dump, after reading what it would drop. Copy tables from one connection to another.
+
+For the database of a site that is online, without the personal data of who is in it, see bring the online database here.
 
  The whole guide: guide/databases.md
 
@@ -502,7 +507,7 @@ Tinker
 
 URL: https://desktop.cipi.sh/docs/
 
-A local PHP environment for macOS and Linux: your projects on .test with HTTPS, PHP and Node per site, databases, mail and request insights, without containers.
+A local PHP environment for macOS and Linux, and the tools of a project beside it: editor, AI assistant, databases, SSH, API client, security. Without containers.
 
 You tell Cipi where you keep your projects. From then on every folder in there is a site: the name of the folder, then .test. It finds out what the project is, serves the right directory, runs it on the PHP you choose and gives it a certificate your browser trusts.
 
@@ -517,7 +522,21 @@ InsightsEvery request timed; N+1, repeated and slow queries found; dumps and log
 DebuggingXdebug with a switch, coverage with a command, code against a Laravel app
 SharingA public link through Cloudflare, ngrok or zrok; a code to scan for a phone on your network
 One file per project.cipi.toml: a colleague clones it, runs cipi-local init, and has the same site
-The rest of your dayA vault for passwords and codes, SSH, a database client, Git and a toolbox
+
+What is beside it
+
+Each of these has its place in the left column, and they know the same projects.
+
+PartWhat you get
+The wizardSets up a project that was just cloned: packages, .env, database, mail, queue, scheduled tasks
+CodeThe files of a site, a terminal with its PHP, its .env by group
+The assistantClaude Code, Codex or Cursor with the account you have, on one site or on all of them
+Brief, Tasks, DocsWhat a project has to do, what is left, and how it works: text files in its repository
+OnlineWhat is on the server and what is not, and the online database here without the personal data
+SecurityYour sites looked at all day, with what to change and why
+SSH, Databases, PasswordsYour servers by name, their databases, and what opens them in one encrypted file
+APIRequests and collections, with the OpenAPI file of your sites found by itself
+Git, Images, ToolboxWhat each repository waits for, lighter pictures, and the small tools of every day
 
 On its own, or with Cipi servers
 
@@ -533,6 +552,7 @@ It is open source under the MIT licence, and it is based on Yerd by Forjed.
 
 Where to start
 
+ Try it hereThe app in the browser, on made-up projects.
  Install itmacOS or Linux, with the app or without.
  Your first siteFrom a folder to an address in the browser.
  Coming from another toolHerd, Valet, Lerd, Flock or EnvKit: bring your sites.
@@ -676,6 +696,7 @@ URL: https://desktop.cipi.sh/docs/git/
 
 See what each repository needs in Cipi Desktop: changes to commit, commits to push, conflicts to resolve. Stage by line, and stop before a secret is committed.
 
+And only that. It plays on the app itself: stop it, and try for yourself.
 It uses the git of your computer, with your settings, your credentials and your hooks. Fetch all asks every remote what is new.
 
 Commit
@@ -782,15 +803,15 @@ From git clone to online, in one window
 MySQL, PostgreSQL, Redis and others, one click each
 Mail caught, requests timed, N+1 found
 
- Local, in the docs
+ More about Local
 
  One assistant for all your projects
 
  “What is left to do?”, asked once and answered for each
-Takes the login of one project into another
+Brings what you built in one project into another
 Only the projects you choose, and every change can be undone
 
- AI Agent, in the docs
+ More about AI Agent
 
  What a project has to become
 
@@ -798,7 +819,7 @@ Only the projects you choose, and every change can be undone
 Drawings of how it works, made of boxes and arrows
 Plain text in the project: the assistant reads it too
 
- Brief, in the docs
+ More about Brief
 
  A board for each project
 
@@ -806,7 +827,7 @@ Plain text in the project: the assistant reads it too
 Done by you, or by the assistant one at a time
 Nothing is done until you have checked it
 
- Tasks, in the docs
+ More about Tasks
 
  How it works, written down
 
@@ -814,7 +835,7 @@ Nothing is done until you have checked it
 A note when the code a page talks about has changed
 Read by who joins the project, and by the assistant
 
- Docs, in the docs
+ More about Docs
 
  If you deploy with Cipi
 
@@ -822,7 +843,7 @@ Read by who joins the project, and by the assistant
 Deploy from the window where you wrote it
 It stays out of the way until you connect one
 
- Servers, in the docs
+ More about Servers
 
  Every server by its name
 
@@ -830,7 +851,7 @@ It stays out of the way until you connect one
 Keys from your passwords, or from your agent
 Production is red, and asks before you paste
 
- SSH, in the docs
+ More about SSH
 
  MySQL, PostgreSQL, SQLite, Redis
 
@@ -838,7 +859,7 @@ Production is red, and asks before you paste
 The others through SSH, read-only if you want
 A change is shown as SQL before it runs
 
- Databases, in the docs
+ More about Databases
 
  Requests, collections, checks
 
@@ -846,7 +867,7 @@ A change is shown as SQL before it runs
 Reads and writes Postman and OpenAPI
 Runs a whole collection and says what failed
 
- API, in the docs
+ More about API
 
  By client, in one encrypted file
 
@@ -854,7 +875,7 @@ Runs a whole collection and says what failed
 Reads 1Password, Bitwarden, KeePass and others
 On your disk, and nowhere else
 
- Passwords, in the docs
+ More about Passwords
 
  What each repository is waiting for
 
@@ -862,7 +883,7 @@ On your disk, and nowhere else
 Commit a file, or a piece of it
 Stops you before a key or a password goes in
 
- Git, in the docs
+ More about Git
 
  Lighter, cropped, cut out
 
@@ -870,7 +891,7 @@ Stops you before a key or a password goes in
 Colours, effects, crop, WebP and AVIF
 Finds the heavy ones of a site, and makes them light
 
- Images, in the docs
+ More about Images
 
  Your sites, looked at all day
 
@@ -878,7 +899,7 @@ Finds the heavy ones of a site, and makes them light
 Why it matters, and the line to change
 Laravel read by Checkpoint, WordPress by its checksums
 
- Security, in the docs
+ More about Security
 
  The twenty tabs you look for each time
 
@@ -886,7 +907,7 @@ Laravel read by Checkpoint, WordPress by its checksums
 Paste something: it knows which tool reads it
 Checks speed, search and headers of a page
 
- Toolbox, in the docs
+ More about Toolbox
 
  One project, from the first note to the server
 
@@ -1326,7 +1347,7 @@ On an arm64 computer the files are called Arm64 in place of x86_64, for Debian, 
 
 The first time
 
-Cipi asks what you came for. For a local environment choose Set up this computer; the other two, a Cipi server and the vault, stay one click away.
+Cipi asks what you came for. For a local environment choose Set up this computer; the other two, a Cipi server and your passwords, stay one click away.
 
  Install. The service, the newest PHP and the terminal commands, with one click.
 
@@ -1412,6 +1433,7 @@ URL: https://desktop.cipi.sh/docs/mail/
 
 Cipi Desktop catches every email your local projects send, with nothing to install: read the HTML, the text, the headers and the attachments. Nothing goes out.
 
+Caught here, never delivered. It plays on the app itself: stop it, and try for yourself.
 Point the project at it
 
 .env
@@ -1673,7 +1695,7 @@ Cipi Desktop has no account and no telemetry. What stays on your computer, what 
 
 What stays here
 
-Your projects, the databases, the captured mail, the requests that Insights records, the vault: all of it is in files on your disk. The app does not report what you do, nor how often, to anybody.
+Your projects, the databases, the captured mail, the requests that Insights records, your passwords: all of it is in files on your disk. The app does not report what you do, nor how often, to anybody.
 
 What goes out
 
@@ -1681,7 +1703,9 @@ WhenTo whom
 It looks for a new version of itself, every few hoursGitHub
 You install PHP, a service or a tool, or it looks for their updatesGitHub, nodejs.org, go.dev, getcomposer.org, npm, MongoDB, ngrok
 You share a siteCloudflare, ngrok or zrok, whichever you chose: the visits pass through them
-You check a projectosv.dev and endoflife.date, with the names and versions of its packages
+You write to an assistantThe company that makes it, with your account: what you write, and the files it reads
+You check a project, or turn on the watch of Securityosv.dev, Packagist, php.net, endoflife.date and WordPress.org, with the names and versions of its packages
+You send a request from APIThe address you wrote
 You use a tool of the toolbox that looks something upThe one written under its title
 You connect a serverThat server, and nobody else
 
@@ -2090,6 +2114,8 @@ https://calm-river-1234.trycloudflare.com
 
 No account, nothing to open on the router. Or Share in the app, which shows the code to scan as well.
 
+A public address, while you need it. It plays on the app itself: stop it, and try for yourself.
+
 Through whom
 
 What it takesGood for
@@ -2201,8 +2227,9 @@ On a WordPress site, WP Admin opens the dashboard as its administrator, without 
 
 URL: https://desktop.cipi.sh/docs/ssh/
 
-A terminal on your servers and their files over SFTP, inside Cipi Desktop: connections and keys in the vault, jump hosts, split panes, fingerprints checked.
+A terminal on your servers and their files over SFTP, inside Cipi Desktop: connections and keys in an encrypted vault, jump hosts, split panes, fingerprints checked.
 
+Each one by its name. It plays on the app itself: stop it, and try for yourself.
 Add a server
 
 SSH › New connection. Paste the command you use now, ssh -p 2222 deploy@web.example.com, and the form fills itself. The servers of your ~/.ssh/config come in all together from Import.
@@ -2223,7 +2250,7 @@ The first time, Cipi shows the fingerprint of the server before it sends anythin
 
 The terminal
 
-Each server is a tab that stays connected while you work elsewhere. Split it in up to four, keep the commands you repeat as snippets, reconnect with a click. On a server you marked Production, pasting several lines asks first.
+Each server is a tab with the name you gave it, and stays connected while you work elsewhere. The list on the left has all of them by project, the open ones on top. Split it in up to four, keep the commands you repeat as snippets, reconnect with a click. On a server you marked Production, pasting several lines asks first.
 
 The files
 
@@ -2316,7 +2343,12 @@ URL: https://desktop.cipi.sh/docs/toolbox/
 
 Check a site or a project, read a certificate, decode a token, write a cron line, turn curl into Laravel: the small tools of every day, on your computer.
 
-Under its title, each tool says what it sends and to whom. Most send nothing. ⌘ K (Ctrl K on Linux) opens one by name, or by a word such as base64.
+It knows which tool reads it. It plays on the app itself: stop it, and try for yourself.
+Paste what you have
+
+The first page is one box. Write a word, or paste what you have in your hands: a JWT, a curl, a date, a hash, a domain. It says what it looks like and which tools read it, and Enter opens the tool with your text in it. What you paste is read on this computer.
+
+The star on a tool keeps it on top. Under its title, each tool says what it sends and to whom. Most send nothing. ⌘ K (Ctrl K on Linux) opens one by name, or by a word such as base64.
 
 Check a site
 
@@ -2401,7 +2433,7 @@ What changes in each version is in the changelog.
 
 ---
 
-# The vault
+# Passwords and codes
 
 URL: https://desktop.cipi.sh/docs/vault/
 
@@ -2409,7 +2441,7 @@ An encrypted vault in Cipi Desktop for passwords, tokens, one-time codes, SSH ke
 
 What it keeps
 
-Passwords, tokens with the day they expire, notes, one-time codes, SSH connections and keys, databases. Each one can have a project, a folder, tags and fields of yours. A project gathers what belongs to one job, and you can export it on its own to hand it over.
+Passwords, in the left column, is the vault of Cipi. It keeps passwords, tokens with the day they expire, notes, one-time codes, SSH connections and keys, databases: the last two have an area of their own, and their passwords are here. Each one can have a project, a folder, tags and fields of yours. A project gathers what belongs to one job, and you can export it on its own to hand it over.
 
 One-time codes
 

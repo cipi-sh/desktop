@@ -17,7 +17,7 @@ $faq = [
 /** The sidebar of the app: icon, name, what it is for, three things it does, its picture, its film or its screen, its page. */
 $areas = [
     ['laptop', 'Local', 'Your projects, each at its .test address', ['The PHP and the Node each one needs, side by side', 'MySQL, PostgreSQL, Redis and others, one click each', 'Mail caught, requests timed, N+1 found'], 'sites', 'new', '/sites', '/docs/sites/'],
-    ['bot', 'AI Agent', 'One assistant for all your projects', ['“What is left to do?”, asked once and answered for each', 'Takes the login of one project into another', 'Only the projects you choose, and every change can be undone'], 'agent', 'agent', '/agent', '/docs/assistant/'],
+    ['bot', 'AI Agent', 'One assistant for all your projects', ['“What is left to do?”, asked once and answered for each', 'Brings what you built in one project into another', 'Only the projects you choose, and every change can be undone'], 'agent', 'agent', '/agent', '/docs/assistant/'],
     ['lightbulb', 'Brief', 'What a project has to become', ['A page of questions, your thoughts, the files you were given', 'Drawings of how it works, made of boxes and arrows', 'Plain text in the project: the assistant reads it too'], 'brief', 'plan', '/brief/portal', '/docs/brief/'],
     ['tasks', 'Tasks', 'A board for each project', ['Written by you, or made from the brief', 'Done by you, or by the assistant one at a time', 'Nothing is done until you have checked it'], 'tasks', 'plan', '/tasks/portal', '/docs/tasks/'],
     ['book', 'Docs', 'How it works, written down', ['Pages in a tree, committed with the code', 'A note when the code a page talks about has changed', 'Read by who joins the project, and by the assistant'], 'docs', 'docs', '/docs/portal/bookings', '/docs/project-docs/'],
@@ -89,7 +89,7 @@ return [
             <?= $film !== '' ? watch($film) : '' ?>
             <button type="button" class="watch watch-use" data-tour="use" data-route="<?= e($route) ?>"><?= icon('pointer') ?><span>Use it here</span></button>
           </div>
-          <a class="more" href="<?= $more ?>"><?= e($name) ?>, in the docs <?= icon('arrow') ?></a>
+          <a class="more" href="<?= $more ?>">More about <?= e($name) ?> <?= icon('arrow') ?></a>
         </div>
         <?= shot($picture, 'Cipi Desktop, '.$name.': '.$what, ['bare' => true, 'sizes' => '(max-width: 980px) 100vw, 860px']) ?>
       </div>

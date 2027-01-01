@@ -3,12 +3,12 @@
 return [
     'path' => '/docs/database-client/',
     'title' => 'The database client',
-    'nav' => 'Database client',
+    'nav' => 'Databases',
     'description' => 'Browse and edit MySQL, MariaDB, PostgreSQL, SQLite and Redis from Cipi Desktop, on your computer or behind SSH, with changes reviewed as SQL before they run.',
     'lead' => 'The databases of your projects are there, already connected. So are those of your servers, through SSH, with care where it says production.',
     'og' => ['title' => 'Look inside. {Change with care.}', 'kicker' => 'Docs · The rest of your day'],
     'body' => function () { ?>
-<?= shot('database', 'A table of a remote database, open through SSH, with a row being edited') ?>
+<?= film('database') ?>
 <h2 id="connect">Connect</h2>
 <p>The <a href="/docs/services/">services of this computer</a> are at the top of the list: click and you are in. For another one, <strong>New connection</strong>, and paste an address or the <code>.env</code> of a Laravel project. <strong>Test</strong> goes step by step, so you see which one fails.</p>
 <p>MySQL, MariaDB, PostgreSQL, SQLite, Redis and Valkey. A database that only its server can reach goes through one of your <a href="/docs/ssh/">SSH connections</a>.</p>
@@ -22,6 +22,7 @@ return [
 
 <h2 id="move">In and out</h2>
 <p>Export a table or a result as CSV, JSON or SQL, or the whole database. Import a dump, after reading what it would drop. Copy tables from one connection to another.</p>
+<p>For the database of a site that is online, without the personal data of who is in it, see <a href="/docs/online/#database">bring the online database here</a>.</p>
 <?= guide('guide/databases.md', 'The whole guide:') ?>
 <?php },
 ];

@@ -2,15 +2,15 @@
 
 return [
     'path' => '/docs/vault/',
-    'title' => 'The vault',
-    'nav' => 'Vault',
+    'title' => 'Passwords and codes',
+    'nav' => 'Passwords',
     'description' => 'An encrypted vault in Cipi Desktop for passwords, tokens, one-time codes, SSH keys and databases, by project. One file on your computer, sent nowhere.',
     'lead' => 'The passwords of a client, the codes of their second factor, the key of their server: together, by project, in one encrypted file that stays on your computer.',
     'og' => ['title' => 'Everything about a client, {locked}', 'kicker' => 'Docs · The rest of your day'],
     'body' => function () { ?>
 <?= shot('vault', 'A password in the vault, with its two one-time codes, beside the list of the project') ?>
 <h2 id="keep">What it keeps</h2>
-<p>Passwords, tokens with the day they expire, notes, one-time codes, <a href="/docs/ssh/">SSH connections</a> and keys, <a href="/docs/database-client/">databases</a>. Each one can have a project, a folder, tags and fields of yours. A <strong>project</strong> gathers what belongs to one job, and you can export it on its own to hand it over.</p>
+<p><strong>Passwords</strong>, in the left column, is the vault of Cipi. It keeps passwords, tokens with the day they expire, notes, one-time codes, <a href="/docs/ssh/">SSH connections</a> and keys, <a href="/docs/database-client/">databases</a>: the last two have an area of their own, and their passwords are here. Each one can have a project, a folder, tags and fields of yours. A <strong>project</strong> gathers what belongs to one job, and you can export it on its own to hand it over.</p>
 
 <h2 id="codes">One-time codes</h2>
 <p>Paste the key a site shows beside its QR code, or the <code>otpauth://</code> link, and the code of the second factor is there under the password. More than one if you need: another account, the root user of a cloud.</p>

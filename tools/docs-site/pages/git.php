@@ -7,7 +7,7 @@ return [
     'lead' => 'All your repositories in one list, with what each one is waiting for. The projects you serve are in it already.',
     'og' => ['title' => 'What each repository {is waiting for}', 'kicker' => 'Docs · The rest of your day'],
     'body' => function () { ?>
-<?= shot('git', 'The list of repositories: which have changes, commits to push, a merge with conflicts') ?>
+<?= film('git') ?>
 <p>It uses the <code>git</code> of your computer, with your settings, your credentials and your hooks. <strong>Fetch all</strong> asks every remote what is new.</p>
 <h2 id="commit">Commit</h2>
 <p>The changes with the diff beside them. Stage a file, a piece, or some lines. Cipi stops before you commit a <code>.env</code>, or something that looks like a key or a token.</p>

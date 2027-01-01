@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 
@@ -52,8 +53,13 @@ function demo(): Plugin {
             { tag: "meta", attrs: { name: "robots", content: "noindex" }, injectTo: "head" },
           ]
         : read().map((children) => ({ tag: "script", children, injectTo: "head-prepend" })),
-    async generateBundle() {
-      const source = [readFileSync(new URL("demo.js", folder), "utf8"), ...read()].join("\n;\n");
+    async generateBundle(_, bundle) {
+      // The one file of `assets/` without a fingerprint in its name: it goes in its address.
+      const fixtures = bundle["assets/fixtures.js"] as { code: string };
+      const print = createHash("sha256").update(fixtures.code).digest("hex").slice(0, 8);
+      const source = [readFileSync(new URL("demo.js", folder), "utf8"), ...read()]
+        .join("\n;\n")
+        .replace("assets/fixtures.js", `assets/fixtures.js?v=${print}`);
       const { code } = await transformWithEsbuild(source, "played.js", { minify: true });
       this.emitFile({ type: "asset", fileName: "played.js", source: code });
     },

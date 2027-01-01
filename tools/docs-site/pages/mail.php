@@ -7,7 +7,7 @@ return [
     'lead' => 'The password reset, the invoice, the “order shipped”: they end up here, and never in the inbox of a customer.',
     'og' => ['title' => 'Mail that {never leaves}', 'kicker' => 'Docs · Behind them'],
     'body' => function () { ?>
-<?= shot('mail', 'A captured order confirmation, with its attachment and the tabs for HTML, text and headers') ?>
+<?= film('mail') ?>
 <h2 id="connect">Point the project at it</h2>
 <?= code("MAIL_MAILER=smtp\nMAIL_HOST=127.0.0.1\nMAIL_PORT=2525\nMAIL_ENCRYPTION=null", 'dotenv') ?>
 <p>It is on from the start: no user, no password, no encryption. Whatever can send mail to a port works, in any language. The page has the same lines under <strong>Setup</strong>.</p>

@@ -237,6 +237,10 @@
     document.querySelectorAll('.get-os').forEach(el => el.classList.toggle('is-yours', el.querySelector('h3').textContent === mine));
   }
 
+  // ---- what scrolls sideways can be reached with the keyboard
+  const sideways = () => document.querySelectorAll('.code pre, .table-wrap').forEach(el => { if (el.scrollWidth > el.clientWidth + 1) el.tabIndex = 0; else el.removeAttribute('tabindex'); });
+  sideways(); addEventListener('resize', sideways);
+
   // ---- lightbox
   const box = document.createElement('div');
   box.className = 'lightbox'; box.hidden = true; box.innerHTML = '<img alt="">';

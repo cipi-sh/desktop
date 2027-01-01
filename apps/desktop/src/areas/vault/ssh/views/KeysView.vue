@@ -43,12 +43,12 @@ const sorted = computed(() => [...keys.value].sort((a, b) => a.name.localeCompar
 const selected = computed(() => keys.value.find((k) => k.id === route.params.id));
 const usedBy = computed(() => (selected.value?.used_by ?? []).flatMap((id) => ssh.connection(id) ?? []));
 
-const select = (id: string | null): void => void router.push(id ? `/vault/ssh/keys/${id}` : "/vault/ssh/keys");
+const select = (id: string | null): void => void router.push(id ? `/ssh/keys/${id}` : "/ssh/keys");
 watch(
   [wide, sorted, () => route.params.id],
   () => {
-    if (wide.value && !selected.value && route.name === "vault-ssh-keys" && sorted.value[0]) {
-      void router.replace(`/vault/ssh/keys/${sorted.value[0].id}`);
+    if (wide.value && !selected.value && route.name === "ssh-keys" && sorted.value[0]) {
+      void router.replace(`/ssh/keys/${sorted.value[0].id}`);
     }
   },
   { immediate: true },
@@ -229,7 +229,7 @@ onUnmounted(() => forget());
               <ul v-if="usedBy.length" :class="cn(CARD, 'mt-2')">
                 <li v-for="c in usedBy" :key="c.id" class="border-b last:border-b-0">
                   <RouterLink
-                    :to="`/vault/ssh/${c.id}`"
+                    :to="`/ssh/${c.id}`"
                     class="flex items-center gap-3 px-4 py-2.5 text-[13px] hover:bg-accent/60"
                   >
                     <span class="truncate font-medium">{{ c.name }}</span>

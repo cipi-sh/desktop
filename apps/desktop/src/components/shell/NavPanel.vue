@@ -4,9 +4,10 @@ import { stopNativeZoomGesture, isInteractiveTarget, zoomWindow, guessPlatform }
 /**
  * The contextual sidebar's frame, shared by every area: a header the height of
  * the page toolbar (and, like it, a drag region), a scrolling body for the
- * links, and an optional pinned footer.
+ * links, and an optional pinned footer. `wide` is for lists of names and
+ * addresses; `#search` stays above what scrolls.
  */
-defineProps<{ title: string }>();
+defineProps<{ title: string; wide?: boolean }>();
 
 function onDoubleClick(event: MouseEvent): void {
   if (!isInteractiveTarget(event.target)) void zoomWindow(guessPlatform());
@@ -14,7 +15,11 @@ function onDoubleClick(event: MouseEvent): void {
 </script>
 
 <template>
-  <nav class="flex h-full w-[216px] shrink-0 flex-col border-r bg-sidebar" :aria-label="title">
+  <nav
+    class="flex h-full shrink-0 flex-col border-r bg-sidebar"
+    :class="wide ? 'w-[276px]' : 'w-[216px]'"
+    :aria-label="title"
+  >
     <div
       data-tauri-drag-region="deep"
       class="flex h-14 shrink-0 flex-col justify-center border-b px-5"
@@ -30,6 +35,7 @@ function onDoubleClick(event: MouseEvent): void {
       </div>
       <slot name="status" />
     </div>
+    <div v-if="$slots.search" class="shrink-0 px-3 pt-3"><slot name="search" /></div>
     <div class="scrollbar-slim min-h-0 flex-1 overflow-y-auto pb-4" data-testid="nav-main">
       <slot />
     </div>

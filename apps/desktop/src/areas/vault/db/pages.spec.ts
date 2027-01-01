@@ -38,7 +38,7 @@ afterEach(() => {
 
 describe("the list", () => {
   it("tests a connection without opening it", async () => {
-    const { page } = await open(`/vault/databases?item=${id("harbourDbStaging")}`);
+    const { page } = await open(`/databases?item=${id("harbourDbStaging")}`);
     await press("Test connection");
     expect(page.get('[data-testid="test-report"]').text()).toContain("Connected");
     expect(called("db_open")).toHaveLength(0);
@@ -46,44 +46,44 @@ describe("the list", () => {
 
   it("leads to the SSH connection when its host key stops the test", async () => {
     await startDb({ db: "host_key" });
-    const { router } = await open(`/vault/databases?item=${id("harbourDbStaging")}`);
+    const { router } = await open(`/databases?item=${id("harbourDbStaging")}`);
     await press("Test connection");
     await press("Check the key in SSH");
-    expect(at(router)).toMatch(/^\/vault\/ssh\/.+/);
+    expect(at(router)).toMatch(/^\/ssh\/.+/);
   });
 });
 
 describe("a workspace", () => {
   it("opens, shows its tables, and stays open while one is elsewhere", async () => {
     const connection = id("harbourDbStaging");
-    const { page, router } = await open(`/vault/databases/${connection}`);
+    const { page, router } = await open(`/databases/${connection}`);
     expect(page.get('[data-testid="schema-tree"]').text()).toContain("orders");
     await router.push("/elsewhere");
     await flushPromises();
     expect(called("db_close")).toHaveLength(0);
-    await router.push(`/vault/databases/${connection}`);
+    await router.push(`/databases/${connection}`);
     await flushPromises();
     expect(called("db_open")).toHaveLength(1);
   });
 
   it("closes the database it shows when it is told to disconnect", async () => {
     const connection = id("harbourDbStaging");
-    const { page, router } = await open(`/vault/databases/${connection}`);
+    const { page, router } = await open(`/databases/${connection}`);
     page.get('[aria-label="More"]').element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     await flushPromises();
     await press("Disconnect");
     await flushPromises();
-    expect(at(router)).toBe("/vault/databases");
+    expect(at(router)).toBe("/databases");
     expect(called("db_close")).toEqual([{ connection }]);
     expect(openWorkspaces.value).toEqual([]);
   });
 
   it("says why it did not open, and where to check the host key", async () => {
     await startDb({ db: "host_key" });
-    const { page, router } = await open(`/vault/databases/${id("harbourDb")}`);
+    const { page, router } = await open(`/databases/${id("harbourDb")}`);
     expect(page.find('[data-testid="connect-failed"]').exists()).toBe(true);
     await press("Check the key in SSH");
-    expect(at(router)).toMatch(/^\/vault\/ssh\/.+/);
+    expect(at(router)).toMatch(/^\/ssh\/.+/);
   });
 });
 
@@ -92,12 +92,12 @@ describe("the palette", () => {
     const titles = (): string[] => databaseCommands().map((c) => c.title ?? "");
     expect(titles()).toEqual(expect.arrayContaining(["Databases", "New database connection", "Open database Shop staging"]));
     expect(titles()).not.toContain("orders");
-    await open(`/vault/databases/${id("harbourDbStaging")}`);
+    await open(`/databases/${id("harbourDbStaging")}`);
     expect(titles()).toEqual(expect.arrayContaining(["Go to Shop staging", "New query on Shop staging", "orders"]));
 
     const pushed: string[] = [];
     databaseCommands().find((c) => c.title === "orders")!.run({ push: (path: string) => void pushed.push(path) } as unknown as Parameters<ReturnType<typeof databaseCommands>[number]["run"]>[0]);
-    expect(pushed).toEqual([`/vault/databases/${id("harbourDbStaging")}`]);
+    expect(pushed).toEqual([`/databases/${id("harbourDbStaging")}`]);
     expect(workspace(id("harbourDbStaging")).tabs).toHaveLength(1);
   });
 

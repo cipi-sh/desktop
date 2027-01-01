@@ -49,8 +49,8 @@ const ssh = useSessions();
 
 const key = computed(() => String(route.params.key ?? ""));
 const session = computed(() => ssh.sessions.value.find((s) => s.key === key.value));
-watch(session, (now) => !now && ssh.sessions.value.length === 0 && void router.replace("/vault/ssh"));
-onMounted(() => !session.value && void router.replace("/vault/ssh"));
+watch(session, (now) => !now && ssh.sessions.value.length === 0 && void router.replace("/ssh"));
+onMounted(() => !session.value && void router.replace("/ssh"));
 
 const panes = computed(() => (session.value ? ssh.panesOf(session.value) : []));
 const pane = computed(() => (session.value ? focusedPane(session.value) : undefined));
@@ -93,7 +93,7 @@ let forget: () => void = () => {};
 onMounted(() => {
   forget = registerViewActions({
     find,
-    create: () => void router.push("/vault/ssh"),
+    create: () => void router.push("/ssh"),
     refresh: () => {
       if (!terminal.value) filesPane.value?.refresh();
     },
@@ -161,13 +161,13 @@ onUnmounted(() => forget());
         <DropdownMenuContent align="end" class="w-60">
           <DropdownMenuItem v-if="adhoc" as-child>
             <RouterLink
-              :to="{ path: '/vault/ssh/new', query: { host: adhoc.host, port: adhoc.port, username: adhoc.username } }"
+              :to="{ path: '/ssh/new', query: { host: adhoc.host, port: adhoc.port, username: adhoc.username } }"
             >
               <BookmarkPlus class="size-4" /> Save to the vault
             </RouterLink>
           </DropdownMenuItem>
           <DropdownMenuItem v-else as-child>
-            <RouterLink :to="`/vault/ssh/${session.itemId}`"><Pencil class="size-4" /> Connection details</RouterLink>
+            <RouterLink :to="`/ssh/${session.itemId}`"><Pencil class="size-4" /> Connection details</RouterLink>
           </DropdownMenuItem>
           <template v-if="terminal">
             <DropdownMenuSeparator />
@@ -207,7 +207,7 @@ onUnmounted(() => forget());
           <div class="mt-6 flex gap-2">
             <template v-if="failed && !asking">
               <Button @click="ssh.connect(session)"><RotateCcw /> Try again</Button>
-              <Button v-if="session.itemId" variant="outline" @click="router.push(`/vault/ssh/${session.itemId}?edit=1`)">
+              <Button v-if="session.itemId" variant="outline" @click="router.push(`/ssh/${session.itemId}?edit=1`)">
                 <Pencil /> Edit the connection
               </Button>
               <Button variant="ghost" @click="ssh.close(session)">Close the tab</Button>

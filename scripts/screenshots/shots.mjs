@@ -9,7 +9,7 @@ export const SHOTS = [
   { name: "vault", route: "/vault/passwords", steps: async (page) => { await click(page, "Shop admin"); await page.mouse.move(900, 780); } },
   {
     name: "terminal",
-    route: "/vault/ssh",
+    route: "/ssh",
     steps: async (page) => {
       await click(page, "Web 1");
       await page.getByTestId("ssh-detail").getByText("Open terminal").click();
@@ -19,7 +19,7 @@ export const SHOTS = [
   },
   {
     name: "database",
-    route: "/vault/databases",
+    route: "/databases",
     steps: async (page) => {
       await click(page, "Shop database");
       await page.getByRole("main").getByRole("button", { name: /^(Open|Connect)$/ }).first().click();

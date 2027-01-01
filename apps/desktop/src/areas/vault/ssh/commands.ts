@@ -9,23 +9,27 @@ import { useSsh } from "./useSsh";
 
 const GROUP = "SSH";
 
-/** What the command palette offers about SSH. */
-export function sshCommands(): Command[] {
-  const ssh = useSsh();
-  const pages: Command[] = [
-    { path: "/vault/ssh", title: "SSH connections" },
-    { path: "/vault/ssh/new", title: "New SSH connection" },
-    { path: "/vault/ssh/keys", title: "SSH keys" },
-    { path: "/vault/ssh/known-hosts", title: "Known hosts" },
+/** The pages of SSH, which need no vault to be offered. */
+export function sshPages(): Command[] {
+  return [
+    { path: "/ssh", title: "SSH connections" },
+    { path: "/ssh/new", title: "New SSH connection" },
+    { path: "/ssh/keys", title: "SSH keys" },
+    { path: "/ssh/known-hosts", title: "Known hosts" },
   ].map(({ path, title }) => ({
     id: `ssh:${path}`,
     title,
     group: GROUP,
     icon: SquareTerminal,
-    scopes: ["main"],
+    scopes: ["main"] as Command["scopes"],
     inPalette: true,
     run: (ctx) => ctx.push(path),
   }));
+}
+
+/** The open servers, and a way into every saved one. */
+export function sshCommands(): Command[] {
+  const ssh = useSsh();
   const open: Command[] = useSessions().sessions.value.map((s) => ({
     id: `ssh:session:${s.key}`,
     title: `Go to the ${s.view === "files" ? "files" : "terminal"} of ${s.name}`,
@@ -62,5 +66,5 @@ export function sshCommands(): Command[] {
       },
     ];
   });
-  return [...open, ...pages, ...saved];
+  return [...open, ...saved];
 }

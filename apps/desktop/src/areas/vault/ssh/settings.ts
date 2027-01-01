@@ -21,7 +21,6 @@ export const fontSize = stored<number>("fontSize", FONT_SIZES.standard);
 export const copyOnSelect = stored("copyOnSelect", false);
 export const showHidden = stored("showHidden", false);
 export const snippetsShown = stored("snippets", false);
-export const listFilter = stored<"all" | "favourites" | "recent" | "production">("filter", "all");
 
 /** A step of the font size; 0 goes back to the standard one. */
 export function zoom(step: -1 | 0 | 1): void {

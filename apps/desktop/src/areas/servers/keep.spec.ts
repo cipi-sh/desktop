@@ -134,7 +134,7 @@ describe("openSshOf", () => {
     const { sshId } = await keep(server(), credentialsOf(CREATED)!);
     store.state = "locked";
     const going = openSshOf(server(), "shop", "terminal");
-    await vi.waitFor(() => expect(here.route.value.path).toBe("/vault/ssh"));
+    await vi.waitFor(() => expect(here.route.value.path).toBe("/ssh"));
     expect(opened.openSsh).not.toHaveBeenCalled();
     store.state = "open";
     await useVault().refresh();
@@ -145,7 +145,7 @@ describe("openSshOf", () => {
   it("forgets about it when the person goes elsewhere", async () => {
     store.state = "locked";
     const going = openSshOf(server(), "shop", "terminal");
-    await vi.waitFor(() => expect(here.route.value.path).toBe("/vault/ssh"));
+    await vi.waitFor(() => expect(here.route.value.path).toBe("/ssh"));
     here.route.value = { path: "/git" };
     await going;
     expect(opened.openSsh).not.toHaveBeenCalled();

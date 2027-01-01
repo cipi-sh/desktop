@@ -42,12 +42,10 @@ export function groups(items: readonly ItemSummary[], projects: readonly Project
   return all.filter((g) => g.items.length);
 }
 
-/** The last used ones, for a list long enough to need it. */
-export function recent(items: readonly ItemSummary[], most = 4): ItemSummary[] {
-  const mine = items.filter((i) => i.kind === "database");
-  if (mine.length <= most + 2) return [];
-  return mine
-    .filter((i) => i.last_used_at !== null)
-    .sort((a, b) => b.last_used_at! - a.last_used_at!)
+/** The connections used last, the latest first. */
+export function lastUsed(items: readonly ItemSummary[], most = 6): ItemSummary[] {
+  return items
+    .filter((i) => i.kind === "database" && i.last_used_at !== null)
+    .sort((a, b) => (b.last_used_at ?? 0) - (a.last_used_at ?? 0))
     .slice(0, most);
 }

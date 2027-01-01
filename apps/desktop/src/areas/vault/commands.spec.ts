@@ -1,7 +1,8 @@
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { itemCommands, vaultCommands } from "./commands";
+import { itemCommands, passwordCommands } from "./commands";
+import { databasesArea, sshArea } from "./index";
 import { called, calls, id, startVault } from "./testVault";
 import { peekVault } from "./useVault";
 
@@ -17,16 +18,16 @@ describe("the vault in the palette", () => {
   it("does not open a vault that was never made", async () => {
     await startVault({ vault: "empty" });
     calls.length = 0;
-    vaultCommands();
+    passwordCommands();
     await flushPromises();
-    expect(vaultCommands().some((c) => c.id.startsWith("vault-open:"))).toBe(false);
+    expect(passwordCommands().some((c) => c.id.startsWith("vault-open:"))).toBe(false);
     expect(calls.map((c) => c.cmd)).not.toContain("vault_status");
   });
 
   it("opens an item, and copies its password without reading it", async () => {
     const went: string[] = [];
     find(`vault-open:${id("harbourAdmin")}`)?.run({ push: (path: string) => went.push(path) } as never);
-    expect(went).toEqual([`/vault?item=${id("harbourAdmin")}`]);
+    expect(went).toEqual([`/vault/passwords?item=${id("harbourAdmin")}`]);
 
     const copy = find(`vault-copy:${id("harbourAdmin")}`);
     expect(copy?.title).toBe("Copy password of Shop admin");
@@ -36,22 +37,23 @@ describe("the vault in the palette", () => {
     expect(called("vault_reveal")).toHaveLength(0);
   });
 
-  it("connects to servers and databases, each offered once", async () => {
-    const went: string[] = [];
-    const ctx = { push: (path: string) => went.push(path) } as never;
-    find(`vault-connect:${id("harbourDb")}`)?.run(ctx);
-    expect(went).toEqual([`/vault/databases/${id("harbourDb")}`]);
-
-    expect(find(`vault-connect:${id("harbourWeb")}`)).toBeUndefined();
-    vaultCommands();
+  it("leaves servers and databases to their own areas, each offered once", async () => {
+    expect(find(`vault-open:${id("harbourWeb")}`)).toBeUndefined();
+    expect(find(`vault-open:${id("harbourDb")}`)).toBeUndefined();
+    sshArea.commands?.();
     await flushPromises();
-    expect(vaultCommands().map((c) => c.id)).toContain("ssh:/vault/ssh");
+    sshArea.commands?.();
+    await flushPromises();
+    const ids = [sshArea, databasesArea].flatMap((area) => (area.commands?.() ?? []).map((c) => c.id));
+    expect(ids).toEqual(
+      expect.arrayContaining(["ssh:/ssh", "db:list", `db:open:${id("harbourDb")}`]),
+    );
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("finds items by project, host and tag", () => {
     const admin = find(`vault-open:${id("harbourAdmin")}`);
     expect(admin?.detail).toContain("Harbour Books");
     expect(admin?.keywords).toContain("2fa");
-    expect(find(`vault-open:${id("harbourWeb")}`)?.detail).toContain("web1.harbourbooks.example.com");
   });
 });

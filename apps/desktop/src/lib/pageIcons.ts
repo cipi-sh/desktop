@@ -15,6 +15,7 @@ import {
   Server,
   Settings,
   Share2,
+  SquareTerminal,
   Stethoscope,
   Wifi,
   Wrench,
@@ -43,6 +44,8 @@ export const PAGE_ICONS: Readonly<Record<string, Component>> = {
 export const AREA_ICONS: Readonly<Record<string, Component>> = {
   local: Laptop,
   servers: Server,
+  ssh: SquareTerminal,
+  databases: Database,
   vault: KeyRound,
   git: GitBranch,
   toolbox: PocketKnife,

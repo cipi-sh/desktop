@@ -2,7 +2,7 @@ import type { SshSource } from "./api";
 import { useSessions, type SessionView } from "./sessions";
 
 /** Where a tab is. */
-export const sessionPath = (key: string): string => `/vault/ssh/session/${key}`;
+export const sessionPath = (key: string): string => `/ssh/session/${key}`;
 
 export interface OpenSsh {
   /** A vault item of kind `ssh`. */

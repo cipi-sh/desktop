@@ -99,11 +99,13 @@ export const VIEW_TARGETS: { path: string; titleKey: string; digit?: number }[] 
   { path: "/doctor", titleKey: "nav.doctor", digit: 9 },
 ];
 
-/** The rail's areas in order: Command+Option+1 to 5 (Control+Alt on Linux). */
+/** The rail's areas in order: Command+Option+1 to 9 (Control+Alt on Linux). */
 export const AREA_TARGETS: { id: string; label: string; path: string }[] = [
   { id: "local", label: "Local", path: "/overview" },
   { id: "servers", label: "Servers", path: "/servers" },
-  { id: "vault", label: "Vault", path: "/vault" },
+  { id: "ssh", label: "SSH", path: "/ssh" },
+  { id: "databases", label: "Databases", path: "/databases" },
+  { id: "vault", label: "Passwords", path: "/vault/passwords" },
   { id: "git", label: "Git", path: "/git" },
   { id: "toolbox", label: "Toolbox", path: "/toolbox" },
 ];

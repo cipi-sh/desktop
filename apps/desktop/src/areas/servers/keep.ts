@@ -76,7 +76,7 @@ const sshAt = (items: readonly ItemSummary[], hosts: readonly string[], user?: s
  *  unlock it goes elsewhere. `opening` tells the page not to choose a
  *  connection of its own: it would win over the one about to open. */
 async function unlocked(vault: UseVault): Promise<boolean> {
-  const path = "/vault/ssh";
+  const path = "/ssh";
   const { router } = await import("@/router");
   await router.push({ path, query: { opening: "1" } });
   return new Promise((done) => {

@@ -17,7 +17,7 @@ export interface SectionFacts {
 export const SECTIONS: Record<Section, SectionFacts> = {
   all: {
     section: "all",
-    title: "All items",
+    title: "Everything in the vault",
     icon: Vault,
     kind: null,
     empty: {
@@ -34,10 +34,10 @@ export const SECTIONS: Record<Section, SectionFacts> = {
   },
   recent: {
     section: "recent",
-    title: "Recent",
+    title: "Used last",
     icon: History,
     kind: null,
-    empty: { title: "Nothing used yet", text: "What you copy, open or connect to shows up here, the latest first." },
+    empty: { title: "Nothing used yet", text: "The passwords and tokens you copy show up here, the latest first." },
   },
   login: {
     section: "login",

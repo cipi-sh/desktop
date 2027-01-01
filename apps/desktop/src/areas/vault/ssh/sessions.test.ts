@@ -4,17 +4,18 @@ import { nextTick } from "vue";
 import { IpcError } from "@/ipc/client";
 
 import { sshConnect, sshDisconnect, type SshEvent } from "./api";
-import { condition, useSessions, type Session } from "./sessions";
+import { condition, tabNames, useSessions, type Session } from "./sessions";
 import type { Pane, PaneHooks } from "./terminal";
 
 interface FakePane extends Pane {
   hooks: PaneHooks;
 }
-const { panes, connections, says } = await vi.hoisted(async () => {
+const { panes, connections, says, items } = await vi.hoisted(async () => {
   const { ref } = await import("vue");
   return {
     panes: [] as unknown[],
     connections: ref<unknown[]>([]),
+    items: ref<unknown[]>([]),
     says: [] as ((event: unknown) => void)[],
   };
 });
@@ -50,6 +51,8 @@ vi.mock("./useSsh", () => ({
   }),
 }));
 
+vi.mock("@/areas/vault/useVault", () => ({ peekVault: () => ({ items }) }));
+
 const ssh = useSessions();
 const flush = async (): Promise<void> => {
   await vi.dynamicImportSettled();
@@ -70,6 +73,7 @@ beforeEach(() => {
   panes.length = 0;
   says.length = 0;
   connections.value = [web];
+  items.value = [];
   let n = 0;
   vi.mocked(sshConnect).mockImplementation(async (_source, _attempt, onEvent) => {
     says.push(onEvent as (event: unknown) => void);
@@ -96,6 +100,19 @@ describe("sessions", () => {
     connections.value = [web];
     await flush();
     expect(session).toMatchObject({ name: "Web", environment: "production" });
+  });
+
+  it("has its name from the vault's list before the details are read", async () => {
+    connections.value = [];
+    items.value = [{ id: "web", name: "Web", detail: "cipi@web.example.com", environment: "production" }];
+    const session = await opened();
+    expect(session).toMatchObject({ name: "Web", address: "cipi@web.example.com", environment: "production" });
+  });
+
+  it("is never without a name, and two tabs on one server are told apart", () => {
+    const tab = (key: string, name: string, address = ""): Pick<Session, "key" | "name" | "address"> => ({ key, name, address });
+    const names = tabNames([tab("1", "Web"), tab("2", "Web"), tab("3", "", "root@10.0.0.1"), tab("4", "")]);
+    expect([...names.values()]).toEqual(["Web", "Web (2)", "root@10.0.0.1", "Server"]);
   });
 
   it("stays, with the reason, when it could not connect", async () => {

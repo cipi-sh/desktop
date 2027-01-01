@@ -18,7 +18,7 @@ const LABELS: Record<string, string> = {
 /** The step that gets past `code`. Null when SSH is not what stopped it. */
 export function sshStep(code: string | null | undefined, sshId: string | null | undefined): SshStep | null {
   const label = code ? LABELS[code] : undefined;
-  return sshId && label ? { path: `/vault/ssh/${sshId}`, label } : null;
+  return sshId && label ? { path: `/ssh/${sshId}`, label } : null;
 }
 
 /** What `e` says. When the connection was lost and the SSH server on the way

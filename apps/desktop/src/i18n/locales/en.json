@@ -258,6 +258,8 @@
   },
   "pageHeader": {
     "searchLabel": "Search or run a command",
+    "hideSidebar": "Hide the sidebar",
+    "showSidebar": "Show the sidebar",
     "searchPlaceholder": "Search or run a command…",
     "docs": "Read the documentation"
   },

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, inject } from "vue";
-import { BookOpen, Search } from "lucide-vue-next";
+import { BookOpen, PanelLeftClose, PanelLeftOpen, Search } from "lucide-vue-next";
 
 import Button from "@/components/ui/Button.vue";
 import { usePlatform } from "@/composables/usePlatform";
+import { SIDEBAR_KEY } from "@/composables/useSidebar";
 import { openInBrowser } from "@/ipc/client";
 import { formatChord } from "@/lib/shortcuts/format";
 import { isMac } from "@/lib/shortcuts/platform";
@@ -33,6 +34,7 @@ import {
 const props = defineProps<{ title: string; docs?: string }>();
 
 const openPalette = inject(OPEN_PALETTE_KEY, null);
+const sidebar = inject(SIDEBAR_KEY, null);
 const paletteHint = formatChord({ mod: true, key: "k" }, isMac());
 const { platform: hostPlatform } = usePlatform();
 const platform = computed(() => hostPlatform.value || guessPlatform());
@@ -55,9 +57,22 @@ function onDoubleClick(event: MouseEvent): void {
     @mouseup="stopNativeZoomGesture"
     @dblclick="onDoubleClick"
   >
-    <h2 class="min-w-0 flex-1 basis-0 truncate text-base font-semibold tracking-[-0.2px]">
-      {{ title }}
-    </h2>
+    <div class="flex min-w-0 flex-1 basis-0 items-center gap-2">
+      <Button
+        v-if="sidebar?.available?.value"
+        variant="ghost"
+        size="icon"
+        class="-ml-3 size-8 shrink-0 text-muted-foreground"
+        :aria-label="$t(sidebar.shown.value ? 'pageHeader.hideSidebar' : 'pageHeader.showSidebar')"
+        :title="$t(sidebar.shown.value ? 'pageHeader.hideSidebar' : 'pageHeader.showSidebar')"
+        data-testid="toggle-sidebar"
+        @click="sidebar.toggle"
+      >
+        <component :is="sidebar.shown.value ? PanelLeftClose : PanelLeftOpen" />
+      </Button>
+      <slot name="lead" />
+      <h2 class="min-w-0 truncate text-base font-semibold tracking-[-0.2px]">{{ title }}</h2>
+    </div>
     <button
       v-if="openPalette"
       type="button"

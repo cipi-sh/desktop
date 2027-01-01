@@ -50,7 +50,7 @@ tauri-plugin-dialog           = "2"
 tauri-plugin-autostart        = "2"
 
 interprocess = { workspace = true }
-tokio        = { workspace = true, features = ["rt", "rt-multi-thread", "io-util", "macros", "net", "sync", "time"] }
+tokio        = { workspace = true, features = ["rt", "rt-multi-thread", "io-util", "macros", "net", "process", "sync", "time"] }
 async-trait  = { workspace = true }
 tokio-util   = "0.7"
 futures-util = { version = "0.3", default-features = false }

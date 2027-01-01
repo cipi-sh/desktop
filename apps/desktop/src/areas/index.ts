@@ -7,7 +7,7 @@ import { gitArea } from "./git";
 import { serversArea } from "./servers";
 import { toolboxArea } from "./toolbox";
 import type { Area } from "./types";
-import { vaultArea } from "./vault";
+import { databasesArea, passwordsArea, sshArea } from "./vault";
 
 /** The local environment. Its routes predate areas and stay in `router.ts`. */
 export const localArea: Area = {
@@ -21,4 +21,12 @@ export const localArea: Area = {
 };
 
 /** The rail, top to bottom. */
-export const AREAS: readonly Area[] = [localArea, serversArea, vaultArea, gitArea, toolboxArea];
+export const AREAS: readonly Area[] = [
+  localArea,
+  serversArea,
+  sshArea,
+  databasesArea,
+  passwordsArea,
+  gitArea,
+  toolboxArea,
+];

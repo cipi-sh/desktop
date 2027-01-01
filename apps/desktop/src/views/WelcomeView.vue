@@ -48,10 +48,10 @@ const CHOICES: { title: string; body: string; icon: Component; go: () => void }[
     go: () => void leave("/servers"),
   },
   {
-    title: "Open the vault",
+    title: "Save your servers and passwords",
     body: "SSH, remote databases and passwords, encrypted on this computer.",
     icon: KeyRound,
-    go: () => void leave("/vault"),
+    go: () => void leave("/vault/passwords"),
   },
 ];
 

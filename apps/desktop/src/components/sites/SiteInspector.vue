@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  ChevronRight,
   Code2,
   Copy,
   ExternalLink,
@@ -11,6 +12,7 @@ import {
   SquareTerminal,
   Star,
   Trash2,
+  WandSparkles,
   X,
 } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
@@ -126,6 +128,12 @@ function openSite(site: SiteEntry): void {
 }
 
 /** Opens the page of the site, where its code and its settings are. */
+/** What the setup of a site like this one sees to. */
+function setupHint(site: SiteEntry): string {
+  if (site.framework === "wordpress") return t("sites.inspector.setupWordpress");
+  return site.framework === "laravel" ? t("sites.inspector.setupLaravel") : t("sites.inspector.setupHint");
+}
+
 function work(site: SiteEntry, tab: string, query: Record<string, string> = {}): void {
   void router.push({ name: "site", params: { name: site.name, tab }, query });
 }
@@ -268,6 +276,20 @@ onMounted(() => {
             @open-terminal="openTerminal"
           />
         </div>
+
+        <button
+          type="button"
+          class="mt-4 flex w-full items-center gap-3 border border-brand/40 bg-selected px-3.5 py-2.5 text-left transition-colors hover:border-brand"
+          data-testid="inspector-setup"
+          @click="work(site, 'setup')"
+        >
+          <WandSparkles class="size-[18px] shrink-0 text-brand" />
+          <span class="min-w-0 flex-1">
+            <span class="block text-[13.5px] font-semibold">{{ $t("sites.inspector.setup") }}</span>
+            <span class="block text-[12.5px] text-muted-foreground">{{ setupHint(site) }}</span>
+          </span>
+          <ChevronRight class="size-4 shrink-0 text-faint" />
+        </button>
 
         <div
           class="mt-4 flex h-10 items-center gap-2.5 rounded-lg border bg-background px-3.5"

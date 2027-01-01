@@ -17,8 +17,11 @@ export function newAppKey(): string {
 
 const LOCAL = /^(127\.0\.0\.1|localhost|::1)$/;
 
+/** Where Cipi catches mail, until the engine says otherwise. */
+export const MAIL_PORT = 2525;
+
 /** Looks at the `.env` of a Laravel app served at `url`. */
-export function adviceOn(text: string, url: string, key: () => string = newAppKey): Advice[] {
+export function adviceOn(text: string, url: string, mailPort = MAIL_PORT, key: () => string = newAppKey): Advice[] {
   const has = new Map(parse(text).entries.map((e) => [e.key, e.value]));
   const found: Advice[] = [];
   if (has.has("APP_KEY") && !has.get("APP_KEY")) {
@@ -34,7 +37,9 @@ export function adviceOn(text: string, url: string, key: () => string = newAppKe
   const mailer = has.get("MAIL_MAILER");
   const host = has.get("MAIL_HOST") ?? "";
   if (mailer === "smtp" && host && !LOCAL.test(host)) {
-    found.push({ key: "MAIL_HOST", text: `Mail leaves through ${host}: a test may reach real people. Cipi catches what is sent to 127.0.0.1:1025.`, value: "127.0.0.1", tone: "warn" });
+    found.push({ key: "MAIL_HOST", text: `Mail leaves through ${host}: a test may reach real people. Cipi catches what is sent to 127.0.0.1:${mailPort}.`, value: "127.0.0.1", tone: "warn" });
+  } else if (mailer === "smtp" && has.get("MAIL_PORT") !== String(mailPort)) {
+    found.push({ key: "MAIL_PORT", text: `Cipi catches mail on port ${mailPort}. With this one you do not read it in Mail.`, value: String(mailPort), tone: "warn" });
   } else if (mailer === "log" || mailer === "array") {
     found.push({ key: "MAIL_MAILER", text: "Mail is not sent anywhere. With smtp you read it in Mail.", value: "smtp", tone: "warn" });
   }
@@ -42,12 +47,12 @@ export function adviceOn(text: string, url: string, key: () => string = newAppKe
 }
 
 /** Turns an advice into the change of the file, with what goes along with it. */
-export function followed(advice: Advice, put: (key: string, value: string) => void): void {
+export function followed(advice: Advice, put: (key: string, value: string) => void, mailPort = MAIL_PORT): void {
   if (advice.value === null) return;
   put(advice.key, advice.value);
   if (advice.key === "MAIL_HOST" || advice.key === "MAIL_MAILER") {
     put("MAIL_HOST", "127.0.0.1");
-    put("MAIL_PORT", "1025");
+    put("MAIL_PORT", String(mailPort));
   }
 }
 

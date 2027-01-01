@@ -47,3 +47,9 @@ export function define(text: string, key: string, raw: string): string {
 }
 
 export const tablePrefix = (text: string): string => /^\s*\$table_prefix\s*=\s*['"]([^'"]*)['"]/m.exec(text)?.[1] ?? "wp_";
+
+const SALTS = ["AUTH_KEY", "SECURE_AUTH_KEY", "LOGGED_IN_KEY", "NONCE_KEY", "AUTH_SALT", "SECURE_AUTH_SALT", "LOGGED_IN_SALT", "NONCE_SALT"];
+/** Gives a new `wp-config.php` keys of its own. */
+export function withSalts(text: string, random: () => string = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(48))))): string {
+  return SALTS.reduce((now, key) => define(now, key, phpText(random())), text);
+}

@@ -907,7 +907,7 @@ pub async fn assistant_stop(app: AppHandle, run: String) -> Result<(), GuiError>
 }
 
 #[cfg(unix)]
-fn end_group(group: u32) {
+pub(super) fn end_group(group: u32) {
     use nix::sys::signal::{killpg, Signal};
     use nix::unistd::Pid;
     let Ok(group) = i32::try_from(group) else {
@@ -925,7 +925,7 @@ fn end_group(group: u32) {
 }
 
 #[cfg(not(unix))]
-fn end_group(_: u32) {}
+pub(super) fn end_group(_: u32) {}
 
 /// A name that is safe as a folder: a site's is already, an id is ours.
 fn plain(name: &str) -> String {

@@ -43,7 +43,7 @@ export function contextOf(site: SiteEntry, url: string): string {
     `You are in the folder of "${site.name}", ${FRAMEWORKS[site.framework ?? ""] ?? "a site"} on the user's own computer.`,
     `Cipi for desktop serves it at ${url} with PHP ${site.php}, so do not start a web server.`,
     "`php`, `composer`, `wp` and `node` on the PATH are the versions this site uses.",
-    "Databases and Redis run as services of Cipi on 127.0.0.1, and mail sent to 127.0.0.1:1025 is caught, never delivered.",
+    "Databases and Redis run as services of Cipi on 127.0.0.1, and mail sent to the port of its mail catcher (2525 unless changed) is caught, never delivered.",
     "Name files by their path from this folder, with the line where it helps: `app/Models/User.php:42`.",
   ].join(" ");
 }

@@ -13,6 +13,7 @@ import Input from "@/components/ui/Input.vue";
 import Spinner from "@/components/ui/Spinner.vue";
 import Switch from "@/components/ui/Switch.vue";
 import { CARD } from "@/components/ui/styles";
+import { useDaemon } from "@/composables/useDaemon";
 import { useToast } from "@/composables/useToast";
 import { IpcError } from "@/ipc/client";
 import type { SiteEntry } from "@/ipc/types";
@@ -20,7 +21,7 @@ import { cn } from "@/lib/utils";
 
 import { lookAtFiles, readFile, writeFile } from "../api";
 import { useShells } from "../code/useShells";
-import { adviceOn, followed, missing, type Advice } from "./advice";
+import { adviceOn, followed, MAIL_PORT, missing, type Advice } from "./advice";
 import { constants, define, phpText } from "./wpConfig";
 
 /** The settings of a site: its `.env` files, or the `wp-config.php`. */
@@ -28,6 +29,8 @@ const props = defineProps<{ site: SiteEntry; url: string }>();
 const emit = defineEmits<{ edit: [path: string]; terminal: [] }>();
 
 const toast = useToast();
+const { report } = useDaemon();
+const mailPort = computed(() => report.value?.mail?.port ?? MAIL_PORT);
 const files = ref<string[] | null>(null);
 const path = ref("");
 const base = ref("");
@@ -45,7 +48,7 @@ const isPhp = computed(() => path.value.endsWith(".php"));
 const parsed = computed(() => parse(text.value));
 const dirty = computed(() => text.value !== base.value);
 const count = computed(() => (isPhp.value ? 0 : changesOf(base.value, text.value).list.length));
-const advice = computed(() => (path.value === ".env" && props.site.framework === "laravel" ? adviceOn(text.value, props.url) : []));
+const advice = computed(() => (path.value === ".env" && props.site.framework === "laravel" ? adviceOn(text.value, props.url, mailPort.value) : []));
 const lacking = computed(() => (path.value === ".env" ? missing(text.value, example.value) : []));
 const defines = computed(() => (isPhp.value ? constants(text.value).filter((c) => c.key !== "ABSPATH") : []));
 
@@ -108,7 +111,7 @@ async function clearCache(): Promise<void> {
   await useShells(props.site.name).open({ run: "php artisan config:clear", title: "php artisan config:clear" });
   emit("terminal");
 }
-const follow = (a: Advice): void => followed(a, (key, value) => (text.value = put(text.value, key, value)));
+const follow = (a: Advice): void => followed(a, (key, value) => (text.value = put(text.value, key, value)), mailPort.value);
 function addLacking(): void {
   for (const { key, value } of lacking.value) text.value = put(text.value, key, value);
 }

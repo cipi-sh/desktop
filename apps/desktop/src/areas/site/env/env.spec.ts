@@ -7,10 +7,10 @@ import { constants, define, phpText, tablePrefix } from "./wpConfig";
 
 describe("advice on a .env", () => {
   const url = "https://shop.test";
-  const keys = (text: string): string[] => adviceOn(text, url, () => "base64:k").map((a) => a.key);
+  const keys = (text: string): string[] => adviceOn(text, url, 2525, () => "base64:k").map((a) => a.key);
 
   it("says nothing of one that fits", () => {
-    expect(keys(`APP_KEY=base64:x\nAPP_ENV=local\nAPP_URL=${url}/\nMAIL_MAILER=smtp\nMAIL_HOST=127.0.0.1\n`)).toEqual([]);
+    expect(keys(`APP_KEY=base64:x\nAPP_ENV=local\nAPP_URL=${url}/\nMAIL_MAILER=smtp\nMAIL_HOST=127.0.0.1\nMAIL_PORT=2525\n`)).toEqual([]);
   });
   it("finds what does not", () => {
     expect(keys("APP_KEY=\nAPP_ENV=production\nAPP_URL=http://localhost\nMAIL_MAILER=smtp\nMAIL_HOST=smtp.real.example\n")).toEqual(["APP_KEY", "APP_URL", "APP_ENV", "MAIL_HOST"]);
@@ -19,7 +19,10 @@ describe("advice on a .env", () => {
     let text = "MAIL_MAILER=log\n";
     const [first] = adviceOn(text, url);
     if (first) followed(first, (key, value) => (text = put(text, key, value)));
-    expect(text).toBe("MAIL_MAILER=smtp\nMAIL_HOST=127.0.0.1\nMAIL_PORT=1025\n");
+    expect(text).toBe("MAIL_MAILER=smtp\nMAIL_HOST=127.0.0.1\nMAIL_PORT=2525\n");
+  });
+  it("knows the port Cipi really listens on", () => {
+    expect(adviceOn("MAIL_MAILER=smtp\nMAIL_HOST=127.0.0.1\nMAIL_PORT=1025\n", url, 2525).map((a) => [a.key, a.value])).toEqual([["MAIL_PORT", "2525"]]);
   });
   it("makes keys of 32 bytes", () => {
     expect(atob(newAppKey().slice(7))).toHaveLength(32);

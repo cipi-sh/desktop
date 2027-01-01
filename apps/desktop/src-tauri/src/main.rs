@@ -387,6 +387,8 @@ fn main() {
             areas::site_keep::site_keep_changes,
             areas::site_keep::site_keep_file,
             areas::site_keep::site_keep_restore,
+            areas::site_run::site_run,
+            areas::site_run::site_run_stop,
             areas::assistants::assistants_overview,
             areas::assistants::assistant_account_add,
             areas::assistants::assistant_account_remove,

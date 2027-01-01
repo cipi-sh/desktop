@@ -113,6 +113,15 @@ export const resizeShell = (shell: string, columns: number, rows: number): Promi
 export const ackShell = (shell: string, bytes: number): Promise<void> => call("local_shell_ack", { shell, bytes });
 export const closeShell = (shell: string): Promise<void> => call("local_shell_close", { shell });
 
+// ── one command, until it ends ──
+/** Runs a program in the folder of the site and returns its exit status. */
+export function runIn(site: string, run: string, command: string[], onLine: (line: string) => void): Promise<number> {
+  const output = new Channel<string>();
+  output.onmessage = onLine;
+  return call("site_run", { site, run, command, output });
+}
+export const stopRun = (run: string): Promise<void> => call("site_run_stop", { run });
+
 // ── how the files were ──
 export interface KeptChange {
   path: string;

@@ -316,8 +316,30 @@ class Order extends Model
     });
   };
 
+  // ── one command, until it ends ──
+  const SAYS = [
+    [/^wp option get home/, ["https://www.acme-journal.com"]],
+    [/^wp user list/, ["editor", "alex"]],
+    [/^composer install/, ["Installing dependencies from lock file (including require-dev)", "Package operations: 112 installs, 0 updates, 0 removals", "  - Installing laravel/framework (v12.40.1): Extracting archive", "  - Installing laravel/horizon (v5.41.0): Extracting archive", "Generating optimized autoload files"]],
+    [/artisan migrate/, ["   INFO  Running migrations.", "  2026_01_01_000000_create_users_table ......... 12.31ms DONE", "  2026_02_11_090000_create_orders_table ........ 18.02ms DONE"]],
+    [/search-replace/, ["Success: Made 1843 replacements."]],
+    [/install$/, ["added 214 packages in 6s"]],
+    [/build$/, ["vite v7.2.4 building for production...", "public/build/manifest.json  0.33 kB", "✓ built in 1.42s"]],
+  ];
+  const runCommand = async ({ command, output }) => {
+    const said = SAYS.find(([pattern]) => pattern.test(command.join(" ")))?.[1] ?? [];
+    for (const line of said) {
+      await wait(shot.fast ? 0 : 120);
+      output.onmessage(line);
+    }
+    await wait(shot.fast ? 0 : 250);
+    return 0;
+  };
+
   globalThis.__MOCK_AREAS = {
     ...globalThis.__MOCK_AREAS,
+    site_run: runCommand,
+    site_run_stop: () => null,
     site_files_look: ({ site, folders, files }) => ({
       folders: Object.fromEntries(folders.map((f) => [f, list(site, f)])),
       files: Object.fromEntries(files.map((p) => [p, filesOf(site).has(p) ? stampOf(filesOf(site).get(p)) : null])),

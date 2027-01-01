@@ -106,6 +106,11 @@ impl SiteEnv {
         ahead(&self.shims(), std::env::var_os("PATH").as_deref())
     }
 
+    /// The same with `rest` in place of the `PATH` of the app.
+    pub fn path_with(&self, rest: &str) -> OsString {
+        ahead(&self.shims(), Some(OsStr::new(rest)))
+    }
+
     /// A program started in the folder of the site, with its `PATH`. Killed
     /// with the handle, so leaving a page cannot strand it.
     pub fn command(&self, program: impl AsRef<OsStr>) -> tokio::process::Command {

@@ -18,6 +18,7 @@ import { toastOnError } from "@/lib/toastActions";
 
 /** Everything about one site, without leaving the app. */
 const TABS: { id: string; name: string; view: Component }[] = [
+  { id: "setup", name: "Set up", view: defineAsyncComponent(() => import("./setup/SetupView.vue")) },
   { id: "code", name: "Code", view: defineAsyncComponent(() => import("./code/CodeView.vue")) },
   { id: "env", name: "Settings", view: defineAsyncComponent(() => import("./env/EnvView.vue")) },
 ];
@@ -34,7 +35,7 @@ const name = computed(() => String(route.params.name ?? ""));
 const sites = computed(() => data.value?.sites ?? []);
 const site = computed(() => sites.value.find((s) => s.name === name.value) ?? null);
 const url = computed(() => (site.value ? siteUrl(site.value, report.value) : ""));
-const tab = computed(() => TABS.find((t) => t.id === route.params.tab) ?? TABS[0]);
+const tab = computed(() => TABS.find((t) => t.id === route.params.tab) ?? TABS.find((t) => t.id === "code"));
 
 watch(
   () => [route.name, route.params.tab] as const,

@@ -4,6 +4,22 @@ import { counted, last } from "./words";
 
 const DAY = 86_400_000;
 
+/** The folder a path is about: a Finder or an editor also gives the one of a
+ *  file in it, in quotes, or as `file://`. */
+export function folderOf(typed: string): string {
+  let path = typed.trim().replace(/^(['"])(.*)\1$/, "$2");
+  if (/^file:\/\//i.test(path)) {
+    path = path.replace(/^file:\/\//i, "");
+    try {
+      path = decodeURIComponent(path);
+    } catch {
+      /* A % of its own: the name is what is written. */
+    }
+  }
+  path = path.replace(/[/\\](\.env(\.[\w-]+)?|composer\.(json|lock)|package(-lock)?\.json|artisan|yarn\.lock|pnpm-lock\.yaml)$/i, "");
+  return path.length > 1 ? path.replace(/[/\\]+$/, "") || "/" : path;
+}
+
 /** The release a version belongs to: `12.4.1` is of `12`, `8.3.6` of `8.3`. */
 export function releaseOf(version: string, releases: readonly Release[]): Release | null {
   const matching = releases.filter((r) => version === r.cycle || version.startsWith(`${r.cycle}.`) || (r.cycle.endsWith(".0") && version.startsWith(`${r.cycle.slice(0, -1)}`)));

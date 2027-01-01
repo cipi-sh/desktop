@@ -64,7 +64,8 @@ export function decode(form: Form, text: string): string {
         throw new Error("A % is not followed by two digits.");
       }
     case "html":
-      return new DOMParser().parseFromString(text.replace(/</g, "&lt;"), "text/html").documentElement.textContent ?? "";
+      // In a text area spaces and new lines at the start stay, and nothing runs.
+      return new DOMParser().parseFromString(`<textarea>\n${text.replace(/</g, "&lt;")}</textarea>`, "text/html").querySelector("textarea")?.textContent ?? "";
     case "hex": {
       const clean = text.replace(/0x|[\s:,-]/gi, "");
       if (!/^([0-9a-f]{2})*$/i.test(clean)) throw new Error("These are not pairs of hexadecimal digits.");
@@ -80,4 +81,32 @@ export function decode(form: Form, text: string): string {
         return code > 0x10ffff ? all : long ? String.fromCodePoint(code) : String.fromCharCode(code);
       });
   }
+}
+
+/** Text a person would write, and not the bytes of something else. */
+const readable = (text: string): boolean => /^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]+$/.test(text);
+
+function opens(form: Form, text: string): boolean {
+  try {
+    const plain = decode(form, text);
+    return plain !== text && readable(plain);
+  } catch {
+    return false;
+  }
+}
+
+/** What a text is written in already, when that is plain to see. A word is never
+ *  taken for Base64, even if its letters would do. */
+export function guessForm(typed: string): Form | null {
+  const text = typed.trim();
+  if (/%[0-9a-f]{2}/i.test(text) && !/\s/.test(text) && opens("url", text)) return "url";
+  if (/\\u([0-9a-f]{4}|\{[0-9a-f]+\})/i.test(text)) return "unicode";
+  if (/&([a-z]{2,8}|#\d{2,6}|#x[0-9a-f]{2,5});/i.test(text) && opens("html", text)) return "html";
+  const hex = text.replace(/^0x/i, "").replace(/[\s:]/g, "");
+  if (/^([0-9a-f]{2}){4,}$/i.test(hex) && (/[a-f]/i.test(hex) || hex.length >= 20) && opens("hex", hex)) return "hex";
+  const packed = text.replace(/[\r\n]+/g, "");
+  if (packed.length < 8 || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(packed)) return null;
+  const mixed = /[a-z]/.test(packed) && /[A-Z]/.test(packed);
+  if (!(packed.endsWith("=") || (mixed && (/[0-9+/_-]/.test(packed) || packed.length >= 24))) || !opens("base64", packed)) return null;
+  return /[-_]/.test(packed) ? "base64url" : "base64";
 }

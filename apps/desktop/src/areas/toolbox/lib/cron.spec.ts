@@ -1,6 +1,6 @@
 import { describe as about, expect, it } from "vitest";
 
-import { describe, nextRuns, readCron, toLaravel } from "./cron";
+import { commandOf, describe, nextRuns, readCron, toLaravel } from "./cron";
 
 const from = new Date("2026-02-27T10:15:30Z");
 const next = (line: string, n = 3): string[] => nextRuns(readCron(line), n, true, from).map((d) => d.toISOString().slice(0, 16));
@@ -48,6 +48,18 @@ about("cron", () => {
     expect(toLaravel(readCron("30 3 * * *"))).toContain("->dailyAt('3:30');");
     expect(toLaravel(readCron("0 8 * * 1"))).toContain("->weeklyOn(1, '8:00');");
     expect(toLaravel(readCron("1,2 8 3 * 1"))).toContain("->cron('1,2 8 3 * 1');");
+  });
+
+  it("finds the artisan command of a whole line", () => {
+    expect(commandOf("0 3 * * * cd /srv/shop && php artisan reports:send --daily >> /dev/null 2>&1")).toBe("reports:send --daily");
+    expect(commandOf("* * * * * php artisan schedule:run")).toBeNull();
+    expect(commandOf("*/5 * * * *")).toBeNull();
+    expect(toLaravel(readCron("0 0 * * *"), "mail:send 'all'")).toBe("Schedule::command('mail:send \\'all\\'')->daily();");
+  });
+
+  it("says what is not five fields", () => {
+    expect(() => readCron("5")).toThrow("1 field");
+    expect(() => readCron("@reboot")).toThrow(/start/);
   });
 
   it("says which field is wrong", () => {

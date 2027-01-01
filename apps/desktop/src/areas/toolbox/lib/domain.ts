@@ -1,11 +1,20 @@
 import type { DnsAnswer, DnsRecord } from "../api";
 import { Findings, type Finding } from "./findings";
 
-/** The name to ask about, out of whatever was pasted. */
+/** `user@host:port` of an address, whatever it starts and ends with. */
+const authority = (typed: string): string => (typed.trim().replace(/^(mailto:|[a-z][a-z0-9+.-]*:\/\/)/i, "").split(/[/?#]/)[0] ?? "").replace(/^.*@/, "").replace(/>$/, "");
+
+/** The name to ask about, out of whatever was pasted: an address, an e-mail, a
+ *  host with its port. */
 export function hostOf(typed: string): string {
-  const text = typed.trim().replace(/^mailto:/i, "");
-  const host = text.includes("://") ? text.split("://")[1] ?? "" : text.includes("@") ? text.split("@").pop() ?? "" : text;
-  return (host.split(/[/?#:]/)[0] ?? "").replace(/\.$/, "").toLowerCase();
+  const text = authority(typed);
+  return (/^\[[^\]]*\]/.exec(text)?.[0] ?? text.split(":")[0] ?? "").replace(/\.$/, "").toLowerCase();
+}
+
+/** The port an address names, if it does. */
+export function portOf(typed: string): number | null {
+  const found = /^(?:\[[^\]]*\]|[^:]*):(\d+)$/.exec(authority(typed))?.[1];
+  return found ? Number(found) : null;
 }
 
 /** `a.b.example.com`, `b.example.com`, `example.com`: a registry answers only

@@ -27,7 +27,8 @@ const FIELDS = [
 export function readCron(text: string): Cron {
   const clean = text.trim().toLowerCase();
   const parts = (NICKNAMES[clean.split(/\s+/)[0] ?? ""] ?? clean).split(/\s+/);
-  if (parts.length < 5) throw new Error(`There are ${parts[0] ? parts.length : 0} fields: cron has five, minute, hour, day, month and day of the week.`);
+  if (clean.startsWith("@reboot")) throw new Error("@reboot runs when the computer starts, and never at a time.");
+  if (parts.length < 5) throw new Error(`${parts[0] ? (parts.length === 1 ? "There is 1 field" : `There are ${parts.length} fields`) : "There are no fields"}: cron has five, minute, hour, day, month and day of the week.`);
   const fields = parts.slice(0, 5) as Cron["fields"];
   const [minutes, hours, days, months, week] = fields.map((field, i) => values(field, i)) as [number[], number[], number[], number[], number[]];
   // Sunday is both 0 and 7.
@@ -138,8 +139,15 @@ const SHORT: Record<string, string> = {
   "0 0 1 1 *": "->yearly()",
 };
 
+/** The artisan command at the end of a line of crontab, or nothing. */
+export function commandOf(text: string): string | null {
+  const found = /\bartisan\s+((?:(?!\s*\d?>)[^|&;])+)/.exec(text)?.[1]?.trim();
+  // That one only starts the others.
+  return found && found !== "schedule:run" ? found : null;
+}
+
 /** The same in `routes/console.php`. */
-export function toLaravel(cron: Cron): string {
+export function toLaravel(cron: Cron, command = "your:command"): string {
   const [minute, hour, day, month, week] = cron.fields;
   const line = cron.fields.join(" ");
   const plain = /^\d+$/;
@@ -152,5 +160,5 @@ export function toLaravel(cron: Cron): string {
     else if (plain.test(day) && week === "*") when = `->monthlyOn(${day}, ${at})`;
   }
   if (!when && plain.test(minute) && line.endsWith(" * * * *")) when = `->hourlyAt(${Number(minute)})`;
-  return `Schedule::command('your:command')${when ?? `->cron('${line}')`};`;
+  return `Schedule::command('${command.replace(/'/g, "\\'")}')${when ?? `->cron('${line}')`};`;
 }

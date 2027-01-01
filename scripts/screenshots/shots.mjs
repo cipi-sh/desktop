@@ -33,7 +33,7 @@ export const SHOTS = [
     route: "/toolbox/site",
     steps: async (page) => {
       await page.getByLabel("Address of the page").fill("acme.example");
-      await page.getByRole("button", { name: "Check", exact: true }).click();
+      await page.getByRole("button", { name: "Check the page", exact: true }).click();
       await page.getByTestId("site-report").waitFor();
     },
   },

@@ -54,13 +54,13 @@ export function countText(text: string): Count {
 
 const lines = (text: string): string[] => text.split(/\r?\n/);
 
-export const LINES: readonly { id: string; label: string; make: (text: string) => string }[] = [
-  { id: "sort", label: "Sort", make: (t) => lines(t).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join("\n") },
-  { id: "unique", label: "Drop repeated", make: (t) => [...new Set(lines(t))].join("\n") },
-  { id: "trim", label: "Trim", make: (t) => lines(t).map((l) => l.trim()).join("\n") },
-  { id: "empty", label: "Drop empty", make: (t) => lines(t).filter((l) => l.trim()).join("\n") },
-  { id: "reverse", label: "Reverse", make: (t) => lines(t).reverse().join("\n") },
-  { id: "join", label: "To a list", make: (t) => lines(t).map((l) => l.trim()).filter(Boolean).map((l) => `'${l.replace(/'/g, "\\'")}'`).join(", ") },
+export const LINES: readonly { id: string; label: string; hint: string; make: (text: string) => string }[] = [
+  { id: "sort", label: "Sort", hint: "From A to Z, with 9 before 10", make: (t) => lines(t).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join("\n") },
+  { id: "unique", label: "Remove repeated", hint: "Keeps the first of the lines that are the same", make: (t) => [...new Set(lines(t))].join("\n") },
+  { id: "trim", label: "Trim", hint: "Takes the spaces off both ends", make: (t) => lines(t).map((l) => l.trim()).join("\n") },
+  { id: "empty", label: "Remove empty", hint: "Takes out the lines with nothing in them", make: (t) => lines(t).filter((l) => l.trim()).join("\n") },
+  { id: "reverse", label: "Reverse", hint: "The last line first", make: (t) => lines(t).reverse().join("\n") },
+  { id: "join", label: "To a quoted list", hint: "'one', 'two', for PHP or SQL", make: (t) => lines(t).map((l) => l.trim()).filter(Boolean).map((l) => `'${l.replace(/'/g, "\\'")}'`).join(", ") },
 ];
 
 export interface DiffLine {

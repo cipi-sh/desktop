@@ -1,3 +1,6 @@
+import { readJson } from "./data";
+import { toBase64, utf8 } from "./encode";
+
 /** Reads a curl command, as browsers and API guides give it, and writes the
  *  same request for Laravel's HTTP client. */
 export interface CurlRequest {
@@ -122,6 +125,41 @@ export function readCurl(command: string): CurlRequest {
   return r;
 }
 
+/** A request as the Request tool sends it. */
+export interface PlainRequest {
+  url: string;
+  method: string;
+  headers: [string, string][];
+  body: string | null;
+}
+
+const BOUNDARY = "----cipi-toolbox-form";
+
+/** The same request in its plainest form: the user and the form of curl become
+ *  the header and the body they stand for. `left` is what could not be kept. */
+export function toPlain(r: CurlRequest): PlainRequest & { left: string[] } {
+  const headers = [...r.headers];
+  const left = [...r.ignored];
+  let { body } = r;
+  if (r.user !== null && !find(r, "authorization")) headers.push(["Authorization", `Basic ${toBase64(utf8(r.user))}`]);
+  if (r.form.length) {
+    const fields = r.form.filter(([, value]) => !/^[@<]/.test(value));
+    left.push(...r.form.filter(([, value]) => /^[@<]/.test(value)).map(([name]) => `the file of ${name}`));
+    body = `${fields.map(([name, value]) => `--${BOUNDARY}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`).join("")}--${BOUNDARY}--\r\n`;
+    headers.push(["Content-Type", `multipart/form-data; boundary=${BOUNDARY}`]);
+  } else if (body !== null && !find(r, "content-type")) headers.push(["Content-Type", "application/x-www-form-urlencoded"]);
+  if (r.insecure) left.push("--insecure");
+  return { url: r.url, method: r.method, headers, body, left };
+}
+
+/** A request as a curl command, for a shell. */
+export function toCurl({ url, method, headers, body }: PlainRequest): string {
+  const quoted = (text: string): string => `'${text.replace(/'/g, "'\\''")}'`;
+  const out = [`curl ${method === "GET" && !body ? "" : method === "HEAD" ? "--head " : `-X ${method} `}${quoted(url)}`, ...headers.map(([n, v]) => `-H ${quoted(`${n}: ${v}`)}`)];
+  if (body) out.push(`--data-raw ${quoted(body)}`);
+  return out.join(" \\\n  ");
+}
+
 const find = (r: CurlRequest, name: string): string | undefined => r.headers.find(([n]) => n.toLowerCase() === name.toLowerCase())?.[1];
 const q = (text: string): string => `'${text.replace(/\\(?=\\|'|$)/g, "\\\\").replace(/'/g, "\\'")}'`;
 
@@ -167,7 +205,7 @@ export function toLaravelHttp(r: CurlRequest, toPhp: (data: never, depth?: numbe
     let read: unknown;
     if (type.includes("json") || !type) {
       try {
-        read = JSON.parse(r.body);
+        read = readJson(r.body);
       } catch {
         read = undefined;
       }

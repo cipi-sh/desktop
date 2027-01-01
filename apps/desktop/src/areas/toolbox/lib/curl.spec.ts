@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { readCurl, shellWords, toLaravelHttp } from "./curl";
+import { readCurl, shellWords, toCurl, toLaravelHttp, toPlain } from "./curl";
 import { toPhp } from "./data";
 
 const laravel = (command: string): string => toLaravelHttp(readCurl(command), toPhp);
@@ -28,6 +28,24 @@ describe("curl to Laravel", () => {
   it("keeps a body it cannot turn into an array", () => {
     expect(laravel(`curl https://example.com -H 'Content-Type: application/json' -d '{"a":{}}'`)).toContain(`withBody('{"a":{}}', 'application/json')`);
     expect(laravel("curl https://example.com -H 'Content-Type: text/xml' -d '<a/>'")).toContain("withBody('<a/>', 'text/xml')");
+  });
+
+  it("keeps the large numbers of a body", () => {
+    expect(laravel(`curl https://example.com -H 'Content-Type: application/json' -d '{"id":12345678901234567890}'`)).toContain("12345678901234567890");
+  });
+
+  it("becomes a plain request, with its user and its form", () => {
+    const { left, ...plain } = toPlain(readCurl("curl -u me:secret -F name=x -F 'note=a b' https://example.com"));
+    expect(left).toEqual([]);
+    expect(plain.headers).toContainEqual(["Authorization", "Basic bWU6c2VjcmV0"]);
+    expect(plain.body).toContain("name");
+    expect(toPlain(readCurl("curl -F 'photo=@me.png' https://example.com")).left.join()).toContain("photo");
+  });
+
+  it("is written back so that a shell reads the same", () => {
+    const plain = { url: "https://example.com/it's", method: "POST", headers: [["X-Name", "O'Neil"]] as [string, string][], body: "a\nb" };
+    const again = readCurl(toCurl(plain));
+    expect([again.url, again.method, again.headers, again.body]).toEqual([plain.url, "POST", plain.headers, plain.body]);
   });
 
   it("says what it left out", () => {

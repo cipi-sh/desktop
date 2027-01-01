@@ -11,6 +11,7 @@ pub mod assistants;
 pub mod briefs;
 pub mod connectors;
 pub mod db;
+pub mod docs;
 pub mod git;
 pub mod images;
 pub mod local_shell;

@@ -6,6 +6,7 @@ import { AREA_ICONS } from "@/lib/pageIcons";
 import { agentArea } from "./agent";
 import { apiArea } from "./api";
 import { briefArea } from "./brief";
+import { docsArea } from "./docs";
 import { gitArea } from "./git";
 import { imagesArea } from "./images";
 import { securityArea } from "./security";
@@ -32,6 +33,7 @@ export const AREAS: readonly Area[] = [
   agentArea,
   briefArea,
   tasksArea,
+  docsArea,
   { ...serversArea, apart: true },
   sshArea,
   databasesArea,

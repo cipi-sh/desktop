@@ -22,6 +22,7 @@ const TABS: { id: string; name: string; view: Component }[] = [
   { id: "setup", name: "Set up", view: defineAsyncComponent(() => import("./setup/SetupView.vue")) },
   { id: "brief", name: "Brief", view: defineAsyncComponent(() => import("@/areas/brief/views/SiteView.vue")) },
   { id: "tasks", name: "Tasks", view: defineAsyncComponent(() => import("@/areas/tasks/views/SiteView.vue")) },
+  { id: "docs", name: "Docs", view: defineAsyncComponent(() => import("@/areas/docs/views/SiteView.vue")) },
   { id: "code", name: "Code", view: defineAsyncComponent(() => import("./code/CodeView.vue")) },
   { id: "env", name: "Settings", view: defineAsyncComponent(() => import("./env/EnvView.vue")) },
   { id: "api", name: "API", view: defineAsyncComponent(() => import("@/areas/api/views/SiteView.vue")) },

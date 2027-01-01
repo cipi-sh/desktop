@@ -336,7 +336,7 @@ const ways = computed(() => {
   const byId = new Map(now.value.shapes.map((s) => [s.id, s]));
   return now.value.arrows.flatMap((arrow) => {
     const [a, b] = [byId.get(arrow.from), byId.get(arrow.to)];
-    return a && b ? [{ arrow, way: wayOf(arrow, a, b, now.value.arrows), lines: arrow.text.trim() ? linesOf(arrow.text, 160, fontOf("box")) : [] }] : [];
+    return a && b ? [{ arrow, way: wayOf(arrow, a, b, now.value.arrows, now.value.shapes), lines: arrow.text.trim() ? linesOf(arrow.text, 160, fontOf("box")) : [] }] : [];
   });
 });
 const areas = computed(() => now.value.shapes.filter((s) => s.kind === "area").sort((a, b) => b.w * b.h - a.w * a.h));
@@ -398,7 +398,7 @@ onBeforeUnmount(() => {
   theme.disconnect();
   window.removeEventListener("keyup", onSpaceUp);
 });
-defineExpose({ fit, finish: finishText });
+defineExpose({ fit, finish: finishText, focus: () => host.value?.focus() });
 
 const TOOL = "flex h-11 min-w-9 flex-col items-center justify-center gap-0.5 px-1.5 text-muted-foreground hover:bg-accent hover:text-foreground aria-pressed:bg-live aria-pressed:text-[#14201A]";
 const SMALL = "grid size-8 shrink-0 place-items-center text-muted-foreground hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-35";

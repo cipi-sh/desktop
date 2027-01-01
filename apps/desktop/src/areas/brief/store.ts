@@ -1,10 +1,11 @@
 import { reactive, ref, type Ref } from "vue";
 
-import { makeFile, readFile, trashFile, writeFile } from "@/areas/site/api";
+import { trashFile } from "@/areas/site/api";
 import type { IpcError } from "@/ipc/client";
 
 import { briefInGit, FOLDER, keepBriefPrivate, looseBriefs, readBriefs, type Brief, type Kept, type Loose, type Piece } from "./api";
-import { AGENT_FILES, FLOW_POINTER, FLOWS, GUIDE, isOldGuide, knowsBrief, pointTo } from "./lib/guide";
+import { BRIEF_POINTER, FLOW_POINTER, FLOWS, GUIDE, isOldGuide } from "./lib/guide";
+import { tell, textOf, told, write } from "./write";
 
 /** The briefs of every project, as they are on the disk. */
 const briefs = reactive<Record<string, Brief | undefined>>({});
@@ -28,24 +29,6 @@ async function lookLoose(): Promise<void> {
   loose.value = await looseBriefs();
   known.value = true;
 }
-
-/** Writes a file of the project, with the folder it is in if need be. */
-async function write(site: string, path: string, text: string, stamp: string | null = null): Promise<string> {
-  try {
-    return await writeFile(site, path, text, stamp);
-  } catch (e) {
-    if ((e as IpcError).code !== "not_found" || stamp !== null) throw e;
-    await makeFile(site, path.slice(0, path.lastIndexOf("/")), true).catch((again: IpcError) => {
-      if (again.code !== "exists") throw again;
-    });
-    return writeFile(site, path, text, null);
-  }
-}
-const textOf = (site: string, path: string): Promise<{ text: string; stamp: string } | null> =>
-  readFile(site, path).catch((e: IpcError) => {
-    if (e.code === "not_found") return null;
-    throw e;
-  });
 
 async function put(site: string, path: string, text: string): Promise<void> {
   await write(site, at(path), text);
@@ -79,26 +62,16 @@ export interface Start {
   priv: boolean;
 }
 /** Starts a brief, or brings back what is missing of one. */
-async function begin(site: string, { title, tell, priv }: Start): Promise<void> {
+async function begin(site: string, { title, tell: say, priv }: Start): Promise<void> {
   await write(site, at("README.md"), GUIDE);
   if (!(await textOf(site, at("BRIEF.md")))) await write(site, at("BRIEF.md"), `# ${title.trim() || "The brief"}\n`);
   if (priv && (await briefInGit(site)) === "shared") await keepBriefPrivate(site, true);
-  if (tell) await tellAssistants(site, true);
+  if (say) await tellAssistants(site, true);
   await look([site]);
   if (briefs[site]?.flow) await tellFlow(site);
 }
-async function tellAssistants(site: string, yes: boolean): Promise<void> {
-  for (const file of AGENT_FILES) {
-    const now = await textOf(site, file);
-    // One that leads to the other says it already.
-    if (yes && now && (knowsBrief(now.text) || /^@(\.\/)?AGENTS\.md\s*$/m.test(now.text))) continue;
-    const next = pointTo(now?.text ?? "", yes);
-    if (next === (now?.text ?? "")) continue;
-    if (next) await write(site, file, next, now?.stamp ?? null);
-    else await trashFile(site, file);
-  }
-}
-const isTold = async (site: string): Promise<boolean> => (await Promise.all(AGENT_FILES.map((f) => textOf(site, f).catch(() => null)))).some((t) => t && knowsBrief(t.text));
+const tellAssistants = (site: string, yes: boolean): Promise<void> => tell(site, BRIEF_POINTER, yes);
+const isTold = (site: string): Promise<boolean> => told(site, BRIEF_POINTER);
 async function tellFlow(site: string): Promise<void> {
   const flow = briefs[site]?.flow;
   if (!flow || flow.told) return;

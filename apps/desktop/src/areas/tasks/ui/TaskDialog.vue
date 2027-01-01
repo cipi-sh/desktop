@@ -15,6 +15,8 @@ const props = defineProps<{ task: Task | null; busy: boolean; waiting: boolean; 
 const emit = defineEmits<{ close: []; save: [Task]; give: [Task]; split: [Task]; trash: [Task]; talk: [chat: string]; from: [path: string] }>();
 
 const draft = ref<Task | null>(null);
+/** Why it goes back, while it is written. */
+const back = ref<string | null>(null);
 let first = "";
 /** What counts as a change: not a line still to be written. */
 const sign = (t: Task | null): string => (t ? JSON.stringify([t.path, t.status, t.order, t.title.trim(), t.text.trim(), t.rest.trim(), t.from, t.checks.flatMap((c) => (c.text.trim() ? [[c.done, c.text.trim()]] : []))]) : "");
@@ -48,7 +50,6 @@ function addCheck(after = (draft.value?.checks.length ?? 0) - 1): void {
   draft.value?.checks.splice(after + 1, 0, { text: "", done: false });
   void nextTick(() => list.value?.querySelectorAll("textarea")[after + 1]?.focus());
 }
-const back = ref<string | null>(null);
 const why = ref<HTMLElement | null>(null);
 watch(back, (now, was) => void (now === "" && was === null && nextTick(() => why.value?.scrollIntoView?.({ block: "end" }))));
 function sendBack(): void {

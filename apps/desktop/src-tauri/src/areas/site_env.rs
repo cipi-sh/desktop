@@ -65,6 +65,30 @@ pub async fn everyone(among: &[String]) -> Result<Vec<(String, PathBuf)>, GuiErr
     Ok(found)
 }
 
+/// Where each of these projects is. One that is not there any more is left out.
+pub async fn roots(sites: Vec<String>) -> Result<Vec<(String, PathBuf)>, GuiError> {
+    let known = if sites.iter().all(|s| s.starts_with(LOOSE)) {
+        Vec::new()
+    } else {
+        all().await?
+    };
+    let mut out = Vec::new();
+    for site in sites {
+        let root = if site.starts_with(LOOSE) {
+            find(&site).await.ok().map(|s| s.root().to_path_buf())
+        } else {
+            known
+                .iter()
+                .find(|s| s.name() == site)
+                .map(|s| s.root().to_path_buf())
+        };
+        if let Some(root) = root {
+            out.push((site, root));
+        }
+    }
+    Ok(out)
+}
+
 /// Cipi's own commands, for work that is in no site.
 pub fn shims() -> Result<PathBuf, GuiError> {
     let dirs = ActivePaths::new()

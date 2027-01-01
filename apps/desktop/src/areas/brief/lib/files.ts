@@ -39,8 +39,11 @@ export const nameOf = (path: string): string => stem(path).replace(/^\d{4}-\d{2}
 export function gist(text: string, most = 160): string {
   const plain = titled(text).body
     .replace(/```[\s\S]*?```/g, " ").replace(/^#+\s+/gm, "").replace(/^\s*>\s?/gm, "")
-    .replace(/\s*^\s*[-*]\s+(\[[ x]\]\s+)?/gim, (_, __, at: number) => (at ? " · " : ""))
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`~]/g, "").replace(/\s+/g, " ").trim();
+    .replace(/\s*^\s*([-*]|\d+\.)\s+(\[[ x]\]\s+)?/gim, "\n\n")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`~]/g, "")
+    // Where a line of its own ends without a stop, a dot keeps it from the next.
+    .split(/\n\s*\n/).map((part) => part.replace(/\s+/g, " ").trim()).filter(Boolean)
+    .reduce((all, part) => (!all ? part : /[.!?:;,…]$/.test(all) ? `${all} ${part}` : `${all} · ${part}`), "");
   return plain.length > most ? `${plain.slice(0, most).replace(/\s+\S*$/, "")}…` : plain;
 }
 

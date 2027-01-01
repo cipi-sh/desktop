@@ -62,7 +62,7 @@ Members forget, and the class stays half empty. One mail at 18:00 to who has boo
 
 1. Read the task, what it comes \`from\`, and the code it touches.
 2. Set \`status: doing\`.
-3. Do that and only that. What else you notice becomes a new task in the backlog.
+3. Do that and only that. What else you notice becomes a new task in the backlog. When a page in \`.docs/\` describes what you change, change the page too.
 4. Tick a line under **Done when** once you have seen it work, with a test where the project has tests.
 5. Add \`## What was done\`: in a few lines, what changed, what you chose, how you checked it and what to look at.
 6. Set \`status: review\`. Only a person sets \`done\`.
@@ -82,21 +82,31 @@ export function isOldGuide(text: string | null | undefined): boolean {
 
 // ── the files every assistant reads by itself ──
 export const AGENT_FILES = ["AGENTS.md", "CLAUDE.md"] as const;
-const [START, END] = ["<!-- cipi-brief -->", "<!-- /cipi-brief -->"];
-const POINTER = `${START}
-## The brief
-
-What this project should become is in \`.brief/\`. Before you plan or build something new, read \`.brief/README.md\`: it says how the brief and its tasks work.
-${END}`;
-const OURS = new RegExp(`\\n*${START}[\\s\\S]*?${END}\\n*`);
-
-export const knowsBrief = (text: string): boolean => text.includes(START);
-/** Adds the pointer, or takes it away. Nothing else in the file changes. */
-export function pointTo(text: string, tell: boolean): string {
-  if (tell) return knowsBrief(text) ? text : `${text.trimEnd()}${text.trim() ? "\n\n" : ""}${POINTER}\n`;
-  const rest = text.replace(OURS, "\n\n");
-  return rest.trim() ? `${rest.trim()}\n` : "";
+export interface Pointer {
+  known: (text: string) => boolean;
+  /** Adds the pointer, or takes it away. Nothing else in the file changes. */
+  point: (text: string, tell: boolean) => string;
 }
+/** A few lines of ours in a file of theirs. */
+export function pointer(mark: string, body: string): Pointer {
+  const [start, end] = [`<!-- ${mark} -->`, `<!-- /${mark} -->`];
+  const ours = new RegExp(`\\n*${start}[\\s\\S]*?${end}\\n*`);
+  const known = (text: string): boolean => text.includes(start);
+  return {
+    known,
+    point: (text, tell) => {
+      if (tell) return known(text) ? text : `${text.trimEnd()}${text.trim() ? "\n\n" : ""}${start}\n${body}\n${end}\n`;
+      const rest = text.replace(ours, "\n\n");
+      return rest.trim() ? `${rest.trim()}\n` : "";
+    },
+  };
+}
+const BRIEF = pointer("cipi-brief", `## The brief
+
+What this project should become is in \`.brief/\`. Before you plan or build something new, read \`.brief/README.md\`: it says how the brief and its tasks work.`);
+export const BRIEF_POINTER = BRIEF;
+export const knowsBrief = BRIEF.known;
+export const pointTo = BRIEF.point;
 
 // ── Larapilot and Partitura ──
 export const FLOWS: Record<Flow["kind"], { name: string; folder: string; skill: string }> = {

@@ -47,6 +47,7 @@ export function contextOf(site: SiteEntry, url: string): string {
     "Databases and Redis run as services of Cipi on 127.0.0.1, and mail sent to the port of its mail catcher (2525 unless changed) is caught, never delivered.",
     "Name files by their path from this folder, with the line where it helps: `app/Models/User.php:42`.",
     "If there is a `.brief` folder, it says what this project should become: read `.brief/README.md` before you plan or build something new.",
+    "If there is a `.docs` folder, it says how this project works: start from `.docs/README.md`, and change a page in the same go as the code it describes, as `.docs/AGENTS.md` says.",
   ].join(" ");
 }
 /** A brief whose project does not exist yet. */
@@ -67,7 +68,7 @@ const BY_FRAMEWORK: Record<string, string[]> = {
 /** Everyday commands that stay in the folder: Claude Code runs them without
  *  asking, in every mode but Plan. */
 export const everyday = (framework: string | null | undefined): string[] =>
-  [...[...ANYWHERE, ...(BY_FRAMEWORK[framework ?? ""] ?? [])].map((command) => `Bash(${command})`), "Edit(.brief/**)"];
+  [...[...ANYWHERE, ...(BY_FRAMEWORK[framework ?? ""] ?? [])].map((command) => `Bash(${command})`), "Edit(.brief/**)", "Edit(.docs/**)"];
 
 export const placeOf = (site: SiteEntry, url: string): Place => ({
   root: site.document_root, everyday: everyday(site.framework), context: site.name.startsWith("brief:") ? NO_PROJECT : contextOf(site, url),

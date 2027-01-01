@@ -34,7 +34,8 @@ describe("names", () => {
   it("finds titles and says what a text is about", () => {
     expect(titled("# One #\n\ntwo")).toEqual({ title: "One", body: "two" });
     expect(titled("no title")).toEqual({ title: "", body: "no title" });
-    expect(gist("# T\n\n- [ ] **Do** [this](x)\n\n```\ncode\n```\nand that")).toBe("Do this and that");
+    expect(gist("# T\n\n- [ ] **Do** [this](x)\n\n```\ncode\n```\nand that")).toBe("Do this · and that");
+    expect(gist("# T\n\nA first line.\n\n- One\n- Two\n\nAnd more")).toBe("A first line. One · Two · And more");
   });
   it("lists notes from the last, and a drawing once", () => {
     const piece = (path: string, text: string | null = null) => ({ path, size: 1, changed: 1, text });

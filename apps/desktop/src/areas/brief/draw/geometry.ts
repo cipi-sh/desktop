@@ -155,17 +155,25 @@ const triangle = (at: Point, side: Side): string => {
   const [bx, by] = [at.x + o.x * 9, at.y + o.y * 9];
   return `M${at.x} ${at.y}L${bx - o.y * 4.5} ${by - o.x * 4.5}L${bx + o.y * 4.5} ${by + o.x * 4.5}Z`;
 };
-/** A curve that leaves and arrives straight. */
-export function curve(from: Point, a: Side, to: Point, b: Side): { path: string; middle: Point } {
+/** A curve that leaves and arrives straight. `out` is how far its handles go. */
+export function curve(from: Point, a: Side, to: Point, b: Side, out?: number): { path: string; middle: Point; crosses: (box: Box) => boolean } {
   const [oa, ob] = [OUT[a], OUT[b]];
-  const reach = Math.max(18, Math.min(120, Math.hypot(to.x - from.x, to.y - from.y) * 0.4));
+  const reach = out ?? Math.max(18, Math.min(120, Math.hypot(to.x - from.x, to.y - from.y) * 0.4));
   const [p, q] = [{ x: from.x + oa.x * reach, y: from.y + oa.y * reach }, { x: to.x + ob.x * reach, y: to.y + ob.y * reach }];
   return {
     path: `M${from.x} ${from.y}C${p.x} ${p.y} ${q.x} ${q.y} ${to.x} ${to.y}`,
     middle: { x: (from.x + 3 * p.x + 3 * q.x + to.x) / 8, y: (from.y + 3 * p.y + 3 * q.y + to.y) / 8 },
+    crosses: (box) => Array.from({ length: 23 }, (_, i) => (i + 1) / 24).some((t) => {
+      const u = 1 - t;
+      const [k0, k1, k2, k3] = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+      return holds(box, { x: k0 * from.x + k1 * p.x + k2 * q.x + k3 * to.x, y: k0 * from.y + k1 * p.y + k2 * q.y + k3 * to.y }, 3);
+    }),
   };
 }
-export function wayOf(arrow: Arrow, a: Shape, b: Shape, among: readonly Arrow[]): Way {
+/** How far out a side of these boxes goes. */
+const reachOf = (side: Side, boxes: readonly Box[]): number => Math.max(...boxes.map((b) => { const [p, o] = [sidePoint(b, side), OUT[side]]; return p.x * o.x + p.y * o.y; }));
+/** `others` are the shapes it should not pass over. */
+export function wayOf(arrow: Arrow, a: Shape, b: Shape, among: readonly Arrow[], others: readonly Shape[] = []): Way {
   const [first, last] = [arrow.heads === "both", arrow.heads !== "none"];
   if (a.id === b.id) {
     const from = sidePoint(a, "right", -a.h / 4);
@@ -177,11 +185,28 @@ export function wayOf(arrow: Arrow, a: Shape, b: Shape, among: readonly Arrow[])
   // Two arrows between the same shapes go side by side.
   const pair = among.filter((o) => (o.from === arrow.from && o.to === arrow.to) || (o.from === arrow.to && o.to === arrow.from));
   const slide = (pair.findIndex((o) => o.id === arrow.id) - (pair.length - 1) / 2) * 22;
-  const [sa, sb] = facing(a, b);
-  const [from, to] = [sidePoint(a, sa, slide), sidePoint(b, sb, slide)];
   const back = (at: Point, side: Side, head: boolean): Point => (head ? { x: at.x + OUT[side].x * 8, y: at.y + OUT[side].y * 8 } : at);
-  const line = curve(back(from, sa, first), sa, back(to, sb, last), sb);
-  return { ...line, heads: `${first ? triangle(from, sa) : ""}${last ? triangle(to, sb) : ""}` };
+  let [sa, sb] = facing(a, b);
+  let [from, to] = [sidePoint(a, sa, slide), sidePoint(b, sb, slide)];
+  let line = curve(back(from, sa, first), sa, back(to, sb, last), sb);
+  const rest = others.filter((s) => s.id !== a.id && s.id !== b.id && s.kind !== "area");
+  const between = rest.filter((s) => line.crosses(s));
+  if (between.length) {
+    // Around it, on the side where there is less.
+    const upright = sa === "top" || sa === "bottom";
+    const trips = (upright ? ["right", "left"] as const : ["bottom", "top"] as const).map((side) => {
+      const ends = [sidePoint(a, side), sidePoint(b, side)] as const;
+      // A curve goes three quarters of the way to its handles.
+      const out = Math.max(40, (reachOf(side, [a, b, ...between]) + 22 - (reachOf(side, [a]) + reachOf(side, [b])) / 2) / 0.75);
+      const round = curve(back(ends[0], side, first), side, back(ends[1], side, last), side, out);
+      return { side, ends, round, cost: rest.filter((s) => round.crosses(s)).length * 10_000 + out };
+    });
+    const best = trips[1]!.cost < trips[0]!.cost ? trips[1]! : trips[0]!;
+    sa = sb = best.side;
+    [from, to] = best.ends;
+    line = best.round;
+  }
+  return { path: line.path, middle: line.middle, heads: `${first ? triangle(from, sa) : ""}${last ? triangle(to, sb) : ""}` };
 }
 
 /** What was drawn by hand, without its tremble. */

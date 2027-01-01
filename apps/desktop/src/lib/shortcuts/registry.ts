@@ -106,6 +106,7 @@ export const AREA_TARGETS: { id: string; label: string; path: string }[] = [
   { id: "agent", label: "AI Agent", path: "/agent" },
   { id: "brief", label: "Brief", path: "/brief" },
   { id: "tasks", label: "Tasks", path: "/tasks" },
+  { id: "docs", label: "Docs", path: "/docs" },
   { id: "servers", label: "Servers", path: "/servers" },
   { id: "ssh", label: "SSH", path: "/ssh" },
   { id: "databases", label: "Databases", path: "/databases" },

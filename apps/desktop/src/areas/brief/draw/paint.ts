@@ -8,7 +8,14 @@ const MOST = 4096;
 
 /** The drawing as a PNG, with the typeface of the page. */
 export async function asPicture(d: Drawing): Promise<Uint8Array | null> {
-  const box = boundsOf([...d.shapes, ...d.strokes.map(strokeBox)]);
+  const byId = new Map(d.shapes.map((s) => [s.id, s]));
+  const ways = d.arrows.flatMap((a) => {
+    const [from, end] = [byId.get(a.from), byId.get(a.to)];
+    return from && end ? [{ a, way: wayOf(a, from, end, d.arrows, d.shapes) }] : [];
+  });
+  // An arrow can go around, and its words with it.
+  const words = ways.map(({ a, way }) => ({ x: way.middle.x - Math.min(85, a.text.length * 4), y: way.middle.y, w: Math.min(170, a.text.length * 8), h: 0 }));
+  const box = boundsOf([...d.shapes, ...d.strokes.map(strokeBox), ...words]);
   if (!box) return null;
   await document.fonts?.load?.(fontOf("box")).catch(() => undefined);
   const [w, h] = [box.w + ROOM * 2, box.h + ROOM * 2];
@@ -23,7 +30,6 @@ export async function asPicture(d: Drawing): Promise<Uint8Array | null> {
   to.lineCap = "round";
   to.textBaseline = "middle";
 
-  const byId = new Map(d.shapes.map((s) => [s.id, s]));
   const shape = (s: Drawing["shapes"][number]): void => {
     const ink = PAPER[s.colour];
     const { body, over } = outline(s);
@@ -48,10 +54,6 @@ export async function asPicture(d: Drawing): Promise<Uint8Array | null> {
     lines.forEach((line, i) => to.fillText(line, area.align === "left" ? area.x : area.x + area.w / 2, top + (i + 0.5) * LINE));
   };
   d.shapes.filter((s) => s.kind === "area").sort((a, b) => b.w * b.h - a.w * a.h).forEach(shape);
-  const ways = d.arrows.flatMap((a) => {
-    const [from, end] = [byId.get(a.from), byId.get(a.to)];
-    return from && end ? [{ a, way: wayOf(a, from, end, d.arrows) }] : [];
-  });
   for (const { a, way } of ways) {
     to.strokeStyle = to.fillStyle = PAPER.plain.line;
     to.setLineDash(a.dashed ? [5, 5] : []);

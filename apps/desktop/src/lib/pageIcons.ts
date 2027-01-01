@@ -1,6 +1,7 @@
 import {
   Braces,
   ArrowLeftRight,
+  BookOpenText,
   Bot,
   CodeXml,
   Database,
@@ -51,6 +52,7 @@ export const AREA_ICONS: Readonly<Record<string, Component>> = {
   local: Laptop,
   agent: Bot,
   brief: Lightbulb,
+  docs: BookOpenText,
   tasks: ListChecks,
   servers: Server,
   ssh: SquareTerminal,

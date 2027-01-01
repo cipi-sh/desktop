@@ -19,6 +19,18 @@ describe("geometry", () => {
     expect(Math.abs(one.middle.y - two.middle.y)).toBe(22);
     expect(wayOf(join(d, "n1", "n1"), d.shapes[0]!, d.shapes[0]!, d.arrows).path).toContain("C");
   });
+  it("goes around what is in between", () => {
+    const d = empty();
+    for (const y of [0, 150, 300]) d.shapes.push(newShape(d, "box", { x: 0, y }));
+    d.shapes.push(newShape(d, "box", { x: 185, y: 150 }));
+    const back = join(d, "n3", "n1");
+    const [one, , three] = d.shapes;
+    expect(Math.abs(wayOf(back, three!, one!, d.arrows).middle.x)).toBeLessThan(1);
+    // There is more in the way on the right.
+    expect(wayOf(back, three!, one!, d.arrows, d.shapes).middle.x).toBeLessThan(-one!.w / 2 - 15);
+    const near = join(d, "n1", "n2");
+    expect(wayOf(near, one!, d.shapes[1]!, d.arrows, d.shapes)).toEqual(wayOf(near, one!, d.shapes[1]!, d.arrows));
+  });
   it("breaks lines at spaces, and words that do not fit", () => {
     expect(linesOf("one two three", 60, "")).toEqual(["one two", "three"]);
     expect(linesOf("a\n\nb", 60, "")).toEqual(["a", "", "b"]);

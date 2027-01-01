@@ -1,7 +1,10 @@
 import type { Project } from "@/areas/brief/useProjects";
+import { useDocsStore } from "@/areas/docs/store";
 import { tasksOf } from "@/areas/tasks/lib/task";
 import type { Place } from "@/areas/site/assistant/useChats";
 import { FRAMEWORKS } from "@/areas/site/assistant/words";
+
+const { docs } = useDocsStore();
 
 /** The agent of every project where the name of a site is expected. */
 export const AGENT = "agent:";
@@ -14,6 +17,7 @@ function line(p: Project): string {
     p.loose ? `"${p.name}", a brief whose project does not exist yet` : `${FRAMEWORKS[p.site.framework ?? ""] ?? "a site"}, PHP ${p.site.php}, ${p.url}`,
     has("BRIEF.md") && !p.loose ? "has a brief" : "",
     left ? `${left} ${left === 1 ? "task" : "tasks"} not done` : "",
+    docs[p.id]?.there ? "has docs" : "",
     p.brief?.flow ? `uses ${p.brief.flow.kind === "larapilot" ? "Larapilot" : "Partitura"}` : "",
   ];
   return `- \`${p.id}\`: ${p.site.document_root} (${parts.filter(Boolean).join("; ")})`;

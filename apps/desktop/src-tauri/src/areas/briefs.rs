@@ -37,12 +37,32 @@ fn io(e: std::io::Error) -> GuiError {
 #[derive(Debug, Serialize, PartialEq)]
 pub struct Piece {
     /// From `.brief`, with `/` between folders.
-    path: String,
+    pub path: String,
     size: u64,
     /// Milliseconds since 1970, as the UI counts.
     changed: f64,
     /// What is written in it, for Markdown.
-    text: Option<String>,
+    pub text: Option<String>,
+}
+
+impl Piece {
+    /// The file at `at`, which is called `path` there.
+    pub fn of(at: &Path, path: String) -> Option<Self> {
+        let meta = std::fs::metadata(at)
+            .ok()
+            .filter(std::fs::Metadata::is_file)?;
+        let markdown = at.extension().is_some_and(|e| e.eq_ignore_ascii_case("md"));
+        Some(Self {
+            path,
+            size: meta.len(),
+            changed: meta
+                .modified()
+                .ok()
+                .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+                .map_or(0.0, |d| d.as_secs_f64() * 1000.0),
+            text: markdown.then(|| small_text(at, TEXT)).flatten(),
+        })
+    }
 }
 
 /// Larapilot or Partitura, when they lead the work in this project.
@@ -73,7 +93,7 @@ fn small_text(at: &Path, most: u64) -> Option<String> {
 }
 
 /// The files in `folder`, without following links out of it.
-fn pieces(folder: &Path) -> Vec<Piece> {
+pub fn pieces(folder: &Path) -> Vec<Piece> {
     let mut out = Vec::new();
     let mut waiting = vec![folder.to_path_buf()];
     while let Some(now) = waiting.pop() {
@@ -93,30 +113,18 @@ fn pieces(folder: &Path) -> Vec<Piece> {
                 waiting.push(path);
                 continue;
             }
-            let Ok(meta) = entry.metadata() else { continue };
             let Ok(relative) = path.strip_prefix(folder) else {
                 continue;
             };
             if !kind.is_file() || out.len() >= PIECES {
                 continue;
             }
-            let markdown = path
-                .extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("md"));
-            out.push(Piece {
-                path: relative
-                    .components()
-                    .map(|c| c.as_os_str().to_string_lossy())
-                    .collect::<Vec<_>>()
-                    .join("/"),
-                size: meta.len(),
-                changed: meta
-                    .modified()
-                    .ok()
-                    .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-                    .map_or(0.0, |d| d.as_secs_f64() * 1000.0),
-                text: markdown.then(|| small_text(&path, TEXT)).flatten(),
-            });
+            let name = relative
+                .components()
+                .map(|c| c.as_os_str().to_string_lossy())
+                .collect::<Vec<_>>()
+                .join("/");
+            out.extend(Piece::of(&path, name));
         }
     }
     out.sort_by(|a, b| a.path.cmp(&b.path));
@@ -151,28 +159,7 @@ fn read(site: String, root: &Path) -> Brief {
 /// The briefs of these projects. One that is not there any more is left out.
 #[tauri::command]
 pub async fn briefs_read(sites: Vec<String>) -> Result<Vec<Brief>, GuiError> {
-    let mut roots = Vec::new();
-    let known = if sites.iter().all(|s| s.starts_with(site_env::LOOSE)) {
-        Vec::new()
-    } else {
-        site_env::all().await?
-    };
-    for site in sites {
-        let root = if site.starts_with(site_env::LOOSE) {
-            site_env::find(&site)
-                .await
-                .ok()
-                .map(|s| s.root().to_path_buf())
-        } else {
-            known
-                .iter()
-                .find(|s| s.name() == site)
-                .map(|s| s.root().to_path_buf())
-        };
-        if let Some(root) = root {
-            roots.push((site, root));
-        }
-    }
+    let roots = site_env::roots(sites).await?;
     blocking(move || Ok(roots.into_iter().map(|(s, root)| read(s, &root)).collect())).await
 }
 
@@ -319,8 +306,8 @@ fn free_file(folder: &Path, name: &std::ffi::OsStr) -> PathBuf {
         .unwrap_or_else(|| folder.join(name))
 }
 
-/// Copies files into the documents of a brief, and says where each one went.
-fn take(root: &Path, files: &[PathBuf]) -> Result<Vec<String>, GuiError> {
+/// Copies files into `into`, a folder of `home`, and says where each one went.
+pub fn take(home: &Path, into: &str, files: &[PathBuf]) -> Result<Vec<String>, GuiError> {
     // All of them or none: half a drop is hard to understand.
     for file in files {
         let meta = std::fs::metadata(file).map_err(io)?;
@@ -338,7 +325,7 @@ fn take(root: &Path, files: &[PathBuf]) -> Result<Vec<String>, GuiError> {
             return Err(err("too_large", format!("{name} is over 100 MB.")));
         }
     }
-    let folder = root.join(FOLDER).join("documents");
+    let folder = home.join(into);
     std::fs::create_dir_all(&folder).map_err(io)?;
     let mut out = Vec::new();
     for file in files {
@@ -348,7 +335,7 @@ fn take(root: &Path, files: &[PathBuf]) -> Result<Vec<String>, GuiError> {
         let at = free_file(&folder, name);
         std::fs::copy(file, &at).map_err(io)?;
         if let Some(name) = at.file_name() {
-            out.push(format!("documents/{}", name.to_string_lossy()));
+            out.push(format!("{into}/{}", name.to_string_lossy()));
         }
     }
     Ok(out)
@@ -358,7 +345,7 @@ fn take(root: &Path, files: &[PathBuf]) -> Result<Vec<String>, GuiError> {
 #[tauri::command]
 pub async fn brief_take(site: String, paths: Vec<PathBuf>) -> Result<Vec<String>, GuiError> {
     let root = site_env::find(&site).await?.root().to_path_buf();
-    blocking(move || take(&root, &paths)).await
+    blocking(move || take(&root.join(FOLDER), "documents", &paths)).await
 }
 
 /// Moves the brief of a project to the bin.
@@ -544,7 +531,12 @@ mod tests {
             ("down/LICENSE", "x"),
         ]);
         let down = dir.path().join("down");
-        let went = take(dir.path(), &[down.join("offer.pdf"), down.join("LICENSE")]).unwrap();
+        let went = take(
+            &dir.path().join(FOLDER),
+            "documents",
+            &[down.join("offer.pdf"), down.join("LICENSE")],
+        )
+        .unwrap();
         assert_eq!(went, ["documents/offer 2.pdf", "documents/LICENSE"]);
         let at =
             |name: &str| std::fs::read_to_string(dir.path().join(".brief").join(name)).unwrap();
@@ -552,7 +544,11 @@ mod tests {
         assert_eq!(at("documents/offer 2.pdf"), "second");
         assert!(down.join("offer.pdf").is_file());
         // One that cannot be taken stops them all.
-        let bad = take(dir.path(), &[down.join("LICENSE"), down.clone()]);
+        let bad = take(
+            &dir.path().join(FOLDER),
+            "documents",
+            &[down.join("LICENSE"), down.clone()],
+        );
         assert_eq!(bad.unwrap_err().code, "invalid");
         assert!(!dir.path().join(".brief/documents/LICENSE 2").exists());
     }

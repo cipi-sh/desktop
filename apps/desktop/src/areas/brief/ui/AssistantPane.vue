@@ -21,8 +21,8 @@ import { useBriefs } from "../store";
 import type { Project } from "../useProjects";
 
 /** The assistant of the project, beside its brief or its board. */
-const props = defineProps<{ project: Project; starters: { name: string; text: string }[]; greeting: string }>();
-const emit = defineEmits<{ open: [path: string] }>();
+const props = withDefaults(defineProps<{ project: Project; starters: { name: string; text: string }[]; greeting: string; /** The folder whose files are opened with `open`. */ home?: string }>(), { home: FOLDER });
+const emit = defineEmits<{ open: [path: string]; changed: [] }>();
 
 const router = useRouter();
 const toast = useToast();
@@ -30,7 +30,7 @@ const { look } = useBriefs();
 const site = props.project.id;
 const [chats, code] = [useChats(site), useCode(site)];
 watch(() => [props.project.site, props.project.url] as const, ([entry, url]) => chats.settle(placeOf(entry, url)), { immediate: true });
-useChatNews(chats, (id) => paneShown.value && chats.chats.active === id, () => void look([site]));
+useChatNews(chats, (id) => paneShown.value && chats.chats.active === id, () => (void look([site]), emit("changed")));
 
 const panel = ref<InstanceType<typeof ChatPanel> | null>(null);
 async function take(): Promise<void> {
@@ -54,7 +54,9 @@ async function compare(moment: string, path: string): Promise<void> {
   }
 }
 function file(path: string, line?: number): void {
-  if (path.startsWith(`${FOLDER}/`)) emit("open", path.slice(FOLDER.length + 1));
+  const ours = /^\.(brief|docs)\/(.+)$/.exec(path);
+  if (path.startsWith(`${props.home}/`)) emit("open", path.slice(props.home.length + 1));
+  else if (ours) void router.push(`/${ours[1]}/${encodeURIComponent(site)}/${ours[2]}`);
   else if (!props.project.loose) void router.push({ name: "site", params: { name: site, tab: "code" }, query: { path, ...(line ? { line: String(line) } : {}) } });
 }
 const entry = computed(() => props.project.site);

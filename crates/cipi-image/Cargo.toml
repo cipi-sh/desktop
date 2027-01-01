@@ -1,0 +1,38 @@
+[package]
+name              = "cipi-image"
+version.workspace = true
+edition.workspace = true
+rust-version      = "1.89"
+license.workspace = true
+publish.workspace = true
+description       = "What the image editor needs beyond a canvas: small files in every format, and cutting a subject out of its background."
+
+[dependencies]
+cipi-core         = { path = "../cipi-core" }
+cipi-remote       = { path = "../cipi-remote" }
+fast_image_resize = "6"
+hex               = { workspace = true }
+ignore            = "0.4.35"
+imagesize         = "0.14"
+jpeg-encoder      = { version = "0.7", features = ["simd"] }
+# 10 needs an indexmap newer than the one the workspace keeps.
+oxipng            = { version = "9.1", default-features = false }
+# Not imagequant, which is under the GPL.
+quantizr          = "1.4"
+# Without `asm`, which needs nasm on the machine that builds.
+ravif             = { version = "0.13", default-features = false, features = ["threading"] }
+reqwest           = { workspace = true }
+rgb               = "0.8"
+serde             = { workspace = true }
+sha2              = { workspace = true }
+thiserror         = { workspace = true }
+tract-onnx        = "0.23"
+webp              = { version = "0.3", default-features = false }
+
+[dev-dependencies]
+image    = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+tempfile = { workspace = true }
+tokio    = { workspace = true, features = ["macros", "rt-multi-thread", "net", "io-util"] }
+
+[lints]
+workspace = true

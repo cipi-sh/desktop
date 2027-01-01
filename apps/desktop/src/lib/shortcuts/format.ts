@@ -15,6 +15,7 @@ const KEY_LABELS: Record<string, string> = {
   Digit7: "7",
   Digit8: "8",
   Digit9: "9",
+  Digit0: "0",
 };
 
 function keyLabel(chord: Chord, isMac: boolean): string {

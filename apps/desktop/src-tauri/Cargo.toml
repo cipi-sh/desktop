@@ -29,6 +29,7 @@ cipi-vault    = { path = "../../../crates/cipi-vault" }
 arboard       = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
 cipi-checks   = { path = "../../../crates/cipi-checks" }
 cipi-guard    = { path = "../../../crates/cipi-guard" }
+cipi-image    = { path = "../../../crates/cipi-image" }
 base64        = { workspace = true }
 cipi-git      = { path = "../../../crates/cipi-git" }
 cipi-connectors = { path = "../../../crates/cipi-connectors" }

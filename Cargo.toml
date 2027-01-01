@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members  = ["crates/cipi-core", "crates/cipi-ipc", "crates/cipi-config", "crates/cipi-tls", "crates/cipi-platform", "crates/cipi-dns", "crates/cipi-suite", "crates/cipi-supervise", "crates/cipi-php", "crates/cipi-services", "crates/cipi-tunnel", "crates/cipi-proxy", "crates/cipi-doctor", "crates/cipi-i18n", "crates/cipi-mail", "crates/cipi-mcp", "crates/cipi-insights", "crates/cipi-update", "crates/cipi-release-manifest", "crates/cipi-service-ctl", "crates/cipi-depcheck", "crates/cipi-secrets", "crates/cipi-vault", "crates/cipi-git", "crates/cipi-connectors", "crates/cipi-remote", "crates/cipi-ssh", "crates/cipi-dbclient", "crates/cipi-checks", "crates/cipi-guard", "bin/cipi-helper", "bin/cipi-forward", "bin/cipid", "bin/cipi-local", "apps/desktop/src-tauri", "xtask"]
+members  = ["crates/cipi-core", "crates/cipi-ipc", "crates/cipi-config", "crates/cipi-tls", "crates/cipi-platform", "crates/cipi-dns", "crates/cipi-suite", "crates/cipi-supervise", "crates/cipi-php", "crates/cipi-services", "crates/cipi-tunnel", "crates/cipi-proxy", "crates/cipi-doctor", "crates/cipi-i18n", "crates/cipi-mail", "crates/cipi-mcp", "crates/cipi-insights", "crates/cipi-update", "crates/cipi-release-manifest", "crates/cipi-service-ctl", "crates/cipi-depcheck", "crates/cipi-secrets", "crates/cipi-vault", "crates/cipi-git", "crates/cipi-connectors", "crates/cipi-remote", "crates/cipi-ssh", "crates/cipi-dbclient", "crates/cipi-checks", "crates/cipi-guard", "crates/cipi-image", "bin/cipi-helper", "bin/cipi-forward", "bin/cipid", "bin/cipi-local", "apps/desktop/src-tauri", "xtask"]
 
 [workspace.package]
 version      = "3.0.0"
@@ -134,6 +134,25 @@ strip = "none"
 opt-level = 3
 
 [profile.dev.package.blake2]
+opt-level = 3
+
+# A picture takes minutes without optimisation, and half a second with it.
+[profile.dev.package.cipi-image]
+opt-level = 3
+
+[profile.dev.package.rav1e]
+opt-level = 3
+
+[profile.dev.package.oxipng]
+opt-level = 3
+
+[profile.dev.package.quantizr]
+opt-level = 3
+
+[profile.dev.package.tract-linalg]
+opt-level = 3
+
+[profile.dev.package.tract-core]
 opt-level = 3
 
 # Consolidated MSRV-driven pins (all relax when MSRV moves past 1.85 / edition2024):

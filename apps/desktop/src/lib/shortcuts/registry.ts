@@ -99,7 +99,8 @@ export const VIEW_TARGETS: { path: string; titleKey: string; digit?: number }[] 
   { path: "/doctor", titleKey: "nav.doctor", digit: 9 },
 ];
 
-/** The rail's areas in order: Command+Option+1 to 9 (Control+Alt on Linux). */
+/** The rail's areas in order: Command+Option+1 to 9, then 0 (Control+Alt on
+ *  Linux). */
 export const AREA_TARGETS: { id: string; label: string; path: string }[] = [
   { id: "local", label: "Local", path: "/overview" },
   { id: "servers", label: "Servers", path: "/servers" },
@@ -108,6 +109,7 @@ export const AREA_TARGETS: { id: string; label: string; path: string }[] = [
   { id: "api", label: "API", path: "/api" },
   { id: "vault", label: "Passwords", path: "/vault/passwords" },
   { id: "git", label: "Git", path: "/git" },
+  { id: "images", label: "Images", path: "/images" },
   { id: "security", label: "Security", path: "/security" },
   { id: "toolbox", label: "Toolbox", path: "/toolbox" },
 ];
@@ -157,7 +159,7 @@ export function buildCommands(): Command[] {
     title: `Go to ${area.label}`,
     group: "Go to",
     icon: AREA_ICONS[area.id],
-    chord: { mod: true, alt: true, code: `Digit${i + 1}` },
+    chord: { mod: true, alt: true, code: `Digit${(i + 1) % 10}` },
     scopes: ["main"],
     inPalette: true,
     run: (ctx) => ctx.push(area.path),

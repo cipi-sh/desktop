@@ -365,7 +365,7 @@ class Order extends Model
       if (/\.(png|jpe?g|webp)$/.test(path)) fail("binary", "This is not a text file.");
       return { text: f.body, stamp: stampOf(f) };
     },
-    site_file_bytes: ({ site, path }) => file(site, path).bytes?.slice().buffer ?? picture(),
+    site_file_bytes: ({ site, path }) => filesOf(site).get(path)?.bytes?.slice().buffer ?? globalThis.__PICTURE?.(site, path) ?? (file(site, path), picture()),
     site_file_write: ({ site, path, text, stamp }) => {
       const now = filesOf(site).get(path);
       if (stamp && now && stampOf(now) !== stamp) fail("changed", "Something else changed this file.");

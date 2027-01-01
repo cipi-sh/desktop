@@ -969,6 +969,8 @@
   const listeners = {};
   globalThis.__EMIT = (event, payload) => { for (const id of listeners[event] ?? []) callbacks[id]?.({ event, id, payload }); };
   const label = shot.window || "main";
+  // What Tauri itself puts there, for who stops listening.
+  window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: () => {} };
   globalThis.__TAURI_INTERNALS__ = {
     metadata: { currentWindow: { label }, currentWebview: { label, windowLabel: label } },
     transformCallback: (cb) => { const id = ++cbId; callbacks[id] = cb; return id; },

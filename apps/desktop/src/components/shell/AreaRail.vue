@@ -43,7 +43,7 @@ function open(id: AreaId, home: string): void {
 }
 
 function chord(index: number): string {
-  return formatChord({ mod: true, alt: true, code: `Digit${index + 1}` }, mac);
+  return formatChord({ mod: true, alt: true, code: `Digit${(index + 1) % 10}` }, mac);
 }
 
 const update = ref(false);

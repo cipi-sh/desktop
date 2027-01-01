@@ -8,9 +8,9 @@ The site Netlify publishes from `site/` is **built**, not written by hand: chang
 | `partials/layout.php` | The shell of every page: head and SEO, header, sidebar, table of contents, footer, search |
 | `helpers.php` | `shot()`, `player()`, `watch()`, `film()`, `term()`, `code()`, `tree()`, `callout()`, `table()`, `cards()`, `guide()`, `install()`, `icon()`, `logo()`, and the order of the docs (`nav_sections()`) |
 | `family.php` | The carousel of the sibling projects, the same on each of their sites |
-| `tours.php` | The films: what the pointer does on the app, step by step, and what is said meanwhile |
-| `assets/tour.js` | What plays them, on `site/demo/`: the camera, the pointer, the controls, and the mouse for who reads |
-| `tours.mjs` | Plays every film and says which step does not find what it has to click |
+| `tours.php` | The chapters of the product tour: what the pointer does on the app, step by step, and what is said meanwhile |
+| `assets/tour.js` | What plays them, on `site/tour/app/`: the camera, the pointer, the controls, and the mouse for who reads |
+| `tours.mjs` | Plays every chapter and says which step does not find what it has to click |
 | `shots.mjs` | The pictures of the app, for [`scripts/screenshots`](../../scripts/screenshots/README.md) |
 | `assets/` | `site.css`, `site.js` (search, theme, tabs, terminal), and the fonts of Cipi: Schibsted Grotesk and JetBrains Mono (OFL) |
 | `media.mjs` | The pictures as WebP in `site/img/shots/`, and the icons from `site/favicon.svg` |
@@ -42,17 +42,17 @@ node tools/docs-site/og.mjs
 
 The first takes them all, or only the names you give; the second is for when a picture or the icon changed, the third for when a title did. Then build again. Look at it with `php -S 127.0.0.1:8090 -t site`, in light and dark, on a laptop and on a phone.
 
-## The films
+## The product tour
 
-A film is not a video: it is the interface of the app, built for the browser with the made-up data of [`scripts/screenshots`](../../scripts/screenshots/README.md), and a pointer that uses it. Who watches can take the mouse at any moment. So a film is a few lines of `tours.php`, and it follows the app when the app changes.
+Its chapters, the films of `tours.php`, are not videos: each one is the interface of the app, built for the browser with the made-up data of [`scripts/screenshots`](../../scripts/screenshots/README.md), and a pointer that uses it. Who watches can stop it and explore at any moment. So a chapter is a few lines of `tours.php`, and it follows the app when the app changes.
 
 Build the app in the browser again when the interface or its made-up data changed:
 
 ```bash
-cd apps/desktop && npm run demo:build
+cd apps/desktop && npm run tour:build
 ```
 
-Then look for the films that no longer find what they click, all of them or the ones you name:
+Then look for the chapters that no longer find what they click, all of them or the ones you name:
 
 ```bash
 node tools/docs-site/tours.mjs

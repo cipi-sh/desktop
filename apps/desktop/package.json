@@ -1,13 +1,13 @@
 {
   "name": "cipi-desktop",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.1.0",
   "type": "module",
   "description": "Cipi desktop GUI — a thin IPC client of the cipid daemon.",
   "scripts": {
     "dev": "vite",
     "demo": "vite --mode demo --port 1430 --open",
-    "demo:build": "vite build --mode demo",
+    "tour:build": "vite build --mode demo",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",

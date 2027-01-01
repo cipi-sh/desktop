@@ -47,7 +47,7 @@ return [
 
 <h2 id="start">Where to start</h2>
 <?= cards([
-    ['/try/', 'Try it here', 'The app in the browser, on made-up projects.', 'pointer'],
+    ['/tour/', 'Product tour', 'Eighteen short chapters, on the app itself.', 'play'],
     ['/docs/install/', 'Install it', 'macOS or Linux, with the app or without.', 'laptop'],
     ['/docs/first-site/', 'Your first site', 'From a folder to an address in the browser.', 'rocket'],
     ['/docs/coming-from/', 'Coming from another tool', 'Herd, Valet, Lerd, Flock or EnvKit: bring your sites.', 'swap'],

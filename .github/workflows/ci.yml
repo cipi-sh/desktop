@@ -123,9 +123,9 @@ jobs:
       - name: Build
         run: npm run build
 
-      # The app in the browser, for desktop.cipi.sh.
-      - name: Demo
-        run: npm run demo:build
+      # The app in the browser, for the product tour of desktop.cipi.sh.
+      - name: Product tour
+        run: npm run tour:build
 
   # The site of tools/docs-site: a link to a page or a guide that is not there fails it.
   site:

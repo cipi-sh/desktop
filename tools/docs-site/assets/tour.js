@@ -1,6 +1,6 @@
-// Cipi Desktop, the site: the tours. They play on the interface of the app, running in a frame on made-up data
-// (site/demo/), so a film can be stopped and used: one click, and the mouse is of whoever watches.
-// The films are in tours.php.
+// Cipi Desktop, the site: the product tour. It plays on the interface of the app, running in a frame on sample data
+// (site/tour/app/), so a chapter can be stopped and used: one click, and the mouse is of whoever watches.
+// The chapters are the films of tours.php.
 (() => {
   const script = document.currentScript;
   const root = document.documentElement;
@@ -128,7 +128,7 @@
       this.host.dataset.state = state;
       this.toggle.innerHTML = icon(state === 'playing' || state === 'loading' ? ICONS.pause : state === 'done' ? ICONS.again : ICONS.play);
       this.toggle.setAttribute('aria-label', state === 'playing' ? 'Pause' : state === 'done' ? 'Play it again' : 'Play');
-      this.hand.querySelector('span').textContent = state === 'yours' ? 'Back to the film' : 'Take the mouse';
+      this.hand.querySelector('span').textContent = state === 'yours' ? 'Back to the tour' : 'Explore';
       if (this.frame) {
         this.frame.tabIndex = state === 'yours' ? 0 : -1;
         this.frame.toggleAttribute('inert', state !== 'yours');
@@ -140,13 +140,13 @@
     address(route) {
       const theme = root.dataset.theme === 'dark' ? 'dark' : 'light';
       this.loads = (this.loads ?? 0) + 1;
-      return `${script.dataset.demo}?theme=${theme}&n=${this.loads}#${route}`;
+      return `${script.dataset.app}?theme=${theme}&n=${this.loads}#${route}`;
     }
 
     async open(route, turn) {
       const url = this.address(route);
       if (!this.frame) {
-        this.frame = Object.assign(document.createElement('iframe'), { className: 'tour-frame', title: 'Cipi Desktop, running on made-up data', src: url });
+        this.frame = Object.assign(document.createElement('iframe'), { className: 'tour-frame', title: 'Cipi Desktop, on sample projects', src: url });
         this.frame.width = WIDTH;
         this.frame.height = HEIGHT;
         this.stage.prepend(this.frame);
@@ -157,7 +157,7 @@
         await this.sleep(60, turn);
         const doc = this.doc;
         if (doc?.location.href.includes(`n=${this.loads}`) && doc.querySelector('#app main')) break;
-        if (Date.now() > until) throw new Error('the demo did not open');
+        if (Date.now() > until) throw new Error('the app did not open');
       }
       await this.sleep(420, turn);
       this.stage.classList.add('is-open');
@@ -340,12 +340,13 @@
       this.cursor.classList.remove('is-holding');
     }
 
-    /** At the end: the next film where there is one, or a question. */
+    /** At the end: the next chapter, and after the last one the app is for who wants to look around. */
     after(turn) {
       this.mark(this.film.steps.length);
       this.set('done');
-      if (this.host.classList.contains('is-theatre') || this.order.length < 2 || this.chosen) return;
-      const next = this.order[(this.order.indexOf(this.name) + 1) % this.order.length];
+      if (this.host.classList.contains('is-theatre') || this.order.length < 2) return;
+      const next = this.order[this.order.indexOf(this.name) + 1];
+      if (!next) return this.say(this.order.length > 6 ? 'That was the tour. Now look around on your own.' : 'There is more in the whole tour. Or look around on your own.');
       setTimeout(() => { if (turn === this.turn && this.visible) this.pick(next, false); }, 1600);
     }
 
@@ -361,7 +362,8 @@
       const steps = this.film.steps;
       if (this.marked !== this.name) {
         this.marked = this.name;
-        this.title.textContent = this.film.title;
+        const at = this.order.indexOf(this.name) + 1;
+        this.title.textContent = (at && this.order.length > 1 ? `${at} of ${this.order.length} · ` : '') + this.film.title;
         this.segments.innerHTML = steps.map((s, i) => `<button type="button" aria-label="Step ${i + 1} of ${steps.length}"><i></i></button>`).join('');
         [...this.segments.children].forEach((b, i) => b.addEventListener('click', () => { this.chosen = true; this.play(i); }));
         this.tabs.forEach((t) => {
@@ -445,7 +447,7 @@
       this.held = null;
       this.cursor.classList.remove('is-on');
       this.set('yours');
-      this.say('It is yours. Click anything: the data is made up, and nothing can break.');
+      this.say('It is yours. Click anything: these are sample projects, and nothing can break.');
       this.camera(null, 1);
       this.frame?.focus({ preventScroll: true });
     }
@@ -462,7 +464,7 @@
         this.step = 0;
         this.give();
       } catch (e) {
-        if (e !== this) { console.warn(e); location.href = script.dataset.demo; }
+        if (e !== this) { console.warn(e); location.href = script.dataset.app; }
       }
     }
 
@@ -497,7 +499,7 @@
   const spare = document.querySelector('[data-tours][data-spare]');
   for (const host of document.querySelectorAll('[data-tours]')) playerOf(host);
 
-  // "See it happen": the film in front of everything. The page has one player, and it does not load the app twice.
+  // "See it in the tour": the chapter in front of everything. The page has one player, and it does not load the app twice.
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-tour]');
     if (!b) return;
@@ -505,7 +507,9 @@
     const host = inline ?? spare;
     if (b.dataset.tour === 'here') {
       host.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
-      return void playerOf(host).use('/sites');
+      const p = playerOf(host);
+      if (p.state !== 'playing' && p.state !== 'loading') p.state === 'paused' ? p.resume() : p.play(0);
+      return;
     }
     host.hidden = false;
     const player = playerOf(host);
@@ -520,9 +524,9 @@
     if (document.readyState === 'complete') start();
     else addEventListener('load', start);
   }
-  // /try/?film=code starts that film, /try/?use=/ssh goes straight to that screen.
+  // /tour/?chapter=code starts there, /tour/?open=/ssh goes straight to that screen.
   const asked = new URLSearchParams(location.search);
-  if (inline && asked.has('film')) playerOf(inline).pick(asked.get('film'));
-  else if (inline && asked.has('use')) playerOf(inline).use(asked.get('use').startsWith('/') ? asked.get('use') : undefined);
+  if (inline && asked.has('chapter')) playerOf(inline).pick(asked.get('chapter'));
+  else if (inline && asked.has('open')) playerOf(inline).use(asked.get('open').startsWith('/') ? asked.get('open') : undefined);
   globalThis.__tours = players;
 })();

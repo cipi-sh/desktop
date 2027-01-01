@@ -272,21 +272,29 @@ function films(): array
 }
 
 /**
- * The player of the tours: a film on the interface itself, in a frame, that whoever watches can stop and use
- * (assets/tour.js). Several films get a row of chapters. Without JavaScript, or before it starts: the picture of the
+ * The product tour: films on the interface itself, in a frame, that whoever watches can stop and use
+ * (assets/tour.js). Each one is a chapter, and the chapters can have a part over them. Without JavaScript, or before it starts: the picture of the
  * first one, and its captions as a list.
  *
  *   player(['setup', 'code'])              in the page
+ *   player(['Start' => ['new', 'setup'], 'Build' => ['code']])
  *   player(['setup', 'code'], ['auto' => true])   starts by itself on a wide screen
  */
 function player(array $names, array $o = []): string
 {
     $films = films();
+    $parts = [];
+    foreach ($names as $part => $in) {
+        foreach ((array) $in as $i => $n) {
+            $parts[$n] = is_string($part) && $i === 0 ? '<span class="tour-part" role="presentation">'.e($part).'</span>' : '';
+        }
+    }
+    $names = array_keys($parts);
     $tabs = '';
     $captions = '';
     foreach ($names as $i => $n) {
         $film = $films[$n] ?? throw new RuntimeException("no tour {$n} in tours.php");
-        $tabs .= '<button type="button" role="tab" data-tour-pick="'.e($n).'" aria-selected="'.($i === 0 ? 'true' : 'false').'" tabindex="'.($i === 0 ? '0' : '-1').'"><b>'.e($film['title']).'</b><small>'.e($film['sub']).'</small></button>';
+        $tabs .= $parts[$n].'<button type="button" role="tab" data-tour-pick="'.e($n).'" aria-selected="'.($i === 0 ? 'true' : 'false').'" tabindex="'.($i === 0 ? '0' : '-1').'"><b>'.e($film['title']).'</b><small>'.e($film['sub']).'</small></button>';
         foreach ($film['steps'] as $step) {
             $captions .= '<li>'.e($step['say']).'</li>';
         }
@@ -297,21 +305,21 @@ function player(array $names, array $o = []): string
     $button = static fn (string $name, string $label, string $icon = ''): string => '<button type="button" data-tour-'.$name.' aria-label="'.$label.'">'.$icon.'</button>';
 
     return '<div class="tour'.(isset($o['class']) ? ' '.e($o['class']) : '').'" data-tours="'.e(implode(',', $names)).'" data-state="poster"'.(($o['auto'] ?? false) ? ' data-auto' : '').($spare ? ' data-spare hidden' : '').(isset($o['id']) ? ' id="'.e($o['id']).'"' : '').'>'
-        .(count($names) > 1 && ! $spare ? '<div class="tour-tabs" role="tablist" aria-label="Films">'.$tabs.'</div>' : '')
+        .(count($names) > 1 && ! $spare ? '<div class="tour-tabs" role="tablist" aria-label="Chapters of the product tour">'.$tabs.'</div>' : '')
         .'<div class="tour-box"><div class="tour-stage"><div class="tour-poster">'.$poster.'</div>'
         .'<div class="tour-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L9.8 19 5 3z" fill="#fff" stroke="#0d1310" stroke-width="1.4" stroke-linejoin="round"/></svg></div>'
         .'<div class="tour-shield"></div>'
-        .'<div class="tour-first"><button type="button" class="btn btn-primary" data-tour-start>'.icon('play').'Watch it work</button><button type="button" class="btn btn-ghost" data-tour-use>'.icon('pointer').'Use it, here</button></div></div>'
+        .'<div class="tour-first"><button type="button" class="btn btn-primary" data-tour-start>'.icon('play').'Start the tour</button><button type="button" class="btn btn-ghost" data-tour-use>'.icon('pointer').'Explore on your own</button></div></div>'
         .'<div class="tour-bar"><div class="tour-line"><div class="tour-steps" data-tour-steps></div></div>'
         .'<p class="tour-cap"><b data-tour-title>'.e($first['title']).'</b><span data-tour-say aria-live="polite">'.e($first['steps'][0]['say']).'</span></p>'
         .'<div class="tour-ctl">'.$button('prev', 'Step back', icon('back')).$button('toggle', 'Play', icon('play')).$button('next', 'Step on', icon('forward'))
-        .'<button type="button" class="tour-hand" data-tour-hand>'.icon('pointer').'<span>Take the mouse</span></button>'
+        .'<button type="button" class="tour-hand" data-tour-hand>'.icon('pointer').'<span>Explore</span></button>'
         .$button('full', 'Large', icon('expand')).$button('close', 'Close', icon('close')).'</div></div></div>'
         .($spare ? '' : '<ul class="tour-fallback">'.$captions.'</ul>').'</div>';
 }
 
 /** A button that shows a film in front of the page. */
-function watch(string $name, string $label = 'See it happen'): string
+function watch(string $name, string $label = 'See it in the tour'): string
 {
     $film = films()[$name] ?? throw new RuntimeException("no tour {$name} in tours.php");
     $seconds = (int) (round(array_sum(array_column($film['steps'], 'ms')) / 5000) * 5);
@@ -325,7 +333,7 @@ function film(string $name, string $caption = ''): string
     $film = films()[$name] ?? throw new RuntimeException("no tour {$name} in tours.php");
 
     return '<figure class="shot film"><div class="film-in">'.shot($film['shot'], 'Cipi Desktop: '.$film['title'], ['bare' => true, 'link' => false]).'<div class="film-go">'.watch($name, $film['title']).'</div></div>'
-        .'<figcaption>'.($caption !== '' ? $caption : e($film['sub']).'.').' It plays on the app itself: stop it, and try for yourself.</figcaption></figure>';
+        .'<figcaption>'.($caption !== '' ? $caption : e($film['sub']).'.').' From the <a href="/tour/?chapter='.e($name).'">product tour</a>: stop it when you like, and explore.</figcaption></figure>';
 }
 
 /**

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The tours of the site: films played on the interface itself (site/demo/), not on pictures of it, so whoever
+ * The product tour, a film for each chapter, played on the interface itself (site/tour/app/), not on pictures of it, so whoever
  * watches can take the mouse at any moment. assets/tour.js plays them; `node tools/docs-site/tours.mjs` runs them
  * all and says which step no longer finds what it looks for.
  *
@@ -173,7 +173,7 @@ return [
         'route' => '/sites',
         'shot' => 'new-site',
         'steps' => [
-            ['say' => 'Nothing to install first.', 'on' => '=New site', 'do' => 'click', 'until' => '~Start from', 'zoom' => 1.14, 'ms' => 2900],
+            ['say' => 'A new project begins here, and there is nothing to install first.', 'on' => '=New site', 'do' => 'click', 'until' => '~Start from', 'zoom' => 1.14, 'ms' => 2900],
             ['say' => 'Laravel in PHP, Rust or Go. WordPress with its administrator ready. Or a folder you have.', 'on' => '=Laravel', 'look' => '~Start from', 'zoom' => 1.22, 'ms' => 3400],
             ['say' => 'A name…', 'on' => '@[role=dialog] input:not([type=hidden])', 'do' => 'type', 'text' => 'bakery', 'look' => '@[role=dialog]', 'zoom' => 1.29, 'ms' => 2600],
             ['say' => '…how you want it…', 'on' => '~Next: Options', 'do' => 'click', 'until' => '~Create site', 'zoom' => 1.1, 'ms' => 3000],

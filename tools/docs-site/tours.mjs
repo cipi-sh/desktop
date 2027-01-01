@@ -1,5 +1,5 @@
-// Plays every tour of the site and says which step does not find what it looks for: for when a screen of the app
-// changes. The demo (npm run demo:build in apps/desktop) and the site (php build.php) have to be built first.
+// Plays every chapter of the product tour and says which step does not find what it looks for: for when a screen of the app
+// changes. The app in the browser (npm run tour:build in apps/desktop) and the site (php build.php) have to be built first.
 //
 //   node tools/docs-site/tours.mjs [name …] [--phone] [--pictures=folder]
 //
@@ -42,7 +42,7 @@ const play = async () => {
     const said = [];
     page.on('pageerror', (e) => said.push(e.message));
     page.on('console', (m) => m.type() === 'warning' && /step \d+/.test(m.text()) && said.push(m.text()));
-    await page.goto(`${base}/try/?film=${name}`);
+    await page.goto(`${base}/tour/?chapter=${name}`);
     const count = films[name].steps.length;
     for (let i = 0; i < count; i++) {
       const at = () => page.evaluate(() => { const p = [...globalThis.__tours.values()][0]; return [p.state, p.step]; });

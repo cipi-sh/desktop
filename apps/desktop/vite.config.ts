@@ -12,8 +12,8 @@ import { defineConfig, transformWithEsbuild, type Plugin } from "vite";
 const host = process.env.TAURI_DEV_HOST;
 
 /** The interface in a browser, with the app behind it played by `scripts/screenshots`:
- *  `npm run demo` serves it, `npm run demo:build` makes the one people try on
- *  desktop.cipi.sh. Never part of the app. */
+ *  `npm run demo` serves it, `npm run tour:build` makes the one of the
+ *  product tour on desktop.cipi.sh. Never part of the app. */
 function demo(): Plugin {
   const folder = new URL("../../scripts/screenshots/", import.meta.url);
   const areas = new URL("mocks/", folder);
@@ -31,7 +31,7 @@ function demo(): Plugin {
         ? {
             base: "./",
             build: {
-              outDir: "../../site/demo",
+              outDir: "../../site/tour/app",
               emptyOutDir: true,
               chunkSizeWarningLimit: 2000,
               rollupOptions: { output: { experimentalMinChunkSize: 24_000 } },
@@ -57,7 +57,7 @@ function demo(): Plugin {
       // The one file of `assets/` without a fingerprint in its name: it goes in its address.
       const fixtures = bundle["assets/fixtures.js"] as { code: string };
       const print = createHash("sha256").update(fixtures.code).digest("hex").slice(0, 8);
-      const source = [readFileSync(new URL("demo.js", folder), "utf8"), ...read()]
+      const source = [readFileSync(new URL("tour.js", folder), "utf8"), ...read()]
         .join("\n;\n")
         .replace("assets/fixtures.js", `assets/fixtures.js?v=${print}`);
       const { code } = await transformWithEsbuild(source, "played.js", { minify: true });

@@ -1,5 +1,5 @@
 /*
- * Runs before the made-up data in the demo of desktop.cipi.sh (`npm run demo:build`).
+ * Runs before the made-up data in the product tour of desktop.cipi.sh (`npm run tour:build`).
  */
 (() => {
   // What mock.js imports from the sources when they are served.

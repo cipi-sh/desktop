@@ -301,11 +301,11 @@
         "picture": "toolbox"
     },
     {
-        "slug": "try",
-        "title": "Try it {before you install it}",
-        "kicker": "The app, in the browser",
-        "path": "/try/",
-        "picture": "site-setup"
+        "slug": "tour",
+        "title": "Cipi Desktop, {chapter by chapter}",
+        "kicker": "Product tour",
+        "path": "/tour/",
+        "picture": "new-site"
     },
     {
         "slug": "updates",

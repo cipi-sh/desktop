@@ -1,4 +1,4 @@
-# Cipi Desktop 3.0.0 — the documentation
+# Cipi Desktop 3.1.0 — the documentation
 
 Source: https://desktop.cipi.sh/
 
@@ -60,7 +60,7 @@ URL: https://desktop.cipi.sh/docs/api/
 
 An API client inside Cipi Desktop: finds the OpenAPI file of your local sites, imports Postman, sends requests over HTTPS on .test, checks answers and exports OpenAPI 3.1.
 
-Found in your sites by itself. It plays on the app itself: stop it, and try for yourself.
+Found in your sites by itself. From the product tour: stop it when you like, and explore.
 Start from what you have
 
  An OpenAPI or Swagger file, in the project or served by it: Scramble, L5-Swagger, Scribe and the like;
@@ -97,7 +97,7 @@ URL: https://desktop.cipi.sh/docs/assistant/
 
 Use Claude Code, Codex or Cursor inside Cipi Desktop with your own subscription or API key: on one site, on the board, or on all your projects at once, with every change shown and undoable.
 
-One assistant, all your projects. It plays on the app itself: stop it, and try for yourself.
+One assistant, all your projects. From the product tour: stop it when you like, and explore.
 Sign in
 
 Claude Code, Codex and Cursor, as their makers ship them. If one is not installed, Cipi installs it. Sign in with your subscription, or add an API key: it is kept in the keychain of this computer. You can have more accounts of the same one, yours and the one of your company.
@@ -138,7 +138,7 @@ URL: https://desktop.cipi.sh/docs/brief/
 
 Write what a project has to do in Cipi Desktop: questions, thoughts, drawings and documents, as plain text in the repository, read by you and by your AI assistant.
 
-Write it, draw it, have it done. It plays on the app itself: stop it, and try for yourself.
+Write it, draw it, have it done. From the product tour: stop it when you like, and explore.
 Write in it
 
 The briefA few questions. Write as much as you know
@@ -238,7 +238,7 @@ URL: https://desktop.cipi.sh/docs/code/
 
 Edit a PHP project inside Cipi Desktop: files, tabs, search and replace, terminals with the right PHP, the .env by group, and a diff with the last commit.
 
-An editor, and an assistant beside it. It plays on the app itself: stop it, and try for yourself.
+An editor, and an assistant beside it. From the product tour: stop it when you like, and explore.
 Files, tabs, search
 
 Open a site and choose Code. Each file says what Git knows of it, and a right click has the rest: new, rename, move to the trash, a terminal there.
@@ -410,7 +410,7 @@ URL: https://desktop.cipi.sh/docs/database-client/
 
 Browse and edit MySQL, MariaDB, PostgreSQL, SQLite and Redis from Cipi Desktop, on your computer or behind SSH, with changes reviewed as SQL before they run.
 
-Local, or through SSH. It plays on the app itself: stop it, and try for yourself.
+Local, or through SSH. From the product tour: stop it when you like, and explore.
 Connect
 
 The services of this computer are at the top of the list: click and you are in. For another one, New connection, and paste an address or the .env of a Laravel project. Test goes step by step, so you see which one fails.
@@ -552,7 +552,7 @@ It is open source under the MIT licence, and it is based on Yerd by Forjed.
 
 Where to start
 
- Try it hereThe app in the browser, on made-up projects.
+ Product tourEighteen short chapters, on the app itself.
  Install itmacOS or Linux, with the app or without.
  Your first siteFrom a folder to an address in the browser.
  Coming from another toolHerd, Valet, Lerd, Flock or EnvKit: bring your sites.
@@ -647,7 +647,7 @@ A project that does not exist yet
 
 New site creates it and serves it: Laravel, WordPress, Slim, CodeIgniter or CakePHP. It installs what is missing on the way, Composer and Node included. See New project.
 
-Laravel, WordPress and others. It plays on the app itself: stop it, and try for yourself.
+Laravel, WordPress and others. From the product tour: stop it when you like, and explore.
 
 Turn HTTPS on
 
@@ -696,7 +696,7 @@ URL: https://desktop.cipi.sh/docs/git/
 
 See what each repository needs in Cipi Desktop: changes to commit, commits to push, conflicts to resolve. Stage by line, and stop before a secret is committed.
 
-And only that. It plays on the app itself: stop it, and try for yourself.
+And only that. From the product tour: stop it when you like, and explore.
 It uses the git of your computer, with your settings, your credentials and your hooks. Fetch all asks every remote what is new.
 
 Commit
@@ -780,18 +780,18 @@ One or the other: the script stops if the app is already installed on that compu
 
 URL: https://desktop.cipi.sh/
 
-Your PHP projects on .test with the editor, an AI assistant, databases, SSH, an API client and security checks in one window. Without Docker. Free, open source, for macOS and Linux. Try it in the browser.
+Your PHP projects on .test with the editor, an AI assistant, databases, SSH, an API client and security checks in one window. Without Docker. Free, open source, for macOS and Linux. Take the product tour.
 
 From git clone to online, in one window
 
  Cipi Desktop serves your PHP projects on .test, and keeps beside them all that a project asks for: the editor and an assistant, the databases, the servers, the API, the board with what is left to do.
 
  Download
- Use it, right here
+ Take the product tour
 
  macOS on Apple silicon, and Linux · free and open source
 
- This is the app, running in the page on made-up projects. Press Take the mouse and click what you like.
+ The tour runs on the app itself, with sample projects. Press Explore and click what you like, or see all eighteen chapters.
 
  Fourteen tools, one sidebar
 
@@ -1042,7 +1042,7 @@ claude mcp add --scope user cipi-local -- cipi-local mcp
  Closed to the networkDatabases and mail answer to this computer only
  Without admin rightsIt works on a company laptop too
  Clean to removeOne command takes back what it set
- Easy to tryIt reads your sites from Herd or Valet, and leaves them there
+ Easy to switchIt reads your sites from Herd or Valet, and leaves them there
  Open source, MITAll in one repository, no paid version
 
  A few minutes from now
@@ -1076,8 +1076,8 @@ sudo pacman -U ./Cipi_Linux_x86_64_v*.pkg.tar.zst
 
  Something else? Ask on GitHub.
 
- Is that really the app, up there?
-Yes: the same interface, built for the browser, on made-up projects. What is missing is your computer, so no PHP runs and the assistant repeats a part it has learnt. Try it in a page of its own.
+ Is the product tour a recording?
+No: it is the interface of the app, with sample projects in place of yours. You can stop it and click what you like. No PHP runs there, and the assistant has its lines written. The whole tour has eighteen chapters.
 Is it free?
 Yes, all of it. It is open source under the MIT licence and there is no paid version. The assistants are not ours: for those you use the subscription or the API key you have.
 Do I need a Cipi server, or an account?
@@ -1102,9 +1102,9 @@ The part that serves your sites is based on Yerd by Forjed, and we thank them fo
  Open your folder.
 They are all there.
 
- And if you are not sure yet, it is running in the browser too.
+ Or look around first: the product tour takes a few minutes.
 
- Download Try it in the browser
+ Download Take the product tour
 
 ---
 
@@ -1235,7 +1235,7 @@ URL: https://desktop.cipi.sh/docs/images/
 
 Edit and lighten the pictures of your sites in Cipi Desktop: remove a background, crop, colours, effects, WebP and AVIF, one or many at once. They never leave your computer.
 
-And make the heavy ones light. It plays on the app itself: stop it, and try for yourself.
+And make the heavy ones light. From the product tour: stop it when you like, and explore.
 Edit one
 
 Drop it on the page, paste it, or open it from a site. PNG, JPEG, WebP, GIF, SVG, ICO and BMP; AVIF, HEIC and TIFF where the system reads them.
@@ -1267,7 +1267,7 @@ URL: https://desktop.cipi.sh/docs/insights/
 
 Time every request of a local PHP site and find N+1, duplicate and slow queries, with nothing to add to the project. Dumps, jobs, logs and mail as they happen.
 
-The N+1, with its file and its line. It plays on the app itself: stop it, and try for yourself.
+The N+1, with its file and its line. From the product tour: stop it when you like, and explore.
 Record a site
 
  Open Insights and choose Add a site.
@@ -1433,7 +1433,7 @@ URL: https://desktop.cipi.sh/docs/mail/
 
 Cipi Desktop catches every email your local projects send, with nothing to install: read the HTML, the text, the headers and the attachments. Nothing goes out.
 
-Caught here, never delivered. It plays on the app itself: stop it, and try for yourself.
+Caught here, never delivered. From the product tour: stop it when you like, and explore.
 Point the project at it
 
 .env
@@ -1478,7 +1478,7 @@ URL: https://desktop.cipi.sh/docs/new-project/
 
 Create a Laravel, WordPress, Slim, CodeIgniter or CakePHP project in Cipi Desktop, with its tools, its database and its .test address. Laravel in PHP, Rust or Go.
 
-Laravel, WordPress and others. It plays on the app itself: stop it, and try for yourself.
+Laravel, WordPress and others. From the product tour: stop it when you like, and explore.
 What you can start from
 
 StarterWhat happens
@@ -1580,7 +1580,7 @@ URL: https://desktop.cipi.sh/docs/online/
 
 Compare a local project with its server in Cipi Desktop, deploy it, and bring the online database to your computer with the personal data made up.
 
-The real one, without the people. It plays on the app itself: stop it, and try for yourself.
+The real one, without the people. From the product tour: stop it when you like, and explore.
 Where the code is
 
 Here, on the remote and on the server, with the commits that are missing in each place, and the one thing to do next, with its button: commit, push, pull or deploy. Under it, what differs: the version of PHP, and the names of the settings that are in one place only. Their values are not shown.
@@ -1790,7 +1790,7 @@ URL: https://desktop.cipi.sh/docs/project-docs/
 
 Write how a project works in Cipi Desktop: pages in a tree, committed with the code in .docs, with drawings, and a warning when the code they describe has changed.
 
-Pages that live with the code. It plays on the app itself: stop it, and try for yourself.
+Pages that live with the code. From the product tour: stop it when you like, and explore.
 Start
 
 Choose a site, then an empty page, or let the assistant read the project and write the ones worth having. You correct them.
@@ -1934,7 +1934,7 @@ URL: https://desktop.cipi.sh/docs/security/
 
 Cipi Desktop looks at your local Laravel and WordPress sites all day: vulnerable packages, secrets in the code, open settings, risky code. With why it matters and how to fix it.
 
-Your sites, looked at all day long. It plays on the app itself: stop it, and try for yourself.
+Your sites, looked at all day long. From the product tour: stop it when you like, and explore.
 Turn it on
 
 The watch is off until you turn it on. Then you choose how often, from every hour to every week, and which sites. It also looks again when something changes: the packages, the settings, the plugins, a new commit. Until then, Look at all now does it once.
@@ -2000,7 +2000,7 @@ URL: https://desktop.cipi.sh/docs/services/
 
 MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch, S3 storage and Laravel Reverb on your computer without Docker, with backups and snapshots.
 
-MySQL, PostgreSQL, Redis and others. It plays on the app itself: stop it, and try for yourself.
+MySQL, PostgreSQL, Redis and others. From the product tour: stop it when you like, and explore.
 Which ones
 
 ServiceName in the terminalPort
@@ -2074,7 +2074,7 @@ URL: https://desktop.cipi.sh/docs/setup/
 
 The wizard of Cipi Desktop reads a Laravel or WordPress project and sets up what is missing: packages, .env, database, HTTPS, mail, queue, scheduled tasks and front end.
 
-What it is missing, in one go. It plays on the app itself: stop it, and try for yourself.
+What it is missing, in one go. From the product tour: stop it when you like, and explore.
 Start it
 
 Open the site and choose Set up. Cipi has looked at its files, its settings and the services of this computer, and shows one line for each thing that is missing. What is right already is at the bottom, out of the way.
@@ -2114,7 +2114,7 @@ https://calm-river-1234.trycloudflare.com
 
 No account, nothing to open on the router. Or Share in the app, which shows the code to scan as well.
 
-A public address, while you need it. It plays on the app itself: stop it, and try for yourself.
+A public address, while you need it. From the product tour: stop it when you like, and explore.
 
 Through whom
 
@@ -2229,7 +2229,7 @@ URL: https://desktop.cipi.sh/docs/ssh/
 
 A terminal on your servers and their files over SFTP, inside Cipi Desktop: connections and keys in an encrypted vault, jump hosts, split panes, fingerprints checked.
 
-Each one by its name. It plays on the app itself: stop it, and try for yourself.
+Each one by its name. From the product tour: stop it when you like, and explore.
 Add a server
 
 SSH › New connection. Paste the command you use now, ssh -p 2222 deploy@web.example.com, and the form fills itself. The servers of your ~/.ssh/config come in all together from Import.
@@ -2343,7 +2343,7 @@ URL: https://desktop.cipi.sh/docs/toolbox/
 
 Check a site or a project, read a certificate, decode a token, write a cron line, turn curl into Laravel: the small tools of every day, on your computer.
 
-It knows which tool reads it. It plays on the app itself: stop it, and try for yourself.
+It knows which tool reads it. From the product tour: stop it when you like, and explore.
 Paste what you have
 
 The first page is one box. Write a word, or paste what you have in your hands: a JWT, a curl, a date, a hash, a domain. It says what it looks like and which tools read it, and Enter opens the tool with your text in it. What you paste is read on this computer.
@@ -2371,17 +2371,19 @@ Passwords, secrets and tokens are forgotten when you leave the page.
 
 ---
 
-# Try it in the browser
+# Product tour
 
-URL: https://desktop.cipi.sh/try/
+URL: https://desktop.cipi.sh/tour/
 
-Cipi Desktop running in this page on made-up projects: short films that play on the app itself, and the mouse is yours whenever you want it. Nothing to install.
+The product tour of Cipi Desktop in eighteen short chapters, from a new project to what is online. It plays on the app itself, and you can stop it and explore at any moment.
 
-Try it, before you install it
+Product tour
 
- This is the app, on made-up projects. Watch one of the films, or take the mouse whenever you like.
+ Eighteen short chapters, from a new project to what is online. Stop at any moment, and explore on your own.
 
- What is missing here is your computer: in this page no PHP runs, no server answers, and the assistant repeats a part it has learnt. Installed, it is all real, and on your own files.
+ Start Build Look inside Go online And every day
+
+ The tour runs on the interface of the app with sample projects: no PHP runs here, no server answers, and the assistant has its lines written. Installed, it is all real, and on your own files.
 
  DownloadHow to install it
 

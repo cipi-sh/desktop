@@ -18,7 +18,7 @@ $prev = $index !== false && $index > 0 ? $flat[$index - 1] : null;
 $next = $index !== false && $index < count($flat) - 1 ? $flat[$index + 1] : null;
 $section = $isDocs && $index !== false ? $flat[$index]['section'] : null;
 $header = [
-    ['/try/', 'Try it'],
+    ['/tour/', 'Product tour'],
     ['/docs/', 'Docs'],
     ['/docs/install/', 'Install'],
     ['/docs/compare/', 'Compare'],
@@ -149,7 +149,7 @@ $ld = [
         <a class="brand" href="/"><?= logo() ?><span>Cipi Desktop</span></a>
         <p>Your PHP projects, and everything beside them, in one window. For macOS and Linux.<br>Open source, MIT, made by <a href="https://web.ap.it/">Andrea Pollastri</a>.</p>
       </div>
-      <div><h4>Start</h4><ul><li><a href="/try/">Try it in the browser</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-site/">Your first site</a></li><li><a href="/docs/coming-from/">Coming from another tool</a></li><li><a href="/docs/compare/">Compare</a></li></ul></div>
+      <div><h4>Start</h4><ul><li><a href="/tour/">Product tour</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-site/">Your first site</a></li><li><a href="/docs/coming-from/">Coming from another tool</a></li><li><a href="/docs/compare/">Compare</a></li></ul></div>
       <div><h4>Docs</h4><ul><li><a href="/docs/sites/">Sites</a></li><li><a href="/docs/setup/">The wizard</a></li><li><a href="/docs/code/">Code</a></li><li><a href="/docs/assistant/">The assistant</a></li><li><a href="/docs/insights/">Insights</a></li><li><a href="/docs/cli/">The command line</a></li></ul></div>
       <div><h4>Project</h4><ul><li><a href="<?= REPO ?>">GitHub</a></li><li><a href="<?= REPO ?>/releases">Releases</a></li><li><a href="<?= REPO ?>/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="<?= REPO ?>/issues">Issues</a></li><li><a href="https://cipi.sh/">Cipi, for servers</a></li></ul></div>
     </div>
@@ -167,7 +167,7 @@ $ld = [
 </div>
 <?php if (str_contains($content, 'data-tour')): ?>
 <?php if (! str_contains($content, 'data-tours=')): ?><?= player([array_key_first(films())], ['spare' => true]) ?><?php endif ?>
-<script src="<?= e(asset('tour.js')) ?>" data-films="<?= e(asset('tours.json')) ?>" data-demo="<?= e(asset('demo')) ?>" defer></script>
+<script src="<?= e(asset('tour.js')) ?>" data-films="<?= e(asset('tours.json')) ?>" data-app="<?= e(asset('app')) ?>" defer></script>
 <?php endif ?>
 <script src="<?= e(asset('site.js')) ?>" defer></script>
 </body>

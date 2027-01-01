@@ -1,7 +1,7 @@
 <?php
 
 $faq = [
-    ['Is that really the app, up there?', 'Yes: the same interface, built for the browser, on made-up projects. What is missing is your computer, so no PHP runs and the assistant repeats a part it has learnt. <a href="/try/">Try it in a page of its own</a>.'],
+    ['Is the product tour a recording?', 'No: it is the interface of the app, with sample projects in place of yours. You can stop it and click what you like. No PHP runs there, and the assistant has its lines written. <a href="/tour/">The whole tour</a> has eighteen chapters.'],
     ['Is it free?', 'Yes, all of it. It is open source under the MIT licence and there is no paid version. The assistants are not ours: for those you use the subscription or the API key you have.'],
     ['Do I need a Cipi server, or an account?', 'Neither. Cipi Desktop works on its own, and there is nothing to sign in to. If you have servers with <a href="https://cipi.sh/">Cipi</a>, the same app <a href="/docs/servers/">runs them too</a>.'],
     ['Does it use Docker?', 'No. PHP, Node and the databases run as normal programs of your account, on your own files. Nothing to synchronise, and no virtual machine that eats your memory. See <a href="/docs/how-it-works/">how it works</a>.'],
@@ -46,7 +46,7 @@ return [
     'path' => '/',
     'title' => 'Cipi Desktop: from git clone to online, in one window',
     'seo_title' => 'Cipi Desktop: local PHP environment, and everything beside it',
-    'description' => 'Your PHP projects on .test with the editor, an AI assistant, databases, SSH, an API client and security checks in one window. Without Docker. Free, open source, for macOS and Linux. Try it in the browser.',
+    'description' => 'Your PHP projects on .test with the editor, an AI assistant, databases, SSH, an API client and security checks in one window. Without Docker. Free, open source, for macOS and Linux. Take the product tour.',
     'layout' => 'home',
     'og' => ['title' => 'From git clone to online, {in one window}', 'kicker' => 'For macOS and Linux'],
     'faq' => $faq,
@@ -59,14 +59,14 @@ return [
       <p class="lede">Cipi Desktop serves your PHP projects on <code>.test</code>, and keeps beside them all that a project asks for: the editor and an assistant, the databases, the servers, the API, the board with what is left to do.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="<?= REPO ?>/releases/latest"><?= icon('download') ?><span data-os>Download</span></a>
-        <a class="btn btn-ghost" href="#tour" data-tour="here"><?= icon('pointer') ?>Use it, right here</a>
+        <a class="btn btn-ghost" href="#tour" data-tour="here"><?= icon('play') ?>Take the product tour</a>
       </div>
       <p class="tagline">macOS on Apple silicon, and Linux · <strong>free and open source</strong></p>
     </div>
   </div>
   <div class="wrap wrap-wide">
     <?= player(['setup', 'code', 'slow', 'online', 'api', 'plan'], ['auto' => true, 'id' => 'tour', 'shot' => 'sites']) ?>
-    <p class="hero-note">This is the app, running in the page on made-up projects. Press <strong>Take the mouse</strong> and click what you like.</p>
+    <p class="hero-note">The tour runs on the app itself, with sample projects. Press <strong>Explore</strong> and click what you like, or see <a href="/tour/">all eighteen chapters</a>.</p>
   </div>
 </section>
 
@@ -87,7 +87,7 @@ return [
           <ul><?php foreach ($does as $d): ?><li><?= e($d) ?></li><?php endforeach ?></ul>
           <div class="map-go">
             <?= $film !== '' ? watch($film) : '' ?>
-            <button type="button" class="watch watch-use" data-tour="use" data-route="<?= e($route) ?>"><?= icon('pointer') ?><span>Use it here</span></button>
+            <button type="button" class="watch watch-use" data-tour="use" data-route="<?= e($route) ?>"><?= icon('pointer') ?><span>Explore it</span></button>
           </div>
           <a class="more" href="<?= $more ?>">More about <?= e($name) ?> <?= icon('arrow') ?></a>
         </div>
@@ -203,7 +203,7 @@ return [
             ['lock', 'Closed to the network', 'Databases and mail answer to this computer only', '/docs/privacy/#network'],
             ['fingerprint', 'Without admin rights', 'It works on a company laptop too', '/docs/how-it-works/#no-root'],
             ['refresh', 'Clean to remove', 'One command takes back what it set', '/docs/install/#uninstall'],
-            ['swap', 'Easy to try', 'It reads your sites from Herd or Valet, and leaves them there', '/docs/coming-from/'],
+            ['swap', 'Easy to switch', 'It reads your sites from Herd or Valet, and leaves them there', '/docs/coming-from/'],
             ['code', 'Open source, MIT', 'All in one repository, no paid version', REPO],
         ] as [$i, $n, $t, $href]): ?>
           <a class="connector" href="<?= $href ?>"><?= icon($i) ?><span><b><?= e($n) ?></b><span><?= e($t) ?></span></span></a>
@@ -254,8 +254,8 @@ sudo pacman -U ./Cipi_Linux_x86_64_v*.pkg.tar.zst", 'bash', 'The one of your dis
 <section class="cta-band">
   <?= logo() ?>
   <h2>Open your folder.<br>They are all there.</h2>
-  <p>And if you are not sure yet, it is running in the browser too.</p>
-  <div class="hero-cta"><a class="btn btn-primary" href="<?= REPO ?>/releases/latest"><?= icon('download') ?>Download</a><a class="btn btn-ghost" href="/try/"><?= icon('pointer') ?>Try it in the browser</a></div>
+  <p>Or look around first: the product tour takes a few minutes.</p>
+  <div class="hero-cta"><a class="btn btn-primary" href="<?= REPO ?>/releases/latest"><?= icon('download') ?>Download</a><a class="btn btn-ghost" href="/tour/"><?= icon('play') ?>Take the product tour</a></div>
 </section>
 <?php },
 ];

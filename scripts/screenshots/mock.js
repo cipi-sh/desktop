@@ -972,12 +972,12 @@
     transformCallback: (cb) => { const id = ++cbId; callbacks[id] = cb; return id; },
     unregisterCallback: () => {},
     convertFileSrc: (s) => s,
-    invoke: async (cmd, args) => {
+    invoke: async (cmd, args, options) => {
       if (cmd.startsWith("plugin:")) return pluginReply(cmd);
       const f = await load();
       if (DAEMON_CMDS.has(cmd) && daemonDown(cmd)) throw ipcError("daemon unreachable", "unreachable");
       const handler = handlers.get(cmd);
-      if (handler) return handler(args, f);
+      if (handler) return handler(args, f, options);
       console.debug("unmocked:", cmd, JSON.stringify(args ?? {}));
       return { type: "ok" };
     },

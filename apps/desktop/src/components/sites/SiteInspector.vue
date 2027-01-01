@@ -7,6 +7,7 @@ import {
   FolderOpen,
   Lock,
   LockOpen,
+  SlidersHorizontal,
   SquareTerminal,
   Star,
   Trash2,
@@ -14,6 +15,7 @@ import {
 } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 
 import SiteActionsMenu from "@/components/sites/SiteActionsMenu.vue";
 import SiteCodeCard from "@/components/sites/SiteCodeCard.vue";
@@ -88,7 +90,8 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const { supportsPathInstall, isMac } = usePlatform();
+const router = useRouter();
+const { supportsPathInstall } = usePlatform();
 
 const drawer = computed(() => props.mode === "drawer");
 const shown = computed(() => (drawer.value ? !!props.open : true) && props.site !== null);
@@ -120,6 +123,11 @@ const status = computed(() => (props.site ? servingState(props.site, props.repor
 
 function openSite(site: SiteEntry): void {
   void toastOnError(t("sites.inspector.openSiteFailed"), () => openInBrowser(siteUrl(site, props.report)));
+}
+
+/** Opens the page of the site, where its code and its settings are. */
+function work(site: SiteEntry, tab: string, query: Record<string, string> = {}): void {
+  void router.push({ name: "site", params: { name: site.name, tab }, query });
 }
 
 function openTerminal(site: SiteEntry): void {
@@ -221,20 +229,14 @@ onMounted(() => {
           >
             <Star :class="site.favourite ? 'fill-current' : ''" />
           </Button>
-          <Button
-            v-if="supportsPathInstall"
-            variant="outline"
-            :class="INSPECTOR_TOOL"
-            :title="editor.editorTooltip.value"
-            @click="editor.openEditor(site)"
-          >
-            <Code2 /> {{ $t("sites.inspector.editor") }}
+          <Button variant="outline" :class="INSPECTOR_TOOL" data-testid="inspector-code" @click="work(site, 'code')">
+            <Code2 /> {{ $t("sites.inspector.code") }}
           </Button>
-          <Button variant="outline" :class="INSPECTOR_TOOL" @click="openTerminal(site)">
+          <Button variant="outline" :class="INSPECTOR_TOOL" data-testid="inspector-env" @click="work(site, 'env')">
+            <SlidersHorizontal /> {{ site.framework === "wordpress" ? "wp-config" : ".env" }}
+          </Button>
+          <Button variant="outline" :class="INSPECTOR_TOOL" data-testid="inspector-terminal" @click="work(site, 'code', { terminal: '1' })">
             <SquareTerminal /> {{ $t("sites.inspector.terminal") }}
-          </Button>
-          <Button variant="outline" :class="INSPECTOR_TOOL" @click="reveal(site)">
-            <FolderOpen /> {{ isMac ? "Finder" : $t("sites.inspector.files") }}
           </Button>
           <SiteActionsMenu
             v-model:layer-open="layerOpen"
@@ -262,6 +264,8 @@ onMounted(() => {
             @export-project-file="(s) => emit('exportProjectFile', s)"
             @import-settings="(s) => emit('importSettings', s)"
             @change-ide="changeIde"
+            @open-editor="editor.openEditor"
+            @open-terminal="openTerminal"
           />
         </div>
 

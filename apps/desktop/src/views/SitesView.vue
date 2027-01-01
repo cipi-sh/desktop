@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import { ChevronDown, FileInput, FolderMinus, FolderPlus, Layers, Link2, Plus, SearchX, Trash2 } from "lucide-vue-next";
 
 import NewSiteDialog from "@/components/site-create/NewSiteDialog.vue";
@@ -51,7 +52,6 @@ import { useOperations } from "@/composables/useOperations";
 import { loadPlatform, usePlatform } from "@/composables/usePlatform";
 import { usePoll } from "@/composables/usePoll";
 import { useResource } from "@/composables/useResource";
-import { openSiteInEditor } from "@/composables/useSiteEditor";
 import { useTld } from "@/composables/useTld";
 import { useToast } from "@/composables/useToast";
 import { useWideLayout } from "@/composables/useWideLayout";
@@ -67,7 +67,6 @@ import {
   migrationCandidates,
   nodeSites,
   openInBrowser,
-  openInTerminal,
   openPath,
   park,
   pickDirectory,
@@ -101,10 +100,11 @@ import type {
 import { checkProviderStart, cleanupFailedMessage, cleanupUnknownMessage, siteShare, unsupportedProviderMessage } from "@/lib/share";
 
 const { t } = useI18n();
+const router = useRouter();
 const toast = useToast();
 const operations = useOperations();
 const { report } = useDaemon();
-const { home, supportsPathInstall } = usePlatform();
+const { home } = usePlatform();
 
 // Cached SWR resource shared with the Overview and the command palette (same
 // "sites" key + fetcher), so revisits render instantly instead of flashing.
@@ -304,14 +304,13 @@ async function openSite(name: string): Promise<void> {
   await toastOnError(t("sites.view.openSiteFailed"), () => openInBrowser(siteUrl(site, report.value)));
 }
 
+/** Opens the page of a site on its code, with a terminal when asked for. */
 function openEditorFor(name: string): void {
-  if (supportsPathInstall.value) void openSiteInEditor(name);
+  void router.push({ name: "site", params: { name, tab: "code" } });
 }
 
-async function openTerminalFor(name: string): Promise<void> {
-  const site = siteByName(name);
-  if (!site) return;
-  await toastOnError(t("sites.view.openTerminalFailed"), () => openInTerminal(site.document_root));
+function openTerminalFor(name: string): void {
+  void router.push({ name: "site", params: { name, tab: "code" }, query: { terminal: "1" } });
 }
 
 async function copyUrlOf(name: string): Promise<void> {

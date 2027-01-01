@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  AppWindow,
   Check,
   Code2,
   Copy,
@@ -106,6 +107,8 @@ const emit = defineEmits<{
   exportProjectFile: [site: SiteEntry];
   importSettings: [site: SiteEntry];
   changeIde: [value: string];
+  openEditor: [site: SiteEntry];
+  openTerminal: [site: SiteEntry];
 }>();
 
 const layerOpen = defineModel<boolean>("layerOpen", { default: false });
@@ -305,6 +308,12 @@ async function closeLan(name: string): Promise<void> {
           >
             <FileInput class="size-4" />
             {{ $t("sites.migration.menuItem", { tool: toolsLabel(importTools) }) }}
+          </DropdownMenuItem>
+          <DropdownMenuItem v-if="editorAvailable" data-testid="open-editor-item" @select="emit('openEditor', site)">
+            <AppWindow class="size-4" /> {{ $t("sites.actions.openEditor") }}
+          </DropdownMenuItem>
+          <DropdownMenuItem data-testid="open-terminal-item" @select="emit('openTerminal', site)">
+            <SquareTerminal class="size-4" /> {{ $t("sites.actions.openTerminal") }}
           </DropdownMenuItem>
           <DropdownMenuSub v-if="editorAvailable">
             <DropdownMenuSubTrigger>

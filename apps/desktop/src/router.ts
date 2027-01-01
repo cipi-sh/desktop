@@ -54,6 +54,13 @@ export const router = createRouter({
       component: () => import("@/views/SitesView.vue"),
     },
     {
+      // One site: its code, its settings, what is online.
+      path: "/sites/:name/:tab?",
+      name: "site",
+      meta: { title: "nav.sites", roomy: "full" },
+      component: () => import("@/areas/site/SitePage.vue"),
+    },
+    {
       path: "/tooling",
       name: "tooling",
       meta: { title: "nav.tooling" },

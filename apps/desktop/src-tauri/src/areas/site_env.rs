@@ -207,7 +207,10 @@ mod tests {
             inside(&root, "app/User.php").unwrap(),
             real.join("app/User.php")
         );
-        assert_eq!(inside(&root, "app/New.php").unwrap(), real.join("app/New.php"));
+        assert_eq!(
+            inside(&root, "app/New.php").unwrap(),
+            real.join("app/New.php")
+        );
         for bad in ["../secret", "app/../../secret", "/etc/passwd"] {
             assert_eq!(inside(&root, bad).unwrap_err().code, "invalid", "{bad}");
         }

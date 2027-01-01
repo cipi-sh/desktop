@@ -6,16 +6,21 @@
 //! socket. The behaviour is in library crates; this module holds what the
 //! areas share (the secret store and the vault) and their Tauri commands.
 
+pub mod assistants;
 pub mod connectors;
 pub mod db;
 pub mod git;
+pub mod local_shell;
 pub mod servers;
+pub mod site_code;
 pub mod site_env;
+pub mod site_files;
+pub mod site_keep;
 pub mod ssh;
 pub mod toolbox;
 pub mod vault;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
 use cipi_secrets::{SecretStore, StoreKind};
@@ -47,6 +52,11 @@ impl Areas {
             vault: Mutex::new(None),
             remote: Mutex::new(None),
         }
+    }
+
+    /// Where the areas keep their files.
+    pub fn folder(&self) -> &Path {
+        &self.dir
     }
 
     /// The secret store of this computer. May block: call it in [`blocking`].

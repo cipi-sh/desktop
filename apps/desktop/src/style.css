@@ -214,6 +214,10 @@
   ::-webkit-scrollbar-corner {
     background: transparent;
   }
+  /* A row of tabs scrolls without showing it. */
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @layer base {

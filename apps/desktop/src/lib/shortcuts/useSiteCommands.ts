@@ -1,6 +1,6 @@
 /**
  * Dynamic command-palette entries for the user's sites: per site "Open
- * {domain}", "Show {domain}" and "Secure/Unsecure {domain}". The palette lists
+ * {domain}", "Edit {domain}", "Show {domain}" and "Secure/Unsecure {domain}". The palette lists
  * them once something is typed.
  *
  * The list is fetched lazily when the palette opens (sites aren't in the daemon
@@ -11,7 +11,7 @@
  * depending on it directly would churn the list and reset the palette selection
  * while it is open.
  */
-import { ExternalLink, Globe, Lock, LockOpen } from "lucide-vue-next";
+import { Code2, ExternalLink, Globe, Lock, LockOpen } from "lucide-vue-next";
 import { computed, watch, type Component, type Ref } from "vue";
 import { useRouter } from "vue-router";
 
@@ -28,6 +28,7 @@ import { sitesSelectIntent } from "./sitesIntent";
 
 export interface SiteCommandHandlers {
   onOpen: (site: Site) => void;
+  onEdit: (site: Site) => void;
   onShow: (site: Site) => void;
   onToggleSecure: (site: Site) => void;
 }
@@ -58,6 +59,7 @@ export function buildSiteCommands(
     });
     return [
       entry("open", "palette.siteOpen", ExternalLink, () => handlers.onOpen(s)),
+      entry("edit", "palette.siteEdit", Code2, () => handlers.onEdit(s)),
       entry("show", "palette.siteShow", Globe, () => handlers.onShow(s)),
       s.secure
         ? entry("secure", "palette.siteUnsecure", LockOpen, () => handlers.onToggleSecure(s))
@@ -89,6 +91,7 @@ export function useSiteCommands(paletteOpen: Ref<boolean>): Ref<Command[]> {
 
   const handlers: SiteCommandHandlers = {
     onOpen: (s) => void openInBrowser(siteUrl(s, report.value)),
+    onEdit: (s) => void router.push({ name: "site", params: { name: s.name, tab: "code" } }),
     onShow: (s) => {
       sitesSelectIntent.value = s.name;
       void router.push("/sites");

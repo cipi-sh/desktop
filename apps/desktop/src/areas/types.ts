@@ -48,6 +48,6 @@ declare module "vue-router" {
   interface RouteMeta {
     area?: AreaId;
     /** The page is short of room: in a narrow window the sidebar starts folded. */
-    roomy?: boolean;
+    roomy?: boolean | "full";
   }
 }

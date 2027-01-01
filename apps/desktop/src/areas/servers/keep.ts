@@ -19,6 +19,9 @@ export interface DatabaseCredentials {
   password: string;
   /** As the server calls it: `mariadb`, `mysql`, `pgsql`. */
   engine: string | null;
+  /** Where it listens, when that is not the server itself. */
+  host?: string;
+  port?: number;
 }
 
 export interface Credentials {
@@ -131,7 +134,7 @@ async function put<T extends ItemData>(old: string | undefined, fresh: { name: s
 
 /** The item of a database behind one of the connections `through`. */
 async function savedDatabase(items: readonly ItemSummary[], through: ReadonlySet<string>, database: DatabaseCredentials): Promise<string | undefined> {
-  const like = items.filter((i) => i.kind === "database" && i.detail === `${database.user}@${LOCAL}` && i.via !== null && through.has(i.via));
+  const like = items.filter((i) => i.kind === "database" && i.detail === `${database.user}@${database.host ?? LOCAL}` && i.via !== null && through.has(i.via));
   for (const { id } of like) {
     if (((await vaultItem(id)).data as DatabaseData).database === database.name) return id;
   }
@@ -165,7 +168,7 @@ export async function keep(server: Server, found: Credentials): Promise<Kept> {
     const all = new Set([through, ...known.map((i) => i.id)]);
     for (const database of found.databases) {
       const engine = await engineOf(server, database);
-      const data: DatabaseData = { ...emptyDatabase(engine), host: LOCAL, username: database.user, database: database.name, ssh_id: through, environment };
+      const data: DatabaseData = { ...emptyDatabase(engine), host: database.host ?? LOCAL, ...(database.port ? { port: database.port } : {}), username: database.user, database: database.name, ssh_id: through, environment };
       const id = await put(await savedDatabase(items, all, database), { name: `${database.name} on ${server.name}`, folder, data }, { password: database.password });
       kept.databaseId ??= id;
     }

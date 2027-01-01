@@ -21,7 +21,7 @@ const READ = [
   ".env", ".env.local", ".env.example", "composer.json", "package.json", "config/database.php", "config/application.php", "routes/console.php", "app/Console/Kernel.php", "bootstrap/app.php",
 ];
 
-async function textOf(site: string, path: string): Promise<string | null> {
+export async function textOf(site: string, path: string): Promise<string | null> {
   try {
     return (await readFile(site, path)).text;
   } catch {
@@ -76,6 +76,73 @@ export async function gather(site: SiteEntry, urlWhen: (secure: boolean) => stri
     facts.wordpress = { installed: home !== null, home: home?.filter(Boolean).pop() ?? "", admins: (admins ?? []).filter(Boolean) };
   }
   return facts;
+}
+
+/** What a setup does to this computer. `running` is told which command can be
+ *  stopped now. */
+export function toolsFor(name: string, site: () => SiteEntry, daemon: ReturnType<typeof useDaemon>, say: (line: string) => void, running: (id: string) => void = () => undefined): Tools {
+  return {
+    run: async (command) => {
+      const id = crypto.randomUUID();
+      running(id);
+      try {
+        return await runIn(name, id, command, say);
+      } finally {
+        running("");
+      }
+    },
+    read: async (path) => {
+      try {
+        return await readFile(name, path);
+      } catch (e) {
+        if (e instanceof IpcError && e.code === "not_found") return null;
+        throw e;
+      }
+    },
+    write: async (path, text, stamp) => {
+      if (stamp === null) {
+        const folder = path.split("/").slice(0, -1).join("/");
+        // It is fine when the folder is there already.
+        if (folder) await makeFile(name, folder, true).catch(() => undefined);
+        await makeFile(name, path);
+      }
+      await writeFile(name, path, text, stamp);
+    },
+    startService,
+    addService: (type, version, port, forSite) => addService({ type_id: type, site: forSite, version, port, autostart: true }),
+    databases: async (service) => {
+      // A server that has just started may need a moment before it answers.
+      for (let left = 20; ; left--) {
+        try {
+          return (await listDatabases(service)).map((d) => d.name);
+        } catch (e) {
+          if (left === 0) throw e;
+          await new Promise((done) => setTimeout(done, 500));
+        }
+      }
+    },
+    createDatabase,
+    setSecure: (on) => setSecure(name, on),
+    addProcess: (spec) => addSiteProcess(name, spec),
+    setAutoLogin: (user) => setWordpressAutoLogin(name, true, user),
+    catchMail: async () => {
+      await setMailEnabled(true);
+      say("The engine of Cipi starts again, with the mail catcher on.");
+      const back = await restartAndAwait(daemon);
+      if (!back.ok) throw new Error(back.message ?? "The engine did not come back in time. Look at it in Local, Overview.");
+    },
+    install: async (tool) => {
+      say(`${tool} is not on this computer: it is installed.`);
+      const ended = await pollJobToEnd(await installToolStreamed(tool), (lines) => lines.forEach(say));
+      if (ended.state !== "succeeded") throw new Error(`${tool} could not be installed. What it said is below.`);
+    },
+    reverbSettings: async (service, secure) => {
+      const port = (await listServices()).find((s) => s.service === service)?.port ?? 8080;
+      const env = reverbEnv(port, reverbPublic({ ...site(), secure }, name, daemon.report.value));
+      return Object.fromEntries([...env.server, ...env.browser].map(({ text }) => [text.slice(0, text.indexOf("=")), text.slice(text.indexOf("=") + 1).replace(/^"(.*)"$/, "$1")]));
+    },
+    say,
+  };
 }
 
 export interface SetupState {
@@ -141,67 +208,7 @@ function create(name: string, first: SiteEntry): SetupState {
     }
   }
 
-  const tools: Tools = {
-    run: async (command) => {
-      run = crypto.randomUUID();
-      try {
-        return await runIn(name, run, command, say);
-      } finally {
-        run = "";
-      }
-    },
-    read: async (path) => {
-      try {
-        return await readFile(name, path);
-      } catch (e) {
-        if (e instanceof IpcError && e.code === "not_found") return null;
-        throw e;
-      }
-    },
-    write: async (path, text, stamp) => {
-      if (stamp === null) {
-        const folder = path.split("/").slice(0, -1).join("/");
-        // It is fine when the folder is there already.
-        if (folder) await makeFile(name, folder, true).catch(() => undefined);
-        await makeFile(name, path);
-      }
-      await writeFile(name, path, text, stamp);
-    },
-    startService,
-    addService: (type, version, port, forSite) => addService({ type_id: type, site: forSite, version, port, autostart: true }),
-    databases: async (service) => {
-      // A server that has just started may need a moment before it answers.
-      for (let left = 20; ; left--) {
-        try {
-          return (await listDatabases(service)).map((d) => d.name);
-        } catch (e) {
-          if (left === 0) throw e;
-          await new Promise((done) => setTimeout(done, 500));
-        }
-      }
-    },
-    createDatabase,
-    setSecure: (on) => setSecure(name, on),
-    addProcess: (spec) => addSiteProcess(name, spec),
-    setAutoLogin: (user) => setWordpressAutoLogin(name, true, user),
-    catchMail: async () => {
-      await setMailEnabled(true);
-      say("The engine of Cipi starts again, with the mail catcher on.");
-      const back = await restartAndAwait(daemon);
-      if (!back.ok) throw new Error(back.message ?? "The engine did not come back in time. Look at it in Local, Overview.");
-    },
-    install: async (tool) => {
-      say(`${tool} is not on this computer: it is installed.`);
-      const ended = await pollJobToEnd(await installToolStreamed(tool), (lines) => lines.forEach(say));
-      if (ended.state !== "succeeded") throw new Error(`${tool} could not be installed. What it said is below.`);
-    },
-    reverbSettings: async (service, secure) => {
-      const port = (await listServices()).find((s) => s.service === service)?.port ?? 8080;
-      const env = reverbEnv(port, reverbPublic({ ...site, secure }, name, report.value));
-      return Object.fromEntries([...env.server, ...env.browser].map(({ text }) => [text.slice(0, text.indexOf("=")), text.slice(text.indexOf("=") + 1).replace(/^"(.*)"$/, "$1")]));
-    },
-    say,
-  };
+  const tools = toolsFor(name, () => site, daemon, say, (id) => (run = id));
 
   async function start(): Promise<void> {
     const now = facts.value;

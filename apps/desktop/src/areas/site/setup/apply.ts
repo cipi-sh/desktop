@@ -10,7 +10,7 @@ import { newAppKey } from "../env/advice";
 import { constants, define, phpText, withSalts } from "../env/wpConfig";
 import {
   bedrock, currentDatabase, databaseSettings, debugSettings, engines, isAway, jobsTable, kindOf, mailPlugin, mailPluginPath, mailSettings, queueConnection, requires, scripts, settingsFile, settingsOf, wpFolder,
-  type Choices, type Facts, type Step, type StepId,
+  type Choices, type Engine, type Facts, type Step, type StepId,
 } from "./plan";
 
 export interface Tools {
@@ -138,14 +138,13 @@ export class Setup {
     if (kindOf(this.facts.site) === "laravel" && settingsOf(this.facts).has("APP_URL")) await this.settings({ APP_URL: this.facts.urlWhen(true) });
   };
 
-  private database = async (): Promise<void> => {
+  private ready: { service: string; engine: Engine } | null = null;
+  /** Sees that the chosen server runs and has the database; changes no settings. */
+  async prepare(): Promise<{ service: string; engine: Engine }> {
+    if (this.ready) return this.ready;
     const engine = engines(this.facts).find((e) => e.id === this.choices.engine);
-    if (!engine) throw new Error("Choose where the database goes.");
+    if (!engine || engine.type === "sqlite") throw new Error("Choose where the database goes.");
     const { database } = this.choices;
-    if (engine.type === "sqlite") {
-      if (!(this.facts.folders.database ?? []).includes("database.sqlite")) await this.tools.write("database/database.sqlite", "", null);
-      return this.settings(databaseSettings(this.facts, engine, database));
-    }
     let service = engine.service;
     if (!service) {
       this.tools.say(`${engine.name} ${engine.version ?? ""} is installed. It can take a few minutes.`);
@@ -156,6 +155,18 @@ export class Setup {
       await this.tools.createDatabase(service, database);
       this.tools.say(`${database} is there, on ${engine.name}.`);
     }
+    this.ready = { service, engine };
+    return this.ready;
+  }
+
+  private database = async (): Promise<void> => {
+    const { database } = this.choices;
+    const chosen = engines(this.facts).find((e) => e.id === this.choices.engine);
+    if (chosen?.type === "sqlite") {
+      if (!(this.facts.folders.database ?? []).includes("database.sqlite")) await this.tools.write("database/database.sqlite", "", null);
+      return this.settings(databaseSettings(this.facts, chosen, database));
+    }
+    const { engine } = await this.prepare();
     const settings = databaseSettings(this.facts, engine, database);
     if (kindOf(this.facts.site) === "other") {
       for (const [key, value] of Object.entries(settings)) if (value !== null) this.tools.say(`${key}=${value}`);

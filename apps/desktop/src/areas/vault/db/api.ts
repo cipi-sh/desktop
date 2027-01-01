@@ -284,12 +284,34 @@ export type Format =
   | { type: "csv"; delimiter: string; header: boolean; null: NullText; excel_safe: boolean }
   | { type: "json"; lines: boolean }
   | { type: "sql"; table: string };
+/** What takes the place of a value in a copy that names nobody. */
+export type Mask =
+  | "email" | "name" | "first_name" | "last_name" | "phone" | "address" | "city" | "postcode" | "company" | "tax_id" | "ip" | "password" | "token" | "text" | "birthday" | "null" | "empty";
+export interface MaskRule {
+  schema?: string;
+  table: string;
+  column: string;
+  mask: Mask;
+  /** Only in the rows where this column holds one of `in_values`. */
+  where_column?: string;
+  in_values?: string[];
+}
+export interface MaskSuggestions {
+  suggestions: { rule: MaskRule; confidence: "sure" | "maybe" }[];
+  /** Tables best left without their rows: sessions, caches, logs. */
+  skip: { schema: string; table: string; reason: string }[];
+  /** Columns that seem to hold people and cannot be changed. */
+  blocked: { schema: string; table: string; column: string; reason: string }[];
+  tables: { schema: string; name: string; rows: number | null }[];
+}
 export interface DumpOptions {
   /** Empty for the whole database. */
   tables: { schema: string; name: string }[];
   structure: boolean;
   data: boolean;
   drop: boolean;
+  masks?: MaskRule[];
+  skip_data?: { schema?: string; name: string }[];
 }
 export type Task =
   | { type: "export_table"; schema: string; table: string; query: Query; format: Format; path: string }
@@ -323,6 +345,9 @@ export interface Job {
     skipped: string[];
     failed: number;
     problems: { line: number; statement: string; message: string }[];
+    /** Values that were made anonymous. */
+    masked?: number;
+    notes?: string[];
   } | null;
   failure: { message: string; line: number | null; statement: string | null } | null;
   started_at: number;
@@ -412,6 +437,8 @@ export const dbDeleteQuery = (id: string): Promise<void> => call("db_delete_quer
 /** Returns the job's id at once; the `db-job` event tells how it goes. */
 export const dbStart = (id: string, database: string, task: Task): Promise<string> =>
   call("db_start", { connection: id, database, task });
+/** What would be made anonymous in a copy of a database. */
+export const dbSuggestMasks = (id: string, database: string): Promise<MaskSuggestions> => call("db_suggest_masks", { connection: id, database });
 export const dbJobs = (): Promise<Job[]> => call("db_jobs");
 export const dbStopJob = (id: string): Promise<void> => call("db_stop_job", { id });
 export const dbForgetJob = (id: string): Promise<void> => call("db_forget_job", { id });

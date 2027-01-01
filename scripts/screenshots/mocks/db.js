@@ -425,6 +425,17 @@
     id, connection: "x", connection_name: "Shop database", database: "harbour_production", kind, title, path: kind === "export" ? `/Users/dev/Desktop/${title}.csv` : null, state,
     progress: { item: "", done: 0, total: null }, outcome: null, failure: null, started_at: NOW - 40, took_ms: 0, ...more,
   });
+  const mask = (table, column, kind, confidence = "sure") => ({ rule: { schema: "", table, column, mask: kind }, confidence });
+  const PEOPLE = {
+    suggestions: [
+      mask("customers", "name", "name"), mask("customers", "email", "email"), mask("customers", "phone", "phone"), mask("customers", "password", "password"), mask("customers", "remember_token", "token"),
+      mask("addresses", "street", "address"), mask("addresses", "city", "city"), mask("addresses", "postcode", "postcode"),
+      mask("orders", "billing_email", "email"), mask("orders", "notes", "text", "maybe"),
+    ],
+    skip: [{ schema: "", table: "sessions", reason: "Who is signed in now." }, { schema: "", table: "jobs", reason: "Work that would be done again here." }, { schema: "", table: "telescope_entries", reason: "A log." }],
+    blocked: [{ schema: "", table: "webhook_calls", column: "payload", reason: "It holds JSON, which is not looked into." }],
+    tables: [["customers", 3214], ["addresses", 4105], ["orders", 21480], ["order_items", 58200], ["products", 940], ["webhook_calls", 12044], ["sessions", 312], ["jobs", 18], ["telescope_entries", 164000]].map(([name, rows]) => ({ schema: "", name, rows })),
+  };
   const report = (failed) => ({
     steps: failed === "key"
       ? [{ stage: "find", ok: false, detail: HOST_KEY }]
@@ -533,7 +544,20 @@
       return id;
     },
     db_delete_query: ({ id }) => { saved = saved.filter((q) => q.id !== id); return null; },
-    db_start: () => "job",
+    db_suggest_masks: () => (shot.db === "nobody" ? { suggestions: [], skip: [], blocked: [], tables: [] } : clone(PEOPLE)),
+    db_start: async ({ connection: id, database, task }) => {
+      const copy = task.type === "copy";
+      const at = { ...job(`job-${Date.now()}`, "running", task.type, copy ? database : "copy"), connection: id, database, path: null };
+      const total = 264_310;
+      for (const [i, item] of ["customers", "orders", "order_items", "order_items", "products"].entries()) setTimeout(() => globalThis.__EMIT("db-job", { ...at, progress: { item, done: Math.round((total * (i + 1)) / 6), total } }), 250 + i * 450);
+      const failed = shot.db === "copy_fails";
+      setTimeout(() => globalThis.__EMIT("db-job", {
+        ...at, state: failed ? "failed" : "done", took_ms: 2900,
+        outcome: failed ? null : { count: total, unit: "row", skipped: [], failed: 0, problems: [], masked: copy && task.options.masks?.length ? 31_480 : 0, notes: [] },
+        failure: failed ? { message: "The connection was lost while reading order_items.", line: null, statement: null } : null,
+      }), 2900);
+      return at.id;
+    },
     db_jobs: () => (shot.dbJobs
       ? [
         job("j1", "done", "export", "customers", { outcome: { count: 3_214, unit: "row", skipped: [], failed: 0, problems: [] }, took_ms: 640 }),

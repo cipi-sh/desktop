@@ -13,6 +13,7 @@ import { usePoll } from "@/composables/usePoll";
 import { useResource } from "@/composables/useResource";
 import { useTld } from "@/composables/useTld";
 import { openInBrowser, sitesAndParked } from "@/ipc/client";
+import type { SiteEntry } from "@/ipc/types";
 import { siteHost, siteUrl } from "@/lib/siteUrl";
 import { toastOnError } from "@/lib/toastActions";
 
@@ -21,6 +22,7 @@ const TABS: { id: string; name: string; view: Component }[] = [
   { id: "setup", name: "Set up", view: defineAsyncComponent(() => import("./setup/SetupView.vue")) },
   { id: "code", name: "Code", view: defineAsyncComponent(() => import("./code/CodeView.vue")) },
   { id: "env", name: "Settings", view: defineAsyncComponent(() => import("./env/EnvView.vue")) },
+  { id: "online", name: "Online", view: defineAsyncComponent(() => import("./online/OnlineView.vue")) },
 ];
 const LAST = "cipi.site.tab";
 
@@ -58,6 +60,7 @@ const arrived = (): void => void router.replace({ name: "site", params: route.pa
 
 const filter = ref("");
 const others = computed(() => sites.value.filter((s) => s.name.includes(filter.value.trim().toLowerCase())).slice(0, 40));
+const openDatabaseOf = async (s: SiteEntry): Promise<void> => (await import("./database")).openDatabaseOf(s);
 const openSite = (): void => void toastOnError("Couldn't open the site", () => openInBrowser(url.value));
 </script>
 
@@ -86,7 +89,7 @@ const openSite = (): void => void toastOnError("Couldn't open the site", () => o
       <nav role="tablist" aria-label="Parts of the site" class="flex h-10 shrink-0 items-stretch gap-1 border-b px-5">
         <button v-for="t in TABS" :key="t.id" type="button" role="tab" :aria-selected="t.id === tab?.id" :data-testid="`site-tab-${t.id}`" class="border-b-2 border-transparent px-3 text-[13.5px] font-medium text-muted-foreground hover:text-foreground aria-selected:border-live aria-selected:text-foreground" @click="go(t.id)">{{ t.id === "env" ? (site.framework === "wordpress" ? "wp-config" : ".env") : t.name }}</button>
         <span class="flex-1" />
-        <button type="button" class="flex items-center gap-1.5 px-2 text-[13px] text-muted-foreground hover:text-foreground" title="Its database, in Databases" @click="router.push({ path: '/databases', query: { site: name } })"><Database class="size-3.5" />Database</button>
+        <button type="button" class="flex items-center gap-1.5 px-2 text-[13px] text-muted-foreground hover:text-foreground" title="Its database, in Databases" data-testid="site-database" @click="site && openDatabaseOf(site)"><Database class="size-3.5" />Database</button>
       </nav>
       <component :is="tab?.view" :key="`${site.name}/${tab?.id}`" class="min-h-0 flex-1" :site="site" :url="url" :go-to="goTo" :ask="text('ask')" :terminal="text('terminal') !== null" @arrived="arrived" @edit="(path: string) => go('code', { path })" @terminal="go('code', { terminal: '1' })" @go="go" />
     </template>

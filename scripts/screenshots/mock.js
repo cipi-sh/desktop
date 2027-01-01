@@ -966,6 +966,8 @@
   }));
   let cbId = 0;
   const callbacks = {};
+  const listeners = {};
+  globalThis.__EMIT = (event, payload) => { for (const id of listeners[event] ?? []) callbacks[id]?.({ event, id, payload }); };
   const label = shot.window || "main";
   globalThis.__TAURI_INTERNALS__ = {
     metadata: { currentWindow: { label }, currentWebview: { label, windowLabel: label } },
@@ -973,6 +975,7 @@
     unregisterCallback: () => {},
     convertFileSrc: (s) => s,
     invoke: async (cmd, args, options) => {
+      if (cmd === "plugin:event|listen") return void (listeners[args.event] ??= []).push(args.handler) ?? cbId;
       if (cmd.startsWith("plugin:")) return pluginReply(cmd);
       const f = await load();
       if (DAEMON_CMDS.has(cmd) && daemonDown(cmd)) throw ipcError("daemon unreachable", "unreachable");

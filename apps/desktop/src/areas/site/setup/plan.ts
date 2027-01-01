@@ -200,7 +200,7 @@ export function isAway(current: Current | null): boolean {
 }
 
 /** The service behind `current`, when it is one of Cipi's. */
-function serviceOf(facts: Facts, current: Current | null): ServiceStatus | null {
+export function serviceOf(facts: Facts, current: Current | null): ServiceStatus | null {
   if (!current || !HERE.test(current.host)) return null;
   const mysql = current.type === "mysql" || current.type === "mariadb";
   return facts.services.find((s) => s.port === current.port && s.installed_versions.length > 0 && (mysql ? ["mysql", "mariadb"].includes(typeOf(s)) : typeOf(s) === current.type)) ?? null;

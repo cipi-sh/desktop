@@ -2,7 +2,7 @@
 //!
 //! [`DnsError`] is the single error type exposed by every fallible public API
 //! in this crate. Unlike `cipi-tls`'s `TlsError`, it is **not** `Clone + Eq`
-//! because it carries `std::io::Error` and `hickory_proto::ProtoError` via
+//! because it carries `std::io::Error` and `hickory_server::net::NetError` via
 //! `#[source]` - this mirrors `cipi-config::ConfigError`'s pattern. The daemon
 //! either logs the error or maps it to `cipi_ipc::ErrorCode` at the IPC
 //! boundary.
@@ -43,16 +43,16 @@ pub enum DnsError {
         source: std::io::Error,
     },
 
-    /// `hickory_server::ServerFuture` task returned an error.
+    /// `hickory_server::Server` task returned an error.
     ///
-    /// `ProtoError` is `#[non_exhaustive]` upstream, so we carry it directly;
+    /// `NetError` is `#[non_exhaustive]` upstream, so we carry it directly;
     /// the daemon logs via [`std::fmt::Display`] or walks [`std::error::Error::source`]
     /// to inspect the chain.
     #[error("hickory server task failed: {source}")]
     ServerTask {
         /// Underlying hickory error.
         #[source]
-        source: hickory_proto::error::ProtoError,
+        source: hickory_server::net::NetError,
     },
 }
 
@@ -126,7 +126,7 @@ mod tests {
             "missing attempt count: {s}"
         );
 
-        let proto = hickory_proto::error::ProtoError::from(io());
+        let proto = hickory_server::net::NetError::from(io());
         let task = DnsError::ServerTask { source: proto };
         assert!(task.to_string().contains("hickory server task failed"));
     }

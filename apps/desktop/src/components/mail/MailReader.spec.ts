@@ -275,7 +275,7 @@ describe("MailReader", () => {
     const frame = w.get('[data-testid="reader-frame"]').element as HTMLElement;
     expect(frame.style.getPropertyValue("contain")).toBe("layout paint");
     expect(frame.style.isolation).toBe("isolate");
-    expect(frame.style.transform).toBe("translateZ(0)");
+    expect(frame.style.transform).toBe("translateZ(0px)");
     expect(frame.contains(w.get('[data-testid="reader-html"]').element)).toBe(true);
     expect(shadowHtml(w)).not.toMatch(/:host\s*\{\s*position/);
     expect(shadowHtml(w)).toContain(":not(*) { position: fixed !important;");

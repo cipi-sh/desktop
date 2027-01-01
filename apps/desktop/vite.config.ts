@@ -52,6 +52,8 @@ export default defineConfig({
     host: host || false,
     hmr: host ? { protocol: "ws", host, port: 1421 } : undefined,
     watch: { ignored: ["**/src-tauri/**"] },
+    // The demo and some tests read the mocks of the screenshots, outside this folder.
+    fs: { allow: [".", "../../scripts/screenshots"] },
   },
   test: {
     environment: "jsdom",

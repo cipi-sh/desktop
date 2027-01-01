@@ -343,9 +343,11 @@ describe("ServiceDatabasesCard", () => {
     const w = await mountCard();
     w.findAllComponents({ name: "MenuStub" })[0]!.vm.$emit("update:open", true);
     await flushPromises();
+    // Unmounting clears what the wrapper recorded, not this list.
+    const updates = w.emitted("update:layerOpen")!;
     w.unmount();
     mounted.splice(mounted.indexOf(w), 1);
-    expect(lastLayerOpen(w)).toBe(false);
+    expect(updates[updates.length - 1]?.[0]).toBe(false);
   });
 
   function job(state: string, error: string | null = null) {

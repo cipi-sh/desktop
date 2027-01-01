@@ -1,5 +1,5 @@
 //! End-to-end smoke test: bind a real `Bound` on `127.0.0.1:0`, drive it via
-//! `hickory-client`, assert the wire shape of every Answer variant + that
+//! hickory's own client, assert the wire shape of every Answer variant + that
 //! shutdown completes within a bounded timeout.
 
 #![allow(
@@ -13,9 +13,11 @@ use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::str::FromStr;
 use std::time::Duration;
 
-use hickory_client::client::{AsyncClient, ClientHandle};
-use hickory_client::error::ClientError;
-use hickory_proto::iocompat::AsyncIoTokioAsStd;
+use hickory_net::client::{Client, ClientHandle};
+use hickory_net::runtime::TokioRuntimeProvider;
+use hickory_net::tcp::TcpClientStream;
+use hickory_net::udp::UdpClientStream;
+use hickory_net::NetError;
 use hickory_proto::op::ResponseCode;
 use hickory_proto::rr::{rdata, DNSClass, Name, RData, RecordType};
 
@@ -49,55 +51,54 @@ async fn serve_and_query(tld: Tld, site_fqdn: &str, apex_fqdn: &str) {
         },
     ));
 
-    let conn = hickory_client::udp::UdpClientStream::<tokio::net::UdpSocket>::new(addr);
-    let (mut udp_client, bg) = AsyncClient::connect(conn).await.unwrap();
+    let conn = UdpClientStream::builder(addr, TokioRuntimeProvider::default()).build();
+    let (mut udp_client, bg) = Client::<TokioRuntimeProvider>::from_sender(conn);
     tokio::spawn(bg);
 
     let site = Name::from_str(site_fqdn).unwrap();
     let resp = timeout(udp_client.query(site.clone(), DNSClass::IN, RecordType::A)).await;
-    assert_eq!(resp.response_code(), ResponseCode::NoError);
-    assert_eq!(resp.answers().len(), 1);
-    assert_eq!(resp.answers()[0].ttl(), ANSWER_TTL_SECS);
-    match resp.answers()[0].data() {
-        Some(RData::A(rdata::A(ip))) => assert_eq!(*ip, Ipv4Addr::LOCALHOST),
+    assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
+    assert_eq!(resp.answers.len(), 1);
+    assert_eq!(resp.answers[0].ttl, ANSWER_TTL_SECS);
+    match &resp.answers[0].data {
+        RData::A(rdata::A(ip)) => assert_eq!(*ip, Ipv4Addr::LOCALHOST),
         other => panic!("expected RData::A, got {other:?}"),
     }
 
     let resp = timeout(udp_client.query(site.clone(), DNSClass::IN, RecordType::AAAA)).await;
-    assert_eq!(resp.response_code(), ResponseCode::NoError);
-    assert_eq!(resp.answers().len(), 1);
-    match resp.answers()[0].data() {
-        Some(RData::AAAA(rdata::AAAA(ip))) => assert_eq!(*ip, Ipv6Addr::LOCALHOST),
+    assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
+    assert_eq!(resp.answers.len(), 1);
+    match &resp.answers[0].data {
+        RData::AAAA(rdata::AAAA(ip)) => assert_eq!(*ip, Ipv6Addr::LOCALHOST),
         other => panic!("expected RData::AAAA, got {other:?}"),
     }
 
     let resp = timeout(udp_client.query(site.clone(), DNSClass::IN, RecordType::MX)).await;
-    assert_eq!(resp.response_code(), ResponseCode::NoError);
-    assert_eq!(resp.answers().len(), 0);
-    assert_eq!(resp.name_servers().len(), 0);
+    assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
+    assert_eq!(resp.answers.len(), 0);
+    assert_eq!(resp.authorities.len(), 0);
 
     let unrelated = Name::from_str("unrelated.com.").unwrap();
     let resp = timeout(udp_client.query(unrelated, DNSClass::IN, RecordType::A)).await;
-    assert_eq!(resp.response_code(), ResponseCode::Refused);
+    assert_eq!(resp.metadata.response_code, ResponseCode::Refused);
     assert!(
-        !resp.authoritative(),
+        !resp.metadata.authoritative,
         "out-of-zone reply must clear the AA bit"
     );
 
     let apex = Name::from_str(apex_fqdn).unwrap();
     let resp = timeout(udp_client.query(apex, DNSClass::IN, RecordType::A)).await;
-    assert_eq!(resp.response_code(), ResponseCode::NoError);
-    assert_eq!(resp.answers().len(), 0);
+    assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
+    assert_eq!(resp.answers.len(), 0);
 
-    let (tcp_conn, sender) =
-        hickory_client::tcp::TcpClientStream::<AsyncIoTokioAsStd<tokio::net::TcpStream>>::new(addr);
-    let (mut tcp_client, bg) = AsyncClient::new(tcp_conn, sender, None).await.unwrap();
+    let (tcp_conn, sender) = TcpClientStream::new(addr, None, None, TokioRuntimeProvider::new());
+    let (mut tcp_client, bg) = Client::<TokioRuntimeProvider>::new(tcp_conn.await.unwrap(), sender);
     tokio::spawn(bg);
     let resp = timeout(tcp_client.query(site, DNSClass::IN, RecordType::A)).await;
-    assert_eq!(resp.response_code(), ResponseCode::NoError);
-    assert_eq!(resp.answers().len(), 1);
-    match resp.answers()[0].data() {
-        Some(RData::A(rdata::A(ip))) => assert_eq!(*ip, Ipv4Addr::LOCALHOST),
+    assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
+    assert_eq!(resp.answers.len(), 1);
+    match &resp.answers[0].data {
+        RData::A(rdata::A(ip)) => assert_eq!(*ip, Ipv4Addr::LOCALHOST),
         other => panic!("expected RData::A over TCP, got {other:?}"),
     }
 
@@ -130,12 +131,12 @@ async fn serve_and_query(tld: Tld, site_fqdn: &str, apex_fqdn: &str) {
 /// than CI failures.
 async fn timeout<F, T>(fut: F) -> T
 where
-    F: std::future::Future<Output = Result<T, ClientError>>,
+    F: std::future::Future<Output = Result<T, NetError>>,
 {
     tokio::time::timeout(Duration::from_secs(2), fut)
         .await
         .expect("query timed out")
-        .expect("query returned ClientError")
+        .expect("query returned NetError")
 }
 
 // Force-use the `SocketAddr` import (silences dead_code if the test drops its

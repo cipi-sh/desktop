@@ -155,7 +155,7 @@ $ld = [
       <div><h4>Project</h4><ul><li><a href="<?= REPO ?>">GitHub</a></li><li><a href="<?= REPO ?>/releases">Releases</a></li><li><a href="<?= REPO ?>/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="<?= REPO ?>/issues">Issues</a></li><li><a href="https://cipi.sh/">Cipi, for servers</a></li></ul></div>
     </div>
     <p class="footer-note">Cipi Desktop is based on <a href="https://github.com/forjedio/yerd">Yerd</a> by Forjed (MIT), and installs the PHP and service builds that Forjed publishes. It is not affiliated with Laravel, Beyond Code, or the makers of the other tools named on this site; their names belong to their owners.</p>
-    <div class="footer-bottom"><span>© 2026 Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
+    <div class="footer-bottom"><span>© 2027 Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
   </div>
 </footer>
 

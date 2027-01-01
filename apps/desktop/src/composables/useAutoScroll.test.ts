@@ -7,8 +7,8 @@ import { useAutoScroll } from "./useAutoScroll";
 function harness(lines: ReturnType<typeof ref<string[]>>) {
   return defineComponent({
     setup() {
-      const box = useAutoScroll(() => lines.value?.length ?? 0);
-      return () => h("pre", { ref: box }, (lines.value ?? []).join("\n"));
+      useAutoScroll("box", () => lines.value?.length ?? 0);
+      return () => h("pre", { ref: "box" }, (lines.value ?? []).join("\n"));
     },
   });
 }

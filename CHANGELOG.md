@@ -5,6 +5,19 @@ also the text of its GitHub release, and its first sentences are what the app
 shows under *What's new*. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.0.1] - unreleased
+
+A security update: the libraries with published vulnerabilities are on their fixed
+versions. Nothing changes in how Cipi works.
+
+### Security
+
+- **TLS and certificates**: rustls 0.23.46 and rustls-webpki.
+- **The local DNS** answers with hickory-dns 0.26.
+- **Archives and S3 replies**: zip 9 and quick-xml 0.41. Dates: time 0.3.47 or later.
+- **The interface**: Vue 3.5.49 and DOMPurify, which cleans the messages in the mail
+  viewer; and what builds and tests it (Vite 7, Vitest 5, jsdom 31).
+
 ## [3.0.0] - 2026-12-28
 
 Cipi for desktop is rebuilt: a complete local environment, now on Linux too, next

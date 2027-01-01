@@ -32,7 +32,7 @@ const props = defineProps<{
 const { t } = useI18n();
 
 const showLog = ref(true);
-const logBox = useAutoScroll(() => props.log.length);
+useAutoScroll("logBox", () => props.log.length);
 
 const latestLine = computed(() => props.log[props.log.length - 1] ?? "");
 

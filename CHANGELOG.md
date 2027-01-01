@@ -12,7 +12,8 @@ sets it up, an editor with terminals and an assistant, its settings, and what is
 Around the code there are four new areas: Brief, for what a project should become; Tasks,
 for the work, done by you or by an assistant; Docs, for how it works; and AI Agent, one
 assistant for all your projects. API, Images and Security are new too, and SSH, Databases
-and Passwords are areas of their own.
+and Passwords are areas of their own. The libraries with published vulnerabilities are on
+their fixed versions.
 
 ### Added
 
@@ -63,11 +64,6 @@ and Passwords are areas of their own.
   not in the list.
 - The tools of the Toolbox read addresses with a password or an IPv6 host wrong, rounded
   large numbers in JSON, and lost some options of `curl`.
-
-## [3.0.1] - unreleased
-
-A security update: the libraries with published vulnerabilities are on their fixed
-versions. Nothing changes in how Cipi works.
 
 ### Security
 

@@ -19,7 +19,8 @@ import { cn } from "@/lib/utils";
 import { checkPhp, formatFile, keptFile } from "../api";
 import ChatPanel from "../assistant/ChatPanel.vue";
 import { useChats } from "../assistant/useChats";
-import { contextOf, everyday } from "../assistant/words";
+import { useChatNews } from "../assistant/useChatNews";
+import { placeOf } from "../assistant/words";
 import Splitter from "../components/Splitter.vue";
 import CodeEditor from "./CodeEditor.vue";
 import DiffView from "./DiffView.vue";
@@ -52,7 +53,7 @@ const { repository, branch, letters, refresh } = useGitLetters(() => name, () =>
 
 watch(
   () => [props.site, props.url] as const,
-  ([site, url]) => chats.settle({ root: site.document_root, context: contextOf(site, url), everyday: everyday(site.framework) }),
+  ([site, url]) => chats.settle(placeOf(site, url)),
   { immediate: true },
 );
 
@@ -159,23 +160,11 @@ function giveSelection(): void {
   const lines = at.value.selected.split("\n").length;
   void tell(at.value.selected ? `${path}:${at.value.line - lines + 1 || 1}-${at.value.line}` : path);
 }
-// Told when it waits for the user, or is done, and they are elsewhere.
-watch(
-  () => Object.values(chats.chats.open).map((c) => [c.id, c.state] as const),
-  (now, before) => {
-    const was = new Map(before);
-    for (const [id, state] of now) {
-      if (was.get(id) !== "working" || (state === "working")) continue;
-      if (document.hasFocus() && chatShown.value && chats.chats.active === id) continue;
-      if (!document.hasFocus()) void import("@tauri-apps/api/window").then((w) => w.getCurrentWindow().requestUserAttention(w.UserAttentionType.Informational)).catch(() => {});
-      const title = chats.chats.open[id]?.title ?? "";
-      toast.info(state === "waiting" ? "The assistant waits for you" : state === "failed" ? "The assistant stopped" : "The assistant is done", title);
-    }
-    // What it changed is on the disk already.
-    void store.look();
-    void refresh();
-  },
-);
+useChatNews(chats, (id) => chatShown.value && chats.chats.active === id, () => {
+  // What it changed is on the disk already.
+  void store.look();
+  void refresh();
+});
 
 const review = (): void => void (repository.value && router.push(`/git/${repository.value.id}`));
 const editPicture = (path: string): void => void router.push({ path: "/images", query: { site: name, path } });

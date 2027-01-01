@@ -8,6 +8,7 @@
 
 pub mod api;
 pub mod assistants;
+pub mod briefs;
 pub mod connectors;
 pub mod db;
 pub mod git;

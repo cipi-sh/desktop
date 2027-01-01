@@ -5,6 +5,8 @@ import type { Command } from "@/lib/shortcuts/registry";
 
 export type AreaId =
   | "local"
+  | "brief"
+  | "tasks"
   | "servers"
   | "ssh"
   | "databases"

@@ -100,9 +100,11 @@ export const VIEW_TARGETS: { path: string; titleKey: string; digit?: number }[] 
 ];
 
 /** The rail's areas in order: Command+Option+1 to 9, then 0 (Control+Alt on
- *  Linux). */
+ *  Linux). Those after the tenth have no shortcut. */
 export const AREA_TARGETS: { id: string; label: string; path: string }[] = [
   { id: "local", label: "Local", path: "/overview" },
+  { id: "brief", label: "Brief", path: "/brief" },
+  { id: "tasks", label: "Tasks", path: "/tasks" },
   { id: "servers", label: "Servers", path: "/servers" },
   { id: "ssh", label: "SSH", path: "/ssh" },
   { id: "databases", label: "Databases", path: "/databases" },
@@ -159,7 +161,8 @@ export function buildCommands(): Command[] {
     title: `Go to ${area.label}`,
     group: "Go to",
     icon: AREA_ICONS[area.id],
-    chord: { mod: true, alt: true, code: `Digit${(i + 1) % 10}` },
+    // There are ten digits.
+    chord: i < 10 ? { mod: true, alt: true, code: `Digit${(i + 1) % 10}` } : undefined,
     scopes: ["main"],
     inPalette: true,
     run: (ctx) => ctx.push(area.path),

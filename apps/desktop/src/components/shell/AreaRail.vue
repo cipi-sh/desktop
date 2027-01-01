@@ -42,8 +42,9 @@ function open(id: AreaId, home: string): void {
   void router.push(current.value === id ? home : (lastPath.get(id) ?? home));
 }
 
-function chord(index: number): string {
-  return formatChord({ mod: true, alt: true, code: `Digit${(index + 1) % 10}` }, mac);
+/** The first ten have a digit. */
+function hintOf(area: Area, index: number): string {
+  return index < 10 ? `${area.hint} (${formatChord({ mod: true, alt: true, code: `Digit${(index + 1) % 10}` }, mac)})` : area.hint;
 }
 
 const update = ref(false);
@@ -73,7 +74,7 @@ const IDLE = "text-rail-foreground hover:bg-white/[0.07] hover:text-[#E6EDE7]";
           type="button"
           :class="[CELL, current === area.id ? ACTIVE : IDLE]"
           :aria-current="current === area.id ? 'page' : undefined"
-          :title="`${area.hint} (${chord(i)})`"
+          :title="hintOf(area, i)"
           :data-testid="`area-${area.id}`"
           @click="open(area.id, area.home)"
         >

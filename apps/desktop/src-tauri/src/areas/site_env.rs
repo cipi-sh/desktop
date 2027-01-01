@@ -5,6 +5,7 @@
 use std::ffi::{OsStr, OsString};
 use std::path::{Component, Path, PathBuf};
 
+use cipi_core::{PhpVersion, Site};
 use cipi_ipc::{Request, Response, SiteEntry};
 use cipi_platform::{ActivePaths, Paths, PlatformDirs};
 
@@ -36,8 +37,49 @@ pub async fn all() -> Result<Vec<SiteEnv>, GuiError> {
     }
 }
 
+/// What the name of a brief without a project starts with: no site has a `:`.
+pub const LOOSE: &str = "brief:";
+
+/// Where the briefs without a project are.
+pub fn loose_home() -> PathBuf {
+    crate::daemon::home_dir().unwrap_or_default().join("Briefs")
+}
+
+/// A name that is a folder of ours and nothing else.
+pub fn is_plain(name: &str) -> bool {
+    !name.is_empty()
+        && !name.starts_with('-')
+        && name
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+}
+
+/// A brief without a project, as the folder of a site: an assistant works in
+/// it before there is any code.
+fn loose(name: &str) -> Result<SiteEnv, GuiError> {
+    let gone = || GuiError {
+        code: "not_found".to_owned(),
+        message: "This brief is not here any more.".to_owned(),
+    };
+    let root = loose_home().join(name);
+    if !is_plain(name) || !root.is_dir() {
+        return Err(gone());
+    }
+    let dirs = ActivePaths::new()
+        .resolve()
+        .map_err(|e| GuiError::internal(e.to_string()))?;
+    let site = Site::parked(name, root, PhpVersion::new(8, 4)).map_err(|_| gone())?;
+    let entry = serde_json::to_value(site)
+        .and_then(serde_json::from_value)
+        .map_err(|e| GuiError::internal(e.to_string()))?;
+    Ok(SiteEnv { entry, dirs })
+}
+
 /// The site called `name`.
 pub async fn find(name: &str) -> Result<SiteEnv, GuiError> {
+    if let Some(name) = name.strip_prefix(LOOSE) {
+        return loose(name);
+    }
     all()
         .await?
         .into_iter()

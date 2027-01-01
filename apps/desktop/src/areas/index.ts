@@ -4,10 +4,12 @@ import SideNav from "@/components/SideNav.vue";
 import { AREA_ICONS } from "@/lib/pageIcons";
 
 import { apiArea } from "./api";
+import { briefArea } from "./brief";
 import { gitArea } from "./git";
 import { imagesArea } from "./images";
 import { securityArea } from "./security";
 import { serversArea } from "./servers";
+import { tasksArea } from "./tasks";
 import { toolboxArea } from "./toolbox";
 import type { Area } from "./types";
 import { databasesArea, passwordsArea, sshArea } from "./vault";
@@ -26,6 +28,8 @@ export const localArea: Area = {
 /** The rail, top to bottom. */
 export const AREAS: readonly Area[] = [
   localArea,
+  briefArea,
+  tasksArea,
   serversArea,
   sshArea,
   databasesArea,

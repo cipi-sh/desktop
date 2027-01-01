@@ -9,6 +9,8 @@ import {
   Inbox,
   KeyRound,
   Laptop,
+  Lightbulb,
+  ListChecks,
   LayoutDashboard,
   Package,
   GitBranch,
@@ -46,6 +48,8 @@ export const PAGE_ICONS: Readonly<Record<string, Component>> = {
 /** The icon of each area of the rail, by its id. */
 export const AREA_ICONS: Readonly<Record<string, Component>> = {
   local: Laptop,
+  brief: Lightbulb,
+  tasks: ListChecks,
   servers: Server,
   ssh: SquareTerminal,
   databases: Database,

@@ -129,8 +129,9 @@ class Order extends Model
   const sites = new Map();
   const filesOf = (site) => {
     if (!sites.has(site)) {
-      const text = ["blog", "marketing"].includes(site) ? WORDPRESS(site) : ["status", "wiki"].includes(site) ? PLAIN : LARAVEL(site);
-      sites.set(site, new Map(Object.entries(text).map(([path, body]) => [path, { body, stamp: 1 }])));
+      const text = site.startsWith("brief:") ? {} : ["blog", "marketing"].includes(site) ? WORDPRESS(site) : ["status", "wiki"].includes(site) ? PLAIN : LARAVEL(site);
+      // Those of ./brief.js are among them.
+      sites.set(site, new Map(Object.entries({ ...text, ...globalThis.__SEEDS?.[site] }).map(([path, body]) => [path, { body, stamp: 1 }])));
     }
     return sites.get(site);
   };
@@ -154,6 +155,7 @@ class Order extends Model
     else files.set(path, { body, stamp: 1 });
     return stampOf(files.get(path));
   };
+  globalThis.__FILES = { filesOf, write };
   const patternOf = (query) => {
     const source = query.regex ? query.text : query.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(query.word ? `\\b(?:${source})\\b` : source, query.case ? "g" : "gi");
@@ -255,7 +257,7 @@ class Order extends Model
   const MAILER = "app/Services/InvoiceMailer.php";
   const startRun = ({ turn, output }) => {
     const id = `run-${runs.size + 1}`;
-    const root = `/Users/dev/Sites/${turn.site}`;
+    const root = turn.site.startsWith("brief:") ? `/Users/dev/Briefs/${turn.site.slice(6)}` : `/Users/dev/Sites/${turn.site}`;
     const say = (event) => output.onmessage({ event: "line", line: JSON.stringify(event) });
     const use = (tool, name, input) => say({ type: "assistant", message: { content: [{ type: "tool_use", id: tool, name, input }], usage: { input_tokens: 400, cache_read_input_tokens: 41_200, output_tokens: 180 } } });
     const result = (tool, content) => say({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: tool, content }] } });
@@ -268,8 +270,14 @@ class Order extends Model
     };
     const edit = { file_path: `${root}/${MAILER}`, old_string: BEFORE, new_string: AFTER };
     let answered;
-    const play = async () => {
+    const play = async (asked = turn.prompt) => {
       say({ type: "system", subtype: "init", session_id: "demo", slash_commands: ["compact", "init", "review", "security-review"] });
+      for (const { when, play: act } of globalThis.__PLAYS ?? []) {
+        const match = when.exec(asked ?? "");
+        if (!match) continue;
+        await act(match, { site: turn.site, root, use, result, stream });
+        return over();
+      }
       await stream("I'll look at how invoices are sent first.");
       use("t1", "Read", { file_path: `${root}/${MAILER}` });
       result("t1", "…");
@@ -293,13 +301,13 @@ class Order extends Model
     const over = () => say({ type: "result", is_error: false, session_id: "demo", total_cost_usd: 0.08, modelUsage: { m: { contextWindow: 200_000 } } });
     runs.set(id, {
       tell: (line) => {
-        if (line.type === "user") void play();
+        if (line.type === "user") void play(JSON.stringify(line.message.content));
         if (line.type === "control_response") answered?.(line.response.response.behavior === "allow");
         if (line.type === "control_request" && line.request.subtype === "interrupt") over();
       },
       end: () => output.onmessage({ event: "end", status: 0, complaint: "" }),
     });
-    if (!turn.account.startsWith("c") || turn.account !== "claude") setTimeout(play, 50);
+    if (!turn.account.startsWith("c") || turn.account !== "claude") setTimeout(() => play(), 50);
     return id;
   };
 

@@ -3,6 +3,7 @@ import { Compass, MessageCircleQuestion, PencilLine, Sparkles } from "lucide-vue
 import type { SiteEntry } from "@/ipc/types";
 
 import type { Agent, Mode } from "./api";
+import type { Place } from "./useChats";
 
 export const AGENTS: Record<Agent, { name: string; maker: string; plan: string; keyAt: string; key: string }> = {
   claude: { name: "Claude Code", maker: "Anthropic", plan: "Claude subscription", key: "Anthropic API key", keyAt: "https://platform.claude.com/settings/keys" },
@@ -45,8 +46,14 @@ export function contextOf(site: SiteEntry, url: string): string {
     "`php`, `composer`, `wp` and `node` on the PATH are the versions this site uses.",
     "Databases and Redis run as services of Cipi on 127.0.0.1, and mail sent to the port of its mail catcher (2525 unless changed) is caught, never delivered.",
     "Name files by their path from this folder, with the line where it helps: `app/Models/User.php:42`.",
+    "If there is a `.brief` folder, it says what this project should become: read `.brief/README.md` before you plan or build something new.",
   ].join(" ");
 }
+/** A brief whose project does not exist yet. */
+const NO_PROJECT = [
+  "You are in the folder of a brief, in Cipi for desktop on the user's own computer. Its project does not exist yet, so there is no code to look at.",
+  "Everything is in `.brief`: read `.brief/README.md` first. Write only in that folder.",
+].join(" ");
 
 const ANYWHERE = [
   "git status:*", "git diff:*", "git log:*", "git show:*", "composer install:*", "composer show:*", "composer validate:*",
@@ -60,4 +67,8 @@ const BY_FRAMEWORK: Record<string, string[]> = {
 /** Everyday commands that stay in the folder: Claude Code runs them without
  *  asking, in every mode but Plan. */
 export const everyday = (framework: string | null | undefined): string[] =>
-  [...ANYWHERE, ...(BY_FRAMEWORK[framework ?? ""] ?? [])].map((command) => `Bash(${command})`);
+  [...[...ANYWHERE, ...(BY_FRAMEWORK[framework ?? ""] ?? [])].map((command) => `Bash(${command})`), "Edit(.brief/**)"];
+
+export const placeOf = (site: SiteEntry, url: string): Place => ({
+  root: site.document_root, everyday: everyday(site.framework), context: site.name.startsWith("brief:") ? NO_PROJECT : contextOf(site, url),
+});

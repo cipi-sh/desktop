@@ -26,7 +26,7 @@ import type { ChatStore } from "./useChats";
 import { AGENT_IDS, AGENTS } from "./words";
 
 /** The assistant of a site. */
-const props = defineProps<{ site: SiteEntry; store: ChatStore; code: CodeStore; letters: number }>();
+const props = defineProps<{ site: SiteEntry; store: ChatStore; code: CodeStore; letters: number; starters?: { name: string; text: string }[]; greeting?: string }>();
 const emit = defineEmits<{ hide: []; compare: [moment: string, path: string]; file: [path: string, line?: number]; review: [] }>();
 
 const toast = useToast();
@@ -152,6 +152,7 @@ function download(): void {
 }
 
 const STARTERS = computed(() => {
+  if (props.starters) return props.starters;
   const laravel = props.site.framework === "laravel";
   const wordpress = props.site.framework === "wordpress";
   return [
@@ -225,7 +226,7 @@ const pick = (agent: Agent): ReadyAccount[] => overview.value?.accounts.filter((
           <Button size="sm" class="mt-3" data-testid="chat-connect" @click="accounts = true">Choose one</Button>
         </div>
         <template v-else-if="ready">
-          <div><h3 class="text-[15px] font-semibold">What shall we do on {{ site.name }}?</h3><p class="mt-1 text-[13px] text-muted-foreground">Every change can be undone, message by message.</p></div>
+          <div><h3 class="text-[15px] font-semibold">{{ greeting ?? `What shall we do on ${site.name}?` }}</h3><p class="mt-1 text-[13px] text-muted-foreground">Every change can be undone, message by message.</p></div>
           <div class="divide-y border bg-card">
             <button v-for="s in STARTERS" :key="s.name" type="button" class="block w-full px-3 py-2.5 text-left text-[13px] font-medium hover:bg-accent/60" @click="composer?.write(s.text)">{{ s.name }}</button>
           </div>

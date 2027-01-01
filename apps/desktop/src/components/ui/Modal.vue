@@ -44,6 +44,7 @@ watch(
     if (isOpen) document.addEventListener("keydown", onKey);
     else document.removeEventListener("keydown", onKey);
   },
+  { immediate: true },
 );
 
 // Being torn down while open would otherwise strand the listener for good.

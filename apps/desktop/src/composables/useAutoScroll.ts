@@ -1,12 +1,15 @@
-import { ref, watch, type Ref } from "vue";
+import { useTemplateRef, watch, type ShallowRef } from "vue";
 
 /**
- * A template ref for a streamed log box that stays pinned to its bottom: each
- * time `length` changes the box scrolls to its end, after the DOM has updated.
- * Bind the returned ref to the scrolling element.
+ * Keeps a streamed log box pinned to its bottom: each time `length` changes the
+ * box scrolls to its end, after the DOM has updated. `name` is the `ref="…"` of
+ * the scrolling element in the component's template.
  */
-export function useAutoScroll(length: () => number): Ref<HTMLElement | null> {
-  const box = ref<HTMLElement | null>(null);
+export function useAutoScroll(
+  name: string,
+  length: () => number,
+): Readonly<ShallowRef<HTMLElement | null>> {
+  const box = useTemplateRef<HTMLElement>(name);
   watch(
     length,
     () => {

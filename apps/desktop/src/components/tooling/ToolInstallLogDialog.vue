@@ -21,7 +21,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ "update:open": [boolean] }>();
 
-const logBox = useAutoScroll(() => props.lines.length);
+useAutoScroll("logBox", () => props.lines.length);
 </script>
 
 <template>

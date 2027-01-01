@@ -15,7 +15,7 @@ import { usePackageJobs } from "@/composables/usePackageJobs";
 const { current, show, cancel } = usePackageJobs();
 const lines = computed(() => current.value?.lines ?? []);
 const running = computed(() => current.value?.phase === "running");
-const logBox = useAutoScroll(() => lines.value.length);
+useAutoScroll("logBox", () => lines.value.length);
 </script>
 
 <template>

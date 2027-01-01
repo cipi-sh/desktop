@@ -378,8 +378,10 @@ describe("buildMailFrameDocument", () => {
       `<!doctype html><html><body style="background-color: #f4f4f7; margin: 0; padding: 0; color: #52525b;"><p>Hi</p></body></html>`,
     );
     expect(bodyStyle).toContain("background-color: rgb(244, 244, 247)");
-    expect(bodyStyle).toContain("margin: 0");
-    expect(bodyStyle).toContain("padding: 0");
+    expect(bodyStyle).toContain("margin-top: 0px");
+    expect(bodyStyle).toContain("margin-left: 0px");
+    expect(bodyStyle).toContain("padding-top: 0px");
+    expect(bodyStyle).toContain("padding-left: 0px");
     expect(bodyStyle).toContain("color: rgb(82, 82, 91)");
   });
 
@@ -394,12 +396,11 @@ describe("buildMailFrameDocument", () => {
     const { bodyStyle } = buildMailFrameDocument(
       `<!doctype html><html><body style="position: fixed; top: 0; z-index: 9999; width: 100%; height: 100%; background: #fff;"><p>Hi</p></body></html>`,
     );
-    expect(bodyStyle).not.toContain("position");
-    expect(bodyStyle).not.toContain("z-index");
-    expect(bodyStyle).not.toContain("top");
-    expect(bodyStyle).not.toContain("width");
-    expect(bodyStyle).not.toContain("height");
-    expect(bodyStyle).toContain("background");
+    const names = bodyStyle.split("; ").map((part) => part.slice(0, part.indexOf(":")));
+    for (const name of ["position", "z-index", "top", "width", "height"]) {
+      expect(names).not.toContain(name);
+    }
+    expect(names).toContain("background-color");
   });
 
   it("returns an empty bodyStyle when the message styles nothing", () => {

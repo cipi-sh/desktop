@@ -44,7 +44,7 @@ const installsRustup = computed(() =>
 );
 
 const showLog = ref(false);
-const logBox = useAutoScroll(() => props.prereqs.installLog.length);
+useAutoScroll("logBox", () => props.prereqs.installLog.length);
 </script>
 
 <template>

@@ -1058,7 +1058,9 @@ describe("PhpVersionPanel extras", () => {
     stubbed.findComponent({ name: "ExtMenuStub" }).vm.$emit("update:open", true);
     await nextTick();
     expect(stubbed.emitted("update:layerOpen")?.slice(-1)[0]).toEqual([true]);
+    // Unmounting clears what the wrapper recorded, not this list.
+    const updates = stubbed.emitted("update:layerOpen")!;
     stubbed.unmount();
-    expect(stubbed.emitted("update:layerOpen")?.slice(-1)[0]).toEqual([false]);
+    expect(updates.slice(-1)[0]).toEqual([false]);
   });
 });

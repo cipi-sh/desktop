@@ -53,23 +53,23 @@
     "style-mod": "^4.1.5",
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
-    "vue": "^3.5.13",
+    "vue": "^3.5.49",
     "vue-i18n": "^11.4.25",
     "vue-router": "^4.5.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.1.0",
-    "@vitejs/plugin-vue": "^5.2.1",
-    "@vue/test-utils": "^2.4.6",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.6.0",
     "autoprefixer": "^10.4.20",
-    "jsdom": "^25.0.1",
+    "jsdom": "^31.3.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.6.3",
-    "vite": "^6.0.3",
-    "vitest": "^2.1.8",
-    "vue-tsc": "^2.1.10"
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.5"
   },
   "optionalDependencies": {
     "appdmg": "^0.6.6"

@@ -52,6 +52,9 @@ export default defineConfig({
     host: host || false,
     hmr: host ? { protocol: "ws", host, port: 1421 } : undefined,
     watch: { ignored: ["**/src-tauri/**"] },
+    // Outside this folder: the mocks of the screenshots, for the demo and some tests,
+    // and the two crates whose numbers a test compares with those shown here.
+    fs: { allow: [".", "../../scripts/screenshots", "../../crates/cipi-guard/src", "../../crates/cipi-image/src"] },
   },
   test: {
     environment: "jsdom",

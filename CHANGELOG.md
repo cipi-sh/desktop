@@ -64,6 +64,19 @@ and Passwords are areas of their own.
 - The tools of the Toolbox read addresses with a password or an IPv6 host wrong, rounded
   large numbers in JSON, and lost some options of `curl`.
 
+## [3.0.1] - unreleased
+
+A security update: the libraries with published vulnerabilities are on their fixed
+versions. Nothing changes in how Cipi works.
+
+### Security
+
+- **TLS and certificates**: rustls 0.23.46 and rustls-webpki.
+- **The local DNS** answers with hickory-dns 0.26.
+- **Archives and S3 replies**: zip 9 and quick-xml 0.41. Dates: time 0.3.47 or later.
+- **The interface**: Vue 3.5.49 and DOMPurify, which cleans the messages in the mail
+  viewer; and what builds and tests it (Vite 7, Vitest 5, jsdom 31).
+
 ## [3.0.0] - 2026-12-28
 
 Cipi for desktop is rebuilt: a complete local environment, now on Linux too, next

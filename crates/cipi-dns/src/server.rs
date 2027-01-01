@@ -1,5 +1,5 @@
 //! Hickory-server wiring: binds UDP+TCP, hands a [`LoopbackHandler`] to
-//! `hickory_server::ServerFuture`, runs until a caller-supplied shutdown
+//! `hickory_server::Server`, runs until a caller-supplied shutdown
 //! future resolves.
 //!
 //! `Bound::bind` is two-stage from `Bound::serve` because the daemon needs the
@@ -10,16 +10,20 @@
 use std::future::Future;
 use std::net::SocketAddr;
 
-use hickory_proto::op::{Header, LowerQuery, ResponseCode};
+use hickory_proto::op::{Header, HeaderCounts, Metadata, ResponseCode};
 use hickory_proto::rr::{rdata, RData, Record, RecordType};
-use hickory_server::authority::MessageResponseBuilder;
-use hickory_server::server::{
-    Request, RequestHandler, ResponseHandler, ResponseInfo, ServerFuture,
-};
+use hickory_server::net::runtime::Time;
+use hickory_server::server::{Request, RequestHandler, ResponseHandler, ResponseInfo, Server};
+use hickory_server::zone_handler::MessageResponseBuilder;
 
 use crate::answer::{Answer, QClass};
 use crate::error::{BindProto, DnsError};
 use crate::responder::Responder;
+
+/// How many replies one TCP connection may have waiting to be written. Every
+/// answer is a single small record, so a client that stops reading is the only
+/// way to fill it.
+const TCP_RESPONSE_BUFFER: usize = 32;
 
 /// A bound UDP+TCP socket pair on a single [`SocketAddr`].
 ///
@@ -105,7 +109,7 @@ impl Bound {
 
     /// Serve until `shutdown` resolves.
     ///
-    /// On shutdown, calls hickory's `ServerFuture::shutdown_gracefully` to
+    /// On shutdown, calls hickory's `Server::shutdown_gracefully` to
     /// cooperatively drain in-flight requests; returns `Ok(())` when the
     /// drain completes.
     ///
@@ -122,9 +126,13 @@ impl Bound {
         S: Future<Output = ()> + Send + 'static,
     {
         let handler = LoopbackHandler { responder, answer };
-        let mut server = ServerFuture::new(handler);
+        let mut server = Server::new(handler);
         server.register_socket(self.udp);
-        server.register_listener(self.tcp, std::time::Duration::from_secs(5));
+        server.register_listener(
+            self.tcp,
+            std::time::Duration::from_secs(5),
+            TCP_RESPONSE_BUFFER,
+        );
 
         tokio::pin!(shutdown);
         tokio::select! {
@@ -214,11 +222,24 @@ struct LoopbackHandler {
 
 #[async_trait::async_trait]
 impl RequestHandler for LoopbackHandler {
-    async fn handle_request<R>(&self, request: &Request, mut handle: R) -> ResponseInfo
+    async fn handle_request<R, T>(&self, request: &Request, mut handle: R) -> ResponseInfo
     where
         R: ResponseHandler,
+        T: Time,
     {
-        let q: &LowerQuery = request.query();
+        let builder = MessageResponseBuilder::from_message_request(request);
+        let mut header = Metadata::response_from_request(&request.metadata);
+
+        // Exactly one question, or there is nothing to answer.
+        let Ok(info) = request.request_info() else {
+            let response = builder.error_msg(&request.metadata, ResponseCode::FormErr);
+            header.response_code = ResponseCode::FormErr;
+            return handle
+                .send_response(response)
+                .await
+                .unwrap_or_else(|_| unsent(header));
+        };
+        let q = info.query;
 
         let qclass = match q.query_type() {
             RecordType::A => QClass::A,
@@ -236,9 +257,7 @@ impl RequestHandler for LoopbackHandler {
             self.responder.answer(name, qclass)
         };
 
-        let builder = MessageResponseBuilder::from_message_request(request);
-        let mut header = Header::response_from_request(request.header());
-        header.set_authoritative(!matches!(decision, Answer::Refused));
+        header.authoritative = !matches!(decision, Answer::Refused);
 
         let owner: hickory_proto::rr::Name = q.name().into();
 
@@ -264,7 +283,7 @@ impl RequestHandler for LoopbackHandler {
             Answer::NxDomain => ResponseCode::NXDomain,
             Answer::Refused => ResponseCode::Refused,
         };
-        header.set_response_code(rcode);
+        header.response_code = rcode;
 
         let response = builder.build(
             header,
@@ -276,8 +295,16 @@ impl RequestHandler for LoopbackHandler {
         handle
             .send_response(response)
             .await
-            .unwrap_or_else(|_| ResponseInfo::from(header))
+            .unwrap_or_else(|_| unsent(header))
     }
+}
+
+/// What hickory logs about a reply that could not be sent: its header, no records.
+fn unsent(metadata: Metadata) -> ResponseInfo {
+    ResponseInfo::from(Header {
+        metadata,
+        counts: HeaderCounts::default(),
+    })
 }
 
 const _: () = {
@@ -305,9 +332,11 @@ mod tests {
 
     use hickory_proto::op::{Message, MessageType, OpCode, Query};
     use hickory_proto::rr::Name;
-    use hickory_proto::serialize::binary::{BinDecodable, BinDecoder, BinEncodable, BinEncoder};
-    use hickory_server::authority::{MessageRequest, MessageResponse};
-    use hickory_server::server::Protocol;
+    use hickory_proto::serialize::binary::BinEncoder;
+    use hickory_server::net::runtime::TokioTime;
+    use hickory_server::net::xfer::Protocol;
+    use hickory_server::net::NetError;
+    use hickory_server::zone_handler::MessageResponse;
 
     use cipi_core::Tld;
 
@@ -333,13 +362,11 @@ mod tests {
                 impl Iterator<Item = &'a Record> + Send + 'a,
                 impl Iterator<Item = &'a Record> + Send + 'a,
             >,
-        ) -> std::io::Result<ResponseInfo> {
+        ) -> Result<ResponseInfo, NetError> {
             let mut buffer = Vec::with_capacity(512);
             let info = {
                 let mut encoder = BinEncoder::new(&mut buffer);
-                response
-                    .destructive_emit(&mut encoder)
-                    .map_err(|e| std::io::Error::other(format!("{e}")))?
+                response.destructive_emit(&mut encoder)?
             };
             *self.buf.lock().unwrap() = buffer;
             Ok(info)
@@ -351,17 +378,11 @@ mod tests {
     fn build_request_from(qname: &str, qtype: RecordType, src: &str) -> Request {
         let name = Name::from_str(qname).unwrap();
         let query = Query::query(name, qtype);
-        let mut msg = Message::new();
-        msg.set_id(0x1234)
-            .set_message_type(MessageType::Query)
-            .set_op_code(OpCode::Query)
-            .set_recursion_desired(true)
-            .add_query(query);
-        let bytes = msg.to_bytes().unwrap();
-        let mut decoder = BinDecoder::new(&bytes);
-        let req = MessageRequest::read(&mut decoder).unwrap();
+        let mut msg = Message::new(0x1234, MessageType::Query, OpCode::Query);
+        msg.metadata.recursion_desired = true;
+        msg.add_query(query);
         let src: SocketAddr = src.parse().unwrap();
-        Request::new(req, src, Protocol::Udp)
+        Request::from_bytes(msg.to_vec().unwrap(), src, Protocol::Udp).unwrap()
     }
 
     async fn handle(tld: &str, qname: &str, qtype: RecordType) -> Message {
@@ -392,25 +413,27 @@ mod tests {
         let capture = CaptureHandler {
             buf: Arc::clone(&buf),
         };
-        let _info = handler.handle_request(&request, capture).await;
+        let _info = handler
+            .handle_request::<_, TokioTime>(&request, capture)
+            .await;
         let bytes = buf.lock().unwrap().clone();
         assert!(!bytes.is_empty(), "handler emitted no response bytes");
-        let resp = Message::from_bytes(&bytes).unwrap();
-        assert_eq!(resp.id(), 0x1234, "response must echo request id");
-        assert_eq!(resp.message_type(), MessageType::Response);
+        let resp = Message::from_vec(&bytes).unwrap();
+        assert_eq!(resp.metadata.id, 0x1234, "response must echo request id");
+        assert_eq!(resp.metadata.message_type, MessageType::Response);
         resp
     }
 
     #[tokio::test]
     async fn a_query_in_zone_yields_authoritative_loopback4() {
         let resp = handle("test", "app.test.", RecordType::A).await;
-        assert_eq!(resp.response_code(), ResponseCode::NoError);
-        assert!(resp.header().authoritative(), "in-zone reply must set AA");
-        assert_eq!(resp.answers().len(), 1);
-        let rec = &resp.answers()[0];
-        assert_eq!(rec.ttl(), crate::ANSWER_TTL_SECS);
-        match rec.data() {
-            Some(RData::A(rdata::A(ip))) => assert_eq!(*ip, std::net::Ipv4Addr::LOCALHOST),
+        assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
+        assert!(resp.metadata.authoritative, "in-zone reply must set AA");
+        assert_eq!(resp.answers.len(), 1);
+        let rec = &resp.answers[0];
+        assert_eq!(rec.ttl, crate::ANSWER_TTL_SECS);
+        match &rec.data {
+            RData::A(rdata::A(ip)) => assert_eq!(*ip, std::net::Ipv4Addr::LOCALHOST),
             other => panic!("expected RData::A, got {other:?}"),
         }
     }
@@ -428,14 +451,14 @@ mod tests {
             "127.0.0.1:5353",
         )
         .await;
-        assert_eq!(resp.response_code(), ResponseCode::NoError);
+        assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
         assert_eq!(only_a(&resp), std::net::Ipv4Addr::LOCALHOST);
     }
 
     fn only_a(resp: &Message) -> std::net::Ipv4Addr {
-        assert_eq!(resp.answers().len(), 1);
-        match resp.answers()[0].data() {
-            Some(RData::A(rdata::A(ip))) => *ip,
+        assert_eq!(resp.answers.len(), 1);
+        match &resp.answers[0].data {
+            RData::A(rdata::A(ip)) => *ip,
             other => panic!("expected RData::A, got {other:?}"),
         }
     }
@@ -451,7 +474,7 @@ mod tests {
             "192.168.1.9:5353",
         )
         .await;
-        assert_eq!(resp.response_code(), ResponseCode::NoError);
+        assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
         assert_eq!(only_a(&resp), lan);
     }
 
@@ -479,9 +502,9 @@ mod tests {
             "192.168.1.9:5353",
         )
         .await;
-        assert_eq!(resp.response_code(), ResponseCode::NoError);
+        assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
         assert_eq!(
-            resp.answers().len(),
+            resp.answers.len(),
             0,
             "a remote device must get NoData, never a loopback address"
         );
@@ -511,9 +534,9 @@ mod tests {
             "192.168.1.9:5353",
         )
         .await;
-        assert_eq!(resp.response_code(), ResponseCode::NoError);
-        assert!(resp.header().authoritative());
-        assert_eq!(resp.answers().len(), 0, "AAAA must be NoData in LAN mode");
+        assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
+        assert!(resp.metadata.authoritative);
+        assert_eq!(resp.answers.len(), 0, "AAAA must be NoData in LAN mode");
     }
 
     #[tokio::test]
@@ -527,18 +550,18 @@ mod tests {
             "8.8.8.8:5353",
         )
         .await;
-        assert_eq!(resp.response_code(), ResponseCode::Refused);
-        assert_eq!(resp.answers().len(), 0);
+        assert_eq!(resp.metadata.response_code, ResponseCode::Refused);
+        assert_eq!(resp.answers.len(), 0);
     }
 
     #[tokio::test]
     async fn aaaa_query_in_zone_yields_loopback6() {
         let resp = handle("test", "app.test.", RecordType::AAAA).await;
-        assert_eq!(resp.response_code(), ResponseCode::NoError);
-        assert!(resp.header().authoritative());
-        assert_eq!(resp.answers().len(), 1);
-        match resp.answers()[0].data() {
-            Some(RData::AAAA(rdata::AAAA(ip))) => assert_eq!(*ip, std::net::Ipv6Addr::LOCALHOST),
+        assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
+        assert!(resp.metadata.authoritative);
+        assert_eq!(resp.answers.len(), 1);
+        match &resp.answers[0].data {
+            RData::AAAA(rdata::AAAA(ip)) => assert_eq!(*ip, std::net::Ipv6Addr::LOCALHOST),
             other => panic!("expected RData::AAAA, got {other:?}"),
         }
     }
@@ -547,36 +570,36 @@ mod tests {
     #[tokio::test]
     async fn non_address_qtype_in_zone_yields_nodata() {
         let resp = handle("test", "app.test.", RecordType::MX).await;
-        assert_eq!(resp.response_code(), ResponseCode::NoError);
-        assert!(resp.header().authoritative());
-        assert_eq!(resp.answers().len(), 0);
-        assert_eq!(resp.name_servers().len(), 0, "RFC 2308 §3: no SOA");
+        assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
+        assert!(resp.metadata.authoritative);
+        assert_eq!(resp.answers.len(), 0);
+        assert_eq!(resp.authorities.len(), 0, "RFC 2308 §3: no SOA");
     }
 
     #[tokio::test]
     async fn apex_a_query_yields_nodata() {
         let resp = handle("test", "test.", RecordType::A).await;
-        assert_eq!(resp.response_code(), ResponseCode::NoError);
-        assert!(resp.header().authoritative());
-        assert_eq!(resp.answers().len(), 0);
+        assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
+        assert!(resp.metadata.authoritative);
+        assert_eq!(resp.answers.len(), 0);
     }
 
     #[tokio::test]
     async fn out_of_zone_query_yields_refused_non_authoritative() {
         let resp = handle("test", "unrelated.com.", RecordType::A).await;
-        assert_eq!(resp.response_code(), ResponseCode::Refused);
+        assert_eq!(resp.metadata.response_code, ResponseCode::Refused);
         assert!(
-            !resp.header().authoritative(),
+            !resp.metadata.authoritative,
             "out-of-zone reply must clear the AA bit"
         );
-        assert_eq!(resp.answers().len(), 0);
+        assert_eq!(resp.answers.len(), 0);
     }
 
     #[tokio::test]
     async fn multi_label_tld_in_zone_yields_loopback4() {
         let resp = handle("dev.local", "app.dev.local.", RecordType::A).await;
-        assert_eq!(resp.response_code(), ResponseCode::NoError);
-        assert!(resp.header().authoritative());
-        assert_eq!(resp.answers().len(), 1);
+        assert_eq!(resp.metadata.response_code, ResponseCode::NoError);
+        assert!(resp.metadata.authoritative);
+        assert_eq!(resp.answers.len(), 1);
     }
 }

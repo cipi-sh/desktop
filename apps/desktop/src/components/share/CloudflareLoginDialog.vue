@@ -22,7 +22,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ "update:open": [boolean]; openUrl: [url: string] }>();
 
-const logBox = useAutoScroll(() => props.lines.length);
+useAutoScroll("logBox", () => props.lines.length);
 </script>
 
 <template>

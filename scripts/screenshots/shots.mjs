@@ -18,6 +18,18 @@ export const SHOTS = [
   },
   { name: "site-setup", route: "/sites/crm/setup", steps: (page) => page.getByTestId("setup-start").waitFor() },
   { name: "site-online", route: "/sites/crm/online", steps: (page) => page.getByTestId("bring-start").waitFor() },
+  {
+    name: "agent",
+    route: "/agent",
+    steps: async (page) => {
+      await page.getByText("What is left to do, project by project?").click();
+      await page.getByTestId("chat-send").click();
+      await page.waitForTimeout(3000);
+    },
+  },
+  { name: "brief", route: "/brief/portal", steps: (page) => page.waitForTimeout(1200) },
+  { name: "tasks", route: "/tasks/portal", steps: async (page) => { await page.getByTestId("board-onward").click(); await page.waitForTimeout(900); } },
+  { name: "docs", route: "/docs/portal/bookings", steps: (page) => page.waitForTimeout(1500) },
   { name: "suite", route: "/suite" },
   { name: "server-app", route: "/servers/a1b2c3d4e5/apps/shop/deploy" },
   { name: "vault", route: "/vault/passwords", steps: async (page) => { await click(page, "Shop admin"); await page.mouse.move(900, 780); } },

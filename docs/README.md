@@ -9,7 +9,7 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 ## The app
 
 - [The desktop app](guide/desktop-app.md): its areas, the palette, the menu bar, settings, updates
-- [AI agents](guide/ai-agents.md): the MCP server
+- [AI agents](guide/ai-agents.md): let an assistant outside of it use Cipi, through MCP
 - [Diagnostics](guide/diagnostics.md): when something does not work
 - [Behind a corporate network](guide/corporate-networks.md): proxies and certificates
 
@@ -24,6 +24,13 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 - [The Cipi suites](guide/suite.md): Larapilot, Partitura, the Cipi agent and the others, in your sites
 - [`.cipi.toml`, a project's file](guide/project-file.md), and [all its settings](project-file.md)
 - [Coming from Herd, Valet and others](guide/importing-from-other-tools.md)
+
+## What you plan and write
+
+- [Brief](guide/brief.md): what a project should become
+- [Tasks](guide/tasks.md): its work, done by you or by an assistant
+- [Docs](guide/docs.md): how it works, committed with the code
+- [AI Agent](guide/ai-agent.md): one assistant for all your projects
 
 ## Servers, connections and repositories
 

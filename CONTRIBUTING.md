@@ -58,7 +58,7 @@ cd apps/desktop && npm test && npm run build
   read files or the clock: it is given them, and is tested with fakes.
 - **`cipid` owns the local environment.** The app and `cipi-local` are clients of
   its socket (`crates/cipi-ipc`), and neither does its work again.
-- **Servers, Vault, Git and the Toolbox run in the app**, in `apps/desktop/src-tauri/src/areas`,
+- **The areas other than Local run in the app**, in `apps/desktop/src-tauri/src/areas`,
   each over crates of its own. Secrets stay on that side: the interface asks for an
   action, not for a token.
 - **`cipi-helper` is the only code that runs as root.** It does one thing at a time

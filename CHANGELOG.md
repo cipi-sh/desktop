@@ -9,8 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 A site has a page of its own, so you can work on it without leaving Cipi: a wizard that
 sets it up, an editor with terminals and an assistant, its settings, and what is online.
-SSH, Databases and Passwords are areas of their own, next to three new ones: API, Images
-and Security.
+Around the code there are four new areas: Brief, for what a project should become; Tasks,
+for the work, done by you or by an assistant; Docs, for how it works; and AI Agent, one
+assistant for all your projects. API, Images and Security are new too, and SSH, Databases
+and Passwords are areas of their own.
 
 ### Added
 
@@ -27,6 +29,17 @@ and Security.
 - **Online**: where the code is between here, the remote and the server, what differs, the
   one thing to do next, and the steps for a site that is not online yet.
 - **The online database, here**, through SSH: as it is, or with the people in it made up.
+- **Brief**: a page of questions, thoughts, drawings and documents for each project, in
+  `.brief`. Assistants read it, and make the tasks from it. It also works before there is a
+  project, and hands over to Larapilot or Partitura where they are in use.
+- **Tasks**: a board for each project. Do a task yourself, give it to an assistant, or let
+  it work through the backlog; what it finishes waits for you to check it. The stories of
+  Larapilot and Partitura are on the same board.
+- **Docs**: the pages on how a project works, in `.docs`, committed with the code. An editor
+  with drawings, history, and a search over all the projects. A page says when the code it
+  talks about changed after it.
+- **AI Agent**: Claude Code, Codex or Cursor over all your projects at once. If you want, it
+  runs Cipi too.
 - **API**: a client for APIs, with collections, environments and checks. It finds the APIs
   of your sites, and reads and writes OpenAPI, Swagger and Postman.
 - **Security**: a watch over all your sites, in five stages, with Checkpoint for Laravel

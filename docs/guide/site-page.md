@@ -12,6 +12,9 @@ Open it from **Local › Sites**: **Code** and **Terminal** on a site go to its 
 | Tab | What is in it |
 |---|---|
 | **Set up** | the [wizard](#set-up-with-the-wizard) |
+| **Brief** | [what it should become](brief.md) |
+| **Tasks** | its [board](tasks.md) |
+| **Docs** | [how it works](docs.md) |
 | **Code** | the files, the editor, terminals and an [assistant](#the-assistant) |
 | **.env** | [its settings](#the-settings). In WordPress it is **wp-config** |
 | **API** | the [APIs](api.md) found in it, and its collections |
@@ -74,6 +77,8 @@ Not all of them can stop to ask. Cipi says so where you choose: with Codex, for 
 Write `@` for a file, paste a picture, or select some code and send it. Every change shows its diff, and **Undo** puts the files back as they were before a message. How they were is kept apart from your repository.
 
 > What you write, and the files the assistant reads, go to the company that makes it, with your account.
+
+It reads the [brief](brief.md) and the [docs](docs.md) of the site by itself. For something that touches more than one project there is the [AI Agent](ai-agent.md).
 
 ## What is online
 

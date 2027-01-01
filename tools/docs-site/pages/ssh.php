@@ -10,7 +10,7 @@ return [
     'body' => function () { ?>
 <?= shot('terminal', 'A terminal open on a production server, with the list of the servers by project') ?>
 <h2 id="add">Add a server</h2>
-<p><strong>Vault</strong> › <strong>SSH</strong> › <strong>New connection</strong>. Paste the command you use now, <code>ssh -p 2222 deploy@web.example.com</code>, and the form fills itself. The servers of your <code>~/.ssh/config</code> come in all together from <strong>Import</strong>.</p>
+<p><strong>SSH</strong> › <strong>New connection</strong>. Paste the command you use now, <code>ssh -p 2222 deploy@web.example.com</code>, and the form fills itself. The servers of your <code>~/.ssh/config</code> come in all together from <strong>Import</strong>.</p>
 <p>To go somewhere once, type its address in the search box and press <kbd>Enter</kbd>.</p>
 
 <h2 id="sign-in">How it signs in</h2>

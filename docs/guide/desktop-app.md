@@ -1,8 +1,8 @@
 # The desktop app
 
-Everything Cipi does, in one window: your local environment, your Cipi servers,
-your terminals, databases and passwords, your repositories and pictures, and the small
-tools of every day.
+Everything Cipi does, in one window: your local environment, what you plan and write
+about each project, your Cipi servers, your terminals, databases and passwords, your
+repositories and pictures, and the small tools of every day.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../screenshots/overview-dark.png">
@@ -14,6 +14,10 @@ The column on the left holds the **areas**, and each has its own pages beside it
 | Area | What is in it |
 |---|---|
 | **Local** | Your `.test` sites, PHP, Node, databases, mail and insights. This page is about it. |
+| **AI Agent** | One assistant for all your projects: [AI Agent](ai-agent.md). |
+| **Brief** | What a project should become, for you and for the assistants: [Brief](brief.md). |
+| **Tasks** | The work of each project, done by you or by an assistant: [Tasks](tasks.md). |
+| **Docs** | How each project works, committed with its code: [Docs](docs.md). |
 | **Servers** | Your Cipi servers and the apps on them: [Servers](servers.md), and the [providers](providers.md) around them. |
 | **SSH** | Terminals and files on any server: [SSH](ssh.md). |
 | **Databases** | A client for the databases here and on your servers: [Databases](databases.md). |
@@ -26,7 +30,7 @@ The column on the left holds the **areas**, and each has its own pages beside it
 
 Cipi reopens in the area you left. **⌘K** (`Ctrl+K`) finds anything in any of
 them: a page, a site, a server, a password. **⌘⌥1** to **⌘⌥9**, and **⌘⌥0**
-(`Ctrl+Alt`), go to an area.
+(`Ctrl+Alt`), go to the first ten.
 
 Local is a client of [`cipid`](daemon.md), the background service, as is the
 [`cipi-local`](../cli/README.md) command: what one changes, the other shows. The
@@ -201,7 +205,7 @@ Two are enough: **⌘K** (`Ctrl+K`) goes to any page or thing by typing, and **�
 |---|---|---|---|
 | Command palette | `⌘K` | `Ctrl+K` | Search-and-run overlay for every page and action |
 | Shortcuts | `⌘/` | `Ctrl+/` | Show this list inside the app |
-| Go to an area | `⌥⌘1` … `⌥⌘5` | `Ctrl+Alt+1` … `Ctrl+Alt+5` | Local, Servers, Vault, Git, Toolbox |
+| Go to an area | `⌥⌘1` … `⌥⌘9`, `⌥⌘0` | `Ctrl+Alt+1` … `Ctrl+Alt+9`, `Ctrl+Alt+0` | The first ten of the column on the left |
 | Go to a page of Local | `⌘1` … `⌘9` | `Ctrl+1` … `Ctrl+9` | Jump straight to a sidebar page (see order below) |
 | Settings | `⌘,` | `Ctrl+,` | Open the Settings page |
 | Find | `⌘F` | `Ctrl+F` | Focus the page's filter box (Sites, the Live feed window's event filter) |

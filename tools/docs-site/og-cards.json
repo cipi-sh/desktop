@@ -12,10 +12,34 @@
         "path": "/docs/ai-agents/"
     },
     {
+        "slug": "api",
+        "title": "It finds {your API} by itself",
+        "kicker": "Docs · The rest of your day",
+        "path": "/docs/api/"
+    },
+    {
+        "slug": "assistant",
+        "title": "The assistant {you already pay for}",
+        "kicker": "Docs · Write it",
+        "path": "/docs/assistant/"
+    },
+    {
+        "slug": "brief",
+        "title": "Before the code, {this}",
+        "kicker": "Docs · Plan it",
+        "path": "/docs/brief/"
+    },
+    {
         "slug": "cli",
         "title": "cipi-local, {all of it}",
         "kicker": "Docs · Terminal and agents",
         "path": "/docs/cli/"
+    },
+    {
+        "slug": "code",
+        "title": "The change that took {longer to open}",
+        "kicker": "Docs · Write it",
+        "path": "/docs/code/"
     },
     {
         "slug": "coming-from",
@@ -73,8 +97,8 @@
     },
     {
         "slug": "home",
-        "title": "Every project {on its own .test}",
-        "kicker": "Local PHP development",
+        "title": "From git clone to online, {in one window}",
+        "kicker": "For macOS and Linux",
         "path": "/"
     },
     {
@@ -88,6 +112,12 @@
         "title": "A padlock {on .test}",
         "kicker": "Docs · Sites",
         "path": "/docs/https/"
+    },
+    {
+        "slug": "images",
+        "title": "Lighter, cropped, {cut out}",
+        "kicker": "Docs · The rest of your day",
+        "path": "/docs/images/"
     },
     {
         "slug": "insights",
@@ -126,6 +156,12 @@
         "path": "/docs/node-and-tools/"
     },
     {
+        "slug": "online",
+        "title": "The real database, {without the people}",
+        "kicker": "Docs · Write it",
+        "path": "/docs/online/"
+    },
+    {
         "slug": "php",
         "title": "One PHP {for each site}",
         "kicker": "Docs · Sites",
@@ -144,6 +180,12 @@
         "path": "/docs/processes/"
     },
     {
+        "slug": "project-docs",
+        "title": "Docs that know {when they are old}",
+        "kicker": "Docs · Plan it",
+        "path": "/docs/project-docs/"
+    },
+    {
         "slug": "project-file",
         "title": "Clone it. {cipi-local init.}",
         "kicker": "Docs · Sites",
@@ -156,6 +198,12 @@
         "path": "/docs/proxies/"
     },
     {
+        "slug": "security",
+        "title": "What is not safe, {and where}",
+        "kicker": "Docs · Write it",
+        "path": "/docs/security/"
+    },
+    {
         "slug": "servers",
         "title": "From .test {to production}",
         "kicker": "Docs · The rest of your day",
@@ -166,6 +214,12 @@
         "title": "MySQL, Redis, S3. {No Docker.}",
         "kicker": "Docs · Behind them",
         "path": "/docs/services/"
+    },
+    {
+        "slug": "setup",
+        "title": "Cloned this morning. {Running now.}",
+        "kicker": "Docs · Sites",
+        "path": "/docs/setup/"
     },
     {
         "slug": "sharing",
@@ -192,10 +246,22 @@
         "path": "/docs/suite/"
     },
     {
+        "slug": "tasks",
+        "title": "The backlog, {worked through}",
+        "kicker": "Docs · Plan it",
+        "path": "/docs/tasks/"
+    },
+    {
         "slug": "toolbox",
         "title": "Stop pasting tokens {into websites}",
         "kicker": "Docs · The rest of your day",
         "path": "/docs/toolbox/"
+    },
+    {
+        "slug": "try",
+        "title": "Try it {before you install it}",
+        "kicker": "The app, in the browser",
+        "path": "/try/"
     },
     {
         "slug": "updates",

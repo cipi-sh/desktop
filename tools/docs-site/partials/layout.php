@@ -18,16 +18,15 @@ $prev = $index !== false && $index > 0 ? $flat[$index - 1] : null;
 $next = $index !== false && $index < count($flat) - 1 ? $flat[$index + 1] : null;
 $section = $isDocs && $index !== false ? $flat[$index]['section'] : null;
 $header = [
+    ['/try/', 'Try it'],
     ['/docs/', 'Docs'],
     ['/docs/install/', 'Install'],
-    ['/docs/coming-from/', 'Switch'],
     ['/docs/compare/', 'Compare'],
-    ['/docs/cli/', 'CLI'],
 ];
 $ld = [
     '@context' => 'https://schema.org',
     '@graph' => array_values(array_filter([
-        ['@type' => 'WebSite', '@id' => SITE.'/#website', 'url' => SITE.'/', 'name' => 'Cipi Desktop', 'description' => 'Local PHP on .test, without containers, for macOS and Linux.', 'inLanguage' => 'en', 'publisher' => ['@id' => 'https://web.ap.it/#andrea']],
+        ['@type' => 'WebSite', '@id' => SITE.'/#website', 'url' => SITE.'/', 'name' => 'Cipi Desktop', 'description' => 'Local PHP on .test, with the editor, the databases, the servers and an assistant beside it. For macOS and Linux.', 'inLanguage' => 'en', 'publisher' => ['@id' => 'https://web.ap.it/#andrea']],
         ['@type' => 'Person', '@id' => 'https://web.ap.it/#andrea', 'name' => 'Andrea Pollastri', 'url' => 'https://web.ap.it', 'sameAs' => ['https://github.com/andreapollastri']],
         $path === '/' ? ['@type' => 'SoftwareApplication', 'name' => 'Cipi Desktop', 'url' => SITE.'/', 'applicationCategory' => 'DeveloperApplication', 'operatingSystem' => 'macOS 13 or later (Apple silicon), Linux', 'softwareVersion' => VERSION, 'license' => 'https://opensource.org/licenses/MIT', 'description' => $page['description'], 'image' => $og, 'screenshot' => SITE.media('/img/shots/sites-light.webp'), 'downloadUrl' => REPO.'/releases/latest', 'codeRepository' => REPO, 'programmingLanguage' => 'Rust', 'author' => ['@id' => 'https://web.ap.it/#andrea'], 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD']] : null,
         $isDocs ? ['@type' => 'TechArticle', 'headline' => $h1Text, 'description' => $page['description'], 'url' => $url, 'image' => $og, 'inLanguage' => 'en', 'dateModified' => '%%MODIFIED%%', 'author' => ['@id' => 'https://web.ap.it/#andrea'], 'isPartOf' => ['@id' => SITE.'/#website'], 'about' => ['@type' => 'SoftwareApplication', 'name' => 'Cipi Desktop']] : null,
@@ -148,10 +147,10 @@ $ld = [
     <div class="footer-grid">
       <div>
         <a class="brand" href="/"><?= logo() ?><span>Cipi Desktop</span></a>
-        <p>Local PHP on .test, for macOS and Linux.<br>Open source, MIT, made by <a href="https://web.ap.it/">Andrea Pollastri</a>.</p>
+        <p>Your PHP projects, and everything beside them, in one window. For macOS and Linux.<br>Open source, MIT, made by <a href="https://web.ap.it/">Andrea Pollastri</a>.</p>
       </div>
-      <div><h4>Start</h4><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-site/">Your first site</a></li><li><a href="/docs/coming-from/">Coming from another tool</a></li><li><a href="/docs/compare/">Compare</a></li></ul></div>
-      <div><h4>Docs</h4><ul><li><a href="/docs/sites/">Sites</a></li><li><a href="/docs/services/">Services</a></li><li><a href="/docs/insights/">Insights</a></li><li><a href="/docs/sharing/">Share a site</a></li><li><a href="/docs/cli/">The command line</a></li></ul></div>
+      <div><h4>Start</h4><ul><li><a href="/try/">Try it in the browser</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-site/">Your first site</a></li><li><a href="/docs/coming-from/">Coming from another tool</a></li><li><a href="/docs/compare/">Compare</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="/docs/sites/">Sites</a></li><li><a href="/docs/setup/">The wizard</a></li><li><a href="/docs/code/">Code</a></li><li><a href="/docs/assistant/">The assistant</a></li><li><a href="/docs/insights/">Insights</a></li><li><a href="/docs/cli/">The command line</a></li></ul></div>
       <div><h4>Project</h4><ul><li><a href="<?= REPO ?>">GitHub</a></li><li><a href="<?= REPO ?>/releases">Releases</a></li><li><a href="<?= REPO ?>/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="<?= REPO ?>/issues">Issues</a></li><li><a href="https://cipi.sh/">Cipi, for servers</a></li></ul></div>
     </div>
     <p class="footer-note">Cipi Desktop is based on <a href="https://github.com/forjedio/yerd">Yerd</a> by Forjed (MIT), and installs the PHP and service builds that Forjed publishes. It is not affiliated with Laravel, Beyond Code, or the makers of the other tools named on this site; their names belong to their owners.</p>
@@ -166,6 +165,10 @@ $ld = [
     <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
   </div>
 </div>
+<?php if (str_contains($content, 'data-tour')): ?>
+<?php if (! str_contains($content, 'data-tours=')): ?><?= player([array_key_first(films())], ['spare' => true]) ?><?php endif ?>
+<script src="<?= e(asset('tour.js')) ?>" data-films="<?= e(asset('tours.json')) ?>" data-demo="<?= e(asset('demo')) ?>" defer></script>
+<?php endif ?>
 <script src="<?= e(asset('site.js')) ?>" defer></script>
 </body>
 </html>

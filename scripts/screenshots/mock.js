@@ -20,6 +20,7 @@
   const theme = shot.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const recording = shot.recording !== false;
   const insightsSite = shot.site || "acme";
+  const VERSION = "3.1.0";
 
   const report = {
     daemon_pid: 3557, uptime_secs: 17940, daemon_rss_bytes: 40000000, tld: "test",
@@ -31,7 +32,7 @@
       { version: "8.4", installed_patch: "8.4.15", state: "running", pid: 2, listen: "x", rss_bytes: 1, update_available: null },
       { version: "8.5", installed_patch: "8.5.0", state: "running", pid: 3, listen: "x", rss_bytes: 1, update_available: null },
     ],
-    sites: { parked: 0, linked: 12, secured: 12 }, load_avg: [100, 100, 100], daemon_version: "3.0.0",
+    sites: { parked: 0, linked: 12, secured: 12 }, load_avg: [100, 100, 100], daemon_version: VERSION,
     services: [],
     mail: { enabled: true, port: 1025, listening: true, count: 5, unread: 2 },
     shared_sites: 1,
@@ -414,14 +415,14 @@
     zone: "acme-dev.com",
   };
   const guiLog = [
-    "2026-11-27T05:49:00Z  INFO cipi_desktop: Cipi 3.0.0 starting (macOS 15.6, aarch64)",
+    `2026-11-27T05:49:00Z  INFO cipi_desktop: Cipi ${VERSION} starting (macOS 15.6, aarch64)`,
     "2026-11-27T05:49:00Z  INFO cipi_desktop::tray: tray icon ready (variant auto)",
     "2026-11-27T05:49:00Z  INFO cipi_desktop::autostart: daemon login item enabled (approved)",
-    "2026-11-27T05:49:00Z  INFO cipi_desktop::ipc: connected to cipid 3.0.0 (protocol 1)",
+    `2026-11-27T05:49:00Z  INFO cipi_desktop::ipc: connected to cipid ${VERSION} (protocol 1)`,
     "2026-11-27T05:49:00Z  INFO cipi_desktop::forward: port forwarder healthy (80 -> 8080, 443 -> 8443)",
     "2026-11-27T06:58:00Z  INFO cipi_desktop::commands: open_in_browser https://acme-shop.test",
     "2026-11-27T08:02:00Z  INFO cipi_desktop::commands: open_site_in_editor acme-shop (phpstorm)",
-    "2026-11-27T08:54:00Z  INFO cipi_desktop::update: checked stable channel: up to date (3.0.0)",
+    `2026-11-27T08:54:00Z  INFO cipi_desktop::update: checked stable channel: up to date (${VERSION})`,
     "2026-11-27T09:02:00Z  INFO cipi_desktop::commands: secure_site docs",
     "2026-11-27T09:03:00Z  INFO cipi_desktop::commands: open_in_browser https://docs.test",
     "2026-11-27T09:27:00Z  INFO cipi_desktop::commands: create_database acme_shop_testing (mysql)",
@@ -430,13 +431,13 @@
     "2026-11-27T10:03:00Z  INFO cipi_desktop::commands: set_site_php legacy-app 7.4",
     "2026-11-27T10:04:00Z  INFO cipi_desktop::commands: start_php_pool 7.4",
     "2026-11-27T10:18:00Z  INFO cipi_desktop::commands: restart_service redis",
-    "2026-11-27T10:25:00Z  INFO cipi_desktop::update: checked stable channel: up to date (3.0.0)",
+    `2026-11-27T10:25:00Z  INFO cipi_desktop::update: checked stable channel: up to date (${VERSION})`,
     "2026-11-27T10:27:00Z  INFO cipi_desktop::commands: get_gui_logs",
   ];
   const diagnosticsJson = JSON.stringify({
-    schema: 1, generatedAtUnix: 1795516202, appVersion: "3.0.0", hostOs: "macos", arch: "aarch64",
+    schema: 1, generatedAtUnix: 1795516202, appVersion: VERSION, hostOs: "macos", arch: "aarch64",
     daemonReachable: true, serviceManager: "launchd (SMAppService)", serviceStatus: "state = running, pid = 3557",
-    pendingApproval: false, translocated: false, daemonRegisteredVersion: "3.0.0", daemonVersionConflict: null,
+    pendingApproval: false, translocated: false, daemonRegisteredVersion: VERSION, daemonVersionConflict: null,
     paths: {
       config: "/Users/alex/.cipi/config", data: "/Users/alex/.cipi", state: "/Users/alex/.cipi/state",
       cache: "/Users/alex/Library/Caches/cipi", runtime: "/Users/alex/.cipi/run", socket: "/Users/alex/.cipi/run/cipid.sock",
@@ -588,7 +589,7 @@
   const releaseNotes = {
     type: "release_notes",
     current: {
-      version: "3.0.0", tag: "v3.0.0", published_at: "2026-11-26T10:00:00Z", prerelease: false,
+      version: VERSION, tag: `v${VERSION}`, published_at: "2026-11-26T10:00:00Z", prerelease: false,
       summary: "Insights, on-demand processes, Laravel Rust and Go",
       features: [
         ["Insights: request performance and N+1 detection"], ["On-demand site processes"],
@@ -662,14 +663,14 @@
   };
   if (shot.onboarding) applyOnboarding();
   let fx = null;
-  const load = async () => (fx ??= await import("/src/components/insights/fixtures.ts"));
+  const load = async () => (fx ??= await import(globalThis.__FIXTURES ?? "/src/components/insights/fixtures.ts"));
   const onSite = (args) => (args?.site ?? insightsSite) === insightsSite;
   const pluginReply = (cmd) => {
     if (cmd.includes("theme")) return theme;
     if (cmd.includes("is_focused")) return true;
     if (cmd === "plugin:dialog|open") return shot.pickDir ?? null;
     if (cmd.startsWith("plugin:path")) return "/Users/dev";
-    if (cmd.startsWith("plugin:app|version")) return "3.0.0";
+    if (cmd.startsWith("plugin:app|version")) return VERSION;
     return null;
   };
   const availablePhp = () => {
@@ -690,10 +691,11 @@
   ];
   const listDatabases = (args) => {
     if (!gui) return { type: "databases", databases: ["acme", "acme_shop", "crm", "invoicing"].map((name) => ({ name })) };
-    return { type: "databases", databases: args?.service === "postgres" ? [] : guiDatabases };
+    return { type: "databases", databases: args?.service === "postgres" ? [] : [...guiDatabases, ...newDatabases] };
   };
   const firstPage = (args, log) => ((args?.cursor ?? 0) === 0 ? log : []);
   const jobStatus = (args) => {
+    if (args?.jobId === "job-making") return madeSoFar(args);
     if (args?.jobId === "job-package" || args?.jobId === "job-larapilot-doctor") {
       const log = args.jobId === "job-package" ? packageLog : doctorLog;
       return { type: "job_progress", state: "succeeded", phase: "", log: firstPage(args, log), next_cursor: log.length, error: null };
@@ -802,6 +804,91 @@
     const cells = rows.flatMap((row, y) => [...row].map((bit, x) => (bit === "1" ? `M${x + 4} ${y + 4}h1v1h-1z` : ""))).join("");
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#ffffff"/><path fill="#000000" d="${cells}"/></svg>`;
   };
+  /* What changes something: it stays changed until the page is loaded again. */
+  const OK = { type: "ok" };
+  const edit = (list, same, change) => list.map((item) => (same(item) ? { ...item, ...change } : item));
+  const onSiteNamed = (name, change) => {
+    sites = edit(sites, (s) => s.name === name, change);
+    return OK;
+  };
+  const onService = (service, change) => {
+    services = edit(services, (s) => s.service === service, change);
+    report.services = services;
+    return OK;
+  };
+  const newDatabases = [];
+  let insightsSites = recording ? ["acme", "acme-api", "crm", "portal"] : [];
+  let mails = gui ? guiMails : [];
+  const addresses = { cloudflare: "https://silver-maple-4210.trycloudflare.com", ngrok: "https://acme-demo.ngrok-free.app", zrok: "https://p7w2k9x4m3ab.share.zrok.io" };
+  const shares = () => ({ type: "tunnels", tunnels, cloudflared: cloudflaredStatus });
+  let making = null;
+  /** A new site, played for who is watching: a picture of it under way says so in `__SHOT`. */
+  const make = ({ spec }) => {
+    if (shot.createState || shot.createPhase) return { type: "job_started", job_id: "job-create" };
+    const kind = spec.framework.framework;
+    const wordpress = kind === "wordpress";
+    making = { from: Date.now(), log: createLogs.get(kind) ?? rustCreateLog };
+    setTimeout(() => {
+      sites = [
+        ...sites,
+        site(spec.name, spec.php, kind, {
+          kind: "parked", secure: spec.secure, is_wordpress: wordpress, added_at: Math.floor(Date.now() / 1000),
+        }),
+      ];
+    }, 4200);
+    return { type: "job_started", job_id: "job-making" };
+  };
+  const madeSoFar = (args) => {
+    const part = Math.min(1, (Date.now() - making.from) / 4500);
+    const log = making.log.slice(0, Math.ceil(making.log.length * part));
+    return {
+      type: "job_progress", state: part < 1 ? "running" : "succeeded", phase: part < 1 ? "Scaffolding" : "Done",
+      log: log.slice(args?.cursor ?? 0), next_cursor: log.length, error: null,
+    };
+  };
+  const live = {
+    set_site_favourite: ({ site: name, favourite }) => onSiteNamed(name, { favourite }),
+    set_php: ({ name, version }) => onSiteNamed(name, { php: version }),
+    set_secure: ({ name, secure }) => onSiteNamed(name, { secure }),
+    unlink: ({ name }) => { sites = sites.filter((s) => s.name !== name); return OK; },
+    start_service: ({ service }) => onService(service, { state: "running", pid: 7412, listen: "127.0.0.1" }),
+    stop_service: ({ service }) => onService(service, { state: "stopped", pid: null, listen: null }),
+    restart_service: () => OK,
+    create_database: ({ name }) => { newDatabases.push({ name }); return OK; },
+    drop_database: () => OK,
+    set_mcp_enabled: ({ enabled }) => { report.mcp_enabled = enabled; return OK; },
+    set_lan_enabled: ({ enabled }) => { Object.assign(report, { lan_enabled: enabled, lan_ip: enabled ? "192.168.1.42" : null }); return OK; },
+    restart_daemon: () => null,
+    set_insights_enabled: ({ site: name, enabled }) => {
+      insightsSites = enabled ? [...new Set([...insightsSites, name])] : insightsSites.filter((s) => s !== name);
+      return OK;
+    },
+    insights_status: () => ({
+      type: "insights_status", sites: insightsSites, capture_enabled: true, open_issues: insightsSites.length ? 5 : 0,
+      thresholds: { n_plus_one_min: 5, duplicate_min: 2, slow_query_ms: 100, large_read_rows: 1000, max_queries: 50 },
+    }),
+    start_quick_tunnel: ({ site: name, provider }) => {
+      const by = provider ?? "cloudflare";
+      tunnels = [...tunnels.filter((t) => t.site !== name || t.provider !== by), { site: name, kind: "quick", state: "running", provider: by, url: addresses[by] }];
+      report.shared_sites = new Set(tunnels.map((t) => t.site)).size;
+      return shares();
+    },
+    stop_tunnel: ({ site: name, provider }) => {
+      tunnels = tunnels.filter((t) => t.site !== name || (provider && (t.provider ?? "cloudflare") !== provider));
+      report.shared_sites = new Set(tunnels.map((t) => t.site)).size;
+      return shares();
+    },
+    tunnel_status: shares,
+    list_mails: () => ({ type: "mails", mails }),
+    mark_mails_read: ({ ids }) => {
+      mails = edit(mails, (m) => !ids || ids.includes(m.id), { read: true });
+      return OK;
+    },
+    delete_mails: ({ ids }) => { mails = mails.filter((m) => !ids.includes(m.id)); return OK; },
+    clear_mails: () => { mails = []; return OK; },
+    create_site: make,
+    set_update_channel: () => OK,
+  };
   const noReply = () => null;
   const handlers = new Map(Object.entries({
     status: () => ({ type: "status", report }),
@@ -846,8 +933,7 @@
       { major: 20, latest: "20.19.5", codename: "Iron", eol: false, update_available: false },
     ] }),
     install_tool_streamed: () => ({ type: "job_started", job_id: "job-tool" }),
-    cached_update_status: () => ({ type: "update_status", current: "3.0.0", latest_stable: "3.0.0", latest_edge: null, channel: "stable", available: false, target: null, ahead_of_stable: false, source: "cached", checked_at_epoch: Math.floor(NOW / 1000) - 3600 }),
-    tunnel_status: () => ({ type: "tunnels", tunnels, cloudflared: cloudflaredStatus }),
+    cached_update_status: () => ({ type: "update_status", current: VERSION, latest_stable: VERSION, latest_edge: null, channel: "stable", available: false, target: null, ahead_of_stable: false, source: "cached", checked_at_epoch: Math.floor(NOW / 1000) - 3600 }),
     list_tunnel_providers: () => tunnelProviders,
     list_named_tunnels: () => namedTunnels,
     diagnose: () => ({ type: "diagnoses", items: shot.diagnoses ?? [] }),
@@ -860,7 +946,6 @@
     list_sites: () => ({ type: "sites", sites }),
     list_parked: () => ({ type: "parked", paths: shot.createState || gui ? ["/Users/dev/Sites"] : [] }),
     list_groups: () => ({ type: "groups", ...groups }),
-    insights_status: () => ({ type: "insights_status", sites: recording ? ["acme", "acme-api", "crm", "portal"] : [], thresholds: { n_plus_one_min: 5, duplicate_min: 2, slow_query_ms: 100, large_read_rows: 1000, max_queries: 50 }, capture_enabled: true, open_issues: recording ? 5 : 0 }),
     insights_overview: (args, f) => ({ type: "insights_overview", overview: onSite(args) && recording ? withGaps(f.overviewFixture()) : emptyOverview(f) }),
     list_insights_requests: (args, f) => {
       const list = onSite(args) && recording ? f.requestsFixture() : [];
@@ -939,10 +1024,8 @@
     list_databases: listDatabases,
     service_overrides: (args) => ({ type: "service_overrides", overrides: gui && args?.service === "mysql" ? { max_allowed_packet: "256M", max_connections: "500", sql_mode: "STRICT_TRANS_TABLES,NO_ZERO_DATE" } : {} }),
     service_logs: () => ({ type: "service_logs", lines: mysqlLog }),
-    list_mails: () => ({ type: "mails", mails: gui ? guiMails : [] }),
     get_mail: (args) => ({ type: "mail", mail: mailDetail(args?.id) }),
     list_proxies: () => ({ type: "proxies", proxies: gui ? guiProxies : [], rules: gui ? guiProxyRules : [] }),
-    create_site: () => ({ type: "job_started", job_id: "job-create" }),
     run_tinker: () => ({ type: "job_started", job_id: "job-tinker" }),
     list_packages: ({ site }) => packages(site),
     change_package: ({ site, package: id, change }) => changePackage(site, id, change),
@@ -958,10 +1041,10 @@
     migration_candidates: migrationCandidates,
     migration_preview: migrationPreview,
     migration_plan: migrationPlan,
-    mark_mails_read: () => ({ type: "ok" }),
     set_autostart_daemon: noReply,
     set_autostart_gui: noReply,
     set_gui_minimized: noReply,
+    ...live,
     ...globalThis.__MOCK_AREAS,
   }));
   let cbId = 0;

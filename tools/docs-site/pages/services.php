@@ -8,7 +8,7 @@ return [
     'lead' => 'What your projects lean on, one click each, running as normal programs of your computer. No Docker to feed.',
     'og' => ['title' => 'MySQL, Redis, S3. {No Docker.}', 'kicker' => 'Docs · Behind them'],
     'body' => function () { ?>
-<?= clips(['services']) ?>
+<?= film('services') ?>
 <h2 id="which">Which ones</h2>
 <?= table(['Service', 'Name in the terminal', 'Port'], [
     ['MySQL', '<code>mysql</code>', '3306'],

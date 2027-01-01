@@ -3,28 +3,59 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 
 import vue from "@vitejs/plugin-vue";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, transformWithEsbuild, type Plugin } from "vite";
 
 // `vitest/config` augments Vite's `UserConfig` with the `test` field, so the
 // single config file serves both `vite build` and `vitest`.
 
 const host = process.env.TAURI_DEV_HOST;
 
-/** `npm run demo`: the interface in a browser, with the app behind it played by
- *  `scripts/screenshots`. Never part of a build. */
+/** The interface in a browser, with the app behind it played by `scripts/screenshots`:
+ *  `npm run demo` serves it, `npm run demo:build` makes the one people try on
+ *  desktop.cipi.sh. Never part of the app. */
 function demo(): Plugin {
   const folder = new URL("../../scripts/screenshots/", import.meta.url);
   const areas = new URL("mocks/", folder);
+  const read = () =>
+    [...readdirSync(areas).sort().map((file) => new URL(file, areas)), new URL("mock.js", folder)].map((file) =>
+      readFileSync(file, "utf8"),
+    );
+  let building = false;
   return {
     name: "cipi-demo",
-    apply: (_, { command, mode }) => command === "serve" && mode === "demo",
-    transformIndexHtml: () => {
-      const files = readdirSync(areas).sort().map((file) => new URL(file, areas));
-      return [...files, new URL("mock.js", folder)].map((file) => ({
-        tag: "script",
-        children: readFileSync(file, "utf8"),
-        injectTo: "head-prepend",
-      }));
+    apply: (_, { mode }) => mode === "demo",
+    // Few files, as they are committed with the site, and addresses that work in any folder.
+    config: (_, { command }) =>
+      command === "build"
+        ? {
+            base: "./",
+            build: {
+              outDir: "../../site/demo",
+              emptyOutDir: true,
+              chunkSizeWarningLimit: 2000,
+              rollupOptions: { output: { experimentalMinChunkSize: 24_000 } },
+            },
+          }
+        : undefined,
+    configResolved: (config) => {
+      building = config.command === "build";
+    },
+    buildStart() {
+      if (!building) return;
+      const id = fileURLToPath(new URL("./src/components/insights/fixtures.ts", import.meta.url));
+      this.emitFile({ type: "chunk", id, fileName: "assets/fixtures.js", preserveSignature: "strict" });
+    },
+    transformIndexHtml: () =>
+      building
+        ? [
+            { tag: "script", attrs: { src: "./played.js" }, injectTo: "head-prepend" },
+            { tag: "meta", attrs: { name: "robots", content: "noindex" }, injectTo: "head" },
+          ]
+        : read().map((children) => ({ tag: "script", children, injectTo: "head-prepend" })),
+    async generateBundle() {
+      const source = [readFileSync(new URL("demo.js", folder), "utf8"), ...read()].join("\n;\n");
+      const { code } = await transformWithEsbuild(source, "played.js", { minify: true });
+      this.emitFile({ type: "asset", fileName: "played.js", source: code });
     },
   };
 }

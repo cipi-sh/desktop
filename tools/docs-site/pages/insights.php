@@ -7,7 +7,7 @@ return [
     'lead' => 'How long a page takes, where the time goes, and which line to change. Cipi watches from outside: there is nothing to add to the project.',
     'og' => ['title' => 'It found {the N+1}', 'kicker' => 'Docs · See what happens'],
     'body' => function () { ?>
-<?= clips(['insights']) ?>
+<?= film('slow') ?>
 <h2 id="record">Record a site</h2>
 <ol>
   <li>Open <strong>Insights</strong> and choose <strong>Add a site</strong>.</li>

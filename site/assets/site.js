@@ -54,167 +54,6 @@
     targets.forEach(t => t.classList.add('in'));
   }
 
-  // ---- videos: paused for reduced motion, a pause button for everyone, playing only while on screen
-  document.querySelectorAll('[data-video]').forEach(wrap => {
-    const v = wrap.querySelector('video'), btn = wrap.querySelector('.video-toggle');
-    if (!v || !btn) return;
-    const sync = () => { btn.classList.toggle('paused', v.paused); btn.setAttribute('aria-label', v.paused ? 'Play the video' : 'Pause the video'); btn.querySelector('.label').textContent = v.paused ? 'Play' : 'Pause'; };
-    let userPaused = reduced;
-    if (reduced) { v.removeAttribute('autoplay'); v.pause(); }
-    btn.addEventListener('click', () => { userPaused = !v.paused; v.paused ? v.play() : v.pause(); });
-    v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
-    onScreen(v, on => { if (on && !userPaused) v.play().catch(() => {}); else if (!on && !v.paused) v.pause(); }, 0.25);
-  });
-
-  // ---- the clips: the real screens of the app, a camera, a cursor and a caption
-  document.querySelectorAll('[data-clips]').forEach(el => {
-    let data;
-    try { data = JSON.parse(el.querySelector('.clips-data').textContent); } catch { return; }
-    const { clips, order, imgs } = data;
-    // Every picture has a light and a dark twin: the clip follows the theme of the page.
-    const pic = k => imgs[k][root.dataset.theme === 'dark' ? 'dark' : 'light'];
-    const single = order.length === 1;
-    const player = el.querySelector('.clips-player');
-    const stage = el.querySelector('.clips-stage');
-    const layers = [...el.querySelectorAll('.clips-img')];
-    const cursor = el.querySelector('.clips-cursor');
-    const cap = el.querySelector('[data-clips-cap]'), title = el.querySelector('[data-clips-title]');
-    const stepsEl = el.querySelector('[data-clips-steps]');
-    const tabs = [...el.querySelectorAll('[data-clip]')];
-    let front = 0, name = order[0], idx = 0, timer = null, clickTimer = null, visible = false, userPaused = reduced, current = null;
-    el.classList.add('ready');
-    layers.forEach(l => l.classList.remove('on'));
-
-    const loaded = new Set();
-    const preload = n => clips[n].shots.forEach(s => { if (!loaded.has(s.img)) { loaded.add(s.img); const i = new Image(); i.decoding = 'async'; i.src = pic(s.img); } });
-
-    const geom = shot => {
-      const W = stage.clientWidth, H = stage.clientHeight;
-      const [s, fx, fy] = shot.cam;
-      const iw = W * s, ih = iw * imgs[shot.img].ar;
-      let tx = W / 2 - fx * iw, ty = H / 2 - fy * ih;
-      tx = Math.min(0, Math.max(W - iw, tx));
-      ty = Math.min(0, Math.max(Math.min(0, H - ih), ty));
-      return { s, tx, ty, iw, ih };
-    };
-    const place = (node, transform, instant) => {
-      if (instant) node.style.transition = 'none';
-      node.style.transform = transform;
-      if (instant) { void node.offsetWidth; node.style.transition = ''; }
-    };
-    const render = (shot, instant) => {
-      const g = geom(shot);
-      const src = pic(shot.img);
-      const t = `translate(${g.tx}px,${g.ty}px) scale(${g.s})`;
-      let img = layers[front];
-      if (img.getAttribute('src') !== src || !img.classList.contains('on')) {
-        const back = img.classList.contains('on') ? layers[1 - front] : img;
-        place(back, t, true);
-        back.src = src;
-        back.classList.add('on');
-        if (back !== img) img.classList.remove('on');
-        front = layers.indexOf(back);
-      } else place(img, t, instant);
-      if (shot.cur) {
-        cursor.style.opacity = '1';
-        place(cursor, `translate(${g.tx + shot.cur[0] * g.iw}px,${g.ty + shot.cur[1] * g.ih}px)`, instant);
-      } else cursor.style.opacity = '0';
-      cap.textContent = shot.cap;
-      current = shot;
-    };
-    document.addEventListener('themechange', () => { loaded.clear(); if (current) render(current, true); });
-    const buildSteps = () => {
-      stepsEl.innerHTML = clips[name].shots.map((s, i) => `<button type="button" aria-label="Screen ${i + 1} of ${clips[name].shots.length}"><i></i></button>`).join('');
-      [...stepsEl.children].forEach((b, i) => b.addEventListener('click', e => { e.stopPropagation(); go(name, i, true); }));
-    };
-    const markSteps = (running) => {
-      const bars = [...stepsEl.children];
-      bars.forEach((b, i) => {
-        const bar = b.querySelector('i');
-        b.classList.toggle('done', i < idx);
-        bar.style.transition = 'none'; bar.style.width = '0';
-        if (i === idx && running) { void bar.offsetWidth; bar.style.transition = `width ${clips[name].shots[i].ms}ms linear`; bar.style.width = '100%'; }
-        else if (i === idx && !running) bar.style.width = '0';
-      });
-      tabs.forEach(t => {
-        const on = t.dataset.clip === name;
-        t.setAttribute('aria-selected', String(on));
-        const p = t.querySelector('.clips-prog');
-        p.style.transition = 'none';
-        const n = clips[t.dataset.clip].shots.length;
-        p.style.width = on ? `${(idx / n) * 100}%` : '0';
-        if (on && running) { void p.offsetWidth; p.style.transition = `width ${clips[name].shots[idx].ms}ms linear`; p.style.width = `${((idx + 1) / n) * 100}%`; }
-      });
-    };
-    const stop = () => { clearTimeout(timer); clearTimeout(clickTimer); timer = clickTimer = null; };
-    const playing = () => visible && !userPaused;
-    const go = (n, i, instant) => {
-      stop();
-      if (n !== name || !stepsEl.children.length) { name = n; buildSteps(); preload(n); title.textContent = clips[n].title; }
-      idx = i;
-      const shot = clips[name].shots[idx];
-      render(shot, instant);
-      markSteps(playing());
-      if (!playing()) return;
-      if (shot.click) clickTimer = setTimeout(() => { cursor.classList.remove('click'); void cursor.offsetWidth; cursor.classList.add('click'); }, 950);
-      timer = setTimeout(() => {
-        if (idx + 1 < clips[name].shots.length) go(name, idx + 1);
-        else {
-          const next = single ? name : order[(order.indexOf(name) + 1) % order.length];
-          timer = setTimeout(() => go(next, 0, next !== name), single ? 1400 : 500);
-        }
-      }, shot.ms);
-    };
-    const setPaused = p => {
-      userPaused = p;
-      el.classList.toggle('paused', p);
-      el.querySelectorAll('[data-clips-pp]').forEach(b => b.setAttribute('aria-label', p ? 'Play' : 'Pause'));
-      if (p) { stop(); markSteps(false); } else go(name, idx, false);
-    };
-    el.querySelectorAll('[data-clips-pp]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setPaused(!userPaused); }));
-    stage.addEventListener('click', () => setPaused(!userPaused));
-    el.querySelector('[data-clips-prev]').addEventListener('click', () => {
-      if (idx > 0) go(name, idx - 1, true);
-      else { const p = order[(order.indexOf(name) - 1 + order.length) % order.length]; go(p, clips[p].shots.length - 1, true); }
-    });
-    el.querySelector('[data-clips-next]').addEventListener('click', () => {
-      if (idx + 1 < clips[name].shots.length) go(name, idx + 1, true);
-      else { const n = order[(order.indexOf(name) + 1) % order.length]; go(n, 0, true); }
-    });
-    el.querySelector('[data-clips-full]').addEventListener('click', () => {
-      if (document.fullscreenElement) document.exitFullscreen?.();
-      else (player.requestFullscreen || player.webkitRequestFullscreen)?.call(player);
-    });
-    document.addEventListener('fullscreenchange', () => setTimeout(() => current && render(current, true), 60));
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => { if (userPaused) { userPaused = false; el.classList.remove('paused'); } go(t.dataset.clip, 0, true); });
-      t.addEventListener('keydown', e => {
-        const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
-        if (!d) return;
-        e.preventDefault();
-        const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click();
-      });
-    });
-    player.addEventListener('keydown', e => {
-      if (e.key === ' ' && e.target === player) { e.preventDefault(); setPaused(!userPaused); }
-    });
-    addEventListener('resize', () => current && render(current, true));
-    if (userPaused) el.classList.add('paused');
-    buildSteps(); preload(name);
-    render(clips[name].shots[0], true);
-    markSteps(false);
-    document.querySelectorAll(`[data-play-clips="${el.id}"]`).forEach(a => a.addEventListener('click', e => {
-      e.preventDefault();
-      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-      setPaused(false);
-    }));
-    onScreen(el, on => {
-      visible = on;
-      if (on && !userPaused && !timer) go(name, idx, false);
-      else if (!on) { stop(); markSteps(false); }
-    });
-  });
-
   // ---- the terminal player
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const out = o => typeof o === 'string' ? esc(o) : o.map(seg => typeof seg === 'string' ? esc(seg) : (seg[1] ? `<span class="${seg[1].split(' ').map(c => 't-' + c).join(' ')}">${esc(seg[0])}</span>` : esc(seg[0]))).join('');
@@ -378,6 +217,25 @@
       });
     });
   });
+
+  // ---- a project step by step: the picture follows the step being read
+  document.querySelectorAll('[data-story]').forEach(story => {
+    const steps = [...story.querySelectorAll('.story-steps > li')], shots = [...story.querySelectorAll('.story-shot')];
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const at = steps.indexOf(en.target);
+      [steps, shots].forEach(list => list.forEach((el, i) => el.classList.toggle('is-on', i === at)));
+    }), { rootMargin: '-38% 0px -58% 0px' });
+    steps.forEach(s => io.observe(s));
+  });
+
+  // ---- which computer this is
+  const mine = /Mac/.test(navigator.platform) && !navigator.maxTouchPoints ? 'macOS' : /Linux/.test(navigator.platform) && !/Android/.test(navigator.userAgent) ? 'Linux' : '';
+  if (mine) {
+    document.querySelectorAll('[data-os]').forEach(el => { el.textContent = `Download for ${mine}`; });
+    document.querySelectorAll('.get-os').forEach(el => el.classList.toggle('is-yours', el.querySelector('h3').textContent === mine));
+  }
 
   // ---- lightbox
   const box = document.createElement('div');

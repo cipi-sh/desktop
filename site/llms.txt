@@ -16,6 +16,7 @@ Download the app: https://github.com/cipi-sh/desktop/releases/latest. Without th
 
 - [Sites](https://desktop.cipi.sh/docs/sites/): How a folder becomes a site on .test in Cipi Desktop: parked folders, linked projects, web roots, more domains, wildcards, headers and routing rules.
 - [New project](https://desktop.cipi.sh/docs/new-project/): Create a Laravel, WordPress, Slim, CodeIgniter or CakePHP project in Cipi Desktop, with its tools, its database and its .test address. Laravel in PHP, Rust or Go.
+- [Set up a site with the wizard](https://desktop.cipi.sh/docs/setup/): The wizard of Cipi Desktop reads a Laravel or WordPress project and sets up what is missing: packages, .env, database, HTTPS, mail, queue, scheduled tasks and front end.
 - [PHP versions](https://desktop.cipi.sh/docs/php/): PHP 8.2 to 8.6 side by side in Cipi Desktop, 7.4 to 8.1 on request, one version per site, settings per version, custom extensions and the terminal.
 - [Node and the other tools](https://desktop.cipi.sh/docs/node-and-tools/): Node.js per project from .nvmrc, plus Composer, Bun, pnpm, the Laravel installer, WP-CLI, Go and Rust, installed by Cipi Desktop without Homebrew or nvm.
 - [HTTPS](https://desktop.cipi.sh/docs/https/): Trusted HTTPS for every .test site in Cipi Desktop: a certificate authority made on your computer, a certificate per site, no mkcert and no warnings.
@@ -23,7 +24,20 @@ Download the app: https://github.com/cipi-sh/desktop/releases/latest. Without th
 - [Vite, queues and the rest](https://desktop.cipi.sh/docs/processes/): Run Vite, Horizon, a queue worker or the scheduler with a site in Cipi Desktop: they start on the first request and stop when you leave the project alone.
 - [Proxies](https://desktop.cipi.sh/docs/proxies/): Give a .test name and trusted HTTPS to anything on a port of your computer, a Node server, a container, Reverb, or answer a path of a site with it.
 
-## Behind them
+## Write it
+
+- [The editor of a site](https://desktop.cipi.sh/docs/code/): Edit a PHP project inside Cipi Desktop: files, tabs, search and replace, terminals with the right PHP, the .env by group, and a diff with the last commit.
+- [The assistant: Claude Code, Codex, Cursor](https://desktop.cipi.sh/docs/assistant/): Use Claude Code, Codex or Cursor inside Cipi Desktop with your own subscription or API key: on one site, on the board, or on all your projects at once, with every change shown and undoable.
+- [What is online, and its database](https://desktop.cipi.sh/docs/online/): Compare a local project with its server in Cipi Desktop, deploy it, and bring the online database to your computer with the personal data made up.
+- [Security of your sites](https://desktop.cipi.sh/docs/security/): Cipi Desktop looks at your local Laravel and WordPress sites all day: vulnerable packages, secrets in the code, open settings, risky code. With why it matters and how to fix it.
+
+## Plan it
+
+- [The brief of a project](https://desktop.cipi.sh/docs/brief/): Write what a project has to do in Cipi Desktop: questions, thoughts, drawings and documents, as plain text in the repository, read by you and by your AI assistant.
+- [The board of a project](https://desktop.cipi.sh/docs/tasks/): A board for each project in Cipi Desktop: write tasks or let the assistant make them from the brief, have them done one at a time, and check each one before it is done.
+- [The docs of a project](https://desktop.cipi.sh/docs/project-docs/): Write how a project works in Cipi Desktop: pages in a tree, committed with the code in .docs, with drawings, and a warning when the code they describe has changed.
+
+## Behind it
 
 - [Databases and services](https://desktop.cipi.sh/docs/services/): MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch, S3 storage and Laravel Reverb on your computer without Docker, with backups and snapshots.
 - [Mail](https://desktop.cipi.sh/docs/mail/): Cipi Desktop catches every email your local projects send, with nothing to install: read the HTML, the text, the headers and the attachments. Nothing goes out.
@@ -41,10 +55,12 @@ Download the app: https://github.com/cipi-sh/desktop/releases/latest. Without th
 
 ## The rest of your day
 
-- [The vault](https://desktop.cipi.sh/docs/vault/): An encrypted vault in Cipi Desktop for passwords, tokens, one-time codes, SSH keys and databases, by project. One file on your computer, sent nowhere.
-- [SSH and files](https://desktop.cipi.sh/docs/ssh/): A terminal on your servers and their files over SFTP, inside Cipi Desktop: connections and keys in the vault, jump hosts, split panes, fingerprints checked.
 - [The database client](https://desktop.cipi.sh/docs/database-client/): Browse and edit MySQL, MariaDB, PostgreSQL, SQLite and Redis from Cipi Desktop, on your computer or behind SSH, with changes reviewed as SQL before they run.
+- [SSH and files](https://desktop.cipi.sh/docs/ssh/): A terminal on your servers and their files over SFTP, inside Cipi Desktop: connections and keys in the vault, jump hosts, split panes, fingerprints checked.
+- [The API client](https://desktop.cipi.sh/docs/api/): An API client inside Cipi Desktop: finds the OpenAPI file of your local sites, imports Postman, sends requests over HTTPS on .test, checks answers and exports OpenAPI 3.1.
+- [The vault](https://desktop.cipi.sh/docs/vault/): An encrypted vault in Cipi Desktop for passwords, tokens, one-time codes, SSH keys and databases, by project. One file on your computer, sent nowhere.
 - [Git](https://desktop.cipi.sh/docs/git/): See what each repository needs in Cipi Desktop: changes to commit, commits to push, conflicts to resolve. Stage by line, and stop before a secret is committed.
+- [Images](https://desktop.cipi.sh/docs/images/): Edit and lighten the pictures of your sites in Cipi Desktop: remove a background, crop, colours, effects, WebP and AVIF, one or many at once. They never leave your computer.
 - [The toolbox](https://desktop.cipi.sh/docs/toolbox/): Check a site or a project, read a certificate, decode a token, write a cron line, turn curl into Laravel: the small tools of every day, on your computer.
 - [Packages for your sites](https://desktop.cipi.sh/docs/suite/): Add Larapilot, Partitura, Checkpoint and the other packages of the family to a local site from Cipi Desktop: Composer on the right PHP, then their setup.
 - [Servers, if you have them](https://desktop.cipi.sh/docs/servers/): Cipi Desktop also runs servers with Cipi: applications, deploys, databases and certificates, from the window where you develop. Optional, and off until you connect one.

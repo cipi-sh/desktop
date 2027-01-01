@@ -27,13 +27,21 @@ require $src.'/helpers.php';
 
 $assets = [];
 @mkdir($out.'/assets/fonts', 0755, true);
-foreach (['site.css', 'site.js'] as $file) {
+foreach (['site.css', 'site.js', 'tour.js'] as $file) {
     $body = (string) file_get_contents($src.'/assets/'.$file);
     file_put_contents($out.'/assets/'.$file, $body);
     $assets[$file] = '/assets/'.$file.'?v='.substr(sha1($body), 0, 10);
 }
 foreach (glob($src.'/assets/fonts/*') ?: [] as $font) {
     copy($font, $out.'/assets/fonts/'.basename($font));
+}
+$films = json_encode(films(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+file_put_contents($out.'/assets/tours.json', $films."\n");
+$assets['tours.json'] = '/assets/tours.json?v='.substr(sha1($films), 0, 10);
+// The demo is made by `npm run demo:build` in apps/desktop: its address changes with what is in it.
+$assets['demo'] = '/demo/index.html';
+if (! is_file($out.'/demo/index.html')) {
+    fwrite(STDERR, "! no site/demo: npm run demo:build in apps/desktop\n");
 }
 $GLOBALS['assets'] = $assets;
 

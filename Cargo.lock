@@ -970,6 +970,7 @@ name = "cipi-checks"
 version = "3.0.0"
 dependencies = [
  "argon2 0.5.3",
+ "base64 0.22.1",
  "bcrypt",
  "cipi-core",
  "cipi-remote",
@@ -1071,6 +1072,7 @@ version = "3.0.0"
 dependencies = [
  "arboard",
  "async-trait",
+ "base64 0.22.1",
  "block2 0.6.2",
  "cipi-checks",
  "cipi-config",

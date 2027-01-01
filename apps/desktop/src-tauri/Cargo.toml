@@ -28,6 +28,7 @@ cipi-vault    = { path = "../../../crates/cipi-vault" }
 # Without `image-data`: only text is copied.
 arboard       = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
 cipi-checks   = { path = "../../../crates/cipi-checks" }
+base64        = { workspace = true }
 cipi-git      = { path = "../../../crates/cipi-git" }
 cipi-connectors = { path = "../../../crates/cipi-connectors" }
 cipi-remote   = { path = "../../../crates/cipi-remote" }

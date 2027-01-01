@@ -22,6 +22,7 @@ const TABS: { id: string; name: string; view: Component }[] = [
   { id: "setup", name: "Set up", view: defineAsyncComponent(() => import("./setup/SetupView.vue")) },
   { id: "code", name: "Code", view: defineAsyncComponent(() => import("./code/CodeView.vue")) },
   { id: "env", name: "Settings", view: defineAsyncComponent(() => import("./env/EnvView.vue")) },
+  { id: "api", name: "API", view: defineAsyncComponent(() => import("@/areas/api/views/SiteView.vue")) },
   { id: "online", name: "Online", view: defineAsyncComponent(() => import("./online/OnlineView.vue")) },
 ];
 const LAST = "cipi.site.tab";

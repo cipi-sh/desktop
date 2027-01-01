@@ -9,6 +9,7 @@ description       = "What the Toolbox looks at outside the app: a page and its c
 
 [dependencies]
 argon2      = { workspace = true }
+base64      = { workspace = true }
 # The version `argon2` 0.5 is built on is what makes its hashes PHP reads.
 bcrypt      = { version = "0.15", default-features = false, features = ["std", "getrandom"] }
 cipi-core   = { path = "../cipi-core" }
@@ -16,12 +17,12 @@ cipi-remote = { path = "../cipi-remote" }
 flate2      = { workspace = true }
 hex         = { workspace = true }
 rand        = { workspace = true }
-reqwest     = { workspace = true, features = ["http2", "json"] }
+reqwest     = { workspace = true, features = ["http2", "json", "multipart"] }
 serde       = { workspace = true }
 serde_json  = { workspace = true }
 sha2        = { workspace = true }
 thiserror   = { workspace = true }
-tokio       = { workspace = true, features = ["net", "rt", "time"] }
+tokio       = { workspace = true, features = ["fs", "net", "rt", "time"] }
 url         = "2"
 x509-parser = { workspace = true }
 

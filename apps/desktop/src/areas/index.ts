@@ -3,6 +3,7 @@ import type { Component } from "vue";
 import SideNav from "@/components/SideNav.vue";
 import { AREA_ICONS } from "@/lib/pageIcons";
 
+import { apiArea } from "./api";
 import { gitArea } from "./git";
 import { serversArea } from "./servers";
 import { toolboxArea } from "./toolbox";
@@ -26,6 +27,7 @@ export const AREAS: readonly Area[] = [
   serversArea,
   sshArea,
   databasesArea,
+  apiArea,
   passwordsArea,
   gitArea,
   toolboxArea,

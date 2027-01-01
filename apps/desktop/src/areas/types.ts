@@ -11,6 +11,7 @@ export type AreaId =
   | "api"
   | "vault"
   | "git"
+  | "images"
   | "security"
   | "toolbox"
   | "settings";

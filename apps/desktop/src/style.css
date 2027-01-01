@@ -268,4 +268,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  /* An editor measures its lines as soon as it is there: even a very short
+     transition has it measure them in the size of the page. */
+  .cm-editor,
+  .cm-editor * {
+    transition: none !important;
+  }
 }

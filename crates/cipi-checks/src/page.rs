@@ -1,9 +1,12 @@
 use std::io::Read as _;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use base64::Engine as _;
 use cipi_core::network::ResolvedProxy;
 use reqwest::header::{HeaderMap, HeaderName, HeaderValue, LOCATION};
+use reqwest::multipart::{Form, Part};
 use reqwest::{ClientBuilder, Method, Response};
 use serde::{Deserialize, Serialize};
 use url::{Host, Url};
@@ -13,8 +16,14 @@ use crate::error::{explain, CheckError};
 
 /// The most of a body that is kept, once decompressed.
 pub const MAX_BODY: usize = 4 * 1024 * 1024;
+/// The same, for an answer that is a file to read.
+pub const MAX_LARGE: usize = 40 * 1024 * 1024;
 const MAX_HOPS: usize = 10;
 const TIMEOUT: Duration = Duration::from_secs(30);
+/// The most a request can wait for, when it says so itself.
+const LONGEST: Duration = Duration::from_secs(600);
+/// The most of a file that is sent. It is read whole.
+const MAX_FILE: u64 = 200 * 1024 * 1024;
 
 /// The sites of this computer: their names have an address and a certificate
 /// here even when the system was not set up for them.
@@ -36,6 +45,18 @@ impl Local {
     }
 }
 
+/// A field of a form with files.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct Field {
+    /// Its name.
+    pub name: String,
+    /// Its text, when it is not a file.
+    pub value: String,
+    /// The file it sends.
+    pub file: Option<PathBuf>,
+}
+
 /// A request to make.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(default)]
@@ -50,6 +71,85 @@ pub struct Ask {
     pub body: Option<String>,
     /// Go where the answer sends, as a browser does.
     pub follow: bool,
+    /// Sent as `multipart/form-data`, in the place of `body`.
+    pub form: Vec<Field>,
+    /// Sent as it is, in the place of `body`.
+    pub file: Option<PathBuf>,
+    /// Take any certificate.
+    pub insecure: bool,
+    /// Seconds to wait for. 30 when nothing is said.
+    pub timeout: Option<u64>,
+    /// Bring back a body that is not text, too.
+    pub binary: bool,
+    /// Keep up to [`MAX_LARGE`] of the body.
+    pub large: bool,
+}
+
+/// What a request carries, read once: a redirect can ask for it again.
+enum Payload {
+    Nothing,
+    Bytes(Vec<u8>),
+    Form(Vec<(String, Option<String>, Vec<u8>)>),
+}
+
+async fn file(path: &Path) -> Result<Vec<u8>, CheckError> {
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let trouble = |e: std::io::Error| CheckError::Invalid(format!("{name} cannot be read: {e}"));
+    if tokio::fs::metadata(path).await.map_err(trouble)?.len() > MAX_FILE {
+        return Err(CheckError::Invalid(format!(
+            "{name} is over 200 MB. Send a smaller file."
+        )));
+    }
+    tokio::fs::read(path).await.map_err(trouble)
+}
+
+impl Payload {
+    async fn read(ask: &Ask) -> Result<Self, CheckError> {
+        if let Some(path) = &ask.file {
+            return Ok(Self::Bytes(file(path).await?));
+        }
+        if !ask.form.is_empty() {
+            let mut fields = Vec::new();
+            for field in &ask.form {
+                fields.push(match &field.file {
+                    Some(path) => {
+                        let name = path.file_name().unwrap_or_default().to_string_lossy();
+                        (
+                            field.name.clone(),
+                            Some(name.into_owned()),
+                            file(path).await?,
+                        )
+                    }
+                    None => (field.name.clone(), None, field.value.clone().into_bytes()),
+                });
+            }
+            return Ok(Self::Form(fields));
+        }
+        Ok(match &ask.body {
+            Some(body) if !body.is_empty() => Self::Bytes(body.clone().into_bytes()),
+            _ => Self::Nothing,
+        })
+    }
+
+    fn on(&self, request: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
+        match self {
+            Self::Nothing => request,
+            Self::Bytes(bytes) => request.body(bytes.clone()),
+            Self::Form(fields) => request.multipart(fields.iter().fold(
+                Form::new(),
+                |form, (name, file, bytes)| {
+                    let part = Part::bytes(bytes.clone());
+                    form.part(
+                        name.clone(),
+                        match file {
+                            Some(file) => part.file_name(file.clone()),
+                            None => part,
+                        },
+                    )
+                },
+            )),
+        }
+    }
 }
 
 /// A redirect that was followed, or the one the answer is.
@@ -92,6 +192,8 @@ pub struct Exchange {
     pub body: String,
     /// Whether the body is text.
     pub text: bool,
+    /// The body in Base64, when it is not text and was asked for.
+    pub binary: Option<String>,
     /// The bytes of the body that came over the wire.
     pub transferred: u64,
     /// The bytes of the body once decompressed.
@@ -196,21 +298,29 @@ pub async fn ask(
     if !given.contains_key("accept") {
         given.insert("accept", HeaderValue::from_static("*/*"));
     }
-    let mut body = ask.body.clone().filter(|b| !b.is_empty());
+    let mut payload = Payload::read(ask).await?;
+    if matches!(payload, Payload::Form(_)) {
+        // It says where a field ends, and only who writes the form knows that.
+        given.remove("content-type");
+    }
+    let timeout = ask
+        .timeout
+        .map_or(TIMEOUT, |s| Duration::from_secs(s.max(1)).min(LONGEST));
+    let room = if ask.large { MAX_LARGE } else { MAX_BODY };
     let started = Instant::now();
     let mut hops = Vec::new();
     loop {
         let host = url.host_str().unwrap_or_default().to_owned();
-        let client = client(proxy, local, TIMEOUT, |builder| match here(&url, local) {
-            Some((name, at)) => builder.resolve(&name, at),
-            None => builder,
+        let client = client(proxy, local, timeout, |builder| {
+            let builder = builder.danger_accept_invalid_certs(ask.insecure);
+            match here(&url, local) {
+                Some((name, at)) => builder.resolve(&name, at),
+                None => builder,
+            }
         })?;
-        let mut request = client
+        let request = payload.on(client
             .request(method.clone(), url.clone())
-            .headers(given.clone());
-        if let Some(body) = &body {
-            request = request.body(body.clone());
-        }
+            .headers(given.clone()));
         let sent = Instant::now();
         let reply = request.send().await.map_err(|e| explain(&e, &host))?;
         let first_byte = millis(sent);
@@ -233,7 +343,7 @@ pub async fn ask(
                 }
                 let next = next_method(&method, status);
                 if next != method {
-                    body = None;
+                    payload = Payload::Nothing;
                 }
                 method = next;
                 // What was meant for one host does not go to another.
@@ -245,7 +355,11 @@ pub async fn ask(
                 continue;
             }
         }
-        return read(reply, url, hops, first_byte, started, &host).await;
+        let mut exchange = read(reply, url, hops, first_byte, started, (&host, room)).await?;
+        if !ask.binary {
+            exchange.binary = None;
+        }
+        return Ok(exchange);
     }
 }
 
@@ -259,7 +373,7 @@ async fn read(
     hops: Vec<Hop>,
     first_byte: u64,
     started: Instant,
-    host: &str,
+    (host, room): (&str, usize),
 ) -> Result<Exchange, CheckError> {
     let certificate = reply
         .extensions()
@@ -282,7 +396,7 @@ async fn read(
     let mut cut = false;
     while let Some(chunk) = reply.chunk().await.map_err(|e| explain(&e, host))? {
         raw.extend_from_slice(&chunk);
-        if raw.len() > MAX_BODY {
+        if raw.len() > room {
             cut = true;
             break;
         }
@@ -292,7 +406,11 @@ async fn read(
     let packed = headers
         .iter()
         .any(|(name, value)| name == "content-encoding" && value.eq_ignore_ascii_case("gzip"));
-    let whole = if packed { unpack(&raw, &mut cut) } else { raw };
+    let whole = if packed {
+        unpack(&raw, room, &mut cut)
+    } else {
+        raw
+    };
     let size = whole.len() as u64;
     let text = is_text(&headers, &whole);
     Ok(Exchange {
@@ -308,6 +426,8 @@ async fn read(
             String::new()
         },
         text,
+        binary: (!text && !whole.is_empty())
+            .then(|| base64::engine::general_purpose::STANDARD.encode(&whole)),
         transferred,
         size,
         cut,
@@ -318,17 +438,16 @@ async fn read(
 
 /// Decompresses as much as there is room for: a small answer can hold a very
 /// large one.
-fn unpack(raw: &[u8], cut: &mut bool) -> Vec<u8> {
+fn unpack(raw: &[u8], room: usize, cut: &mut bool) -> Vec<u8> {
     let mut out = Vec::new();
-    let room = MAX_BODY as u64 + 1;
     let read = flate2::read::MultiGzDecoder::new(raw)
-        .take(room)
+        .take(room as u64 + 1)
         .read_to_end(&mut out);
     if read.is_err() && !*cut {
         *cut = true;
     }
-    if out.len() > MAX_BODY {
-        out.truncate(MAX_BODY);
+    if out.len() > room {
+        out.truncate(room);
         *cut = true;
     }
     out
@@ -512,7 +631,7 @@ mod tests {
     #[test]
     fn a_small_answer_cannot_fill_the_memory() {
         let mut cut = false;
-        let out = unpack(&gzip(&vec![b'a'; MAX_BODY + 10]), &mut cut);
+        let out = unpack(&gzip(&vec![b'a'; MAX_BODY + 10]), MAX_BODY, &mut cut);
         assert_eq!(out.len(), MAX_BODY);
         assert!(cut);
     }
@@ -548,5 +667,63 @@ mod tests {
             .await
             .unwrap_err();
         assert_eq!(error.code(), "certificate", "{error}");
+    }
+
+    #[tokio::test]
+    async fn a_form_carries_files_and_says_where_they_end() {
+        let server =
+            PlainServer::start(|_| "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n".into()).await;
+        let folder = tempfile::tempdir().unwrap();
+        let picture = folder.path().join("a b.txt");
+        std::fs::write(&picture, "inside").unwrap();
+        let form = vec![
+            Field {
+                name: "title".to_owned(),
+                value: "Hello".to_owned(),
+                file: None,
+            },
+            Field {
+                name: "picture".to_owned(),
+                file: Some(picture),
+                ..Field::default()
+            },
+        ];
+        let sent = Ask {
+            method: "POST".to_owned(),
+            headers: vec![("Content-Type".to_owned(), "multipart/form-data".to_owned())],
+            form,
+            ..get(&server.address)
+        };
+        ask(&sent, &ResolvedProxy::off(), None).await.unwrap();
+        let seen = server.seen().concat();
+        assert!(seen.contains("multipart/form-data; boundary="), "{seen}");
+        assert!(seen.contains("filename=\"a b.txt\""), "{seen}");
+        assert!(seen.contains("Hello"), "{seen}");
+
+        let gone = Ask {
+            method: "PUT".to_owned(),
+            file: Some(folder.path().join("none.bin")),
+            ..get(&server.address)
+        };
+        let error = ask(&gone, &ResolvedProxy::off(), None).await.unwrap_err();
+        assert!(error.to_string().starts_with("none.bin cannot be read"));
+    }
+
+    #[tokio::test]
+    async fn a_picture_comes_back_only_when_asked_for() {
+        let server = PlainServer::start(|_| {
+            b"HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nContent-Length: 3\r\n\r\n\x00\x01\x02"
+                .to_vec()
+        })
+        .await;
+        let plain = get(&server.address);
+        let without = ask(&plain, &ResolvedProxy::off(), None).await.unwrap();
+        assert!(without.binary.is_none() && !without.text);
+        let with = Ask {
+            binary: true,
+            ..plain
+        };
+        let with = ask(&with, &ResolvedProxy::off(), None).await.unwrap();
+        assert_eq!(with.binary.as_deref(), Some("AAEC"));
     }
 }

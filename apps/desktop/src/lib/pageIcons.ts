@@ -1,4 +1,5 @@
 import {
+  Braces,
   ArrowLeftRight,
   CodeXml,
   Database,
@@ -46,6 +47,7 @@ export const AREA_ICONS: Readonly<Record<string, Component>> = {
   servers: Server,
   ssh: SquareTerminal,
   databases: Database,
+  api: Braces,
   vault: KeyRound,
   git: GitBranch,
   toolbox: PocketKnife,

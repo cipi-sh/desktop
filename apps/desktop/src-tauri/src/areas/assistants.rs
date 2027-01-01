@@ -229,7 +229,7 @@ fn folder(app: &AppHandle) -> PathBuf {
 }
 
 /// Writes a file only the user can read.
-fn put(path: &Path, bytes: &[u8]) -> Result<(), GuiError> {
+pub(super) fn put(path: &Path, bytes: &[u8]) -> Result<(), GuiError> {
     let failed = |e: std::io::Error| GuiError::internal(format!("{}: {e}", path.display()));
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(failed)?;

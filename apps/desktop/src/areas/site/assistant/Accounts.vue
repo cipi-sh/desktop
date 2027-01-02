@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Check, CircleDashed, KeyRound, LogIn, Plus, Trash2, UserRound } from "lucide-vue-next";
+import { Check, CircleDashed, Cpu, KeyRound, LogIn, Plus, Trash2, UserRound } from "lucide-vue-next";
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 
 import Button from "@/components/ui/Button.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
@@ -18,7 +19,8 @@ import { AGENT_IDS, AGENTS } from "./words";
 /** Which assistants there are, and who pays for them. `usable` offers to go on
  *  with one of them. */
 const props = defineProps<{ agent?: Agent; usable?: boolean }>();
-const emit = defineEmits<{ use: [account: ReadyAccount] }>();
+const emit = defineEmits<{ use: [account: ReadyAccount]; leave: [] }>();
+const router = useRouter();
 
 const toast = useToast();
 const { overview, loading, error, load } = useAssistants();
@@ -107,15 +109,16 @@ const FIELD = "h-9 w-full border border-input bg-card px-3 text-[13px] outline-n
       <div class="mb-2 flex items-baseline gap-2"><h3 class="text-[13.5px] font-semibold">Who pays</h3><span class="text-xs text-faint">{{ words.name }} {{ program.version }}</span></div>
       <ul class="divide-y border">
         <li v-for="a in accounts" :key="a.id" class="flex items-center gap-3 px-3 py-2.5" :data-testid="`account-${a.id}`">
-          <component :is="a.pays === 'key' ? KeyRound : UserRound" class="size-4 shrink-0 text-muted-foreground" />
+          <component :is="a.pays === 'key' ? KeyRound : a.pays === 'local' ? Cpu : UserRound" class="size-4 shrink-0 text-muted-foreground" />
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 text-[13.5px] font-medium"><span class="truncate">{{ a.name }}</span>
               <span v-if="a.ready" class="flex items-center gap-1 text-xs font-normal text-success"><Check class="size-3" />Ready</span>
-              <span v-else class="flex items-center gap-1 text-xs font-normal text-muted-foreground"><CircleDashed class="size-3" />Not signed in</span>
+              <span v-else class="flex items-center gap-1 text-xs font-normal text-muted-foreground"><CircleDashed class="size-3" />{{ a.pays === "local" ? "No model yet" : "Not signed in" }}</span>
             </div>
-            <div class="truncate text-xs text-muted-foreground">{{ a.who ?? (a.pays === "key" ? "Billed by use" : a.usual ? "The same as in your terminal" : "Its own sign-in") }}</div>
+            <div class="truncate text-xs text-muted-foreground">{{ a.pays === "local" ? `${a.who ? `${a.who} here. ` : ""}Free, and your code stays here` : a.who ?? (a.pays === "key" ? "Billed by use" : a.usual ? "The same as in your terminal" : "Its own sign-in") }}</div>
           </div>
           <Button v-if="a.ready && usable" size="sm" variant="outline" @click="emit('use', a)">Use it here</Button>
+          <Button v-if="a.pays === 'local'" size="sm" :variant="a.ready ? 'ghost' : 'outline'" :data-testid="`models-${a.agent}`" @click="emit('leave'), router.push('/general/local-models')">{{ a.ready ? "Models" : "See what it can run" }}</Button>
           <Button v-if="!a.ready && a.pays === 'subscription'" size="sm" @click="sign(a)"><LogIn />Sign in</Button>
           <Button v-if="a.ready && a.pays === 'subscription'" size="sm" variant="ghost" @click="sign(a, true)">Sign out</Button>
           <Button v-if="!a.usual" size="sm" variant="ghost" class="w-8 px-0 text-muted-foreground" :aria-label="`Remove ${a.name}`" :title="`Remove ${a.name}`" @click="going = a"><Trash2 /></Button>

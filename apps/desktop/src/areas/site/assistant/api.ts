@@ -18,7 +18,8 @@ export interface Installed {
 export interface Account {
   id: string;
   agent: Agent;
-  pays: "subscription" | "key";
+  /** `local` is a model of this computer: nobody pays. */
+  pays: "subscription" | "key" | "local";
   name: string;
   /** The sign-in the program uses in the user's terminal too. */
   usual?: boolean;

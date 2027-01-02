@@ -21,7 +21,7 @@ use tauri::{AppHandle, Manager, State};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{ChildStdin, Command};
 
-use super::{blocking, carried, local_shell, mcp, site_env, Areas};
+use super::{blocking, carried, local_ai, local_shell, mcp, site_env, Areas};
 use crate::error::GuiError;
 
 const SECRETS: &str = "sh.cipi.desktop.assistants";
@@ -169,6 +169,8 @@ pub enum Pays {
     Subscription,
     /// A key that is billed by use.
     Key,
+    /// Nobody: a model that runs on this computer.
+    Local,
 }
 
 /// One way to use an assistant.
@@ -196,6 +198,22 @@ fn usual(agent: Agent) -> Account {
         name: "My subscription".to_owned(),
         usual: true,
     }
+}
+
+/// The one that uses the models of this computer. Cursor has no way to.
+fn on_this_computer(agent: Agent) -> Option<Account> {
+    let id = match agent {
+        Agent::Claude => "claude-local",
+        Agent::Codex => "codex-local",
+        Agent::Cursor => return None,
+    };
+    Some(Account {
+        id: id.to_owned(),
+        agent,
+        pays: Pays::Local,
+        name: "This computer".to_owned(),
+        usual: true,
+    })
 }
 
 #[derive(Default)]
@@ -262,14 +280,20 @@ fn accounts_in(folder: &Path) -> Vec<Account> {
         .filter(|a| !saved.iter().any(|s| s.id == usual(**a).id))
         .map(|a| usual(*a))
         .collect();
-    all.extend(saved);
-    all.sort_by_key(|a| (AGENTS.iter().position(|x| *x == a.agent), !a.usual));
+    all.extend(saved.into_iter().filter(|a| a.pays != Pays::Local));
+    all.extend(AGENTS.iter().filter_map(|a| on_this_computer(*a)));
+    all.sort_by_key(|a| {
+        let agent = AGENTS.iter().position(|x| *x == a.agent);
+        (agent, a.pays == Pays::Local, !a.usual)
+    });
     all
 }
 
 fn save_accounts(folder: &Path, accounts: &[Account]) -> Result<(), GuiError> {
-    let json =
-        serde_json::to_vec_pretty(accounts).map_err(|e| GuiError::internal(e.to_string()))?;
+    // The computer is always there, and a Cipi from before it would read none
+    // of the accounts because of it.
+    let kept: Vec<_> = accounts.iter().filter(|a| a.pays != Pays::Local).collect();
+    let json = serde_json::to_vec_pretty(&kept).map_err(|e| GuiError::internal(e.to_string()))?;
     put(&folder.join("accounts.json"), &json)
 }
 
@@ -282,7 +306,7 @@ fn account(folder: &Path, id: &str) -> Result<Account, GuiError> {
 
 /// What a program finds of `account` in its environment, besides a key.
 fn folders(account: &Account, folder: &Path) -> Vec<(&'static str, String)> {
-    if account.usual || account.pays == Pays::Key {
+    if account.pays == Pays::Key || (account.usual && account.pays != Pays::Local) {
         return Vec::new();
     }
     let own = folder.join(&account.id).to_string_lossy().into_owned();
@@ -373,10 +397,11 @@ fn version_in(said: &str) -> Option<String> {
 pub async fn assistants_overview(app: AppHandle) -> Result<Overview, GuiError> {
     let folder = folder(&app);
     let path = local_shell::login_path().await;
-    let (accounts, keys) = blocking({
+    let (accounts, keys, models) = blocking({
         let (folder, secrets) = (folder.clone(), app.clone());
         move || {
             let accounts = accounts_in(&folder);
+            let models = local_ai::able().len();
             let keyed = accounts.iter().any(|a| a.pays == Pays::Key);
             // Only someone who saved a key is asked to open the key store.
             let store = keyed.then(|| secrets.state::<Areas>().secrets());
@@ -389,7 +414,7 @@ pub async fn assistants_overview(app: AppHandle) -> Result<Overview, GuiError> {
                             .is_some_and(|s| matches!(s.get(SECRETS, &a.id), Ok(Some(_))))
                 })
                 .collect();
-            Ok((accounts, keys))
+            Ok((accounts, keys, models))
         }
     })
     .await?;
@@ -423,6 +448,18 @@ pub async fn assistants_overview(app: AppHandle) -> Result<Overview, GuiError> {
                         account,
                         ready: key,
                         who: None,
+                    };
+                }
+                if account.pays == Pays::Local {
+                    let who = match models {
+                        0 => None,
+                        1 => Some("One model".to_owned()),
+                        more => Some(format!("{more} models")),
+                    };
+                    return Ready {
+                        account,
+                        ready: models > 0,
+                        who,
                     };
                 }
                 let said = match program_on(path, account.agent) {
@@ -569,8 +606,9 @@ pub async fn assistant_sign(app: AppHandle, id: String, out: bool) -> Result<Typ
     })
 }
 
-/// The models a Cursor account may use, as its program lists them. The others
-/// have names that always mean their newest models, which the UI knows.
+/// The models of this computer, or those a Cursor account may use, as its
+/// program lists them. The others have names that always mean their newest
+/// models, which the UI knows.
 #[tauri::command]
 pub async fn assistant_models(app: AppHandle, id: String) -> Result<Vec<String>, GuiError> {
     let folder = folder(&app);
@@ -579,6 +617,9 @@ pub async fn assistant_models(app: AppHandle, id: String) -> Result<Vec<String>,
         move || account(&folder, &id)
     })
     .await?;
+    if account.pays == Pays::Local {
+        return blocking(|| Ok(local_ai::able())).await;
+    }
     if account.agent != Agent::Cursor {
         return Ok(Vec::new());
     }
@@ -674,6 +715,79 @@ struct Ground {
     cipi: Option<PathBuf>,
     /// The arguments that give it the MCP servers, or the settings for Codex.
     servers: Vec<String>,
+    /// The model of this computer it works with.
+    lent: Option<Lent>,
+}
+
+/// What an assistant has to know of a model of this computer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Lent {
+    model: String,
+    base: String,
+    context: u32,
+}
+
+/// All a model on a desk gets to work with. With everything it has, Claude Code
+/// gives it 20,000 tokens to read before the first word; with this, 5,000.
+const FEW: &str = "--tools=Read,Edit,Write,Bash,Grep,Glob";
+
+/// What would have Claude Code speak to somebody else, if the user has it in
+/// their terminal.
+const ELSEWHERE: [&str; 4] = [
+    "ANTHROPIC_CUSTOM_HEADERS",
+    "CLAUDE_CODE_USE_BEDROCK",
+    "CLAUDE_CODE_USE_FOUNDRY",
+    "CLAUDE_CODE_USE_VERTEX",
+];
+
+/// What makes Claude Code speak to `lent`, and to nobody else.
+fn to_claude(lent: &Lent) -> Vec<(&'static str, String)> {
+    let mut all = vec![
+        ("ANTHROPIC_BASE_URL", lent.base.clone()),
+        // It wants one. Ollama does not look at it.
+        ("ANTHROPIC_AUTH_TOKEN", "ollama".to_owned()),
+        // It does not know the model, and would take it for a larger one.
+        ("CLAUDE_CODE_MAX_CONTEXT_TOKENS", lent.context.to_string()),
+        (
+            "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+            (lent.context / 4).to_string(),
+        ),
+        // With it each message starts in another way, and the model reads the
+        // whole conversation again instead of what is new.
+        ("CLAUDE_CODE_ATTRIBUTION_HEADER", "0".to_owned()),
+        ("CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS", "1".to_owned()),
+        ("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1".to_owned()),
+        // A long silence is a model that reads.
+        ("API_TIMEOUT_MS", "3600000".to_owned()),
+        ("CLAUDE_STREAM_IDLE_TIMEOUT_MS", "1800000".to_owned()),
+    ];
+    // Whatever it calls for, there is only one.
+    for name in [
+        "ANTHROPIC_DEFAULT_OPUS_MODEL",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+        "ANTHROPIC_DEFAULT_FABLE_MODEL",
+        "CLAUDE_CODE_SUBAGENT_MODEL",
+    ] {
+        all.push((name, lent.model.clone()));
+    }
+    all
+}
+
+/// The same for Codex, as settings.
+fn to_codex(lent: &Lent) -> Vec<String> {
+    let of =
+        |key: &str, value: serde_json::Value| format!("model_providers.cipi_local.{key}={value}");
+    vec![
+        "model_provider=\"cipi_local\"".to_owned(),
+        of("name", serde_json::json!("This computer")),
+        of("base_url", serde_json::json!(format!("{}/v1", lent.base))),
+        of("wire_api", serde_json::json!("responses")),
+        of("stream_idle_timeout_ms", serde_json::json!(1_800_000)),
+        format!("model_context_window={}", lent.context),
+        // It is a service of OpenAI.
+        "web_search=\"disabled\"".to_owned(),
+    ]
 }
 
 /// The name of Cipi among the tools of an assistant.
@@ -700,7 +814,7 @@ async fn ground(app: &AppHandle, turn: &Turn) -> Result<Ground, GuiError> {
             .cipi
             .then(|| crate::daemon::resolve_binary("cipi-local"))
             .flatten(),
-        servers: Vec::new(),
+        ..Ground::default()
     };
     std::fs::create_dir_all(&ground.root).map_err(|e| GuiError::internal(e.to_string()))?;
     Ok(ground)
@@ -797,7 +911,10 @@ fn arguments(
 ) -> (Vec<String>, Option<String>) {
     let mut args: Vec<String> = Vec::new();
     let mut add = |list: &[&str]| args.extend(list.iter().map(|a| (*a).to_owned()));
-    let (model, effort) = (given(turn.model.as_ref()), given(turn.effort.as_ref()));
+    let lent = ground.lent.as_ref();
+    let model = lent.map_or_else(|| given(turn.model.as_ref()), |l| Some(l.model.as_str()));
+    // What it means is for its maker's models.
+    let effort = given(turn.effort.as_ref()).filter(|_| lent.is_none());
     let session = given(turn.session.as_ref());
     // The others have no place for it, so it opens the conversation.
     let first = if session.is_none() && !turn.context.is_empty() {
@@ -819,8 +936,13 @@ fn arguments(
                 Mode::Plan => "plan",
                 Mode::Ask => "default",
                 Mode::Edit => "acceptEdits",
+                // It is a model of Anthropic that looks at each step there.
+                Mode::Auto if lent.is_some() => "acceptEdits",
                 Mode::Auto => "auto",
             }]);
+            if lent.is_some() {
+                add(&[FEW]);
+            }
             add(&["--add-dir", &attachments.to_string_lossy()]);
             for folder in &ground.reach {
                 add(&["--add-dir", &folder.to_string_lossy()]);
@@ -866,6 +988,9 @@ fn arguments(
             }
             if let Some(effort) = effort {
                 add(&["-c", &format!("model_reasoning_effort=\"{effort}\"")]);
+            }
+            for setting in lent.map(to_codex).unwrap_or_default() {
+                add(&["-c", &setting]);
             }
             for setting in codex_settings(turn.mode, ground) {
                 add(&["-c", &setting]);
@@ -941,7 +1066,23 @@ pub async fn assistant_start(
     let id = cipi_vault::new_id();
     let (program, path) = program(account.agent).await?;
     let mut ground = ground(&app, &turn).await?;
-    let kit = mcp::kit(&app, &turn.site, &ground.root).await?;
+    let mut kit = mcp::kit(&app, &turn.site, &ground.root).await?;
+    // Held until the run is over.
+    let mut lent = None;
+    if account.pays == Pays::Local {
+        // What they can do would fill half of what it keeps in mind.
+        kit.leave_out("A model on this computer has no room for its tools.");
+        // Codex wants it to be there.
+        std::fs::create_dir_all(folder.join(&account.id))
+            .map_err(|e| GuiError::internal(e.to_string()))?;
+        let model = local_ai::lend(&app, given(turn.model.as_ref())).await?;
+        ground.lent = Some(Lent {
+            model: model.model.clone(),
+            base: model.base.clone(),
+            context: model.context,
+        });
+        lent = Some(model);
+    }
     let runs = assistants(&app);
     let given = Given(folder.join(GIVEN).join(&id));
     let variables = give(&account, &folder, turn.mode, &kit, &mut ground, &given)?;
@@ -955,6 +1096,17 @@ pub async fn assistant_start(
         command.env(account.agent.key_variable(), key);
     }
     command.envs(variables);
+    if let Some(model) = &ground.lent {
+        // It is on this computer: no proxy is on the way.
+        let around = std::env::var("NO_PROXY").unwrap_or_default();
+        command.env("NO_PROXY", format!("127.0.0.1,localhost,{around}"));
+        for name in ELSEWHERE {
+            command.env_remove(name);
+        }
+        if account.agent == Agent::Claude {
+            command.envs(to_claude(model));
+        }
+    }
     // The sites of this computer have a certificate Node does not know.
     let authority = ground.shims.with_file_name("ca.cert.pem");
     if std::env::var_os("NODE_EXTRA_CA_CERTS").is_none() && authority.is_file() {
@@ -998,7 +1150,7 @@ pub async fn assistant_start(
     tauri::async_runtime::spawn({
         let (id, app) = (id.clone(), app.clone());
         async move {
-            let _given = given;
+            let (_given, _lent) = (given, lent);
             let mut lines = BufReader::new(said).lines();
             while let Ok(Some(line)) = lines.next_line().await {
                 if !line.trim().is_empty() && output.send(Said::Line { line }).is_err() {
@@ -1333,6 +1485,54 @@ mod tests {
         assert_eq!(first.unwrap(), "--force it");
     }
 
+    /// A model of this computer, lent to an assistant.
+    fn lent() -> Ground {
+        Ground {
+            lent: Some(Lent {
+                model: "gpt-oss:20b".into(),
+                base: "http://127.0.0.1:4100".into(),
+                context: 65_536,
+            }),
+            ..Ground::default()
+        }
+    }
+
+    #[test]
+    fn a_model_of_this_computer_gets_few_tools_and_no_autopilot() {
+        let asked = Turn {
+            model: Some("opus".into()),
+            effort: Some("high".into()),
+            ..turn(Mode::Auto)
+        };
+        let (args, _) = arguments(Agent::Claude, &asked, Path::new("/f"), &lent());
+        let line = args.join(" ");
+        assert!(
+            line.contains("--permission-mode acceptEdits") && line.contains(FEW),
+            "{line}"
+        );
+        assert!(
+            line.contains("--model gpt-oss:20b") && !line.contains("opus"),
+            "{line}"
+        );
+        assert!(!line.contains("effort"), "{line}");
+        let env: HashMap<_, _> = to_claude(&lent().lent.unwrap()).into_iter().collect();
+        assert_eq!(env["ANTHROPIC_BASE_URL"], "http://127.0.0.1:4100");
+        assert_eq!(env["ANTHROPIC_DEFAULT_HAIKU_MODEL"], "gpt-oss:20b");
+        assert_eq!(env["CLAUDE_CODE_MAX_CONTEXT_TOKENS"], "65536");
+    }
+
+    #[test]
+    fn codex_speaks_to_this_computer() {
+        let (args, _) = arguments(Agent::Codex, &turn(Mode::Edit), Path::new("/f"), &lent());
+        let has = |setting: &str| args.windows(2).any(|w| w[0] == "-c" && w[1] == setting);
+        assert!(has("model_provider=\"cipi_local\""), "{args:?}");
+        assert!(has(
+            "model_providers.cipi_local.base_url=\"http://127.0.0.1:4100/v1\""
+        ));
+        assert!(has("model_context_window=65536"));
+        assert!(args.windows(2).any(|w| w == ["--model", "gpt-oss:20b"]));
+    }
+
     #[test]
     fn what_is_written_to_cursor_is_never_an_option() {
         let (args, _) = arguments(
@@ -1400,7 +1600,11 @@ mod tests {
     #[test]
     fn accounts_start_with_the_three_programs() {
         let at = std::env::temp_dir().join(format!("cipi-assistants-{}", std::process::id()));
-        assert_eq!(accounts_in(&at).len(), 3);
+        let ids = |all: Vec<Account>| all.into_iter().map(|a| a.id).collect::<Vec<_>>();
+        assert_eq!(
+            ids(accounts_in(&at)),
+            ["claude", "claude-local", "codex", "codex-local", "cursor"]
+        );
         let mut all = accounts_in(&at);
         all.push(Account {
             id: "k".into(),
@@ -1410,8 +1614,19 @@ mod tests {
             usual: false,
         });
         save_accounts(&at, &all).unwrap();
-        let ids: Vec<_> = accounts_in(&at).into_iter().map(|a| a.id).collect();
-        assert_eq!(ids, ["claude", "k", "codex", "cursor"]);
+        let kept = std::fs::read_to_string(at.join("accounts.json")).unwrap();
+        assert!(!kept.contains("local"), "{kept}");
+        assert_eq!(
+            ids(accounts_in(&at)),
+            [
+                "claude",
+                "k",
+                "claude-local",
+                "codex",
+                "codex-local",
+                "cursor"
+            ]
+        );
         std::fs::remove_dir_all(at).unwrap();
     }
 

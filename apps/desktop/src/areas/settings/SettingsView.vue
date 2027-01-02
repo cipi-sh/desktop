@@ -28,6 +28,7 @@ const PAGES = {
   code: defineAsyncComponent(() => import("./sections/CodeSection.vue")),
   browsers: defineAsyncComponent(() => import("./sections/BrowsersSection.vue")),
   assistants: defineAsyncComponent(() => import("./sections/AccountsSection.vue")),
+  "local-models": defineAsyncComponent(() => import("./sections/LocalModelsSection.vue")),
   mcp: defineAsyncComponent(() => import("./sections/ServersSection.vue")),
   network: defineAsyncComponent(() => import("./sections/NetworkSection.vue")),
   sites: defineAsyncComponent(() => import("./sections/SitesSection.vue")),

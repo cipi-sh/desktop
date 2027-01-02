@@ -41,6 +41,18 @@ pub struct Kit {
     pub in_file: Option<Vec<String>>,
 }
 
+impl Kit {
+    /// Gives none of them, and says `why`.
+    pub fn leave_out(&mut self, why: &str) {
+        let out = self.servers.drain(..).map(|s| Left {
+            id: s.name.clone(),
+            name: s.name,
+            why: why.to_owned(),
+        });
+        self.left.extend(out);
+    }
+}
+
 /// The settings file Claude Code and Cursor have in common.
 fn settings<'a>(servers: impl Iterator<Item = &'a Ready>, cipi: Option<&Path>) -> Value {
     let mut all = Map::new();

@@ -74,7 +74,7 @@ It also says what `.env.example` has and your file does not, and when Laravel is
 
 **Claude Code**, **Codex** and **Cursor**, as their makers ship them, working on the files of this site.
 
-Sign in with the subscription you already pay for, or add an API key: it is kept in the keychain of this computer. You can have more accounts of the same one, for example yours and the one of your company. If an assistant is not installed, Cipi installs it.
+Sign in with the subscription you already pay for, or add an API key: it is kept in the keychain of this computer. **This computer** uses a [model that runs here](local-models.md), for Claude Code and Codex. You can have more accounts of the same one, for example yours and the one of your company. If an assistant is not installed, Cipi installs it.
 
 | | |
 |---|---|
@@ -87,7 +87,7 @@ Not all of them can stop to ask. Cipi says so where you choose: with Codex, for 
 
 Write `@` for a file, paste a picture, or select some code and send it. Every change shows its diff, and **Undo** puts the files back as they were before a message. How they were is kept apart from your repository.
 
-> What you write, and the files the assistant reads, go to the company that makes it, with your account.
+> What you write, and the files the assistant reads, go to the company that makes it, with your account. With a [model on your computer](local-models.md) they go nowhere.
 
 It reads the [brief](brief.md) and the [docs](docs.md) of the site by itself. [MCP servers](mcp-servers.md) give it more to work with, like your error tracker or a browser: **⋯ › MCP servers** in the conversation. For something that touches more than one project there is the [AI Agent](ai-agent.md).
 

@@ -72,6 +72,7 @@ name; the search of every page (`⌘K`) does too.
 - **Startup.** Whether the service and the app start when you log in, whether the
   app starts hidden, and whether the service starts and stops with the app.
 - **Accounts.** Claude Code, Codex and Cursor: their subscriptions and API keys.
+- **Local models.** [Coding models](local-models.md) that run on this computer.
 - **MCP servers.** What those three can use in [every project](mcp-servers.md), and whether
   [agents outside Cipi](ai-agents.md) may run it.
 - **Domains and ports.** Another ending than `.test` (see [Changing the TLD](dns.md#changing-the-tld)),

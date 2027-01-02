@@ -70,7 +70,8 @@ export function readCodex(chat: Chat, event: Json, root: Ground): boolean {
       } else if (item.type === "todo_list") {
         setTodos(chat, arr(item.items).map(obj).map((t) => ({ text: str(t.text), state: t.completed === true ? "done" : "pending" })));
       } else if (item.type === "error") {
-        if (over) note(chat, "info", str(item.message));
+        // It says so of every model that is not of OpenAI, and nothing follows.
+        if (over && !/^model metadata for/i.test(str(item.message))) note(chat, "info", str(item.message));
       } else {
         for (const next of toolOf(item, root)) {
           next.state = item.status === "failed" ? "failed" : item.status === "declined" ? "declined" : over ? "done" : "running";

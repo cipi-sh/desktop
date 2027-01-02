@@ -13,14 +13,16 @@ export const AGENTS: Record<Agent, { name: string; maker: string; plan: string; 
 export const AGENT_IDS: Agent[] = ["claude", "codex", "cursor"];
 
 /** What a mode means depends on whether the assistant can stop and ask. */
-export function modesOf(agent: Agent): { id: Mode; name: string; hint: string; icon: typeof Compass }[] {
+export function modesOf(agent: Agent, local = false): { id: Mode; name: string; hint: string; icon: typeof Compass }[] {
   const asks = agent === "claude";
-  return [
+  const all: ReturnType<typeof modesOf> = [
     { id: "plan", name: "Plan", icon: Compass, hint: "Reads and proposes. Changes nothing." },
     { id: "ask", name: asks ? "Ask first" : "Answer only", icon: MessageCircleQuestion, hint: asks ? "Asks before each change and each command." : "Reads and answers. It cannot stop to ask, so it changes nothing." },
     { id: "edit", name: "Edit", icon: PencilLine, hint: asks ? "Changes files on its own, asks before commands." : agent === "codex" ? "Changes files and runs commands, in the folder of the site only." : "Changes files and runs commands on its own." },
     { id: "auto", name: "Autopilot", icon: Sparkles, hint: asks ? "Goes to the end. Claude Code checks each action by itself." : agent === "codex" ? "As Edit, and may also use the network." : "Goes to the end without its sandbox." },
   ];
+  // What looks at each action there is a model of Anthropic.
+  return local && agent === "claude" ? all.filter((m) => m.id !== "auto") : all;
 }
 
 export function modelsOf(agent: Agent): { value: string; label: string }[] {
@@ -73,3 +75,7 @@ export const everyday = (framework: string | null | undefined): string[] =>
 export const placeOf = (site: SiteEntry, url: string): Place => ({
   root: site.document_root, everyday: everyday(site.framework), context: site.name.startsWith("brief:") ? NO_PROJECT : contextOf(site, url),
 });
+
+/** Whether an account uses a model of this computer: those have a name of
+ *  their own. */
+export const isLocal = (account: string): boolean => account.endsWith("-local");

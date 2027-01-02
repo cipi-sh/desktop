@@ -10,6 +10,7 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 
 - [The desktop app](guide/desktop-app.md): its areas, the palette, the menu bar, settings, updates
 - [MCP servers](guide/mcp-servers.md): what the assistants in Cipi can use, in every project or in one
+- [Models on your computer](guide/local-models.md): Claude Code and Codex without sending your code anywhere
 - [AI agents](guide/ai-agents.md): let an assistant outside of it use Cipi, through MCP
 - [Diagnostics](guide/diagnostics.md): when something does not work
 - [Behind a corporate network](guide/corporate-networks.md): proxies and certificates

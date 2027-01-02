@@ -36,6 +36,8 @@ export function useAssistants(): {
   /** The account to start with: the one asked for, or the first that is ready. */
   best: (agent?: Agent, id?: string) => ReadyAccount | undefined;
   modelsFor: (account: string) => Promise<string[]>;
+  /** Asks again which models there are. */
+  forget: () => void;
 } {
   const account = (id: string): ReadyAccount | undefined => overview.value?.accounts.find((a) => a.id === id);
   return {
@@ -45,6 +47,7 @@ export function useAssistants(): {
       const mine = all.filter((a) => !agent || a.agent === agent);
       return mine.find((a) => a.id === id && a.ready) ?? mine.find((a) => a.ready) ?? all.find((a) => a.ready) ?? mine[0];
     },
+    forget: () => models.clear(),
     modelsFor: async (id) => {
       const known = models.get(id);
       if (known) return known;

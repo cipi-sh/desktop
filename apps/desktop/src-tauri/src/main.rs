@@ -457,6 +457,14 @@ fn main() {
             areas::api::api_save,
             areas::api::api_read_file,
             areas::api::api_write_file,
+            areas::local_ai::local_ai_view,
+            areas::local_ai::local_ai_look,
+            areas::local_ai::local_ai_get,
+            areas::local_ai::local_ai_stop,
+            areas::local_ai::local_ai_remove,
+            areas::local_ai::local_ai_try,
+            areas::local_ai::local_ai_free,
+            areas::local_ai::local_ai_remove_runner,
             areas::assistants::assistants_overview,
             areas::assistants::assistant_account_add,
             areas::assistants::assistant_account_remove,
@@ -674,6 +682,7 @@ fn main() {
             if let tauri::RunEvent::Exit = event {
                 areas::vault::stop(app);
                 areas::vault::browser::stop();
+                areas::local_ai::stop(app);
                 daemon::stop_on_exit();
             }
         });

@@ -44,6 +44,8 @@ const going = ref<string | null>(null);
 
 const paying = computed(() => (chat.value ? account(chat.value.account) : undefined));
 const program = computed(() => overview.value?.assistants.find((a) => a.agent === chat.value?.agent));
+/** A model of this computer is silent until it has read everything. */
+const reading = computed(() => paying.value?.pays === "local" && chat.value?.items.filter((i) => i.kind !== "note").slice(-1)[0]?.kind === "user");
 const ready = computed(() => program.value?.installed === true && paying.value?.ready === true);
 
 onMounted(async () => {
@@ -206,13 +208,13 @@ const pick = (agent: Agent): ReadyAccount[] => overview.value?.accounts.filter((
         <DropdownMenuTrigger as-child>
           <button type="button" class="flex h-7 min-w-0 items-center gap-1.5 px-2 text-[13px] font-semibold hover:bg-accent" data-testid="chat-agent">
             <Sparkles class="size-3.5 shrink-0 text-brand" /><span class="truncate">{{ chat ? AGENTS[chat.agent].name : "Assistant" }}</span>
-            <span v-if="paying && !paying.usual" class="truncate text-xs font-normal text-faint">{{ paying.name }}</span><ChevronDown class="size-3 shrink-0 text-faint" />
+            <span v-if="paying && (!paying.usual || paying.pays === 'local')" class="truncate text-xs font-normal text-faint">{{ paying.name }}</span><ChevronDown class="size-3 shrink-0 text-faint" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" class="w-64">
           <template v-for="id in AGENT_IDS" :key="id">
             <DropdownMenuItem v-for="a in pick(id)" :key="a.id" :class="cn('text-[13px]', a.id === chat?.account && 'bg-selected')" @select="use(a)">
-              <span class="min-w-0 flex-1"><span class="block font-medium">{{ AGENTS[id].name }}</span><span class="block truncate text-xs text-muted-foreground">{{ a.usual ? (a.who ?? a.name) : a.name }}{{ a.pays === "key" ? ", billed by use" : "" }}</span></span>
+              <span class="min-w-0 flex-1"><span class="block font-medium">{{ AGENTS[id].name }}</span><span class="block truncate text-xs text-muted-foreground">{{ a.pays === "local" ? "This computer, free" : a.usual ? (a.who ?? a.name) : a.name }}{{ a.pays === "key" ? ", billed by use" : "" }}</span></span>
             </DropdownMenuItem>
           </template>
           <DropdownMenuSeparator />
@@ -246,7 +248,7 @@ const pick = (agent: Agent): ReadyAccount[] => overview.value?.accounts.filter((
       <div v-if="!chat?.items.length" class="flex min-h-full flex-col gap-4 p-4" :class="page ? 'mx-auto w-full max-w-[820px] justify-center' : 'justify-end'">
         <div v-if="overview && !ready" class="border bg-card p-4" data-testid="chat-setup">
           <h3 class="text-[15px] font-semibold">{{ page ? "An assistant for all your projects" : "Work on this site with an assistant" }}</h3>
-          <p class="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">Claude Code, Codex or Cursor, with the subscription you already pay for or with an API key. It reads and changes the files of {{ page ? "your projects" : "this site" }}, and every change can be undone.</p>
+          <p class="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">Claude Code, Codex or Cursor, with the subscription you already pay for, with an API key or with a model that runs on this computer. It reads and changes the files of {{ page ? "your projects" : "this site" }}, and every change can be undone.</p>
           <Button size="sm" class="mt-3" data-testid="chat-connect" @click="accounts = true">Choose one</Button>
         </div>
         <template v-else-if="ready">
@@ -292,7 +294,7 @@ const pick = (agent: Agent): ReadyAccount[] => overview.value?.accounts.filter((
           </div>
         </template>
         <AskCard v-if="chat.ask" :key="chat.ask.request" :ask="chat.ask" @answer="(yes, more) => chat && store.answer(chat, yes, more)" />
-        <p v-if="chat.state === 'working'" class="flex items-center gap-2 text-[12.5px] text-faint" aria-live="polite"><Spinner class="size-3.5" />Working</p>
+        <p v-if="chat.state === 'working'" class="flex items-center gap-2 text-[12.5px] text-faint" aria-live="polite"><Spinner class="size-3.5" />{{ reading ? "The model is loaded, reads its instructions and thinks. In a new conversation this takes the longest." : "Working" }}</p>
       </div>
       <button v-if="!following && chat?.items.length" type="button" class="sticky bottom-3 left-1/2 -ml-4 grid size-8 place-items-center border bg-card shadow-md hover:bg-accent" aria-label="Go to the end" title="Go to the end" @click="toEnd"><ArrowDown class="size-4" /></button>
     </div>

@@ -15,6 +15,7 @@ pub mod db;
 pub mod docs;
 pub mod git;
 pub mod images;
+pub mod local_ai;
 pub mod local_shell;
 pub mod mcp;
 pub mod observe;

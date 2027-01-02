@@ -4,7 +4,7 @@ import Accounts from "@/areas/site/assistant/Accounts.vue";
 
 <template>
   <div class="space-y-5">
-    <p class="max-w-[62ch] text-[13.5px] leading-relaxed text-muted-foreground">They work in the sites, in Brief and in the AI Agent, with the subscription you already pay for or with an API key. Each conversation can use a different one.</p>
+    <p class="max-w-[62ch] text-[13.5px] leading-relaxed text-muted-foreground">They work in the sites, in Brief and in the AI Agent, with the subscription you already pay for, with an API key or with a model of this computer. Each conversation can use a different one.</p>
     <Accounts data-setting="accounts" />
   </div>
 </template>

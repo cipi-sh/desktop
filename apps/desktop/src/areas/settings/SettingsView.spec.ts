@@ -57,6 +57,8 @@ vi.mock("@/ipc/client", () => ({
   IpcError: class IpcError extends Error {},
   // The tools that lay out code: none is here.
   call: vi.fn(async (command: string) => {
+    if (command === "assistants_overview") return { assistants: [], accounts: [] };
+    if (command === "local_ai_view") return { computer: { chip: "Apple M3", memory: 8 * 1024 ** 3, graphics: "shared", usable: 5.7e9, free: null }, runner: { version: null, own: false, size: 2e8 }, best: null, models: [], others: [], loaded: null, coming: [], spare: 8e9 };
     if (command === "browsers_view") return { on: false, browsers: [], pairs: [], waiting: null, folder: "" };
     if (command !== "site_formatters") throw new Error(`${command} is not here`);
     return [];

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { find } from "../code/fuzzy";
 import { baseName, folderOf } from "../code/paths";
 import type { Around, Chat } from "./items";
+import { nameOf, useLocalAi } from "./localAi";
 import { useAssistants } from "./useAssistants";
 import type { ChatStore } from "./useChats";
 import { effortsOf, modelsOf, modesOf } from "./words";
@@ -17,13 +18,16 @@ import { effortsOf, modelsOf, modesOf } from "./words";
 const props = defineProps<{ chat: Chat; store: ChatStore; code: Around; page?: boolean }>();
 
 const toast = useToast();
-const { modelsFor } = useAssistants();
+const { modelsFor, account: accountOf } = useAssistants();
+const { view: here, load: loadHere } = useLocalAi();
 const text = ref("");
 const files = ref<string[]>([]);
 const field = ref<HTMLTextAreaElement | null>(null);
 const picker = ref<HTMLInputElement | null>(null);
 const busy = computed(() => props.chat.state === "working" || props.chat.state === "waiting");
-const modes = computed(() => modesOf(props.chat.agent));
+/** A model of this computer thinks for it. */
+const local = computed(() => accountOf(props.chat.account)?.pays === "local");
+const modes = computed(() => modesOf(props.chat.agent, local.value));
 const mode = computed(() => modes.value.find((m) => m.id === props.chat.mode) ?? modes.value[0]);
 
 /** What was being written in each conversation. */
@@ -41,16 +45,21 @@ watch(
 
 const models = ref(modelsOf(props.chat.agent));
 watch(
-  () => [props.chat.agent, props.chat.account] as const,
-  async ([agent, account]) => {
-    models.value = modelsOf(agent);
-    if (agent !== "cursor") return;
-    const found = await modelsFor(account);
-    if (props.chat.agent === "cursor") models.value = [...modelsOf("cursor"), ...found.map((m) => ({ value: m, label: m }))];
+  () => [props.chat.agent, props.chat.account, local.value] as const,
+  async ([agent, account, own]) => {
+    models.value = own ? [] : modelsOf(agent);
+    if (agent !== "cursor" && !own) return;
+    // Their names come with the rest that is known of them.
+    const [all] = await Promise.all([modelsFor(account), own && !here.value ? loadHere() : undefined]);
+    const found = all.map((m) => ({ value: m, label: own ? nameOf(m) : m }));
+    if (props.chat.account !== account) return;
+    models.value = own ? found : [...modelsOf(agent), ...found];
+    // There is no usual one here: it is the best there is, until one is chosen.
+    if (own && !found.some((m) => m.value === props.chat.model)) props.store.choose(props.chat, { model: found[0]?.value ?? null });
   },
   { immediate: true },
 );
-const efforts = computed(() => effortsOf(props.chat.agent));
+const efforts = computed(() => (local.value ? [] : effortsOf(props.chat.agent)));
 
 function grow(): void {
   const area = field.value;

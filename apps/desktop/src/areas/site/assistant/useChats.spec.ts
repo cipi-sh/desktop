@@ -141,3 +141,26 @@ describe("a conversation", () => {
     expect(chat.state).toBe("idle");
   });
 });
+
+describe("a model of this computer", () => {
+  it("has a model and a memory of its own, and no autopilot", () => {
+    const s = store();
+    const chat = s.start();
+    s.choose(chat, { model: "sonnet", mode: "auto" });
+    chat.session = "s1";
+    s.choose(chat, { account: "claude-local" });
+    // Its session is with the other sign-in, and its model is not here.
+    expect(chat).toMatchObject({ account: "claude-local", model: null, session: null, mode: "edit" });
+    s.choose(chat, { model: "gpt-oss:20b" });
+    s.choose(chat, { account: "claude" });
+    expect(chat.model).toBe("sonnet");
+    s.choose(chat, { account: "claude-local" });
+    expect(chat.model).toBe("gpt-oss:20b");
+  });
+
+  it("is where the next conversation starts", () => {
+    const s = store();
+    s.choose(s.start(), { account: "claude-local", model: "gpt-oss:20b" });
+    expect(s.start()).toMatchObject({ account: "claude-local", model: "gpt-oss:20b" });
+  });
+});

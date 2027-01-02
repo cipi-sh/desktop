@@ -261,9 +261,9 @@ class Order extends Model
   const installed = assistant !== "none";
   const accounts = [
     { id: "claude", agent: "claude", pays: "subscription", name: "Claude Code", usual: true, ready: installed, who: installed ? "alex@example.com, Max" : null },
+    ...(installed ? [{ id: "k1", agent: "claude", pays: "key", name: "Client work", ready: true, who: null }] : []),
     { id: "codex", agent: "codex", pays: "subscription", name: "Codex", usual: true, ready: installed, who: installed ? "Signed in with ChatGPT" : null },
     { id: "cursor", agent: "cursor", pays: "subscription", name: "Cursor", usual: true, ready: false, who: null },
-    ...(installed ? [{ id: "k1", agent: "claude", pays: "key", name: "Client work", ready: true, who: null }] : []),
   ];
   const INSTALL = { claude: "curl -fsSL https://claude.ai/install.sh | bash", codex: "npm install -g @openai/codex", cursor: "curl https://cursor.com/install -fsS | bash" };
   const overview = () => ({
@@ -271,7 +271,13 @@ class Order extends Model
       const here = installed && agent !== "cursor";
       return { agent, installed: here, version: here ? { claude: "2.3.14", codex: "0.98.0" }[agent] : null, install: INSTALL[agent] };
     }),
-    accounts,
+    accounts: accounts.flatMap((a, i) => {
+      // The computer itself comes after the other accounts of an assistant.
+      const last = accounts.slice(i + 1).every((b) => b.agent !== a.agent);
+      const models = globalThis.__LOCAL_ABLE?.().length ?? 0;
+      const own = { id: `${a.agent}-local`, agent: a.agent, pays: "local", name: "This computer", usual: true, ready: models > 0, who: models ? (models === 1 ? "One model" : `${models} models`) : null };
+      return last && a.agent !== "cursor" ? [a, own] : [a];
+    }),
   });
   const chats = new Map();
   const runs = new Map();
@@ -330,7 +336,9 @@ class Order extends Model
       },
       end: () => output.onmessage({ event: "end", status: 0, complaint: "" }),
     });
-    if (!turn.account.startsWith("c") || turn.account !== "claude") setTimeout(() => play(), 50);
+    // Claude Code waits to be told what is asked.
+    const agent = accounts.find((a) => a.id === turn.account)?.agent ?? turn.account.replace("-local", "");
+    if (agent !== "claude") setTimeout(() => play(), 50);
     return id;
   };
 
@@ -481,7 +489,7 @@ class Order extends Model
     },
     assistant_account_remove: ({ id }) => void accounts.splice(accounts.findIndex((a) => a.id === id), 1),
     assistant_sign: ({ id }) => ({ run: `${accounts.find((a) => a.id === id)?.agent} login`, env: {} }),
-    assistant_models: () => ["auto", "composer-2", "gpt-5.5"],
+    assistant_models: ({ id }) => (id?.endsWith("-local") ? globalThis.__LOCAL_ABLE?.() ?? [] : ["auto", "composer-2", "gpt-5.5"]),
     assistant_start: startRun,
     assistant_tell: ({ run, line }) => runs.get(run)?.tell(line),
     assistant_done: ({ run }) => setTimeout(() => runs.get(run)?.end(), 30) && null,

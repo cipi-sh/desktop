@@ -11,6 +11,8 @@ import {
 import { answerLine, CLAUDE_MODE, controlLine, forNow, messageLine, readClaude, rulesIn } from "./claude";
 import { readCodex } from "./codex";
 import { readCursor } from "./cursor";
+import { useAssistants } from "./useAssistants";
+import { isLocal } from "./words";
 import { goesWithout, itemId, note, obj, settle, str, type Chat, type Ground, type Json } from "./items";
 
 const READERS = { claude: readClaude, codex: readCodex, cursor: readCursor };
@@ -20,12 +22,25 @@ interface Usual {
   agent: Agent;
   account: string;
   mode: Mode;
-  models: Partial<Record<Agent, string | null>>;
+  /** By assistant, and by account for those with models of their own. */
+  models: Record<string, string | null>;
   effort: string | null;
 }
 export const usual = kept<Usual>("cipi.assistant.usual", { agent: "claude", account: "claude", mode: "ask", models: {}, effort: null });
 /** What Claude Code may do without asking, by site. */
 export const allowed = kept<Record<string, string[]>>("cipi.assistant.allowed", {});
+
+/** Where the model chosen for an account is kept: each assistant has its own,
+ *  and so do the models of this computer. */
+const shelf = (agent: Agent, account: string): string => (isLocal(account) ? account : agent);
+/** What an assistant remembers of a conversation is with its sign-in. A key
+ *  uses that of the terminal. */
+function memoryOf(account: string): string {
+  const who = useAssistants().account(account);
+  return who && !isLocal(account) && (who.usual || who.pays === "key") ? "" : account;
+}
+/** Nobody checks what a model of this computer does on its own. */
+const modeFor = (agent: Agent, account: string, mode: Mode): Mode => (mode === "auto" && agent === "claude" && isLocal(account) ? "edit" : mode);
 
 /** What a conversation needs to know of its site. */
 export interface Place {
@@ -82,7 +97,7 @@ function create(site: string) {
     if (now && now.items.length === 0) return now;
     const { agent, account, mode, models, effort } = usual.value;
     const chat = reactive<Chat>({
-      id: crypto.randomUUID(), title: "", agent, account, mode, model: models[agent] ?? null, effort,
+      id: crypto.randomUUID(), title: "", agent, account, mode: modeFor(agent, account, mode), model: models[shelf(agent, account)] ?? null, effort,
       session: null, items: [], changed: Date.now(), state: "idle", ask: null, next: null, memory: null, cost: 0,
     }) as Chat;
     chats.open[chat.id] = chat;
@@ -114,15 +129,17 @@ function create(site: string) {
 
   /** Another assistant starts afresh: what was said stays, its memory does not. */
   function choose(chat: Chat, next: Partial<Pick<Chat, "agent" | "account" | "mode" | "model" | "effort">>): void {
-    if (next.agent && next.agent !== chat.agent) {
+    const [agent, account] = [next.agent ?? chat.agent, next.account ?? chat.account];
+    if (agent !== chat.agent || memoryOf(account) !== memoryOf(chat.account)) {
       chat.session = null;
       chat.memory = null;
-      chat.model = usual.value.models[next.agent] ?? null;
     }
+    if (shelf(agent, account) !== shelf(chat.agent, chat.account)) chat.model = usual.value.models[shelf(agent, account)] ?? null;
     Object.assign(chat, next);
+    chat.mode = modeFor(agent, account, chat.mode);
     usual.value = {
       agent: chat.agent, account: chat.account, mode: chat.mode, effort: chat.effort,
-      models: { ...usual.value.models, [chat.agent]: chat.model },
+      models: { ...usual.value.models, [shelf(chat.agent, chat.account)]: chat.model },
     };
     const run = runs.get(chat.id);
     if (run && next.mode && chat.agent === "claude") {

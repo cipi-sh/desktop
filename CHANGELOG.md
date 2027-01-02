@@ -45,7 +45,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
   and put them where you like. It is exported as PNG, SVG, PDF, Mermaid or DBML, and
   printed on one sheet or on several to join. Ties that the database does not declare are
   guessed from the names, and dashed. A single table has its own, with those around it.
-
+- **Models on your computer**: Cipi looks at the chip, the memory and the graphics, and
+  proposes a coding model that runs well there. It gets it, and [Ollama](https://ollama.com)
+  with it, and then **This computer** is one of the accounts of Claude Code and Codex: free,
+  offline, and without sending your code anywhere. Any other model of Ollama's library goes
+  too. It says what each takes and how fast it is on your computer, and says so when a
+  computer is not for this. Settings → Local models.
 - **Passwords in the browsers**: an extension for Chrome, Chromium, Edge, Brave, Arc, Opera,
   Vivaldi, Firefox, LibreWolf and Zen. It fills in what you choose, offers to keep what you
   type and makes new passwords, beside any other password manager. It talks to Cipi inside

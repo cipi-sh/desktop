@@ -25,6 +25,7 @@ const { loadAutostart, on } = useNotices();
 const PAGES = {
   app: GeneralSection,
   startup: defineAsyncComponent(() => import("./sections/StartupSection.vue")),
+  code: defineAsyncComponent(() => import("./sections/CodeSection.vue")),
   assistants: defineAsyncComponent(() => import("./sections/AccountsSection.vue")),
   mcp: defineAsyncComponent(() => import("./sections/ServersSection.vue")),
   network: defineAsyncComponent(() => import("./sections/NetworkSection.vue")),

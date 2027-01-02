@@ -121,6 +121,12 @@ export function useShortcuts(scope: WindowScope): UseShortcuts {
 
   function onKey(e: KeyboardEvent): void {
     if (paletteOpen.value) return;
+    // An editor has keys of its own, and there they win.
+    if (getViewActions().keys?.(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     const editable = isEditable(e.target);
     const typing = !mac && e.target instanceof Element && e.target.closest("[data-terminal]") !== null;
     for (const cmd of commands) {

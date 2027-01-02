@@ -26,6 +26,12 @@ const ICONS = {
   Environment: { icon: FileLock2, tone: "text-warning" },
   Configuration: { icon: FileCog, tone: "text-faint" },
   Dockerfile: { icon: FileCog, tone: "text-info" },
+  Rust: { icon: FileCode2, tone: "text-warning" },
+  Go: { icon: FileCode2, tone: "text-info" },
+  Python: { icon: FileCode2, tone: "text-info" },
+  Ruby: { icon: FileCode2, tone: "text-destructive" },
+  Java: { icon: FileCode2, tone: "text-warning" },
+  Twig: { icon: FileCode2, tone: "text-success" },
   Text: { icon: FileText, tone: "text-faint" },
 } as const;
 

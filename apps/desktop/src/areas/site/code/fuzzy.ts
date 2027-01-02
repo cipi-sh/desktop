@@ -41,3 +41,14 @@ export function find(paths: readonly string[], query: string, recent: readonly s
 
 /** The line asked for after the name: `User.php:42`. */
 export const lineIn = (query: string): number | null => Number(/:(\d+)$/.exec(query.trim())?.[1]) || null;
+
+/** What answers `query` by its name, best first; all of it, in its order, when
+ *  nothing is asked. */
+export function rank<T>(all: readonly T[], query: string, name: (of: T) => string): T[] {
+  if (!query.trim()) return [...all];
+  return all
+    .map((of) => ({ of, points: score(name(of), query) }))
+    .filter((f): f is { of: T; points: number } => f.points !== null)
+    .sort((a, b) => b.points - a.points)
+    .map((f) => f.of);
+}

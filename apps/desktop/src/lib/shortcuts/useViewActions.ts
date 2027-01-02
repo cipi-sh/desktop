@@ -22,6 +22,8 @@ export interface ViewActions {
   prevTab?: () => void;
   /** Dumps window: select the next category tab. */
   nextTab?: () => void;
+  /** The view's own keys, asked before the app's. Whether it took this one. */
+  keys?: (event: KeyboardEvent) => boolean;
 }
 
 // shallowRef: the handlers are invoked imperatively by the dispatcher, never

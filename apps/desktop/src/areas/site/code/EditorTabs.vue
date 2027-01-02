@@ -29,10 +29,20 @@ watch(
 function wheel(event: WheelEvent): void {
   if (bar.value && !event.deltaX) bar.value.scrollLeft += event.deltaY;
 }
-defineExpose({ closeActive: () => {
-  const file = props.store.find(props.store.code.active);
-  if (file) close(file);
-} });
+/** Closes the tabs that lose nothing, and asks about the first that does. */
+function closeMany(files: OpenFile[]): void {
+  const unsaved = files.filter(isDirty);
+  for (const file of files) if (!isDirty(file)) props.store.close(file.path);
+  asking.value = unsaved[0] ?? null;
+}
+defineExpose({
+  closeActive: () => {
+    const file = props.store.find(props.store.code.active);
+    if (file) close(file);
+  },
+  closeOthers: () => closeMany(props.store.code.tabs.filter((t) => t.path !== props.store.code.active)),
+  closeAll: () => closeMany([...props.store.code.tabs]),
+});
 </script>
 
 <template>

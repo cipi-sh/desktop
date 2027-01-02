@@ -13,11 +13,11 @@ import { baseName, folderOf } from "./paths";
 import type { CodeStore } from "./useCode";
 
 /** Looks for a text in every file of the site, and puts another in its place. */
-const props = defineProps<{ store: CodeStore; start: string }>();
+const props = defineProps<{ store: CodeStore; start: string; replace?: boolean }>();
 
 const toast = useToast();
 const ask = reactive({ text: props.start, regex: false, case: false, word: false, only: "", everything: false });
-const replacing = ref(false);
+const replacing = ref(props.replace);
 const replacement = ref("");
 const more = ref(false);
 const found = ref<SearchResult | null>(null);

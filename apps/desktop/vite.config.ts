@@ -91,7 +91,7 @@ export default defineConfig({
     watch: { ignored: ["**/src-tauri/**"] },
     // Outside this folder: the mocks of the screenshots, for the demo and some tests,
     // and the two crates whose numbers a test compares with those shown here.
-    fs: { allow: [".", "../../scripts/screenshots", "../../crates/cipi-guard/src", "../../crates/cipi-image/src"] },
+    fs: { allow: [".", "../../scripts/screenshots", "../../crates/cipi-guard/src", "../../crates/cipi-image/src", "../../docs/guide"] },
   },
   test: {
     environment: "jsdom",

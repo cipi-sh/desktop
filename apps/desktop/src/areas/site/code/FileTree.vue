@@ -130,6 +130,8 @@ function onKeydown(event: KeyboardEvent): void {
   run();
 }
 
+defineExpose({ create: () => name("file", beside()) });
+
 const ITEM =
   "flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-[13px] outline-none focus:bg-accent focus:text-accent-foreground";
 const TOOL = "grid size-6 place-items-center text-muted-foreground hover:bg-accent hover:text-foreground";

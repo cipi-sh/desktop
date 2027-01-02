@@ -19,13 +19,20 @@ export type LanguageName =
   | "Environment"
   | "Configuration"
   | "Dockerfile"
+  | "Rust"
+  | "Go"
+  | "Python"
+  | "Ruby"
+  | "Java"
+  | "Twig"
   | "Text";
 
 const BY_ENDING: Record<string, LanguageName> = {
   php: "PHP", phtml: "PHP", inc: "PHP",
   js: "JavaScript", mjs: "JavaScript", cjs: "JavaScript", jsx: "JavaScript",
   ts: "TypeScript", mts: "TypeScript", tsx: "TypeScript",
-  vue: "Vue", svelte: "HTML", html: "HTML", htm: "HTML", twig: "HTML",
+  vue: "Vue", svelte: "HTML", html: "HTML", htm: "HTML", twig: "Twig",
+  rs: "Rust", go: "Go", py: "Python", pyi: "Python", rb: "Ruby", rake: "Ruby", java: "Java",
   css: "CSS", scss: "CSS", less: "CSS", pcss: "CSS",
   json: "JSON", lock: "JSON", webmanifest: "JSON",
   yml: "YAML", yaml: "YAML", neon: "YAML",
@@ -36,8 +43,14 @@ const BY_ENDING: Record<string, LanguageName> = {
 };
 const BY_NAME: Record<string, LanguageName> = {
   artisan: "PHP", Dockerfile: "Dockerfile", Caddyfile: "Configuration", ".htaccess": "Configuration",
-  ".editorconfig": "Configuration", ".npmrc": "Configuration", ".prettierrc": "JSON", ".babelrc": "JSON",
+  Gemfile: "Ruby", Rakefile: "Ruby", ".editorconfig": "Configuration", ".npmrc": "Configuration", ".prettierrc": "JSON", ".babelrc": "JSON",
 };
+
+/** The languages Cipi understands: where a name is from, who uses it. */
+const READ = new Set<LanguageName>(["PHP", "Blade", "JavaScript", "TypeScript", "Vue", "Rust", "Go", "Python", "Ruby", "Java"]);
+export const isRead = (path: string): boolean => READ.has(languageOf(path)) || path.endsWith(".svelte");
+/** Whether what a value has is after a dot. */
+export const hasDots = (path: string): boolean => !["PHP", "Blade"].includes(languageOf(path));
 
 /** What a file is written in, from its name. */
 export function languageOf(path: string): LanguageName {
@@ -64,6 +77,21 @@ export async function support(language: LanguageName, path: string): Promise<Ext
       });
     case "Vue":
       return (await import("@codemirror/lang-vue")).vue();
+    case "Rust":
+      return (await import("@codemirror/lang-rust")).rust();
+    case "Go":
+      return (await import("@codemirror/lang-go")).go();
+    case "Python":
+      return (await import("@codemirror/lang-python")).python();
+    case "Java":
+      return (await import("@codemirror/lang-java")).java();
+    case "Twig":
+      // The language Twig is a cousin of: the same brackets and words.
+      return (await import("@codemirror/lang-jinja")).jinja();
+    case "Ruby": {
+      const { StreamLanguage } = await import("@codemirror/language");
+      return StreamLanguage.define((await import("@codemirror/legacy-modes/mode/ruby")).ruby);
+    }
     case "CSS":
       return (await import("@codemirror/lang-css")).css();
     case "JSON": {

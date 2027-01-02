@@ -35,6 +35,8 @@ export interface Code {
   recent: string[];
   paths: string[];
   error: string;
+  /** The tabs closed last, newest last. */
+  closed: string[];
 }
 
 const EVERY_MS = 2000;
@@ -68,7 +70,7 @@ const blank = (path: string, passing: boolean): OpenFile => ({
 /** The editor of one site. It outlives its page, so that what is open and not
  *  saved is still there when the user comes back. */
 export function createCode(site: string) {
-  const code = reactive<Code>({ site, tabs: [], active: null, folders: {}, expanded: [], recent: [], paths: [], error: "" });
+  const code = reactive<Code>({ site, tabs: [], active: null, folders: {}, expanded: [], recent: [], paths: [], error: "", closed: [] });
   const ready: Ref<boolean> = ref(false);
   /** What the editors held when they were last on screen, to undo further back. */
   const states = new Map<string, EditorState>();
@@ -111,7 +113,7 @@ export function createCode(site: string) {
       file.conflict = draft !== undefined && draft.stamp !== stamp && draft.text !== text;
       file.stamp = stamp;
       file.state = "text";
-      states.delete(file.path);
+      // The editor puts the difference in place, so that undoing goes further back.
       file.turn += 1;
     } catch (e) {
       const { code: why, message } = e as IpcError;
@@ -141,6 +143,7 @@ export function createCode(site: string) {
     if (at < 0) return;
     code.tabs.splice(at, 1);
     states.delete(path);
+    code.closed = [...code.closed.filter((p) => p !== path), path].slice(-20);
     if (code.active === path) code.active = (code.tabs[at] ?? code.tabs[at - 1])?.path ?? null;
     keep();
   }
@@ -150,6 +153,39 @@ export function createCode(site: string) {
     if (!file || file.text === text) return;
     file.text = text;
     file.passing = false;
+    keep();
+  }
+
+  /** Opens again the tab closed last. */
+  async function reopen(): Promise<void> {
+    const path = code.closed.pop();
+    if (path) await open(path);
+  }
+  function step(by: 1 | -1): void {
+    const at = code.tabs.findIndex((t) => t.path === code.active);
+    const next = code.tabs[(at + by + code.tabs.length) % code.tabs.length];
+    if (next) code.active = next.path;
+    keep();
+  }
+
+  /** Puts another text in an open file, as if it was written there. */
+  function put(path: string, text: string): void {
+    const file = find(path);
+    if (!file || file.state !== "text") return;
+    file.text = text;
+    file.passing = false;
+    file.turn += 1;
+    keep();
+  }
+  /** Follows the files that got another name. */
+  function followMoves(moves: readonly { from: string; to: string }[]): void {
+    for (const { from, to } of moves) {
+      const state = states.get(from);
+      if (state) states.set(to, state), states.delete(from);
+      for (const file of code.tabs) file.path = moved(file.path, from, to);
+      if (code.active) code.active = moved(code.active, from, to);
+      code.recent = code.recent.map((f) => moved(f, from, to));
+    }
     keep();
   }
 
@@ -263,11 +299,8 @@ export function createCode(site: string) {
   async function rename(from: string, to: string): Promise<void> {
     if (from === to) return;
     await renameFile(site, from, to);
-    for (const file of code.tabs) file.path = moved(file.path, from, to);
-    if (code.active) code.active = moved(code.active, from, to);
     code.expanded = code.expanded.map((f) => moved(f, from, to));
-    code.recent = code.recent.map((f) => moved(f, from, to));
-    keep();
+    followMoves([{ from, to }]);
     await look();
   }
   async function trash(path: string): Promise<void> {
@@ -287,7 +320,7 @@ export function createCode(site: string) {
   code.active = code.tabs.some((t) => t.path === kept.active) ? kept.active : (code.tabs[0]?.path ?? null);
 
   return {
-    code, ready, states, find, open, close, change, save, reload, look, follow, toggle, reveal, collapse, readPaths, make, rename, trash, keepNow,
+    code, ready, states, find, open, close, change, save, reload, look, follow, toggle, reveal, collapse, readPaths, make, rename, trash, keepNow, reopen, step, put, followMoves,
     folderOfActive: (): string => (code.active ? folderOf(code.active) : ""),
   };
 }

@@ -19,4 +19,5 @@ export const treeWidth = kept("cipi.code.tree", 240);
 export const chatWidth = kept("cipi.code.chat", 380);
 export const dockHeight = kept("cipi.code.dock", 240);
 export const chatShown = kept("cipi.code.chatShown", true);
-export const formatOnSave = kept("cipi.code.format", false);
+/** Whether the column of the files is there. */
+export const sideShown = kept("cipi.code.side", true);

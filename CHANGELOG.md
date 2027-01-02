@@ -9,6 +9,24 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **The editor reads the code** of the site. ⌘ click (Ctrl click) on a class, a method, a
+  view or a route goes to where it is defined; ⇧F12 says where it is used, and ⌥⇧H what it
+  inherits from and what inherits from it. It suggests what there is while you write, and
+  says what a name is under the mouse. In full for PHP and Laravel, and by names and
+  imports for Go, Rust, JavaScript, TypeScript, Vue, Python, Ruby and Java.
+- **Change it everywhere**: rename a class, a method or a property, move a class to
+  another namespace, extract a variable or a method, write the methods an interface asks
+  for, put the imports in order. You see every line before, and take it all back with one
+  click.
+- **The keys of VS Code**, on a Mac and on Linux, with a palette of all the commands
+  (⇧⌘P) and a page that lists them (⌘K ⌘S).
+- **The code is laid out** when you save it: for Go from the start, and for the others when
+  you turn it on. It uses what the project has, or the computer: gofmt and goimports, Pint,
+  PHP CS Fixer, Prettier, Biome, rustfmt, Ruff, RuboCop and others. The new **Code
+  editor** page of Settings chooses the tool and its rules for each language, and turns it
+  off for one site or for all.
+- **Open in your IDE**, above the file, opens it at the same line, in the text editor of the
+  computer when there is no IDE, or in the terminal.
 - **Database** is a tab of the site. It opens the database its settings name, with all that
   Databases has: tables, queries, structure, import and export. It starts the service when
   it is stopped, makes the database when it is missing, and opens any other connection in
@@ -35,6 +53,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - A database that is not there any more left its tables loading forever.
+- Scrolled sideways, the code went through the numbers of its lines.
 
 ## [3.1.1] - 2027-01-02
 
@@ -48,6 +67,9 @@ arrived whole, and the background of a picture could not be removed.
   that it did not arrive whole.
 - **Remove the background** downloads what finds the subject. It took the page that sends
   to the file for the file.
+- **The editor of a site** keeps what you write in the file you write it in. After going
+  from one tab to another and opening a file that was closed, it could land in the text of
+  another open file.
 - What is large, like a picture or the output of a terminal, reaches the window as it is.
   It was turned into text and back, which took longer and more memory.
 

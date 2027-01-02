@@ -68,8 +68,26 @@ export const replaceInFiles = (site: string, query: SearchQuery, replacement: st
   call("site_files_replace", { site, query, with: replacement, files });
 export const checkPhp = (site: string, path: string): Promise<{ line: number; message: string } | null> =>
   call("site_php_check", { site, path });
-/** Returns what laid it out. */
-export const formatFile = (site: string, path: string): Promise<string> => call("site_file_format", { site, path });
+export interface Formatted {
+  tool: string;
+  /** The text, laid out. Null when it is not code that can be read. */
+  text: string | null;
+  mistake: { line: number; message: string } | null;
+}
+/** Lays out a text as the file `path`. Nothing is written. */
+export const formatFile = (site: string, path: string, text: string, how: Record<string, unknown>): Promise<Formatted> =>
+  call("site_file_format", { site, path, text, how });
+/** Something that lays out code, and where it is. */
+export interface Formatter {
+  id: string;
+  name: string;
+  languages: string[];
+  place: "project" | "computer" | null;
+  /** The file of the project with what it wants. */
+  config: string | null;
+  install: string;
+}
+export const formattersOf = (site: string | null): Promise<Formatter[]> => call("site_formatters", { site });
 
 /** Sends bytes as they are, with what they are in a header. */
 export async function sendBytes<T>(command: string, what: Record<string, unknown>, bytes: Uint8Array): Promise<T> {

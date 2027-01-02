@@ -62,6 +62,29 @@ class OrderController extends Controller
     }
 }
 `,
+    "app/Http/Controllers/Api/OrderController.php": `<?php
+
+namespace App\\Http\\Controllers\\Api;
+
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Order;
+use App\\Services\\InvoiceMailer;
+use Illuminate\\Http\\JsonResponse;
+
+class OrderController extends Controller
+{
+    public function __construct(private readonly InvoiceMailer $invoices) {}
+
+    public function update(Order $order): JsonResponse
+    {
+        $order->update(request()->validate(['status' => 'required']));
+
+        $this->invoices->send($order->invoice);
+
+        return response()->json($order);
+    }
+}
+`,
     "app/Models/Order.php": `<?php
 
 namespace App\\Models;
@@ -407,7 +430,27 @@ class Order extends Model
       const open = (body.match(/\{/g) || []).length - (body.match(/\}/g) || []).length;
       return open ? { line: count(body) - 1, message: "syntax error, unexpected end of file" } : null;
     },
-    site_file_format: ({ path }) => (path.endsWith(".php") ? "Pint" : fail("no_tool", "This site has nothing that tidies this kind of file.")),
+    site_file_format: ({ path, text }) => {
+      if (!path.endsWith(".php")) fail("no_tool", "Nothing here lays out this kind of file. Add Prettier with: npm install --save-dev prettier");
+      return { tool: "Laravel Pint", text: text.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n"), mistake: null };
+    },
+    site_formatters: ({ site }) => [
+      ["goimports", "goimports", ["go"], null, "go install golang.org/x/tools/cmd/goimports@latest"],
+      ["gofmt", "gofmt", ["go"], "computer", ""],
+      ["gofumpt", "gofumpt", ["go"], null, "go install mvdan.cc/gofumpt@latest"],
+      ["rustfmt", "rustfmt", ["rust"], "computer", "rustup component add rustfmt"],
+      ["pint", "Laravel Pint", ["php"], site && "project", "composer require laravel/pint --dev"],
+      ["php-cs-fixer", "PHP CS Fixer", ["php"], null, "composer require friendsofphp/php-cs-fixer --dev"],
+      ["phpcbf", "PHP CodeSniffer", ["php"], null, "composer require squizlabs/php_codesniffer --dev"],
+      ["twig-cs-fixer", "Twig CS Fixer", ["twig"], null, "composer require vincentlanglet/twig-cs-fixer --dev"],
+      ["biome", "Biome", ["javascript", "typescript", "css", "json"], null, "npm install --save-dev @biomejs/biome"],
+      ["prettier", "Prettier", ["javascript", "typescript", "vue", "css", "html", "json", "yaml", "markdown", "blade", "twig"], site && "project", "npm install --save-dev prettier"],
+      ["ruff", "Ruff", ["python"], null, "pip install ruff"],
+      ["black", "Black", ["python"], null, "pip install black"],
+      ["rubocop", "RuboCop", ["ruby"], null, "gem install rubocop"],
+      ["google-java-format", "google-java-format", ["java"], null, "brew install google-java-format"],
+      ["shfmt", "shfmt", ["shell"], null, "go install mvdan.cc/sh/v3/cmd/shfmt@latest"],
+    ].map(([id, name, languages, place, install]) => ({ id, name, languages, place: place || null, config: site && id === "prettier" ? ".prettierrc" : null, install })),
     local_shell_open: openShell,
     local_shell_write: ({ shell, text }) => shells.get(shell)?.write(text),
     local_shell_resize: () => null,

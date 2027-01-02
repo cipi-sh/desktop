@@ -17,6 +17,7 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 ## Local
 
 - [The page of a site](guide/site-page.md): the wizard, the editor, its settings, the assistant, what is online
+- [The code editor](guide/code-editor.md): go around the code, change it everywhere, lay it out, all the keys
 - [Sites](guide/sites.md), [PHP versions](guide/php-versions.md), [Node](guide/node.md), [HTTPS](guide/https.md), [DNS](guide/dns.md)
 - [Services](guide/services.md): databases, caches, search, storage
 - [Reverse proxies](guide/proxies.md), [access by localhost](guide/localhost-access.md), [sharing](guide/sharing.md)

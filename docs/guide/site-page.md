@@ -15,7 +15,7 @@ Open it from **Local › Sites**: **Code** and **Terminal** on a site go to its 
 | **Brief** | [what it should become](brief.md) |
 | **Tasks** | its [board](tasks.md) |
 | **Docs** | [how it works](docs.md) |
-| **Code** | the files, the editor, terminals and an [assistant](#the-assistant) |
+| **Code** | the files, the [editor](code-editor.md), terminals and an [assistant](#the-assistant) |
 | **Database** | [its database](#the-database-of-the-site), with everything [Databases](databases.md) has |
 | **.env** | [its configuration](#the-env-file). In WordPress it is **wp-config** |
 | **API** | the [APIs](api.md) found in it, and its collections |
@@ -47,13 +47,14 @@ A step that fails stops only the steps that need it, and says why. Do it again a
 - The **files**, with what Git says of each one. Right-click for the rest: new, rename, move to the trash, **Terminal here**, **Edit the image**.
 - **Tabs** keep what you have not saved, also if you close Cipi.
 - <kbd>⌘P</kbd> goes to a file, and `:20` after its name to a line. <kbd>⇧⌘F</kbd> searches and replaces in every file.
-- **Saving** PHP checks it, and a mistake is marked at its line. If you want it, Pint or Prettier tidy the file as well, when the project has them.
+- <kbd>⌘</kbd> click on a class goes to its file. Where it is used, what inherits from it, renaming it everywhere and the keys of VS Code are in [the code editor](code-editor.md).
+- **Saving** PHP checks it, and a mistake is marked at its line. Go is laid out as well, and [the other languages if you want](code-editor.md#lay-out-the-code).
 - If something else changed the file in the meantime, you see both versions and choose.
 - **Changes** compares with the last commit. **Review and commit** continues in [Git](git.md).
 
 **Terminals** open in the folder of the site, with its versions of PHP and Node. **Run** has the usual commands of its framework, and the scripts of `composer.json` and `package.json`.
 
-Your own editor is still one click away, in the **⋯** of the site.
+**Open in …**, above the file, opens it [in your own editor](code-editor.md#open-in-your-ide), at the same line.
 
 ## The database of the site
 

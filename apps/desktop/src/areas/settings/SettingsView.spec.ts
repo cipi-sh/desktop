@@ -55,6 +55,11 @@ vi.mock("@/composables/useFallbackPorts", async (importActual) => {
 
 vi.mock("@/ipc/client", () => ({
   IpcError: class IpcError extends Error {},
+  // The tools that lay out code: none is here.
+  call: vi.fn(async (command: string) => {
+    if (command !== "site_formatters") throw new Error(`${command} is not here`);
+    return [];
+  }),
   homeDirectory: vi.fn(async () => "/Users/me"),
   openInBrowser: vi.fn(),
   getTitleBarStyle: vi.fn(async () => "auto"),

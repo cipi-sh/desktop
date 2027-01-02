@@ -1,10 +1,10 @@
-import { Bot, CirclePower, Folders, Info, Network, Plug, SlidersHorizontal, Waypoints } from "lucide-vue-next";
+import { Bot, CirclePower, CodeXml, Folders, Info, Network, Plug, SlidersHorizontal, Waypoints } from "lucide-vue-next";
 import type { Component } from "vue";
 
 import { t } from "@/i18n";
 import type { Command } from "@/lib/shortcuts/registry";
 
-export type SectionId = "app" | "startup" | "assistants" | "mcp" | "network" | "proxy" | "sites" | "about";
+export type SectionId = "app" | "startup" | "code" | "assistants" | "mcp" | "network" | "proxy" | "sites" | "about";
 
 export interface Section {
   id: SectionId;
@@ -19,6 +19,7 @@ export interface Section {
 export const SECTIONS: readonly Section[] = [
   { id: "app", label: "Appearance and tools", icon: SlidersHorizontal, group: "Cipi" },
   { id: "startup", label: "Startup", icon: CirclePower, group: "Cipi" },
+  { id: "code", label: "Code editor", icon: CodeXml, group: "Cipi" },
   { id: "assistants", label: "Accounts", icon: Bot, group: "Assistants" },
   { id: "mcp", label: "MCP servers", icon: Plug, group: "Assistants" },
   { id: "network", label: "Domains and ports", icon: Network, group: "Local environment", local: true },
@@ -51,6 +52,9 @@ export const settings = (): Setting[] => [
   { id: "daemon-login", section: "startup", label: t("settings.general.startup.daemon"), words: "autostart boot background service" },
   { id: "daemon-with-app", section: "startup", label: t("settings.general.startup.daemonWithApp"), words: "autostart" },
   { id: "daemon-stop", section: "startup", label: t("settings.general.startup.daemonStopOnQuit"), words: "exit close" },
+  { id: "format-on-save", section: "code", label: "Lay out the code when a file is saved", words: "format formatter autoformat gofmt goimports pint prettier rustfmt php cs fixer biome ruff black style indent tabs" },
+  { id: "wrap-lines", section: "code", label: "Wrap long lines", words: "word wrap editor" },
+  { id: "editor-keys", section: "code", label: "Keyboard shortcuts of the editor", words: "keys keymap commands" },
   { id: "accounts", section: "assistants", label: "Claude Code, Codex and Cursor", words: "ai assistant account subscription api key sign in login anthropic openai" },
   { id: "servers", section: "mcp", label: "MCP servers", words: "ai agent tools context protocol sentry boost playwright custom" },
   { id: "cipi-server", section: "mcp", label: "Cipi for other agents", words: "mcp claude desktop connect an agent" },

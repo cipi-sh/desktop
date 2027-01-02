@@ -1,7 +1,8 @@
 /**
  * The typed client of the databases: `src-tauri/src/areas/db/`, and the wire
  * types of `crates/cipi-dbclient`. A connection is the id of a vault item, or
- * `local:<engine>:<port>` for a service of this computer.
+ * `local:<engine>:<port>` for a service of this computer (`:<site>` after it when
+ * it is one site's), `local:sqlite:<path>` for a file.
  */
 import { call } from "@/ipc/client";
 
@@ -134,6 +135,29 @@ export interface DbUser {
   superuser: boolean;
   login: boolean;
   notes: string[];
+}
+/** A column, as the diagram shows it. */
+export interface DiagramColumn {
+  name: string;
+  type_name: string;
+  nullable: boolean;
+  primary: boolean;
+  unique: boolean;
+  comment: string;
+}
+export interface DiagramTable {
+  schema: string;
+  name: string;
+  kind: TableKind;
+  comment: string;
+  columns: DiagramColumn[];
+}
+/** A whole database, to draw it. */
+export interface Diagram {
+  tables: DiagramTable[];
+  links: ForeignKey[];
+  /** There was more than can be drawn. */
+  cut: boolean;
 }
 export interface Names {
   schema: string;
@@ -391,6 +415,7 @@ export const dbObjects = (id: string, database: string): Promise<Objects> =>
   call("db_objects", { connection: id, database });
 export const dbNames = (id: string, database: string): Promise<Names[]> =>
   call("db_names", { connection: id, database });
+export const dbDiagram = (id: string, database: string): Promise<Diagram> => call("db_diagram", { connection: id, database });
 export const dbUsers = (id: string): Promise<DbUser[]> => call("db_users", { connection: id });
 export const dbTable = (place: Place): Promise<Table> => call("db_table", { ...place });
 export const dbDefinition = (id: string, database: string, object: DbObject): Promise<string> =>

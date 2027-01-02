@@ -36,19 +36,20 @@ export function databaseCommands(): Command[] {
     if (ws.state !== "open" || !ws.opened) continue;
     const { name, engine } = ws.opened;
     const path = workspacePath(ws.id);
+    const here = parseLocalId(ws.id);
     commands.push({
       ...base,
       id: `db:go:${ws.id}`,
-      title: `Go to ${name}`,
+      title: `Go to ${here?.site ? `the database of ${here.site}` : name}`,
       icon: Database,
-      detail: parseLocalId(ws.id) ? "on this computer, open" : "open",
+      detail: here ? "on this computer, open" : "open",
       run: (ctx) => ctx.push(path),
     });
     if (engine === "redis") continue;
     commands.push({
       ...base,
       id: `db:query:${ws.id}`,
-      title: `New query on ${name}`,
+      title: `New query on ${here?.site ? `the database of ${here.site}` : name}`,
       icon: Plus,
       onSearch: true,
       run: (ctx) => {
@@ -63,7 +64,7 @@ export function databaseCommands(): Command[] {
         title: table.name,
         icon: Database,
         onSearch: true,
-        detail: `${name} · ${ws.database}`,
+        detail: `${here?.site ?? name} · ${ws.database}`,
         keywords: "table",
         run: (ctx) => {
           openTable(ws, table);

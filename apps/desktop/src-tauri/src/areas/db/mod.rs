@@ -23,8 +23,9 @@ use tauri::{AppHandle, Listener, Manager, State};
 use super::{blocking, now, Areas, VAULT_CHANGED};
 use crate::error::GuiError;
 
-/// What connects a workspace: the id of a vault item, or
-/// `local:<engine>:<port>` for a service of this computer.
+/// What connects a workspace: the id of a vault item, or for what is on this
+/// computer `local:<engine>:<port>`, with `:<site>` when it is one site's, and
+/// `local:sqlite:<path>`.
 type Connection = String;
 
 /// Everything open on a database.
@@ -89,9 +90,20 @@ impl From<DbError> for GuiError {
 }
 
 /// A database service of this computer, as it is set up: the usual
-/// administrator, without a password.
+/// administrator, without a password. Or a file of it.
 fn local(id: &str) -> Option<DatabaseConnection> {
-    let (engine, port) = id.strip_prefix("local:")?.split_once(':')?;
+    let (engine, rest) = id.strip_prefix("local:")?.split_once(':')?;
+    if engine == "sqlite" {
+        return std::path::Path::new(rest)
+            .is_absolute()
+            .then(|| DatabaseConnection {
+                engine: Engine::Sqlite,
+                path: rest.to_owned(),
+                environment: Environment::Development,
+                ..DatabaseConnection::default()
+            });
+    }
+    let port = rest.split_once(':').map_or(rest, |(port, _site)| port);
     let (engine, username) = match engine {
         "mysql" => (Engine::Mysql, "root"),
         "mariadb" => (Engine::Mariadb, "root"),
@@ -108,6 +120,14 @@ fn local(id: &str) -> Option<DatabaseConnection> {
         environment: Environment::Development,
         ..DatabaseConnection::default()
     })
+}
+
+fn local_name(data: &DatabaseConnection) -> String {
+    let file = std::path::Path::new(&data.path).file_name();
+    file.map_or_else(
+        || format!("Local {}", engine_name(data.engine)),
+        |name| name.to_string_lossy().into_owned(),
+    )
 }
 
 fn engine_name(engine: Engine) -> &'static str {
@@ -194,7 +214,7 @@ async fn session(app: &AppHandle, connection: &str) -> Result<Arc<Session>, GuiE
     let (app, id) = (app.clone(), connection.to_owned());
     blocking(move || {
         let (name, data) = match local(&id) {
-            Some(data) => (format!("Local {}", engine_name(data.engine)), data),
+            Some(data) => (local_name(&data), data),
             None => app.state::<Areas>().with_vault(|v| {
                 let item = v.data()?.item(&id)?;
                 Ok((item.name.clone(), connection_of(item)?.clone()))
@@ -373,9 +393,28 @@ mod tests {
         assert!(mysql.is_some_and(|c| c.username == "root" && c.port == 3306));
         let postgres = local("local:postgres:5432");
         assert!(postgres.is_some_and(|c| c.username == "postgres"));
-        for id in ["9f8e", "local:oracle:1", "local:mysql:", "local:mysql:x"] {
+        let of_a_site = local("local:mysql:3307:shop");
+        assert!(of_a_site.is_some_and(|c| c.port == 3307));
+        for id in [
+            "9f8e",
+            "local:oracle:1",
+            "local:mysql:",
+            "local:mysql:x",
+            "local:sqlite:shop.sqlite",
+        ] {
             assert!(local(id).is_none(), "{id}");
         }
+    }
+
+    #[test]
+    fn a_file_of_this_computer_is_known_by_its_path() {
+        let here = std::env::temp_dir().join("a:b.sqlite");
+        let Some(file) = local(&format!("local:sqlite:{}", here.display())) else {
+            unreachable!("an SQLite file is opened by its path")
+        };
+        assert!(matches!(file.engine, Engine::Sqlite));
+        assert_eq!(file.path, here.to_string_lossy());
+        assert_eq!(local_name(&file), "a:b.sqlite");
     }
 
     #[test]

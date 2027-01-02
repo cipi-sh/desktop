@@ -77,12 +77,13 @@ export interface Choices {
 export const WORKER = /queue:(work|listen)|artisan horizon|messenger:consume/;
 const SCHEDULER = /schedule:(work|run)|cron event run/;
 
-const typeOf = (s: ServiceStatus): string => s.type_id ?? s.service;
+export const typeOf = (s: ServiceStatus): string => s.type_id ?? s.service;
 const SQL = ["mysql", "mariadb", "postgres"];
-const DRIVER: Record<string, string> = { mysql: "mysql", mariadb: "mariadb", pgsql: "postgres", postgresql: "postgres", postgres: "postgres", sqlite: "sqlite" };
+/** How the settings call an engine, and what it is. */
+export const DRIVER: Record<string, string> = { mysql: "mysql", mariadb: "mariadb", pgsql: "postgres", postgresql: "postgres", postgres: "postgres", sqlite: "sqlite" };
 /** What Sail and most Docker files call it: a name only containers know. */
-const CONTAINER = /^(mysql|mariadb|pgsql|postgres|db|database)$/;
-const HERE = /^(127\.0\.0\.1|localhost|::1|)$/;
+export const CONTAINER = /^(mysql|mariadb|pgsql|postgres|db|database)$/;
+export const HERE = /^(127\.0\.0\.1|localhost|::1|)$/;
 
 export function kindOf(site: SiteEntry): Kind {
   if (site.framework === "laravel" || site.framework === "statamic") return "laravel";
@@ -137,7 +138,8 @@ export interface Current {
   name: string;
 }
 
-function fromUrl(text: string): Current | null {
+/** What an address like `mysql://user:password@host:3306/shop` leads to. */
+export function fromUrl(text: string): Current | null {
   const found = /^([a-z0-9]+):\/\/(?:[^@/]*@)?([^:/?]*)(?::(\d+))?\/([^?]*)/i.exec(text);
   if (!found) return null;
   const type = DRIVER[(found[1] ?? "").toLowerCase()];

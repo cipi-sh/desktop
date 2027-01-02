@@ -14,6 +14,13 @@ pub(super) const NAMES: &str =
     "SELECT '', table_name, column_name FROM information_schema.columns \
      WHERE table_schema = DATABASE() ORDER BY table_name, ordinal_position";
 
+/// Every column with its table, for a drawing of them all.
+pub(super) const DIAGRAM: &str = "SELECT '', c.table_name, t.table_type, c.column_name, \
+     c.column_type, c.is_nullable, c.column_key = 'PRI', c.column_key = 'UNI', c.column_comment, \
+     t.table_comment FROM information_schema.columns c \
+     JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name \
+     WHERE c.table_schema = DATABASE() ORDER BY c.table_name, c.ordinal_position";
+
 pub(super) async fn databases(
     conn: &mut dyn Connection,
     sizes: bool,
@@ -106,7 +113,7 @@ fn trigger(row: &Row) -> Trigger {
     }
 }
 
-fn table_kind(name: &str) -> TableKind {
+pub(super) fn table_kind(name: &str) -> TableKind {
     if name.contains("VIEW") {
         TableKind::View
     } else {
@@ -259,7 +266,7 @@ fn members(type_name: &str) -> Vec<String> {
         .collect()
 }
 
-async fn foreign_keys(
+pub(super) async fn foreign_keys(
     conn: &mut dyn Connection,
     whose: &str,
     this: &[Value],

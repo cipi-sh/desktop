@@ -12,7 +12,7 @@ use cipi_dbclient::browse::{cell, count, page, Filter, Op, Query, Sort};
 use cipi_dbclient::ddl::{plan, Action, ColumnDraft};
 use cipi_dbclient::edit::{apply, Change};
 use cipi_dbclient::schema::{
-    databases, definition, names, objects, table, users, Key, Object, TableKind,
+    databases, definition, diagram, names, objects, table, users, Key, Object, TableKind,
 };
 use cipi_dbclient::{execute, fetch, script, Cell, Dialect, Engine, Input, Value};
 use common::{shop, SQL};
@@ -99,6 +99,59 @@ async fn the_catalog_is_read() {
             assert!(
                 all.iter().any(|u| u.name == me && u.superuser),
                 "{engine:?}: {all:?}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+#[ignore = "needs servers"]
+async fn a_whole_database_is_drawn() {
+    for engine in SQL {
+        let (client, _) = shop(engine, "drawn").await;
+        let d = client.dialect();
+        let mut lane = client.lane("t", "").await.unwrap();
+        let all = diagram(&mut lane, d).await.unwrap();
+        let kinds: Vec<_> = all.tables.iter().map(|t| (&*t.name, t.kind)).collect();
+        assert!(kinds.contains(&("orders", TableKind::Table)), "{engine:?}");
+        assert!(kinds.contains(&("paid", TableKind::View)), "{engine:?}");
+        let of = |name: &str| all.tables.iter().find(|t| t.name == name).unwrap();
+        let flags: Vec<_> = of("customers").columns[..3]
+            .iter()
+            .map(|c| (&*c.name, c.primary, c.unique, c.nullable))
+            .collect();
+        assert_eq!(
+            flags,
+            [
+                ("id", true, false, false),
+                ("email", false, true, false),
+                ("name", false, false, false)
+            ],
+            "{engine:?}"
+        );
+        assert!(of("orders")
+            .columns
+            .iter()
+            .any(|c| c.name == "note" && c.nullable));
+        assert!(!all.cut);
+        let [link] = &all.links[..] else {
+            panic!("{engine:?}: {:?}", all.links);
+        };
+        assert_eq!((&*link.table, &*link.to_table), ("orders", "customers"));
+        assert_eq!(
+            (&link.columns[..], &link.to_columns[..]),
+            (&["customer_id".to_owned()][..], &["id".to_owned()][..])
+        );
+        // The same that its own page says.
+        let orders = table(&mut lane, d, schema(engine, "public"), "orders")
+            .await
+            .unwrap();
+        assert_eq!(orders.foreign_keys, all.links, "{engine:?}");
+        for (drawn, told) in of("orders").columns.iter().zip(&orders.columns) {
+            assert_eq!(
+                (&drawn.name, &drawn.type_name, drawn.nullable),
+                (&told.name, &told.type_name, told.nullable),
+                "{engine:?}"
             );
         }
     }

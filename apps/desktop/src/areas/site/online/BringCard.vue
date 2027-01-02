@@ -21,7 +21,7 @@ import type { SiteEntry } from "@/ipc/types";
 import { toastOnError } from "@/lib/toastActions";
 import { cn, humaniseBytes } from "@/lib/utils";
 
-import { openDatabaseOf } from "../database";
+import { openDatabaseOf } from "../database/open";
 import { isDatabaseName } from "../setup/plan";
 import { ruleKey, tableKey, useBring } from "./bring";
 

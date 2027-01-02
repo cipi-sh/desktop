@@ -40,6 +40,7 @@ import {
   type TransactionState,
 } from "./api";
 import { ask, questionFor } from "./ask";
+import { forget as forgetDiagrams, resetDiagrams } from "./diagram/store";
 import { parseLocalId } from "./engines";
 import { describe, nothingPending, summary, type Pending } from "./grid";
 import { readHistory, remember, type Past } from "./history";
@@ -64,7 +65,7 @@ export interface TableTab {
   schema: string;
   name: string;
   tableKind: TableKind;
-  view: "data" | "structure" | "definition";
+  view: "data" | "structure" | "diagram" | "definition";
   /** Only looked at: the next table opened takes its place. */
   preview: boolean;
   /** What is shown. */
@@ -358,7 +359,8 @@ export async function loadDatabases(ws: Workspace): Promise<void> {
 export async function loadObjects(ws: Workspace): Promise<void> {
   const database = ws.database;
   if (!database && ws.opened?.engine !== "sqlite") {
-    ws.objects = null;
+    // One may still be loading, of a database that is not there.
+    Object.assign(ws, { objects: null, objectsError: null, loadingObjects: false });
     return;
   }
   ws.loadingObjects = true;
@@ -386,6 +388,7 @@ export async function chooseDatabase(ws: Workspace, database: string): Promise<v
  *  on screen are read when they are next. */
 export async function structureChanged(ws: Workspace): Promise<void> {
   ws.names = {};
+  forgetDiagrams(ws);
   for (const tab of ws.tabs) {
     if (tab.kind !== "table") continue;
     if (tab.id === ws.active) void loadTable(ws, tab, { fresh: true });
@@ -710,6 +713,7 @@ export const wantsFocus = shallowRef<string | null>(null);
 
 /** Forgets every workspace, for the tests. */
 export function resetWorkspaces(): void {
+  resetDiagrams();
   workspaces.clear();
   closed.length = 0;
 }

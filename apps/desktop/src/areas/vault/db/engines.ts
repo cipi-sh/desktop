@@ -67,15 +67,33 @@ export function family(engine: Engine): string {
   return engine === "mariadb" ? "mysql" : engine;
 }
 
-/** The connection id of a database service of this computer. */
-export function localId(engine: Engine, port: number): string {
-  return `local:${engine}:${port}`;
+/** The connection id of a database service of this computer. With a site it is
+ *  one of its own: its tabs and its transactions are not those of the others. */
+export function localId(engine: Engine, port: number, site?: string): string {
+  return `local:${engine}:${port}${site ? `:${site}` : ""}`;
+}
+/** The connection id of an SQLite file of this computer, by its full path. */
+export function fileId(path: string): string {
+  return `local:sqlite:${path}`;
 }
 
-export function parseLocalId(id: string): { engine: Engine; port: number } | null {
-  const [scheme, engine, port] = id.split(":");
-  if (scheme !== "local" || !engine || !(engine in ENGINES) || !/^\d+$/.test(port ?? "")) return null;
-  return { engine: engine as Engine, port: Number(port) };
+export interface LocalId {
+  engine: Engine;
+  port: number;
+  /** The site it is for, when it is for one. */
+  site?: string;
+  /** The file, with SQLite. */
+  path?: string;
+}
+
+/** What an id of this computer is about: null for one of the vault. */
+export function parseLocalId(id: string): LocalId | null {
+  const found = /^local:([a-z]+):(.+)$/s.exec(id);
+  const [, engine = "", rest = ""] = found ?? [];
+  if (!(engine in ENGINES)) return null;
+  if (engine === "sqlite") return { engine, port: 0, path: rest };
+  const at = /^(\d+)(?::(.+))?$/.exec(rest);
+  return at ? { engine: engine as Engine, port: Number(at[1]), ...(at[2] ? { site: at[2] } : {}) } : null;
 }
 
 /** `user@host:port/database` without what is empty or usual. */

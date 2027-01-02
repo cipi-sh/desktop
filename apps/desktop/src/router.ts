@@ -54,10 +54,11 @@ export const router = createRouter({
       component: () => import("@/views/SitesView.vue"),
     },
     {
-      // One site: its code, its settings, what is online.
+      // One site: its code, its settings, what is online. Its work takes all the
+      // room: `SiteTrail`, in its header, has the pages of Local.
       path: "/sites/:name/:tab?",
       name: "site",
-      meta: { title: "nav.sites" },
+      meta: { title: "nav.sites", roomy: "full" },
       component: () => import("@/areas/site/SitePage.vue"),
     },
     {

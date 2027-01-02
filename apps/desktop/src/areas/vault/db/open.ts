@@ -1,9 +1,13 @@
 /** Ways into a database for the rest of the app. */
 import type { Engine } from "../api";
-import { localId } from "./engines";
+import { localId, parseLocalId } from "./engines";
 import { chooseDatabase, OVERVIEW, workspace } from "./workspace";
 
-export const workspacePath = (id: string): string => `/databases/${encodeURIComponent(id)}`;
+/** The page of a workspace: that of a site, for the one that is its own. */
+export function workspacePath(id: string): string {
+  const site = parseLocalId(id)?.site;
+  return site ? `/sites/${encodeURIComponent(site)}/database` : `/databases/${encodeURIComponent(id)}`;
+}
 
 /** Opens the workspace of a vault item of kind `database`. */
 export function openDatabase({ itemId, database }: { itemId: string; database?: string }): Promise<void> {

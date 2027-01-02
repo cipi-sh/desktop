@@ -26,8 +26,9 @@ function read(): Choices {
 }
 
 /**
- * Whether the sidebar of an area is shown. Local's is always there: it is how
- * one gets to the sites, PHP and the rest. In the others it can be folded away on any page,
+ * Whether the sidebar of an area is shown. Local's does not fold: it is how one
+ * gets to the sites, PHP and the rest. Only the page of a site is without it, and
+ * has the way back in its header (`SiteTrail`). In the others it can be folded away on any page,
  * and is remembered apart for the pages that are short of room (a terminal, a
  * table, an editor), which start without it in a narrow window, or in any when
  * they are full by themselves.
@@ -48,7 +49,7 @@ export function useSidebar(): Sidebar {
   });
   const folds = computed(() => (route.meta.area ?? "local") !== "local");
   const shown = computed(
-    () => !folds.value || (choices.value[place.value] ?? (route.meta.roomy !== "full" && (!route.meta.roomy || wide.value))),
+    () => (!folds.value && route.meta.roomy !== "full") || (folds.value && (choices.value[place.value] ?? (route.meta.roomy !== "full" && (!route.meta.roomy || wide.value)))),
   );
   function toggle(): void {
     if (!folds.value) return;

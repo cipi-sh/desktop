@@ -1,10 +1,13 @@
 //! What a database contains, asked from its own catalog.
 
+mod diagram;
 mod mysql;
 pub(crate) mod postgres;
 pub(crate) mod sqlite;
 
 use serde::Serialize;
+
+pub use diagram::{diagram, Diagram, DiagramColumn, DiagramTable};
 
 use crate::conn::{fetch, Connection, RowExt};
 use crate::error::DbError;

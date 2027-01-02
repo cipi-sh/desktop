@@ -147,7 +147,7 @@
     ["a1b2c3d9", "Time tracking", "sqlite", "~/Documents/timesheet.sqlite", "none", null, {}],
   ];
   const connection = (id) => {
-    const local = /^local:(\w+):(\d+)$/.exec(id);
+    const local = /^local:(\w+):(\d+)(?::.+)?$/.exec(id);
     if (local) {
       const label = { mysql: "MySQL", mariadb: "MariaDB", postgres: "PostgreSQL", redis: "Redis" }[local[1]];
       return { name: `Local ${label}`, engine: local[1], environment: "none", read_only: false, ssh: false, address: `127.0.0.1:${local[2]}`, database: "" };
@@ -469,7 +469,9 @@
       if (c.engine === "sqlite") return [{ name: "main", size: null, system: false, encoding: "UTF-8" }];
       const encoding = c.engine === "postgres" ? "UTF8, en_US.UTF-8" : "utf8mb4_unicode_ci";
       const system = c.engine === "postgres" ? ["postgres"] : ["information_schema", "mysql", "performance_schema", "sys"];
-      return [...new Set([c.database, "harbour_archive", "warehouse", "analytics"].filter(Boolean)), ...system].map((name) => ({ name, size: sizes ? whole(900_000, 48_000_000, "dbs", name) : null, system: system.includes(name), encoding }));
+      // Here, the databases of the sites: the one of the site it is for with them.
+      const mine = id.startsWith("local:") ? ["acme", "acme_shop", "crm", "invoicing", (id.split(":")[3] ?? "crm").replace(/-/g, "_")].sort() : [c.database, "harbour_archive", "warehouse", "analytics"];
+      return [...new Set(mine.filter(Boolean)), ...system].map((name) => ({ name, size: sizes ? whole(900_000, 48_000_000, "dbs", name) : null, system: system.includes(name), encoding }));
     },
     db_objects: ({ connection: id }) => {
       const { engine } = connection(id);
@@ -483,6 +485,14 @@
       };
     },
     db_names: ({ connection: id }) => Object.entries(TABLES).map(([table, t]) => ({ schema: schemaOf(connection(id).engine), table, columns: t.columns.map((c) => c.name) })),
+    db_diagram: ({ connection: id }) => {
+      const { engine } = connection(id);
+      const all = Object.keys(TABLES).map((name) => describe(name, engine)).sort((a, b) => a.name.localeCompare(b.name));
+      return {
+        tables: all.map((t) => ({ schema: t.schema, name: t.name, kind: t.kind, comment: engine === "sqlite" ? "" : (TABLES[t.name].comment ?? ""), columns: t.columns.map((c) => ({ name: c.name, type_name: c.type_name, nullable: c.nullable, comment: c.comment, primary: t.indexes.some((i) => i.primary && i.columns.includes(c.name)), unique: t.indexes.some((i) => i.unique && !i.primary && i.columns.length === 1 && i.columns[0] === c.name) })) })),
+        links: all.flatMap((t) => t.foreign_keys), cut: false,
+      };
+    },
     db_users: ({ connection: id }) => (connection(id).engine === "postgres"
       ? [{ name: "portal", host: "", superuser: false, login: true, notes: ["create databases"] }, { name: "portal_ro", host: "", superuser: false, login: true, notes: [] }, { name: "postgres", host: "", superuser: true, login: true, notes: [] }, { name: "reporting", host: "", superuser: false, login: false, notes: [] }]
       : [{ name: "backup", host: "10.0.4.%", superuser: false, login: true, notes: [] }, { name: "harbour", host: "%", superuser: false, login: true, notes: [] }, { name: "root", host: "localhost", superuser: true, login: true, notes: [] }]),

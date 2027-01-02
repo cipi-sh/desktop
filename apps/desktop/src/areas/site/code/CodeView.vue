@@ -149,7 +149,7 @@ watch(() => shells.shells.list.length, (now, before) => now > before && (dock.va
 
 // ── the assistant: beside the code, or over it where there is no room for both ──
 const page = ref<HTMLElement | null>(null);
-const narrow = useNarrow(page, 900);
+const narrow = useNarrow(page, 960);
 const over = ref(false);
 const chatShown = computed({
   get: () => (narrow.value ? over.value : chatKept.value),

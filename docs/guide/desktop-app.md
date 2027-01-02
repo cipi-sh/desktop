@@ -40,7 +40,9 @@ installed yet? See [Getting started](getting-started.md).
 ## Local
 
 Its pages are in the column beside the areas, which is always there: on a page of Local
-nothing folds it away. In the other areas the button at the left of the title does.
+nothing folds it away. The page of a site needs the width, so there the same pages are in
+the menu **Local**, at the top, beside **Sites** and the name of the site. In the other
+areas the button at the left of the title folds the column.
 Lists show everything they have, in alphabetical order; versions and what happened in
 time go from the newest.
 

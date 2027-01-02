@@ -23,6 +23,7 @@ import { ask } from "./ask";
 import DataGrid from "./DataGrid.vue";
 import { openDialog } from "./dialogs";
 import DefinitionView from "./DefinitionView.vue";
+import DiagramView from "./diagram/DiagramView.vue";
 import FilterBar from "./FilterBar.vue";
 import { complete } from "./filters";
 import {
@@ -301,6 +302,7 @@ defineExpose({
         :options="[
           { value: 'data', label: 'Data' },
           { value: 'structure', label: 'Structure' },
+          { value: 'diagram', label: 'Diagram' },
           { value: 'definition', label: 'SQL' },
         ]"
         variant="plain"
@@ -480,6 +482,7 @@ defineExpose({
     </template>
 
     <StructurePanel v-else-if="tab.view === 'structure'" :ws="ws" :tab="tab" />
+    <DiagramView v-else-if="tab.view === 'diagram'" :ws="ws" :database="tab.database" :table="{ schema: tab.schema, name: tab.name }" />
     <DefinitionView
       v-else
       :ws="ws"

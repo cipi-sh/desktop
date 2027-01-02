@@ -57,7 +57,8 @@ function onDoubleClick(event: MouseEvent): void {
     @mouseup="stopNativeZoomGesture"
     @dblclick="onDoubleClick"
   >
-    <div class="flex min-w-0 flex-1 basis-0 items-center gap-2">
+    <!-- A title made of more steps keeps its width: the search gives way. -->
+    <div class="flex min-w-0 items-center gap-2" :class="$slots.title ? 'max-w-[calc(100%-220px)] flex-[1_0_auto]' : 'flex-1 basis-0'">
       <Button
         v-if="sidebar?.available?.value"
         variant="ghost"
@@ -71,7 +72,9 @@ function onDoubleClick(event: MouseEvent): void {
         <component :is="sidebar.shown.value ? PanelLeftClose : PanelLeftOpen" />
       </Button>
       <slot name="lead" />
-      <h2 class="min-w-0 truncate text-base font-semibold tracking-[-0.2px]">{{ title }}</h2>
+      <slot name="title">
+        <h2 class="min-w-0 truncate text-base font-semibold tracking-[-0.2px]">{{ title }}</h2>
+      </slot>
     </div>
     <button
       v-if="openPalette"

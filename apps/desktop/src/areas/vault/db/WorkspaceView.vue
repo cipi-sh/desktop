@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRightLeft, Download, Ellipsis, PanelLeft, Pencil, PlugZap, Unplug, Upload } from "lucide-vue-next";
+import { ArrowLeft, PanelLeft, PlugZap } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type FunctionalComponent } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import PageHeader from "@/components/PageHeader.vue";
 import Button from "@/components/ui/Button.vue";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import Spinner from "@/components/ui/Spinner.vue";
 import { registerViewActions } from "@/lib/shortcuts/useViewActions";
 import { cn } from "@/lib/utils";
@@ -19,8 +18,8 @@ import { openDialog } from "./dialogs";
 import EngineMark from "./EngineMark.vue";
 import { ENGINES, parseLocalId } from "./engines";
 import EnvironmentMark from "./EnvironmentMark.vue";
-import JobsMenu from "./JobsMenu.vue";
 import { useJobs } from "./jobs";
+import { openLocalDatabase, workspacePath } from "./open";
 import OverviewTab from "./OverviewTab.vue";
 import { loadQueries } from "./queries";
 import QueryTab from "./QueryTab.vue";
@@ -34,18 +33,26 @@ import SchemaTree from "./SchemaTree.vue";
 import TableTab from "./TableTab.vue";
 import TabStrip from "./TabStrip.vue";
 import WorkspaceDialogs from "./WorkspaceDialogs.vue";
+import WorkspaceTools from "./WorkspaceTools.vue";
 import { activeTab, connect, disconnect, loadTable, openQuery, reopenTab, structureChanged, workspace } from "./workspace";
 
-/** One open database: what it holds on the left, tabs on the right. */
+/**
+ * One open database: what it holds on the left, tabs on the right. A page by
+ * itself, or with `connection` a part of another one, which has the title: what
+ * the header has here is then in the line above the tables.
+ */
+const props = defineProps<{ connection?: string }>();
+const emit = defineEmits<{ left: [] }>();
+defineSlots<{ source?: () => unknown; notice?: () => unknown }>();
 const route = useRoute();
 const router = useRouter();
 const { open: vaultOpen, items } = useVault();
 
-const id = computed(() => String(route.params["id"] ?? ""));
+const id = computed(() => props.connection ?? String(route.params["id"] ?? ""));
 const ws = computed(() => workspace(id.value));
 const local = computed(() => parseLocalId(id.value));
 const item = computed(() => items.value.find((i) => i.id === id.value) ?? null);
-const name = computed(() => ws.value.opened?.name ?? item.value?.name ?? (local.value ? `Local ${ENGINES[local.value.engine].label}` : "Database"));
+const name = computed(() => ws.value.opened?.name ?? item.value?.name ?? (local.value ? (local.value.path?.split(/[\\/]/).pop() ?? `Local ${ENGINES[local.value.engine].label}`) : "Database"));
 const engine = computed(() => ws.value.opened?.engine ?? item.value?.engine ?? local.value?.engine ?? "mysql");
 const redis = computed(() => engine.value === "redis");
 const tab = computed(() => activeTab(ws.value));
@@ -155,43 +162,32 @@ function onResize(event: PointerEvent): void {
 /** The page goes first, and takes the id in the route with it. */
 async function leave(): Promise<void> {
   const mine = ws.value;
-  await router.push("/databases");
+  if (props.connection) emit("left");
+  else await router.push("/databases");
   await disconnect(mine);
+}
+/** The same connection among the others, at the same database. */
+async function goToDatabases(): Promise<void> {
+  const database = ws.value.database || undefined;
+  if (local.value && !local.value.path) await openLocalDatabase({ engine: local.value.engine, port: local.value.port, database });
+  else await router.push(workspacePath(id.value));
 }
 const redisDatabase = computed(() => (ws.value.state === "open" && redis.value ? redisSpace(ws.value).database : 0));
 </script>
 
 <template>
   <div class="flex h-full min-h-0 flex-col" data-testid="workspace" @keydown="onKey">
-    <PageHeader :title="name">
-      <template #actions>
-        <JobsMenu />
-        <DropdownMenu v-if="ws.opened">
-          <DropdownMenuTrigger as-child>
-            <Button variant="ghost" size="sm" class="w-8 px-0" aria-label="More" title="More"><Ellipsis /></Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="min-w-[220px]">
-            <template v-if="!redis && (ws.database || engine === 'sqlite')">
-              <DropdownMenuItem @select="openDialog = { type: 'export_database', database: ws.database, tables: [] }"><Download class="size-3.5" /> Export the database</DropdownMenuItem>
-              <DropdownMenuItem v-if="mayChange" @select="openDialog = { type: 'import', database: ws.database, table: null }"><Upload class="size-3.5" /> Import a file</DropdownMenuItem>
-              <DropdownMenuItem v-if="engine !== 'sqlite'" @select="openDialog = { type: 'copy', database: ws.database, tables: [] }"><ArrowRightLeft class="size-3.5" /> Copy to another database</DropdownMenuItem>
-              <DropdownMenuSeparator />
-            </template>
-            <DropdownMenuItem v-if="item" @select="editing = true"><Pencil class="size-3.5" /> Edit the connection</DropdownMenuItem>
-            <DropdownMenuItem @select="leave"><Unplug class="size-3.5" /> Disconnect</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <Button v-if="ws.state === 'open' && !redis" variant="outline" size="sm" @click="openQuery(ws)">New query</Button>
-      </template>
+    <PageHeader v-if="!connection" :title="name">
+      <template #actions><WorkspaceTools :ws="ws" :editable="item !== null" :within="false" @edit="editing = true" @leave="leave" /></template>
     </PageHeader>
 
     <component :is="local ? Through : VaultGate">
-      <div class="flex h-9 shrink-0 items-center gap-2.5 border-b bg-card px-3 text-[12.5px]" :class="ws.opened?.environment === 'production' && 'border-b-destructive/60'">
-        <RouterLink to="/databases" class="grid size-6 place-items-center text-muted-foreground hover:text-foreground" title="All databases" aria-label="All databases"><ArrowLeft class="size-4" /></RouterLink>
+      <div class="flex h-9 shrink-0 items-center gap-2.5 border-b bg-card text-[12.5px]" :class="[ws.opened?.environment === 'production' && 'border-b-destructive/60', connection ? 'pl-1.5 pr-2' : 'px-3']">
+        <RouterLink v-if="!connection" to="/databases" class="grid size-6 place-items-center text-muted-foreground hover:text-foreground" title="All databases" aria-label="All databases"><ArrowLeft class="size-4" /></RouterLink>
         <button v-if="ws.state === 'open'" type="button" :class="cn('grid size-6 place-items-center text-muted-foreground hover:text-foreground', showTree && 'bg-muted')" :title="showTree ? 'Hide the list' : 'Show the list'" :aria-label="showTree ? 'Hide the list' : 'Show the list'" :aria-pressed="showTree" @click="showTree = !showTree">
           <PanelLeft class="size-4" />
         </button>
-        <EngineMark :engine="engine" class="size-6 text-[10px]" />
+        <slot name="source"><EngineMark :engine="engine" class="size-6 text-[10px]" /></slot>
         <template v-if="ws.opened">
           <span class="selectable truncate font-mono text-xs text-muted-foreground" :title="ws.opened.address">{{ ws.opened.address }}</span>
           <span class="truncate text-xs text-faint max-lg:hidden">
@@ -199,16 +195,18 @@ const redisDatabase = computed(() => (ws.value.state === "open" && redis.value ?
           </span>
           <span class="ml-auto" />
           <span v-if="ws.opened.read_only" class="shrink-0 border px-1.5 text-[11px] font-medium leading-[18px] text-muted-foreground">Read-only</span>
-          <EnvironmentMark :environment="ws.opened.environment" />
+          <EnvironmentMark v-if="!connection || item" :environment="ws.opened.environment" />
         </template>
+        <div v-if="connection" class="flex shrink-0 items-center gap-1.5" :class="!ws.opened && 'ml-auto'"><WorkspaceTools :ws="ws" :editable="item !== null" within @edit="editing = true" @leave="leave" @databases="goToDatabases" /></div>
       </div>
+      <slot name="notice" />
 
       <div v-if="!known" class="flex flex-1 flex-col items-center justify-center gap-4 text-center">
         <div>
           <p class="text-sm font-semibold">This connection is not in the vault</p>
           <p class="mt-1 text-[13px] text-muted-foreground">It may have been deleted, or moved to the trash.</p>
         </div>
-        <Button variant="outline" @click="router.push('/databases')">All databases</Button>
+        <Button v-if="!connection" variant="outline" @click="router.push('/databases')">All databases</Button>
       </div>
       <div v-else-if="ws.state === 'connecting' || ws.state === 'idle'" class="flex flex-1 flex-col items-center justify-center gap-3 text-[13px] text-muted-foreground" role="status">
         <Spinner class="size-5" /> Connecting to {{ name }}
@@ -222,7 +220,7 @@ const redisDatabase = computed(() => (ws.value.state === "open" && redis.value ?
             <Button v-if="ws.sshStep" @click="router.push(ws.sshStep.path)">{{ ws.sshStep.label }}</Button>
             <Button :variant="ws.sshStep ? 'outline' : 'default'" @click="connect(ws)">Try again</Button>
             <Button v-if="item" variant="ghost" @click="editing = true">Edit the connection</Button>
-            <Button v-else variant="ghost" @click="router.push('/services')">Open Services</Button>
+            <Button v-else-if="!local?.path" variant="ghost" @click="router.push('/services')">Open Services</Button>
           </div>
         </div>
       </div>

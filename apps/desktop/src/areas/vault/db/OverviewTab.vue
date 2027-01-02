@@ -11,6 +11,7 @@ import { cn, humaniseBytes } from "@/lib/utils";
 
 import { dbUsers, type DbUser, type TableEntry } from "./api";
 import { applyAndTell, kindLabel } from "./changes";
+import DiagramView from "./diagram/DiagramView.vue";
 import { openDialog } from "./dialogs";
 import { ENGINES } from "./engines";
 import { chooseDatabase, loadDatabases, loadObjects, openTable, type Workspace } from "./workspace";
@@ -22,9 +23,10 @@ const props = defineProps<{ ws: Workspace }>();
 const opened = computed(() => props.ws.opened!);
 const sqlite = computed(() => opened.value.engine === "sqlite");
 const mayChange = computed(() => !opened.value.read_only);
-const part = ref<"tables" | "databases" | "users">(props.ws.database || sqlite.value ? "tables" : "databases");
+const part = ref<"tables" | "diagram" | "databases" | "users">(props.ws.database || sqlite.value ? "tables" : "databases");
 const parts = computed(() => [
   { value: "tables", label: "Tables" },
+  ...(props.ws.database || sqlite.value ? [{ value: "diagram", label: "Diagram" }] : []),
   ...(sqlite.value
     ? []
     : [
@@ -75,8 +77,16 @@ const nameOf = (t: TableEntry): string => (several.value && t.schema ? `${t.sche
 const TH = "h-8 whitespace-nowrap border-b px-3 text-left text-[11.5px] font-medium text-muted-foreground";
 const TD = "border-b border-border/60 px-3 py-1.5";
 
+const drawing = ref<InstanceType<typeof DiagramView> | null>(null);
+/** Another database, which may not be there to draw. */
+watch(
+  () => props.ws.database,
+  (now) => !now && part.value === "diagram" && !sqlite.value && (part.value = "tables"),
+);
+
 defineExpose({
   refresh: () => {
+    drawing.value?.refresh();
     void loadObjects(props.ws);
     void loadDatabases(props.ws);
     if (users.value) void loadUsers();
@@ -96,7 +106,8 @@ defineExpose({
       </template>
       <Button v-else-if="part === 'databases' && mayChange" variant="ghost" class="h-8 px-2.5 text-[13px]" @click="openDialog = { type: 'create_database' }"><Plus /> Database</Button>
     </div>
-    <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+    <DiagramView v-if="part === 'diagram'" ref="drawing" :key="ws.database" :ws="ws" :database="ws.database" />
+    <div v-else class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
       <template v-if="part === 'tables'">
         <p v-if="ws.objects && tables.length" class="mb-3 text-[13px] text-muted-foreground">
           <span class="font-mono text-foreground">{{ ws.database || opened.address }}</span> has {{ contents }}<template v-if="size">, {{ humaniseBytes(size) }} in all</template>. {{ ENGINES[opened.engine].label }}

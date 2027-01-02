@@ -12,6 +12,16 @@ pub(super) const NAMES: &str = "SELECT '', m.name, c.name FROM sqlite_master m \
      JOIN pragma_table_xinfo(m.name) c WHERE m.type IN ('table', 'view') \
      AND m.name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY m.name, c.cid";
 
+/// Every column with its table, for a drawing of them all.
+pub(super) const DIAGRAM: &str = "SELECT '', m.name, m.type, c.name, LOWER(c.type), \
+     c.\"notnull\" = 0 AND c.pk = 0, c.pk > 0, \
+     EXISTS (SELECT 1 FROM pragma_index_list(m.name) i WHERE i.\"unique\" AND NOT i.partial \
+      AND i.origin <> 'pk' AND (SELECT COUNT(*) FROM pragma_index_info(i.name)) = 1 \
+      AND (SELECT name FROM pragma_index_info(i.name)) = c.name), '', m.sql \
+     FROM sqlite_master m JOIN pragma_table_xinfo(m.name) c \
+     WHERE m.type IN ('table', 'view') AND c.hidden <> 1 \
+     AND m.name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY m.name, c.cid";
+
 /// Up to this size every table is counted: it takes no time.
 const COUNTED: u64 = 64 << 20;
 
@@ -72,7 +82,7 @@ pub(super) async fn objects(conn: &mut dyn Connection) -> Result<Objects, DbErro
     Ok(found)
 }
 
-fn table_kind(kind: &str, sql: &str) -> TableKind {
+pub(super) fn table_kind(kind: &str, sql: &str) -> TableKind {
     if kind == "view" {
         TableKind::View
     } else if words(sql).get(1).is_some_and(|w| w == "VIRTUAL") {
@@ -247,7 +257,7 @@ async fn indexes(
     Ok(found)
 }
 
-async fn foreign_keys(
+pub(super) async fn foreign_keys(
     conn: &mut dyn Connection,
     whose: &str,
     this: &[Value],

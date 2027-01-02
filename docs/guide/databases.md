@@ -9,7 +9,7 @@
 
 ## Connect
 
-The databases of [Local](services.md) are at the top of the list, ready to open. **Browse data** in **Services** opens them too, even while the vault is locked. For the others, **New connection**.
+The databases of [Local](services.md) are at the top of the list, ready to open. The one of a site is also in [its page](site-page.md#the-database-of-the-site). **Browse data** in **Services** opens them too, even while the vault is locked. For the others, **New connection**.
 
 Paste a connection URL, or the `.env` of a Laravel project, and the form fills itself. **Test connection** goes one step at a time (find the server, connect, encrypt, sign in), so you see where it stops and what to do.
 
@@ -31,6 +31,21 @@ One click looks at a table, a double click keeps its tab. Tabs stay open while y
 - Right-click to copy as CSV, JSON, `INSERT` or a Markdown table, or to follow a foreign key.
 
 **Structure** shows and changes columns, indexes and foreign keys. Every change is shown as SQL first.
+
+## See how the tables are tied
+
+**Diagram**, beside **Tables**, draws the tables of the database with their columns, and a line for each foreign key: the crow's foot is on the side that can be many, the circle where there may be none. On a table, **Diagram** beside **Structure** draws that one and those around it.
+
+Many databases do not declare what ties their tables. Cipi then goes by the names, as `user_id` for `users`, and by what is known of WordPress. Those lines are dashed, and a switch hides them.
+
+- Drag to move, and scroll with <kbd>⌘</kbd> or with two fingers to zoom. <kbd>+</kbd>, <kbd>-</kbd> and <kbd>0</kbd> (all of it) do it from the keyboard. The map in the corner says where you are.
+- Click a table to see only what it is tied to. Double-click it for its structure.
+- Drag a table to put it where you like: it stays there the next time. **Arrange again** starts over.
+- **Table or column** finds them, and **Only these** leaves out the others. The menu beside it chooses the tables one by one, and whether views and tables tied to nothing are drawn. **Columns**, **Keys** and **Names** say how much of each.
+- **Export** writes a PNG, an SVG, a PDF, or the text of Mermaid and DBML. **Copy as Mermaid** is for a README, or for a page of [Docs](docs.md).
+- **Print** puts it on one sheet, or large on more sheets to join.
+
+What is exported and printed is what you chose to see.
 
 ## Write SQL
 

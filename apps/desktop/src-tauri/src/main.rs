@@ -526,6 +526,7 @@ fn main() {
             areas::db::sql::db_databases,
             areas::db::sql::db_objects,
             areas::db::sql::db_names,
+            areas::db::sql::db_diagram,
             areas::db::sql::db_suggest_masks,
             areas::db::sql::db_users,
             areas::db::sql::db_table,

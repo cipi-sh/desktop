@@ -5,7 +5,7 @@ use std::sync::Arc;
 use cipi_dbclient::browse::{self, Count, Page, Query};
 use cipi_dbclient::ddl::{self, Action};
 use cipi_dbclient::edit::{self, Change};
-use cipi_dbclient::schema::{self, Database, Names, Object, Objects, Table, User};
+use cipi_dbclient::schema::{self, Database, Diagram, Names, Object, Objects, Table, User};
 use cipi_dbclient::script::{self, Found, Ran};
 use cipi_dbclient::transfer::{self, Suggested};
 use cipi_dbclient::{Cell, Engine, Input, Lane};
@@ -90,6 +90,21 @@ pub async fn db_names(
     let mut lane = session.lane(BROWSE, &database).await?;
     let dialect = lane.dialect();
     schema::names(&mut lane, dialect)
+        .await
+        .map_err(session.told())
+}
+
+/// Every table with its columns and what ties them, to draw the database.
+#[tauri::command]
+pub async fn db_diagram(
+    app: AppHandle,
+    connection: Connection,
+    database: String,
+) -> Result<Diagram, GuiError> {
+    let session = session(&app, &connection).await?;
+    let mut lane = session.lane(BROWSE, &database).await?;
+    let dialect = lane.dialect();
+    schema::diagram(&mut lane, dialect)
         .await
         .map_err(session.told())
 }

@@ -7,10 +7,23 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [3.2.0] - Unreleased
 
+### Added
+
+- **Database** is a tab of the site. It opens the database its settings name, with all that
+  Databases has: tables, queries, structure, import and export. It starts the service when
+  it is stopped, makes the database when it is missing, and opens any other connection in
+  the same place. Also for SQLite files, and for the Redis of the site.
+- **Diagram** draws a database: the tables, their columns and what ties them, on a canvas
+  to move and zoom. Click a table to follow its ties, search, choose which tables to show,
+  and put them where you like. It is exported as PNG, SVG, PDF, Mermaid or DBML, and
+  printed on one sheet or on several to join. Ties that the database does not declare are
+  guessed from the names, and dashed. A single table has its own, with those around it.
+
 ### Changed
 
-- **The column of Local** is always there, also on the page of a site: nothing folds it
-  away any more.
+- **The column of Local** is always there on its pages: nothing folds it away any more. On
+  the page of a site, which needs the width, a menu at the top has the same pages, beside
+  the list of the sites and the one you are on.
 - **Every list of Local** shows all it has, in alphabetical order. The sites had the first
   ten and "+36 more", and the starred ones first; now a site is always at its letter. The
   same goes for services, tools, packages and the releases of Node on the Overview, and
@@ -18,6 +31,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - **All sites** is a button of the Overview.
 - **The assistant beside the code** opens over it in a narrow window, where it left no room
   for the file.
+
+### Fixed
+
+- A database that is not there any more left its tables loading forever.
 
 ## [3.1.1] - 2027-01-02
 

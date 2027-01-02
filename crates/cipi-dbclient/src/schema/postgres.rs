@@ -24,6 +24,24 @@ pub(super) const NAMES: &str = "SELECT n.nspname, c.relname, a.attname FROM pg_a
      AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema' \
      ORDER BY n.nspname, c.relname, a.attnum";
 
+/// Every column with its table, for a drawing of them all. The parts of a
+/// partitioned table are left out: it is there itself.
+pub(super) const DIAGRAM: &str = "SELECT n.nspname, c.relname, c.relkind, a.attname, \
+     format_type(a.atttypid, a.atttypmod), NOT a.attnotnull, \
+     EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.oid AND i.indisprimary \
+      AND a.attnum = ANY (i.indkey)), \
+     EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.oid AND i.indisunique \
+      AND NOT i.indisprimary AND i.indpred IS NULL AND i.indnatts = 1 AND i.indkey[0] = a.attnum), \
+     col_description(a.attrelid, a.attnum), obj_description(c.oid, 'pg_class') \
+     FROM pg_attribute a \
+     JOIN pg_class c ON c.oid = a.attrelid AND c.relkind IN ('r', 'p', 'v', 'm', 'f') \
+     JOIN pg_namespace n ON n.oid = c.relnamespace \
+     WHERE a.attnum > 0 AND NOT a.attisdropped \
+     AND COALESCE(to_jsonb(c) ->> 'relispartition', 'false') = 'false' \
+     AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema' \
+     AND NOT EXISTS (SELECT 1 FROM pg_depend e WHERE e.objid = c.oid AND e.deptype = 'e') \
+     ORDER BY n.nspname, c.relname, a.attnum";
+
 pub(super) async fn databases(
     conn: &mut dyn Connection,
     sizes: bool,
@@ -133,7 +151,7 @@ fn trigger(row: &Row) -> Trigger {
     }
 }
 
-fn table_kind(relkind: &str) -> TableKind {
+pub(super) fn table_kind(relkind: &str) -> TableKind {
     match relkind {
         "v" => TableKind::View,
         "m" => TableKind::MaterializedView,
@@ -281,7 +299,10 @@ async fn indexes(conn: &mut dyn Connection, oid: &str) -> Result<Vec<Index>, DbE
         .collect())
 }
 
-async fn foreign_keys(conn: &mut dyn Connection, whose: &str) -> Result<Vec<ForeignKey>, DbError> {
+pub(super) async fn foreign_keys(
+    conn: &mut dyn Connection,
+    whose: &str,
+) -> Result<Vec<ForeignKey>, DbError> {
     let names = |numbers: &str, table: &str| {
         format!(
             "(SELECT json_agg(a.attname ORDER BY k.n) \

@@ -16,13 +16,14 @@ Open it from **Local › Sites**: **Code** and **Terminal** on a site go to its 
 | **Tasks** | its [board](tasks.md) |
 | **Docs** | [how it works](docs.md) |
 | **Code** | the files, the editor, terminals and an [assistant](#the-assistant) |
+| **Database** | [its database](#the-database-of-the-site), with everything [Databases](databases.md) has |
 | **.env** | [its configuration](#the-env-file). In WordPress it is **wp-config** |
 | **API** | the [APIs](api.md) found in it, and its collections |
 | **Security** | the [problems found](security.md) in it |
 | **Online** | [what the server has](#what-is-online), and its database brought here |
 | **Settings** | [PHP, domains, processes and MCP servers](#the-settings-of-the-site) |
 
-**Database**, on the right, opens its database in [Databases](databases.md).
+Above the tabs is the way back: **Local** opens the menu of its pages, **Sites** is the list, and the name of the site goes to another one, on the same tab. The column of Local is not here, so all the width is for the work.
 
 ## Set up with the wizard
 
@@ -53,6 +54,14 @@ A step that fails stops only the steps that need it, and says why. Do it again a
 **Terminals** open in the folder of the site, with its versions of PHP and Node. **Run** has the usual commands of its framework, and the scripts of `composer.json` and `package.json`.
 
 Your own editor is still one click away, in the **⋯** of the site.
+
+## The database of the site
+
+**Database** opens the one its settings name: `.env`, `wp-config.php`, or a file of SQLite. Tables, queries, [the diagram](databases.md#see-how-the-tables-are-tied), import and export are those of [Databases](databases.md), and the tabs you open here are only of this site.
+
+- The name at the top left opens another one in the same place: the Redis of the site, a service of this computer, or a connection you saved.
+- A service that is stopped starts from here. A database that is missing is made from here, or by [the wizard](#set-up-with-the-wizard) with its tables.
+- **More › Open in Databases** goes to the same place in the other area.
 
 ## The .env file
 

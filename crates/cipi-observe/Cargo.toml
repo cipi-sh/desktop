@@ -1,0 +1,21 @@
+[package]
+name              = "cipi-observe"
+version.workspace = true
+edition.workspace = true
+rust-version      = "1.85"
+license.workspace = true
+publish.workspace = true
+description       = "What the sites of this computer say about themselves: the logs each framework writes, the errors in them, and what their processes take."
+
+[dependencies]
+rayon      = "1"
+regex      = "1.13"
+serde      = { workspace = true }
+serde_json = { workspace = true }
+sysinfo    = { version = "0.39", default-features = false, features = ["disk", "system"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

@@ -34,7 +34,7 @@ use cipi_insights::pure::aggregator::select_requests;
 use cipi_insights::pure::contract::features_param;
 use cipi_insights::pure::model::parse_key_hex;
 use cipi_insights::pure::retention::{hour_of, PRUNE_CHECK_BYTES};
-use cipi_insights::{Aggregator, FlushBatch, Store, Thresholds};
+use cipi_insights::{Aggregator, FlushBatch, Pulse, Store, Thresholds};
 use cipi_ipc::{ErrorCode, InsightsRange, InsightsSort, Response};
 use cipi_proxy::{RequestTap, TapMessage};
 
@@ -51,6 +51,9 @@ const TICK: Duration = Duration::from_secs(1);
 pub struct Insights {
     /// The pure aggregator. Never held across an await of disk work.
     pub agg: Mutex<Aggregator>,
+    /// What the extension says besides the requests. Taken alone, or after
+    /// `agg` and given back first.
+    pub pulse: StdMutex<Pulse>,
     /// The on-disk store, used only from blocking threads.
     pub store: Arc<Store>,
     /// The proxy's request tap; its setters mirror config and the dump server.
@@ -70,12 +73,13 @@ impl Insights {
     #[must_use]
     pub fn new(store: Store, nonce: u64, config: &cipi_config::Config) -> Self {
         let (tap, rx) = RequestTap::new(cipi_proxy::insights::DEFAULT_CHANNEL_CAPACITY, nonce);
-        tap.set_enabled_sites(config.insights.sites.iter().cloned());
+        sync_scope(&tap, &config.insights);
         sync_tap(&tap, &config.dumps);
         let mut agg = Aggregator::new();
         agg.set_thresholds(thresholds_from_config(&config.insights.thresholds));
         Self {
             agg: Mutex::new(agg),
+            pulse: StdMutex::new(Pulse::default()),
             store: Arc::new(store),
             tap,
             flushing: Mutex::new(()),
@@ -124,6 +128,16 @@ pub(crate) fn sync_tap(tap: &RequestTap, dumps: &cipi_config::DumpsSection) {
     tap.set_features(&features_param(&crate::dump_server::resolved_features(
         dumps,
     )));
+}
+
+/// Mirror which sites record into the tap.
+pub(crate) fn sync_scope(tap: &RequestTap, insights: &cipi_config::InsightsSection) {
+    let listed = if insights.every {
+        &insights.except
+    } else {
+        &insights.sites
+    };
+    tap.set_scope(insights.every, listed.iter().cloned());
 }
 
 /// A random boot nonce for request ids.
@@ -435,13 +449,20 @@ fn error(code: ErrorCode, message: impl Into<String>) -> Response {
 /// `InsightsStatus`: the recording sites, thresholds, the global capture
 /// switch and the open issues across the recording sites.
 pub async fn status(state: &DaemonState) -> Response {
-    let (sites, thresholds, capture_enabled) = {
+    let (insights, capture_enabled) = {
         let c = state.config.lock().await;
-        (
-            c.insights.sites.iter().cloned().collect::<Vec<_>>(),
-            thresholds_to_ipc(&c.insights.thresholds),
-            c.dumps.enabled,
-        )
+        (c.insights.clone(), c.dumps.enabled)
+    };
+    let thresholds = thresholds_to_ipc(&insights.thresholds);
+    let every = insights.every;
+    let sites: Vec<String> = if every {
+        let router = state.router.read().await;
+        let mut names: Vec<String> = router.iter().map(|s| s.name().to_lowercase()).collect();
+        names.retain(|name| insights.records(name));
+        names.sort();
+        names
+    } else {
+        insights.sites.into_iter().collect()
     };
     let open_issues = {
         let agg = state.insights.agg.lock().await;
@@ -452,14 +473,15 @@ pub async fn status(state: &DaemonState) -> Response {
     };
     Response::InsightsStatus {
         sites,
+        every,
         thresholds,
         capture_enabled,
         open_issues,
     }
 }
 
-/// `SetInsightsEnabled`: persist the lowercased site in
-/// `config.insights.sites` and mirror the set into the tap. Disabling
+/// `SetInsightsEnabled`: persist whether the lowercased site records and
+/// mirror it into the tap. Disabling
 /// force-flushes the site; enabling a site on a non-legacy PHP version checks
 /// the published extension in the background and restarts only the pools
 /// whose `.so` was placed or replaced.
@@ -473,15 +495,10 @@ pub async fn set_enabled(state: &Arc<DaemonState>, site: &str, enabled: bool) ->
     }
     let capture = {
         let mut cfg = state.config.lock().await;
-        let before = cfg.insights.sites.clone();
-        let changed = if enabled {
-            cfg.insights.sites.insert(key.clone())
-        } else {
-            cfg.insights.sites.remove(&key)
-        };
-        if changed {
+        let before = cfg.insights.clone();
+        if cfg.insights.set(&key, enabled) {
             if let Err(e) = cfg.save(&state.config_path) {
-                cfg.insights.sites = before;
+                cfg.insights = before;
                 return error(
                     ErrorCode::Internal,
                     tr!(
@@ -492,10 +509,7 @@ pub async fn set_enabled(state: &Arc<DaemonState>, site: &str, enabled: bool) ->
                 );
             }
         }
-        state
-            .insights
-            .tap
-            .set_enabled_sites(cfg.insights.sites.iter().cloned());
+        sync_scope(&state.insights.tap, &cfg.insights);
         cfg.dumps.enabled
     };
     let routed = state
@@ -519,6 +533,53 @@ pub async fn set_enabled(state: &Arc<DaemonState>, site: &str, enabled: bool) ->
         }
     }
     Response::Ok
+}
+
+/// `SetInsightsEvery`: persist whether every site records and mirror it into
+/// the tap. What was chosen one by one is kept for when it counts again.
+pub async fn set_every(state: &Arc<DaemonState>, every: bool) -> Response {
+    let refresh = {
+        let mut cfg = state.config.lock().await;
+        if cfg.insights.every == every {
+            return Response::Ok;
+        }
+        cfg.insights.every = every;
+        if let Err(e) = cfg.save(&state.config_path) {
+            cfg.insights.every = !every;
+            return error(
+                ErrorCode::Internal,
+                tr!(
+                    state.lang(),
+                    "daemon-insights-save-failed",
+                    error = e.to_string()
+                ),
+            );
+        }
+        sync_scope(&state.insights.tap, &cfg.insights);
+        every && cfg.dumps.enabled
+    };
+    if refresh {
+        let state = state.clone();
+        tokio::spawn(async move {
+            crate::dump_server::refresh_ext_and_restart(&state).await;
+        });
+    }
+    Response::Ok
+}
+
+/// `InsightsAcross`: every site from above, or one.
+pub async fn across(state: &DaemonState, site: Option<&str>, range: InsightsRange) -> Response {
+    let now = now_ms();
+    let mut across = state.insights.agg.lock().await.across(site, range, now);
+    across.pulse = state
+        .insights
+        .pulse
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .read(site, range.millis(), now);
+    Response::InsightsAcross {
+        across: Box::new(across),
+    }
 }
 
 /// `SetInsightsThresholds`: validate, persist, and apply to new requests.
@@ -709,6 +770,12 @@ pub async fn dismiss(state: &DaemonState, site: &str, key: &str, dismissed: bool
 /// delete its files (which also invalidates the store's scan cache).
 pub async fn clear(state: &DaemonState, site: &str) -> Response {
     let _flushing = state.insights.flushing.lock().await;
+    state
+        .insights
+        .pulse
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clear(site);
     state.insights.agg.lock().await.clear(site, now_ms());
     let store = state.insights.store.clone();
     let owned = site.to_owned();

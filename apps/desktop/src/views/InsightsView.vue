@@ -16,7 +16,6 @@ import InsightsStartPanel from "@/components/insights/InsightsStartPanel.vue";
 import InsightsSettingsDialog from "@/components/insights/InsightsSettingsDialog.vue";
 import InsightsTimeBreakdown from "@/components/insights/InsightsTimeBreakdown.vue";
 import InsightsToolbar from "@/components/insights/InsightsToolbar.vue";
-import PageHeader from "@/components/PageHeader.vue";
 import Button from "@/components/ui/Button.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
@@ -28,10 +27,17 @@ import { useResource } from "@/composables/useResource";
 import { useTld } from "@/composables/useTld";
 import { useWideLayout } from "@/composables/useWideLayout";
 import { sitesAndParked } from "@/ipc/client";
-import type { InsightsIssue, InsightsRequestSummary, InsightsThresholds } from "@/ipc/types";
+import type { InsightsIssue, InsightsRange, InsightsRequestSummary, InsightsThresholds } from "@/ipc/types";
 import { formatCount, type IssueChipKey, issueFilter, timingOnly, timingOnlyYet } from "@/lib/insights";
 import { registerViewActions } from "@/lib/shortcuts/useViewActions";
 import { CHIP_TONE, cn } from "@/lib/utils";
+
+/**
+ * The requests of one site, as the Requests of Observability shows them: that
+ * page says which site and how far back, and hears when one is picked here.
+ */
+const chosenSite = defineModel<string | null>("site", { default: null });
+const chosenRange = defineModel<InsightsRange>("range");
 
 const { t } = useI18n();
 const router = useRouter();
@@ -64,6 +70,13 @@ const {
   status,
   tab,
 } = insights;
+
+if (chosenRange.value) range.value = chosenRange.value;
+watch(chosenRange, (r) => r && (range.value = r));
+watch(range, (r) => (chosenRange.value = r));
+if (chosenSite.value) insights.setSite(chosenSite.value);
+watch(chosenSite, (name) => name && insights.setSite(name));
+watch(site, (name) => (chosenSite.value = name));
 
 const live = ref<InstanceType<typeof InsightsLiveFeed> | null>(null);
 
@@ -181,23 +194,7 @@ function changePort(): void {
 
 <template>
   <div class="flex h-full flex-col">
-    <PageHeader :title="$t('nav.insights')">
-      <template #actions>
-        <InsightsActions
-          :site="site"
-          :tracked="tracked"
-          :range="range"
-          :paused="paused"
-          :busy="busy"
-          @update:range="range = $event"
-          @toggle-pause="togglePause"
-          @clear="confirmClear = true"
-          @settings="settingsOpen = true"
-        />
-      </template>
-    </PageHeader>
-
-    <div class="flex h-12 shrink-0 items-center border-b px-6" data-testid="insights-toolbar-bar">
+    <div v-if="status && !status.every" class="flex h-12 shrink-0 items-center border-b px-6" data-testid="insights-toolbar-bar">
       <InsightsToolbar
         ref="toolbar"
         class="w-full"
@@ -213,37 +210,49 @@ function changePort(): void {
       />
     </div>
 
-    <nav v-if="!choosing" class="flex h-12 shrink-0 items-end gap-7 border-b px-6" :aria-label="$t('insights.view.sections')">
-      <button
-        v-for="tb in TABS"
-        :key="tb.key"
-        type="button"
-        :class="
-          cn(
-            '-mb-px flex h-11 items-center gap-2 border-b-2 text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-            tab === tb.key ? 'border-primary font-semibold text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
-          )
-        "
-        :aria-current="tab === tb.key ? 'page' : undefined"
-        :data-tab="tb.key"
-        @click="tab = tb.key"
-      >
-        {{ tb.label }}
-        <span
-          v-if="tb.count && tb.pill"
+    <header class="flex min-h-11 shrink-0 items-center gap-2 border-b px-4 py-1.5">
+      <nav v-if="!choosing" class="flex min-w-0 flex-1 items-center gap-1" :aria-label="$t('insights.view.sections')">
+        <button
+          v-for="tb in TABS"
+          :key="tb.key"
+          type="button"
           :class="
             cn(
-              'inline-flex h-5 min-w-[22px] items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold',
-              tb.pill,
+              'flex h-8 items-center gap-2 px-2.5 text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              tab === tb.key ? 'bg-selected font-medium text-foreground' : 'text-muted-foreground hover:text-foreground',
             )
           "
-          data-testid="issues-tab-count"
+          :aria-current="tab === tb.key ? 'page' : undefined"
+          :data-tab="tb.key"
+          @click="tab = tb.key"
         >
-          {{ tb.count }}
-        </span>
-        <span v-else-if="tb.count" class="font-mono text-xs text-faint">{{ tb.count }}</span>
-      </button>
-    </nav>
+          {{ tb.label }}
+          <span
+            v-if="tb.count && tb.pill"
+            :class="
+              cn(
+                'inline-flex h-5 min-w-[22px] items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold',
+                tb.pill,
+              )
+            "
+            data-testid="issues-tab-count"
+          >
+            {{ tb.count }}
+          </span>
+          <span v-else-if="tb.count" class="font-mono text-xs text-faint">{{ tb.count }}</span>
+        </button>
+      </nav>
+      <InsightsActions
+        class="ml-auto"
+        :site="site"
+        :tracked="tracked"
+        :paused="paused"
+        :busy="busy"
+        @toggle-pause="togglePause"
+        @clear="confirmClear = true"
+        @settings="settingsOpen = true"
+      />
+    </header>
 
     <EmptyState
       v-if="sitesData && sites.length === 0"
@@ -405,8 +414,10 @@ function changePort(): void {
     <InsightsSettingsDialog
       v-model:open="settingsOpen"
       :thresholds="status?.thresholds ?? null"
+      :every="status?.every ?? null"
       :saving="busy === 'thresholds'"
       @save="saveThresholds"
+      @every="insights.setEvery"
       @change-port="changePort"
     />
 

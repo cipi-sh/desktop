@@ -6,8 +6,8 @@
 //! leaves through a bounded channel with `try_send`: a full channel drops
 //! the sample and counts it, and the request path never waits on the daemon.
 //!
-//! The cost for a site that is not enabled is one atomic load while no site
-//! is enabled, plus an uncontended read-lock set lookup while some site is.
+//! The cost for a site that is not enabled is two atomic loads while no site
+//! is listed, plus an uncontended read-lock set lookup while some site is.
 //! Nothing is allocated on that path.
 //!
 //! This crate does not depend on `cipi-insights`: [`ProxySample`] is its own
@@ -111,8 +111,12 @@ impl Sink {
 #[derive(Debug)]
 pub struct RequestTap {
     sink: Arc<Sink>,
-    any_enabled: AtomicBool,
-    enabled: RwLock<HashSet<String>>,
+    /// Every site records, but those listed.
+    every: AtomicBool,
+    /// Whether a site is listed at all.
+    any_listed: AtomicBool,
+    /// The sites that record or, with `every`, that do not.
+    listed: RwLock<HashSet<String>>,
     nonce: u64,
     counter: AtomicU64,
     port: AtomicU16,
@@ -132,8 +136,9 @@ impl RequestTap {
                 tx,
                 dropped: Mutex::new(HashMap::new()),
             }),
-            any_enabled: AtomicBool::new(false),
-            enabled: RwLock::new(HashSet::new()),
+            every: AtomicBool::new(false),
+            any_listed: AtomicBool::new(false),
+            listed: RwLock::new(HashSet::new()),
             nonce,
             counter: AtomicU64::new(0),
             port: AtomicU16::new(0),
@@ -146,10 +151,16 @@ impl RequestTap {
 
     /// Replace the set of Insights-enabled site names (lowercased).
     pub fn set_enabled_sites<I: IntoIterator<Item = String>>(&self, sites: I) {
+        self.set_scope(false, sites);
+    }
+
+    /// Record `sites` (lowercased names), or with `every` all but them.
+    pub fn set_scope<I: IntoIterator<Item = String>>(&self, every: bool, sites: I) {
         let next: HashSet<String> = sites.into_iter().collect();
         let any = !next.is_empty();
-        *self.enabled.write().unwrap_or_else(PoisonError::into_inner) = next;
-        self.any_enabled.store(any, Ordering::Release);
+        *self.listed.write().unwrap_or_else(PoisonError::into_inner) = next;
+        self.any_listed.store(any, Ordering::Release);
+        self.every.store(every, Ordering::Release);
     }
 
     /// Set the dump-server loopback port passed as `YERD_TRACE_PORT`.
@@ -196,15 +207,15 @@ impl RequestTap {
     }
 
     /// Whether `site` has Insights enabled. Lock-free and allocation-free
-    /// while no site is enabled.
+    /// while no site is listed.
     pub fn is_enabled(&self, site: &str) -> bool {
-        if !self.any_enabled.load(Ordering::Acquire) {
-            return false;
-        }
-        self.enabled
-            .read()
-            .unwrap_or_else(PoisonError::into_inner)
-            .contains(site)
+        let listed = self.any_listed.load(Ordering::Acquire)
+            && self
+                .listed
+                .read()
+                .unwrap_or_else(PoisonError::into_inner)
+                .contains(site);
+        listed != self.every.load(Ordering::Acquire)
     }
 
     /// Start recording one PHP-FPM request for `site`. The ticket carries
@@ -553,8 +564,21 @@ mod tests {
     fn nothing_enabled_is_the_lock_free_fast_path() {
         let (tap, _rx) = RequestTap::new(4, NONCE);
         assert!(!tap.is_enabled("shop"));
-        let _guard = tap.enabled.write().unwrap();
+        let _guard = tap.listed.write().unwrap();
         assert!(!tap.is_enabled("shop"));
+    }
+
+    #[test]
+    fn every_site_records_but_those_listed() {
+        let (tap, _rx) = RequestTap::new(4, NONCE);
+        tap.set_scope(true, Vec::new());
+        {
+            let _guard = tap.listed.write().unwrap();
+            assert!(tap.is_enabled("shop"));
+        }
+        tap.set_scope(true, ["shop".to_owned()]);
+        assert!(!tap.is_enabled("shop"));
+        assert!(tap.is_enabled("blog"));
     }
 
     #[test]
@@ -565,7 +589,7 @@ mod tests {
         assert!(tap.is_enabled("blog"));
         assert!(!tap.is_enabled("api"));
         tap.set_enabled_sites(Vec::new());
-        assert!(!tap.any_enabled.load(Ordering::Acquire));
+        assert!(!tap.any_listed.load(Ordering::Acquire));
         assert!(!tap.is_enabled("shop"));
     }
 

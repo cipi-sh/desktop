@@ -318,7 +318,7 @@ fn v35_config_migrates_to_v36_unchanged_otherwise() {
         migrated.site_process_defaults,
         cipi_core::site_process::SiteProcessDefaults::default()
     );
-    assert!(migrated.to_toml().unwrap().starts_with("version = 43\n"));
+    assert!(migrated.to_toml().unwrap().starts_with("version = 44\n"));
 }
 
 #[test]
@@ -328,7 +328,7 @@ fn v36_config_migrates_to_v37_unchanged_otherwise() {
     let migrated = Config::from_toml(v36).unwrap();
     assert_eq!(migrated, Config::from_toml(&v37).unwrap());
     assert!(migrated.laravel_rust.is_empty());
-    assert!(migrated.to_toml().unwrap().starts_with("version = 43\n"));
+    assert!(migrated.to_toml().unwrap().starts_with("version = 44\n"));
 }
 
 #[test]
@@ -339,7 +339,7 @@ fn v37_config_migrates_to_v38_unchanged_otherwise() {
     assert_eq!(migrated, Config::from_toml(&v38).unwrap());
     assert!(migrated.laravel_go.is_empty());
     assert_eq!(migrated.laravel_rust.parked["/srv/blog"], 8100);
-    assert!(migrated.to_toml().unwrap().starts_with("version = 43\n"));
+    assert!(migrated.to_toml().unwrap().starts_with("version = 44\n"));
 }
 
 #[test]
@@ -348,7 +348,7 @@ fn v38_config_migrates_to_v39_unchanged_otherwise() {
     let v39 = v38.replace("version = 38", "version = 39");
     let migrated = Config::from_toml(v38).unwrap();
     assert_eq!(migrated, Config::from_toml(&v39).unwrap());
-    assert!(migrated.to_toml().unwrap().starts_with("version = 43\n"));
+    assert!(migrated.to_toml().unwrap().starts_with("version = 44\n"));
 }
 
 #[test]
@@ -359,7 +359,7 @@ fn v39_config_migrates_to_v40_with_no_keep() {
     assert_eq!(migrated, Config::from_toml(&v40).unwrap());
     assert_eq!(migrated.db_snapshot_keep, None);
     let s = migrated.to_toml().unwrap();
-    assert!(s.starts_with("version = 43\n"));
+    assert!(s.starts_with("version = 44\n"));
     assert!(!s.contains("db_snapshot_keep"), "got: {s}");
 }
 
@@ -371,7 +371,7 @@ fn v40_config_migrates_to_v41_with_no_web_tools() {
     assert_eq!(migrated, Config::from_toml(&v41).unwrap());
     assert!(migrated.web_tools.is_empty());
     let s = migrated.to_toml().unwrap();
-    assert!(s.starts_with("version = 43\n"));
+    assert!(s.starts_with("version = 44\n"));
     assert!(!s.contains("web_tools"), "got: {s}");
 }
 
@@ -429,7 +429,7 @@ fn v41_config_migrates_to_v42_with_no_lan_ports() {
     assert_eq!(migrated, Config::from_toml(&v42).unwrap());
     assert!(migrated.lan_ports.is_empty());
     let s = migrated.to_toml().unwrap();
-    assert!(s.starts_with("version = 43\n"));
+    assert!(s.starts_with("version = 44\n"));
     assert!(!s.contains("lan_ports"), "got: {s}");
 }
 

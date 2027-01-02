@@ -1443,10 +1443,7 @@ pub(crate) fn reconcile_parked_added(
 pub(crate) async fn publish_name_mirrors(state: &DaemonState, cfg: &cipi_config::Config) {
     *state.site_added.write().await = cfg.added.clone();
     *state.favourite_sites.write().await = cfg.favourites.sites.clone();
-    state
-        .insights
-        .tap
-        .set_enabled_sites(cfg.insights.sites.iter().cloned());
+    crate::insights::sync_scope(&state.insights.tap, &cfg.insights);
 }
 
 /// Rekey every name-keyed setting from each rename's legacy name to its new
@@ -1477,9 +1474,11 @@ fn rekey_parked_name(cfg: &mut cipi_config::Config, rename: &ParkedRename) -> bo
         cfg.favourites.sites.insert(rename.new.clone());
         changed = true;
     }
-    if cfg.insights.sites.remove(&rename.legacy) {
-        cfg.insights.sites.insert(rename.new.clone());
-        changed = true;
+    for names in [&mut cfg.insights.sites, &mut cfg.insights.except] {
+        if names.remove(&rename.legacy) {
+            names.insert(rename.new.clone());
+            changed = true;
+        }
     }
     changed |= move_key(
         &mut cfg.groups.members,

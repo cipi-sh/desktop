@@ -27,5 +27,6 @@ pub use pure::dict::{Dict, DictEntry};
 pub use pure::hist::LatencyHist;
 pub use pure::issues::{IssueHit, IssueKind, QueryEvent, Thresholds};
 pub use pure::model::{DetailEvent, FinalRequest, FpUse, RequestDetail, RequestIssue};
+pub use pure::pulse::Pulse;
 pub use pure::rollup::MinuteRollup;
 pub use pure::route::{RouteKey, RouteKind};

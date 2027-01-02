@@ -14,7 +14,7 @@ use cipi_i18n::tr;
 use std::collections::VecDeque;
 use std::net::Ipv4Addr;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
@@ -401,7 +401,13 @@ async fn ingest_frame(store: &DumpStore, insights: &Insights, frame: IncomingFra
         store.ring.lock().await.push(frame, now_ms(), persist);
     }
     if let Some(ext) = ext {
-        insights.agg.lock().await.on_frame(ext, now_ms());
+        let now = now_ms();
+        insights
+            .pulse
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .on_frame(&ext, now);
+        insights.agg.lock().await.on_frame(ext, now);
     }
 }
 

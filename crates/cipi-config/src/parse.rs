@@ -487,13 +487,27 @@ struct AddedSectionWire {
     baseline_pending: BTreeSet<String>,
 }
 
+/// Site names as a list of them is kept: trimmed, in lower case, none empty.
+fn site_names(names: BTreeSet<String>) -> BTreeSet<String> {
+    names
+        .into_iter()
+        .map(|name| name.trim().to_ascii_lowercase())
+        .filter(|name| !name.is_empty())
+        .collect()
+}
+
 /// The `[insights]` table. Every key defaults, so an absent table parses to
 /// [`crate::schema::InsightsSection::default`].
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct InsightsSectionWire {
+    /// Absent is on: see [`crate::schema::InsightsSection`].
+    #[serde(default)]
+    every: Option<bool>,
     #[serde(default)]
     sites: BTreeSet<String>,
+    #[serde(default)]
+    except: BTreeSet<String>,
     #[serde(default)]
     thresholds: InsightsThresholdsWire,
 }
@@ -1017,13 +1031,9 @@ impl TryFrom<Wire> for Config {
                 baseline_pending: w.added.baseline_pending,
             },
             insights: crate::schema::InsightsSection {
-                sites: w
-                    .insights
-                    .sites
-                    .into_iter()
-                    .map(|name| name.trim().to_ascii_lowercase())
-                    .filter(|name| !name.is_empty())
-                    .collect(),
+                every: w.insights.every.unwrap_or(true),
+                sites: site_names(w.insights.sites),
+                except: site_names(w.insights.except),
                 thresholds: crate::schema::InsightsThresholds {
                     n_plus_one_min: w.insights.thresholds.n_plus_one_min,
                     duplicate_min: w.insights.thresholds.duplicate_min,
@@ -2157,7 +2167,7 @@ mod tests {
         match Config::from_toml("version = 99\n") {
             Err(ConfigError::UnsupportedVersion {
                 found: 99,
-                current: 43,
+                current: 44,
             }) => {}
             other => panic!("expected UnsupportedVersion, got {other:?}"),
         }
@@ -2372,6 +2382,29 @@ mod tests {
         assert_eq!(t.max_queries, 50);
         let back = Config::from_toml(&c.to_toml().unwrap()).unwrap();
         assert_eq!(back, c);
+    }
+
+    #[test]
+    fn every_site_records_unless_the_file_says_otherwise() {
+        let c =
+            crate::Config::from_toml("version = 44\n[insights]\nexcept = [\" Shop \"]\n").unwrap();
+        assert!(c.insights.records("blog") && !c.insights.records("shop"));
+        let again = crate::Config::from_toml(&c.to_toml().unwrap()).unwrap();
+        assert_eq!(again.insights, c.insights);
+
+        let mut c =
+            crate::Config::from_toml("version = 43\n[insights]\nsites = [\"blog\"]\n").unwrap();
+        assert!(c.insights.every);
+        c.insights.every = false;
+        assert!(c.insights.records("blog") && !c.insights.records("shop"));
+        assert!(c.insights.set("shop", true) && !c.insights.set("shop", true));
+        c.insights.every = true;
+        assert!(c.insights.set("blog", false));
+        assert!(!c.insights.records("blog") && c.insights.records("shop"));
+        let toml = c.to_toml().unwrap();
+        assert!(!toml.contains("every"), "{toml}");
+        c.insights.every = false;
+        assert!(c.to_toml().unwrap().contains("every = false"));
     }
 
     #[test]

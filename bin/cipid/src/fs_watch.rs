@@ -246,6 +246,7 @@ mod tests {
                 .paths
                 .insert(parked.to_string_lossy().into_owned());
             cfg.favourites.sites.insert("laravel-com".to_owned());
+            cfg.insights.every = false;
             cfg.insights.sites.insert("laravel-com".to_owned());
         }
         recompute(&state, &mut false).await.unwrap();

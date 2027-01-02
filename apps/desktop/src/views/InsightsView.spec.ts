@@ -33,6 +33,7 @@ const SITES = [
 ];
 
 let recordingSites: string[] = ["acme"];
+let every = false;
 let overview: InsightsOverview = overviewFixture();
 
 function stubIpc(): void {
@@ -50,6 +51,7 @@ function stubIpc(): void {
       case "insights_status":
         return Promise.resolve({
           type: "insights_status",
+          every,
           sites: recordingSites,
           thresholds: { n_plus_one_min: 5, duplicate_min: 2, slow_query_ms: 100, large_read_rows: 1000, max_queries: 50 },
           capture_enabled: true,
@@ -78,8 +80,9 @@ function setWide(wide: boolean): void {
 const Pass = { template: "<div><slot /></div>" };
 const mounted: VueWrapper[] = [];
 
-async function mountView() {
+async function mountView(props: Record<string, unknown> = {}) {
   const wrapper = mount(InsightsView, {
+    props,
     attachTo: document.body,
     global: { stubs: { teleport: true, RouterLink: true, DialogPortal: Pass, AlertDialogPortal: Pass } },
   });
@@ -98,6 +101,7 @@ beforeEach(() => {
   resetResourceCache();
   invokeMock.mockReset();
   recordingSites = ["acme"];
+  every = false;
   overview = overviewFixture();
   setWide(true);
   stubIpc();
@@ -120,6 +124,25 @@ describe("InsightsView", () => {
     expect(w.get('[data-kpi="queries"]').text()).toContain("avg");
     expect(w.get('[data-testid="time-breakdown"]').text()).toContain("Average warm request");
     expect(w.findAll("[data-issue]")).toHaveLength(5);
+  });
+
+  it("shows the site and the range it is given, without a bar of sites when all of them record", async () => {
+    every = true;
+    recordingSites = ["acme", "blog"];
+    const w = await mountView({ site: "blog", range: "24h" });
+    expect(w.find('[data-testid="insights-toolbar-bar"]').exists()).toBe(false);
+    expect(calls("insights_overview").slice(-1)[0]?.[1]).toEqual({ site: "blog", range: "24h" });
+    await w.setProps({ site: "acme", range: "5m" });
+    await flushPromises();
+    expect(calls("insights_overview").slice(-1)[0]?.[1]).toEqual({ site: "acme", range: "5m" });
+  });
+
+  it("says which site was picked here", async () => {
+    recordingSites = ["acme", "blog"];
+    const w = await mountView({ site: "acme" });
+    await w.get('[data-site-tab="blog"]').trigger("click");
+    await flushPromises();
+    expect(w.emitted("update:site")?.slice(-1)[0]).toEqual(["blog"]);
   });
 
   it("puts the site tabs in their own bar, the controls in the header, and labels the tabs", async () => {

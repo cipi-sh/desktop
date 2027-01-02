@@ -56,10 +56,11 @@ pub use dump::{DumpCategory, DumpCounts, DumpEvent, DumpExtStatus};
 pub use error::{FrameError, IpcError, IpcErrorKind};
 pub use frame::{encode_frame, FrameDecoder, DEFAULT_MAX_FRAME};
 pub use insights::{
-    InsightsEvent, InsightsIssue, InsightsIssueKind, InsightsKpis, InsightsLifecycle,
-    InsightsOverview, InsightsPoint, InsightsQuery, InsightsRange, InsightsRequestDetail,
-    InsightsRequestIssue, InsightsRequestSummary, InsightsRoute, InsightsRouteKind, InsightsSlice,
-    InsightsSort, InsightsThresholds, InsightsTimePart,
+    InsightsAcross, InsightsCacheKey, InsightsEvent, InsightsHost, InsightsIssue,
+    InsightsIssueKind, InsightsKpis, InsightsLifecycle, InsightsOverview, InsightsPoint,
+    InsightsPulse, InsightsQuery, InsightsRange, InsightsRequestDetail, InsightsRequestIssue,
+    InsightsRequestSummary, InsightsRoute, InsightsRouteKind, InsightsSiteQuery, InsightsSiteRoute,
+    InsightsSiteRow, InsightsSlice, InsightsSort, InsightsThresholds, InsightsTimePart,
 };
 pub use lan::{LanSite, LanWarning};
 pub use message::{decode_message, encode_message};

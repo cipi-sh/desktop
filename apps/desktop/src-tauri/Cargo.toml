@@ -36,6 +36,7 @@ cipi-mcp-client = { path = "../../../crates/cipi-mcp-client" }
 cipi-image    = { path = "../../../crates/cipi-image" }
 base64        = { workspace = true }
 cipi-git      = { path = "../../../crates/cipi-git" }
+cipi-observe    = { path = "../../../crates/cipi-observe" }
 cipi-connectors = { path = "../../../crates/cipi-connectors" }
 cipi-remote   = { path = "../../../crates/cipi-remote" }
 # The user's proxy settings (cipi.toml), which every remote call honours.

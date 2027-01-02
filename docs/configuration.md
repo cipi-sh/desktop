@@ -36,7 +36,7 @@ Every field below maps one-to-one to a field in `schema.rs`. The on-disk shape a
 
 | Key         | TOML type            | Meaning                                                            | Default        |
 | ----------- | -------------------- | ----------------------------------------------------------------- | -------------- |
-| `version`   | integer              | On-disk schema version. **Mandatory**; written as `43` by this release. | `n/a (required)` |
+| `version`   | integer              | On-disk schema version. **Mandatory**; written as `44` by this release. | `n/a (required)` |
 | `tld`       | string               | TLD served by Cipi's resolver.                                    | `"test"`       |
 | `dns_port`  | integer (u16)        | Loopback port for the embedded `.test` DNS responder.             | `1053`         |
 | `update_channel` | string          | Self-update channel: `"stable"` or `"edge"`.                      | `"stable"`     |
@@ -64,7 +64,7 @@ Every field below maps one-to-one to a field in `schema.rs`. The on-disk shape a
 | `network`   | table                | Outbound HTTP proxy for Cipi's downloads and the tools it runs.   | system detection |
 | `favourites` | table              | Sites starred in the desktop app.                                 | empty          |
 | `added`     | table                | When each site was added, for the desktop app's Recently added list. | empty       |
-| `insights`  | table                | Sites with Insights recording on, and the issue-detection thresholds. | empty / see below |
+| `insights`  | table                | Which sites Insights records, and the issue-detection thresholds. | every site / see below |
 | `laravel_rust` | table             | Loopback ports of Laravel Rust sites.                             | empty          |
 | `laravel_go` | table               | Loopback ports of Laravel Go sites.                               | empty          |
 | `web_tools` | table                | Domains of the web tools Cipi serves itself (Adminer).            | empty          |
@@ -79,7 +79,7 @@ Every field below maps one-to-one to a field in `schema.rs`. The on-disk shape a
 
 ### `version`
 
-The schema version. This key is **required** - a missing `version` is a hard error (`MissingVersion`), and a non-integer or negative value is rejected (`NonIntegerVersion`). The current schema version is `43`, and Cipi always writes `version = 43`. Older `version = 1` through `version = 42` files are migrated forward automatically on load. See [Schema versioning](#schema-versioning-and-migration) below.
+The schema version. This key is **required** - a missing `version` is a hard error (`MissingVersion`), and a non-integer or negative value is rejected (`NonIntegerVersion`). The current schema version is `44`, and Cipi always writes `version = 44`. Older `version = 1` through `version = 43` files are migrated forward automatically on load. See [Schema versioning](#schema-versioning-and-migration) below.
 
 ### `tld`
 
@@ -602,11 +602,15 @@ blog = 1764100000
 
 ### `[insights]`
 
-[Insights](guide/laravel-dumps.md) settings. **Empty by default**: the whole table is omitted until a site starts recording or a threshold changes, and `[insights.thresholds]` is omitted while every threshold is at its default.
+[Insights](guide/laravel-dumps.md) settings. **Every site is recorded by default**: the whole table is omitted until a site is left out or a threshold changes, and `[insights.thresholds]` is omitted while every threshold is at its default.
 
 | Key     | TOML type        | Meaning                                                    |
 | ------- | ---------------- | ---------------------------------------------------------- |
-| `sites` | array of strings | Lowercased names of the sites with Insights recording on. Like `[favourites]`, entries are keyed by site name and not checked against live sites. Omitted when empty. |
+| `every` | boolean | Record every site. Default `true`, also for a file written by an older version. |
+| `except` | array of strings | With `every = true`, the sites left out. Omitted when empty. |
+| `sites` | array of strings | With `every = false`, the only sites recorded. Omitted when empty. |
+
+Names are lowercased. Like `[favourites]`, entries are keyed by site name and not checked against live sites.
 
 `[insights.thresholds]` tunes issue detection. Each key defaults independently, and a change applies to requests recorded afterwards.
 
@@ -622,7 +626,7 @@ Validation rejects a threshold of `0`, and a `duplicate_min` below `2` (`Insight
 
 ```toml
 [insights]
-sites = ["blog"]
+except = ["blog"]
 
 [insights.thresholds]
 n_plus_one_min = 5
@@ -981,14 +985,14 @@ the desktop app's Settings.
 
 ## Schema versioning and migration
 
-Every config file **must** carry a top-level `version = N` key - it is the single trigger for forward migration. The current schema version is `43`.
+Every config file **must** carry a top-level `version = N` key - it is the single trigger for forward migration. The current schema version is `44`.
 
 When the daemon loads a file, it routes on the version it finds:
 
 ```text
-found  > CURRENT (43)   →  error (UnsupportedVersion) - a newer Cipi wrote this file
-found == CURRENT (43)   →  parse directly
-found  < CURRENT (43)   →  walk forward migration steps, then parse
+found  > CURRENT (44)   →  error (UnsupportedVersion) - a newer Cipi wrote this file
+found == CURRENT (44)   →  parse directly
+found  < CURRENT (44)   →  walk forward migration steps, then parse
 ```
 
 A file written by a *newer* Cipi than you are running is refused rather than misread. Older files are migrated forward in place, one version at a time, before the normal parsing and validation run.
@@ -1128,9 +1132,9 @@ persist = false
 [dumps.features]
 queries = false
 
-# Insights. Omitted until a site records or a threshold changes.
+# Insights. Omitted until a site is left out or a threshold changes.
 [insights]
-sites = ["blog"]
+except = ["blog"]
 
 [insights.thresholds]
 n_plus_one_min = 5

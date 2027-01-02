@@ -2784,6 +2784,17 @@ fn request_insights_variants_byte_shape() {
     let cases: Vec<(Request, &str)> = vec![
         (Request::InsightsStatus, r#"{"type":"insights_status"}"#),
         (
+            Request::SetInsightsEvery { every: false },
+            r#"{"type":"set_insights_every","every":false}"#,
+        ),
+        (
+            Request::InsightsAcross {
+                site: None,
+                range: cipi_ipc::InsightsRange::OneHour,
+            },
+            r#"{"type":"insights_across","range":"1h"}"#,
+        ),
+        (
             Request::SetInsightsEnabled {
                 site: "blog".into(),
                 enabled: true,
@@ -2901,13 +2912,14 @@ fn insights_enum_values_byte_shape() {
 fn response_insights_status_byte_shape() {
     let r = Response::InsightsStatus {
         sites: vec!["blog".into()],
+        every: true,
         thresholds: InsightsThresholds::default(),
         capture_enabled: true,
         open_issues: 3,
     };
     assert_response_pin(
         &r,
-        r#"{"type":"insights_status","sites":["blog"],"thresholds":{"n_plus_one_min":5,"duplicate_min":2,"slow_query_ms":100,"large_read_rows":1000,"max_queries":50},"capture_enabled":true,"open_issues":3}"#,
+        r#"{"type":"insights_status","sites":["blog"],"every":true,"thresholds":{"n_plus_one_min":5,"duplicate_min":2,"slow_query_ms":100,"large_read_rows":1000,"max_queries":50},"capture_enabled":true,"open_issues":3}"#,
     );
 }
 

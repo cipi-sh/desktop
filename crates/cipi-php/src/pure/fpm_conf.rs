@@ -62,6 +62,12 @@ pub fn render_fpm_conf(cfg: &PoolConfig) -> String {
     let _ = writeln!(out, "clear_env = no");
     let _ = writeln!(out, "catch_workers_output = yes");
     let _ = writeln!(out, "security.limit_extensions = {LIMIT_EXTENSIONS}");
+    // PHP comes with no php.ini, and then it shows an error in the page and
+    // writes it nowhere. Written, it is in the log of the pool, where
+    // Observability finds it. What the user or the site set goes before it.
+    if !cfg.directives.iter().any(|(k, _)| k == "log_errors") {
+        let _ = writeln!(out, "php_flag[log_errors] = on");
+    }
 
     if let Some(path) = &cfg.ca_bundle {
         if let Some(p) = cipi_core::php_settings::sanitize_ca_bundle_path(path) {
@@ -178,6 +184,7 @@ pm.process_idle_timeout = 10m
 clear_env = no
 catch_workers_output = yes
 security.limit_extensions = .php .phar .phtml .php3 .php4 .php5 .php7 .pht .PHP .PHAR .PHTML .PHP3 .PHP4 .PHP5 .PHP7 .PHT
+php_flag[log_errors] = on
 ";
         assert_eq!(
             render_fpm_conf(&cfg_unix(ProcessManagerMode::OnDemand)),
@@ -372,6 +379,16 @@ security.limit_extensions = .php .phar .phtml .php3 .php4 .php5 .php7 .pht .PHP 
                 "injection not skipped for {bad:?}: {s}"
             );
         }
+    }
+
+    #[test]
+    fn errors_are_written_unless_the_user_says_otherwise() {
+        let mut cfg = cfg_unix(ProcessManagerMode::OnDemand);
+        assert!(render_fpm_conf(&cfg).contains("php_flag[log_errors] = on\n"));
+        cfg.directives = vec![("log_errors".to_owned(), "Off".to_owned())];
+        let out = render_fpm_conf(&cfg);
+        assert!(!out.contains("php_flag[log_errors]"));
+        assert!(out.contains("php_value[log_errors] = Off\n"));
     }
 
     #[test]

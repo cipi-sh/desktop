@@ -1,23 +1,23 @@
 # Insights
 
 **Insights** shows how a site's requests perform and where its database work goes
-wrong. Add a site, and Cipi times every PHP request it serves,
+wrong. Cipi times every PHP request your sites serve,
 groups them by route, and flags query problems such as N+1s, duplicate queries,
 slow queries and oversized reads. Alongside the numbers you get the **Live Feed**:
 `dump()` / `dd()` output, queries, jobs, views, logs, cache events and outgoing
 HTTP calls, streamed as your app runs.
 
-It all lives on the **Insights** page in the
-[desktop app](desktop-app.md)'s side navigation. **Your application needs no
+It is the **Requests** tab of [Observability](observability.md), in the
+[desktop app](desktop-app.md), when one site is chosen. **Your application needs no
 changes**: no `composer require`, no service provider, no `auto_prepend_file`.
 
 > [!NOTE]
-> **Recording is per site**
+> **Every site is recorded**
 >
-> Insights records nothing until you start recording a site, and starting one site
-> leaves every other site untouched. Sites that aren't recording cost next to
-> nothing: no timing is kept for them and the PHP extension does no work for their
-> requests.
+> There is nothing to turn on. It adds less than a millisecond to a request and
+> keeps the last 24 hours. You can [leave a site out, or record only the ones you
+> choose](#which-sites-are-recorded). For a site that isn't recorded no timing is
+> kept, and the PHP extension does no work for its requests.
 
 > [!TIP]
 > **Works best with Laravel**
@@ -28,48 +28,34 @@ changes**: no `composer require`, no service provider, no `auto_prepend_file`.
 > and cache categories, come from Laravel; other apps are grouped by their
 > normalised URL path, or by script for sites that run `.php` files directly.
 
-## Start recording
+## Look at a site
 
-1. Open **Insights**. Until a site is being recorded, the page says **No sites
-   are being recorded**; click **Add a site** (or the **+ Add a site** tab in
-   the bar under the page header).
-2. Pick a site from the searchable list (favourites first). Cipi starts recording
-   it straight away and gives it a tab.
-3. Load any page on the site. Static files (CSS, JS, images) are skipped and
+1. Open **Observability ▸ Requests** and choose a site at the top of the page.
+   From the site itself, **⋯ ▸ Observability** takes you there.
+2. Load any page on the site. Static files (CSS, JS, images) are skipped and
    counted separately; the first PHP request appears within a couple of seconds.
+3. **5m / 1h / 24h** at the top picks the time range every tab shows. If there is
+   nothing in it, the page offers **Show the last 24 hours**.
 
-### Site tabs
+On the right of the tabs:
 
-Every site you are recording, or have paused, gets a tab in the bar under the
-page header, favourites first. Click a tab to switch site; the bar scrolls when
-there are many. A green dot means the site is recording and a grey one that it
-is paused.
-
-- **+** opens the site picker to add another site. Sites that already have a tab
-  are greyed out.
-- **×** on a tab stops recording that site and closes the tab. Its data stays
-  on disk until it ages out (see [Storage](#storage)).
-
-If you open a site that has no tab (for example from a site's **⋯ ▸ Insights**
-menu), you see what was recorded for it in the last 24 hours, or, when there is
-nothing, a **Start recording** button. If its data is older than the selected
-range, the page also offers **Show the last 24 hours**. A paused site with nothing recorded yet
-offers **Resume recording**.
-
-### Page controls
-
-The right of the page header holds:
-
-- **5m / 1h / 24h** picks the time range every tab shows.
-- **Pause** stops recording the open site but keeps its tab and everything
+- **Pause** stops recording the open site but keeps everything
   recorded, so you can keep reading it without new requests coming in. Press it
-  again to resume. Use **×** on the tab instead when you are done with a site.
+  again to resume.
 - The **trash** button clears everything recorded for the site (requests, chart
   points and dismissed issues). Recording stays on, paused or off as it was.
 - The **sliders** button opens [Insights settings](#thresholds-and-capture-settings).
 
-Which sites are recording is saved in Cipi's config, so it survives restarts.
-Which sites are paused is remembered by the desktop app on this machine.
+### Which sites are recorded
+
+All of them, until you say otherwise:
+
+- **Pause** a site to leave it out, and **Resume** to have it back. It is saved in Cipi's
+  config, so it survives restarts.
+- Turn off **Record every site** in the [settings](#thresholds-and-capture-settings)
+  to record only the sites you choose. A bar with a tab for each of them
+  appears: **+** adds a site, **×** stops recording one and closes its tab. What was recorded stays
+  on disk until it ages out (see [Storage](#storage)).
 
 The page has four tabs: **Overview**, **Requests**, **Issues** and **Live Feed**.
 
@@ -153,8 +139,8 @@ the time it cost, and chips narrow the list to one type. Each issue can copy an
 AI prompt for a coding agent, and **Copy AI prompt** above the list copies one
 prompt covering every issue shown. **Dismiss** an issue you
 don't intend to fix; it moves under the **Dismissed** chip and stops counting
-toward the badge next to **Insights** in the sidebar, which shows the open
-issues across your recording sites.
+toward the badge next to **Observability** in the side column, which shows the open
+issues across your sites.
 
 ## Live Feed
 
@@ -169,7 +155,7 @@ history** to keep every request instead, up to a buffer of 2,000 events. The
 trash button above the list clears it.
 
 **Pop out** opens the feed in its own **Live feed** window, so you can keep it
-beside your editor and browser. It follows the site selected in Insights, shows
+beside your editor and browser. It follows the site you chose, shows
 it in its title bar, and has a **pin on top** button. The tray's **Dumps** item
 and `⇧⌘D` (`Ctrl+Shift+D`) open the same window.
 
@@ -207,6 +193,8 @@ Cold-start detection needs the [updated PHP extension](#the-php-extension).
 
 The **sliders** button in the toolbar opens **Insights settings**:
 
+- **Record every site:** on when you install Cipi. See
+  [which sites are recorded](#which-sites-are-recorded).
 - **Issue thresholds:** **N+1 queries** (at least 5 times), **Duplicate queries**
   (at least 2 times; one query is never a duplicate), **Slow query** (slower
   than 100 ms), **Large read** (at least 1,000 rows) and **Too many queries**
@@ -315,11 +303,12 @@ take your sites down or slow them noticeably.
 >
 > Insights is driven from the desktop app; there are no `cipi-local` CLI subcommands for
 > it. Its settings are stored in your [config file](../configuration.md):
-> the recording sites and thresholds under `[insights]`, and the capture switch,
+> which sites are recorded and the thresholds under `[insights]`, and the capture switch,
 > port and captured signals under `[dumps]`. The app keeps both in sync.
 
 ## See also
 
+- [Observability](observability.md) - the page Insights is part of: all the sites together, exceptions, logs, queues, schedule.
 - [PHP Versions](php-versions.md) - the FPM pools the extension loads into.
-- [The Desktop App](desktop-app.md) - where the Insights page and the Live feed window live.
+- [The Desktop App](desktop-app.md) - where the page and the Live feed window live.
 - [Configuration Reference](../configuration.md) - the `[insights]` and `[dumps]` tables on disk.

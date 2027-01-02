@@ -17,6 +17,7 @@ pub mod git;
 pub mod images;
 pub mod local_shell;
 pub mod mcp;
+pub mod observe;
 pub mod security;
 pub mod servers;
 pub mod site_code;

@@ -97,7 +97,7 @@ export function useLocalNav(): ComputedRef<LocalGroup[]> {
       onBadgeClick: () => void showMailsWindow(),
       badgeTitle: t("sideNav.openMailViewer"),
     },
-    { to: "/insights", label: t("nav.insights"), icon: PAGE_ICONS["/insights"], badge: openIssues.value },
+    { to: "/observe", label: t("nav.observability"), icon: PAGE_ICONS["/observe"], badge: openIssues.value },
   ]);
 
   const pinned = computed<NavItem[]>(() => [

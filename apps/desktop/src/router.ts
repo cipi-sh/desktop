@@ -85,13 +85,15 @@ export const router = createRouter({
       meta: { title: "nav.proxies" },
       component: () => import("@/views/ProxiesView.vue"),
     },
-    // The Dumps page became Insights; old links and bookmarks land there.
-    { path: "/dumps", redirect: "/insights" },
+    // The Dumps page became Insights, and Insights a part of Observability;
+    // old links and bookmarks land there.
+    { path: "/dumps", redirect: "/observe/requests" },
+    { path: "/insights", redirect: "/observe/requests" },
     {
-      path: "/insights",
-      name: "insights",
-      meta: { title: "nav.insights" },
-      component: () => import("@/views/InsightsView.vue"),
+      path: "/observe/:section?",
+      name: "observe",
+      meta: { title: "nav.observability" },
+      component: () => import("@/areas/observe/views/ObserveView.vue"),
     },
     {
       path: "/lan",

@@ -1499,6 +1499,21 @@ pub async fn set_insights_enabled(site: String, enabled: bool) -> Result<Respons
     finish(exchange(&Request::SetInsightsEnabled { site, enabled }).await?)
 }
 
+/// Make every site record, or only those chosen one by one.
+#[tauri::command]
+pub async fn set_insights_every(every: bool) -> Result<Response, GuiError> {
+    finish(exchange(&Request::SetInsightsEvery { every }).await?)
+}
+
+/// All the sites from above, or one.
+#[tauri::command]
+pub async fn insights_across(
+    site: Option<String>,
+    range: cipi_ipc::InsightsRange,
+) -> Result<Response, GuiError> {
+    finish(exchange(&Request::InsightsAcross { site, range }).await?)
+}
+
 #[tauri::command]
 pub async fn set_insights_thresholds(
     thresholds: cipi_ipc::InsightsThresholds,

@@ -42,7 +42,7 @@ export const PAGE_ICONS: Readonly<Record<string, Component>> = {
   "/tooling": Wrench,
   "/suite": Package,
   "/mail": Inbox,
-  "/insights": Gauge,
+  "/observe": Gauge,
   "/doctor": Stethoscope,
   "/general": Settings,
 };

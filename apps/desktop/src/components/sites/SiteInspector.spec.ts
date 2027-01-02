@@ -487,11 +487,11 @@ describe("SiteInspector domains", () => {
 });
 
 describe("SiteInspector menu", () => {
-  it("offers web root and Insights for a non-WordPress linked site", () => {
+  it("offers web root and Observability for a non-WordPress linked site", () => {
     const w = mountInspector();
     const items = menuItems(w);
     expect(items.some((t) => t.includes("Change web root"))).toBe(true);
-    expect(items.some((t) => t.includes("Insights"))).toBe(true);
+    expect(items.some((t) => t.includes("Observability"))).toBe(true);
     expect(items.some((t) => t.includes("WP Admin"))).toBe(false);
     expect(items.some((t) => t.includes("Remove site"))).toBe(true);
     expect(items.some((t) => t.includes("Unpark"))).toBe(false);
@@ -500,7 +500,7 @@ describe("SiteInspector menu", () => {
   it("offers WP Admin and no web root for WordPress", () => {
     const items = menuItems(mountInspector(wpSite()));
     expect(items.some((t) => t.includes("WP Admin"))).toBe(true);
-    expect(items.some((t) => t.includes("Insights"))).toBe(false);
+    expect(items.some((t) => t.includes("Observability"))).toBe(true);
     expect(items.some((t) => t.includes("Change web root"))).toBe(false);
   });
 
@@ -523,11 +523,11 @@ describe("SiteInspector menu", () => {
     expect(w.emitted("unlink")).toEqual([[site()]]);
   });
 
-  it("opens Insights on this site", async () => {
+  it("opens Observability on this site", async () => {
     const w = mountInspector();
-    await pick(w, "Insights");
+    await pick(w, "Observability");
     expect(emitEvent).toHaveBeenCalledWith("cipi:insights-site-changed", "blog");
-    expect(routerPush).toHaveBeenCalledWith("/insights");
+    expect(routerPush).toHaveBeenCalledWith({ path: "/observe", query: { site: "blog" } });
   });
 
   it("copies the URL from the menu", async () => {

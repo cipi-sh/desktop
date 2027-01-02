@@ -134,6 +134,7 @@ pub(crate) async fn respond(req: Request, state: &Arc<DaemonState>) -> Response 
         Request::SetInsightsEnabled { site, enabled } => {
             crate::insights::set_enabled(state, &site, enabled).await
         }
+        Request::SetInsightsEvery { every } => crate::insights::set_every(state, every).await,
         Request::JobCancel { job_id } => {
             localize_unknown_job(state.jobs.cancel(&job_id).await, &job_id, state)
         }
@@ -588,6 +589,9 @@ async fn dispatch(req: Request, state: &DaemonState) -> Response {
         }
         Request::InsightsOverview { site, range } => {
             crate::insights::overview(state, &site, range).await
+        }
+        Request::InsightsAcross { site, range } => {
+            crate::insights::across(state, site.as_deref(), range).await
         }
         Request::ListInsightsRequests {
             site,
@@ -10418,6 +10422,10 @@ Subject: Captured\r\n\r\nhi\r\n";
     async fn dispatch_insights_requests_reach_their_handlers() {
         let tmp = tempfile::tempdir().unwrap();
         let state = Arc::new(state_in(tmp.path()));
+        assert!(matches!(
+            respond(Request::SetInsightsEvery { every: false }, &state).await,
+            Response::Ok
+        ));
         assert!(matches!(
             respond(
                 Request::SetInsightsEnabled {

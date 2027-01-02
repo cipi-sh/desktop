@@ -92,7 +92,7 @@ export const VIEW_TARGETS: { path: string; titleKey: string; digit?: number }[] 
   { path: "/services", titleKey: "nav.services", digit: 5 },
   { path: "/proxies", titleKey: "nav.proxies" },
   { path: "/mail", titleKey: "nav.mail", digit: 6 },
-  { path: "/insights", titleKey: "nav.insights", digit: 7 },
+  { path: "/observe", titleKey: "nav.observability", digit: 7 },
   { path: "/integrations", titleKey: "nav.share" },
   { path: "/lan", titleKey: "nav.lan" },
   { path: "/general", titleKey: "nav.settings", digit: 8 },

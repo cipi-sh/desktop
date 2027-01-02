@@ -78,7 +78,7 @@ const PATHS = [
   "/tooling",
   "/services",
   "/mail",
-  "/insights",
+  "/observe",
   "/integrations",
   "/doctor",
   "/general",
@@ -159,7 +159,7 @@ describe("SideNav", () => {
       "Tooling",
       "Suite",
       "Mail",
-      "Insights",
+      "Observability",
     ]);
     expect(labels(w, "nav-pinned")).toEqual(["Doctor"]);
   });
@@ -189,32 +189,32 @@ describe("SideNav", () => {
     expect(router.currentRoute.value.path).toBe("/overview");
   });
 
-  it("badges Insights with the open-issue count from insights_status", async () => {
+  it("badges Observability with the open-issue count from insights_status", async () => {
     mocks.insightsStatus.mockResolvedValue({ open_issues: 3 });
     const w = await mountNav();
 
-    expect(row(w, "Insights").get('[data-testid="nav-badge"]').text()).toBe("3");
-    expect(row(w, "Insights").find('[data-testid="nav-state"]').exists()).toBe(false);
+    expect(row(w, "Observability").get('[data-testid="nav-badge"]').text()).toBe("3");
+    expect(row(w, "Observability").find('[data-testid="nav-state"]').exists()).toBe(false);
   });
 
-  it("hides the Insights badge at zero open issues", async () => {
+  it("hides the Observability badge at zero open issues", async () => {
     const w = await mountNav();
 
-    expect(row(w, "Insights").find('[data-testid="nav-badge"]').exists()).toBe(false);
+    expect(row(w, "Observability").find('[data-testid="nav-badge"]').exists()).toBe(false);
   });
 
-  it("omits the Insights badge while there is no status report", async () => {
+  it("omits the Observability badge while there is no status report", async () => {
     mocks.insightsStatus.mockResolvedValue({ open_issues: 5 });
     daemon.report.value = null;
     const w = await mountNav();
 
-    expect(row(w, "Insights").find('[data-testid="nav-badge"]').exists()).toBe(false);
+    expect(row(w, "Observability").find('[data-testid="nav-badge"]').exists()).toBe(false);
   });
 
-  it("links Insights to /insights", async () => {
+  it("links Observability to /observe", async () => {
     const w = await mountNav();
 
-    expect(row(w, "Insights").attributes("href")).toBe("/insights");
+    expect(row(w, "Observability").attributes("href")).toBe("/observe");
   });
 
   it("marks Doctor when a privilege needs elevating", async () => {

@@ -183,9 +183,9 @@ async function copyUrl(): Promise<void> {
   await copyUrlWithToast(siteUrl(props.site, props.report));
 }
 
-function openInsights(): void {
+function observe(): void {
   rememberInsightsSite(props.site.name);
-  void router.push("/insights");
+  void router.push({ path: "/observe", query: { site: props.site.name } });
 }
 
 const lanOpen = ref(false);
@@ -340,8 +340,8 @@ async function closeLan(name: string): Promise<void> {
           <DropdownMenuItem v-if="site.is_wordpress" @select="openWpAdmin(site, report)">
             <UserRound class="size-4" /> WP Admin
           </DropdownMenuItem>
-          <DropdownMenuItem v-else @select="openInsights">
-            <Gauge class="size-4" /> Insights
+          <DropdownMenuItem data-testid="observe-item" @select="observe">
+            <Gauge class="size-4" /> {{ $t("nav.observability") }}
           </DropdownMenuItem>
           <template v-if="(site.kind === 'parked' && parentDir) || site.kind === 'linked'">
             <DropdownMenuSeparator />

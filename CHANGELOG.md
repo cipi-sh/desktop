@@ -27,6 +27,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
   off for one site or for all.
 - **Open in your IDE**, above the file, opens it at the same line, in the text editor of the
   computer when there is no IDE, or in the terminal.
+- **Observability**, in Local, tells how every site is doing, whatever it is made with: who
+  takes the processor and the memory, what was asked and how long it took, the slow pages
+  and the heaviest queries, each different **exception** with its steps and its line of
+  code, every **log** in one place, what waits and what failed in the **queues** of
+  Laravel, Symfony and WordPress, and what each site does by itself and when. One site or all of them,
+  with nothing added to the projects. Insights is the part of it that opens a request.
 - **Symfony in New site**: a web app, an API with API Platform or the skeleton alone, in the
   newest version or in 7.4 with its long-term support. Cipi makes the database and writes
   its address, the site's and the mail catcher's in `.env.local`.
@@ -49,12 +55,17 @@ and versions follow [Semantic Versioning](https://semver.org/).
   ten and "+36 more", and the starred ones first; now a site is always at its letter. The
   same goes for services, tools, packages and the releases of Node on the Overview, and
   Insights lists every issue it found.
+- **Insights records every site** from the start: less than a millisecond for each request,
+  the last 24 hours, 2 GB at most. Pause a site to leave it out, or turn off **Record every
+  site** in its settings to choose them one by one as before.
 - **All sites** is a button of the Overview.
 - **The assistant beside the code** opens over it in a narrow window, where it left no room
   for the file.
 
 ### Fixed
 
+- The errors of a PHP site without a framework were shown on the page and written nowhere.
+  PHP writes them now, unless the settings of the site say `log_errors = off`.
 - A database that is not there any more left its tables loading forever.
 - The wizard gave Symfony a version of MariaDB that Doctrine refuses, such as `11.4`.
 - Scrolled sideways, the code went through the numbers of its lines.

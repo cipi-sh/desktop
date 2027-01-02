@@ -175,8 +175,12 @@ struct LaravelRustSectionSer<'a> {
 
 #[derive(Serialize)]
 struct InsightsSectionSer<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    every: Option<bool>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     sites: &'a BTreeSet<String>,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    except: &'a BTreeSet<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     thresholds: Option<InsightsThresholdsSer>,
 }
@@ -936,7 +940,9 @@ fn insights_ser(c: &Config) -> Option<InsightsSectionSer<'_>> {
     } else {
         let t = c.insights.thresholds;
         Some(InsightsSectionSer {
+            every: (!c.insights.every).then_some(false),
             sites: &c.insights.sites,
+            except: &c.insights.except,
             thresholds: (t != crate::InsightsThresholds::default()).then_some(
                 InsightsThresholdsSer {
                     n_plus_one_min: t.n_plus_one_min,
@@ -1098,8 +1104,8 @@ mod tests {
     fn default_to_toml_starts_with_version_line() {
         let s = to_toml(&Config::default()).unwrap();
         assert!(
-            s.starts_with("version = 43\n"),
-            "expected `version = 43` first line; got: {s}"
+            s.starts_with("version = 44\n"),
+            "expected `version = 44` first line; got: {s}"
         );
     }
 

@@ -52,7 +52,7 @@
     "suite": "Suite",
     "services": "Services",
     "mail": "Mail",
-    "insights": "Insights",
+    "observability": "Observability",
     "share": "Share",
     "lan": "LAN",
     "doctor": "Doctor",
@@ -2328,7 +2328,6 @@
   },
   "insights": {
     "actions": {
-      "range": "Time range",
       "resume": "Resume recording",
       "pause": "Pause recording",
       "resumeTitle": "Resume recording this site",
@@ -2399,6 +2398,7 @@
       "truncated": "The timeline was cut short: this request hit the event cap."
     },
     "errors": {
+      "every": "Couldn't change which sites are recorded",
       "clear": "Couldn't clear Insights",
       "dismiss": "Couldn't dismiss the issue",
       "pause": "Couldn't pause recording",
@@ -2521,6 +2521,8 @@
       "topCaption": "Top {count} by total time"
     },
     "settings": {
+      "every": "Record every site",
+      "everyHint": "It adds less than a millisecond to a request, and keeps the last 24 hours. Off, only the sites you choose are recorded.",
       "capture": "Capture from the PHP extension",
       "captureHint": "Queries, dumps, logs and jobs for recording sites. Off keeps timing only.",
       "captureOffFailed": "Couldn't turn capture off",

@@ -47,7 +47,7 @@ Lists show everything they have, in alphabetical order; versions and what happen
 time go from the newest.
 
 Some pages carry a badge: how many sites you have, updates for PHP and Node,
-unread mail, shared sites, open issues in Insights, and a dot on **Doctor** when
+unread mail, shared sites, open issues in Observability, and a dot on **Doctor** when
 something needs fixing. The book icon at the top right of a page opens its guide.
 
 ### Overview
@@ -131,7 +131,7 @@ The selected site's details sit beside the list at the default window size, or s
 - **Processes.** The site's [on-demand processes](site-processes.md) (`npm run dev`, Horizon, a queue worker) with their state, plus **Settings** (idle timeout and wake from shares and LAN), **Start all** and **Stop all**. Each row has **Restart** for a running daemon, **Start** / **Stop** for always and manual processes, **Logs**, **Edit** and **Remove**; **Add process** opens a dialog with presets for common commands.
 - **Unpark folder…** (which stops serving every site in that parked folder) or, for a linked site, **Remove site…**, in a bar pinned to the bottom of the inspector, each with a confirmation. Your files are never deleted.
 
-The **⋯** menu holds the rest: **Copy URL**; **Share publicly…** (a [Cloudflare Quick Tunnel](#share)); **Open on LAN…**, which gives the site its own [LAN port](#lan) and shows its address with a QR code; **Change web root…** (blank means auto-detect); **Move to group**, including **New group…**; **Routing rules…**, with the **Route through front controller** switch (on: everything funnels through `index.php`, as Laravel and Symfony want; off: named `.php` files execute directly) above the per-prefix [routing rules](../cli/routes.md) that carve exceptions out of that default; **PHP log**, a live tail of the FPM log for the site's PHP version (fatal errors, memory limits and timeouts that never reach Insights; see [`cipi-local php logs`](../cli/php.md#fpm-log)); **Editor**, the editor used for this site; **WP Admin** or **Insights** (opens the Insights page on that site); and **Unpark** or **Remove site…**.
+The **⋯** menu holds the rest: **Copy URL**; **Share publicly…** (a [Cloudflare Quick Tunnel](#share)); **Open on LAN…**, which gives the site its own [LAN port](#lan) and shows its address with a QR code; **Change web root…** (blank means auto-detect); **Move to group**, including **New group…**; **Routing rules…**, with the **Route through front controller** switch (on: everything funnels through `index.php`, as Laravel and Symfony want; off: named `.php` files execute directly) above the per-prefix [routing rules](../cli/routes.md) that carve exceptions out of that default; **PHP log**, a live tail of the FPM log for the site's PHP version (fatal errors, memory limits and timeouts; also in [Observability](#observability) ▸ **Logs**; see [`cipi-local php logs`](../cli/php.md#fpm-log)); **Editor**, the editor used for this site; **WP Admin** for WordPress; **Observability**, which opens the page on that site; and **Unpark** or **Remove site…**.
 
 The **Editor** submenu defaults to the Preferred editor set in [Settings](#settings), shown as `Use default (…)`; pick a specific editor to override it for that one site, and the choice is remembered.
 
@@ -164,16 +164,18 @@ The **Config overrides** card lists the engine's stored [configuration overrides
 
 The built-in SMTP **mail capture** server - point your app's mailer at `127.0.0.1` on the shown port and every outgoing email is captured for preview instead of being sent. The page is an inbox: the messages beside a reader with **Preview**, **Text** and **Headers** tabs, remote images blocked until you **Load** them (images from your `.test` sites always load), attachments and **Delete** (a table and a drawer in a narrow window). An **All apps** menu filters by sending app and the trash button clears the mailbox. The toolbar shows whether capture is running, **Setup** toggles capture, links to the port in Settings ▸ Application Ports and emits the Laravel `.env` mail keys (`MAIL_HOST`, `MAIL_PORT`, …) with editable From name/address, and the pop-out button opens the same inbox in the separate **Mails** window. Captured mail is tracked read/unread: the sidebar **Mail** item shows an unread-count pill (click it to open the Mails window), and opening a message marks it read. See [Mail Capture](mail.md).
 
-### Insights
+### Observability
 
-Per-site request performance and query problems. Each site you are recording or have paused gets a tab under the page header (favourites first; the bar scrolls when there are many). **+** adds a site and starts recording it, a tab's **×** stops recording it and closes the tab, and with nothing recorded the page points you to **Add a site**. The page header holds the **5m / 1h / 24h** range, **Pause** (stops recording the open site but keeps its tab and data; press again to resume), a trash button that clears the site's recorded data, and a sliders button for **Insights settings**: the five issue thresholds, the **Capture from the PHP extension** switch, the dump server address with **Change port** (Settings ▸ Application Ports), the captured signals, and the per-version extension status. Four tabs:
+How the sites are doing, whatever they are made with. At the top you choose **All sites** or one, and how far back to look (**5m / 1h / 24h**). Six tabs:
 
-- **Overview** - KPI tiles (p50 and p95 of warm requests, requests, failed %, queries per request), cold requests set aside and dropped samples, a latency chart, where the time goes, detected issues, and Routes / Requests / Queries tables.
-- **Requests** - a filterable list (slow first or recent) with a drill-in: time breakdown, issue callouts with **Open in editor**, and an event timeline with grouped N+1 rows (a table and a drawer in a narrow window).
-- **Issues** - N+1, duplicate, slow query, large read and too-many-queries issues, filterable by type, with **Dismiss**.
-- **Live feed** - the site's `dump()`/`dd()` output, queries, jobs, views, logs, cache and outgoing HTTP as they arrive, with category chips, an event filter, clickable callers and **Keep history**. **Pop out** opens it in the separate **Live feed** window (with pin on top), which follows the site selected in Insights.
+- **Now** - the processor and the memory of the computer and who takes them, a line for each site with its requests over time, and the latest exceptions, the queues with something in them, the slow pages, the heaviest queries, the calls to other services and the cache.
+- **Requests** - all the sites in a table or, with one chosen, [Insights](laravel-dumps.md): **Overview**, **Requests** with what happened inside each one, **Issues** (N+1, duplicate and slow queries, large reads) and the **Live Feed** of `dump()`, queries, jobs and logs, which **Pop out** opens in a window of its own. On the right, **Pause**, a trash button that clears what was recorded, and the settings: **Record every site**, the thresholds and what the PHP extension captures.
+- **Exceptions** - each different error once, with how many times and when, the steps that led to it, and a click to its line of code or to the assistant.
+- **Logs** - every log of the sites, read from the end, with a search, the lowest level to show and **Follow**.
+- **Queues** - what waits, what is being done and what failed in Laravel, Symfony Messenger and Action Scheduler, with **Try it again**, **Forget it** and **Start a worker**.
+- **Schedule** - what each site does by itself and in how long, with **Do it now**.
 
-See [Insights](laravel-dumps.md).
+See [Observability](observability.md).
 
 ### Share
 
@@ -207,7 +209,7 @@ The pages are laid out for the default window size. Below about 1280 pixels wide
 
 On the Sites page the table shows each site's **PHP**, **Node**, **Framework** and **TLS** columns, still in the same sections, and with a row selected **Space** or **→** opens its drawer:
 
-The same applies to the other list pages: **PHP**, **Services**, **Proxies**, **Mail**, **Insights** and **Share**.
+The same applies to the other list pages: **PHP**, **Services**, **Proxies**, **Mail** and **Share**.
 
 ## Keyboard shortcuts
 
@@ -227,14 +229,14 @@ Two are enough: **⌘K** (`Ctrl+K`) goes to any page or thing by typing, and **�
 | Restart daemon | `⇧⌘R` | `Ctrl+Shift+R` | Restart `cipid` |
 | Toggle theme | `⇧⌘L` | `Ctrl+Shift+L` | Switch light / dark (applies to every window) |
 | Open Mail viewer | `⇧⌘M` | `Ctrl+Shift+M` | Open the standalone Mail capture window |
-| Open Dumps viewer | `⇧⌘D` | `Ctrl+Shift+D` | Open the standalone Live feed window for the site selected in Insights |
+| Open Dumps viewer | `⇧⌘D` | `Ctrl+Shift+D` | Open the standalone Live feed window for the site chosen in Observability |
 | Link Site | `⇧⌘N` | `Ctrl+Shift+N` | Open the Link-site dialog on the Sites page |
 | Park Folder | `⇧⌘P` | `Ctrl+Shift+P` | Open the park-folder picker on the Sites page |
 | Cycle Dumps categories | `⌃⇥` / `⌃⇧⇥` | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Move between category chips in the Live feed window |
 | Close window | `⌘W` | `Ctrl+W` | Hide the window to the tray |
 | Close dialog | `Esc` | `Esc` | Dismiss the open modal |
 
-`⌘1`…`⌘9` are: **1** Overview, **2** PHP, **3** Sites, **4** Tooling, **5** Services, **6** Mail, **7** Insights, **8** Settings, **9** Doctor. Node, Suite, Proxies, Share, and LAN have no digit - reach them from the sidebar or the command palette.
+`⌘1`…`⌘9` are: **1** Overview, **2** PHP, **3** Sites, **4** Tooling, **5** Services, **6** Mail, **7** Observability, **8** Settings, **9** Doctor. Node, Suite, Proxies, Share, and LAN have no digit - reach them from the sidebar or the command palette.
 
 > [!NOTE]
 > **Quitting the app**

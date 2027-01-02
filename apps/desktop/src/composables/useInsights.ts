@@ -12,6 +12,7 @@ import {
   IpcError,
   listInsightsRequests,
   setInsightsEnabled,
+  setInsightsEvery,
   setInsightsThresholds,
 } from "@/ipc/client";
 import type {
@@ -67,7 +68,8 @@ export function rememberInsightsSite(name: string): void {
   void emit(INSIGHTS_SITE_EVENT, name).catch(() => undefined);
 }
 
-function storedRange(): InsightsRange {
+/** The range last picked. */
+export function storedInsightsRange(): InsightsRange {
   try {
     const v = localStorage.getItem(RANGE_KEY);
     if (isRange(v)) return v;
@@ -75,6 +77,11 @@ function storedRange(): InsightsRange {
     return "1h";
   }
   return "1h";
+}
+
+/** Keeps the range for the next time. */
+export function storeInsightsRange(range: InsightsRange): void {
+  store(RANGE_KEY, range);
 }
 
 function storedPaused(): string[] {
@@ -130,6 +137,8 @@ export interface Insights {
   setEnabled: (next: boolean, name?: string) => Promise<void>;
   /** Pause the open site's recording, keeping its tab and data. */
   pause: () => Promise<void>;
+  /** Record every site, or only those chosen one by one. */
+  setEvery: (every: boolean) => Promise<void>;
   clear: () => Promise<void>;
   dismiss: (key: string, dismissed: boolean) => Promise<void>;
   /** Save the thresholds; resolves whether the daemon accepted them. */
@@ -156,7 +165,7 @@ export interface Insights {
 export function useInsights(): Insights {
   const toast = useToast();
   const site = ref<string | null>(storedInsightsSite());
-  const range = ref<InsightsRange>(storedRange());
+  const range = ref<InsightsRange>(storedInsightsRange());
   const tab = ref<InsightsTab>("overview");
   const routesTab = ref<RoutesTab>("routes");
   const pausedSites = ref<string[]>(storedPaused());
@@ -396,6 +405,13 @@ export function useInsights(): Insights {
     });
   }
 
+  function setEvery(every: boolean): Promise<void> {
+    return run("enabled", t("insights.errors.every"), async () => {
+      await setInsightsEvery(every);
+      await refresh();
+    });
+  }
+
   function clear(): Promise<void> {
     const name = site.value;
     if (!name) return Promise.resolve();
@@ -455,6 +471,7 @@ export function useInsights(): Insights {
     select,
     setEnabled,
     pause,
+    setEvery,
     clear,
     dismiss,
     setThresholds,

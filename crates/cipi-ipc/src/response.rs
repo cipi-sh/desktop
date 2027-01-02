@@ -365,12 +365,20 @@ pub enum Response {
     InsightsStatus {
         /// Lowercased names of the sites with recording on.
         sites: Vec<String>,
+        /// Every site records but those turned off.
+        #[serde(default)]
+        every: bool,
         /// The issue-detection thresholds.
         thresholds: crate::InsightsThresholds,
         /// The global extension-capture switch (`[dumps] enabled`).
         capture_enabled: bool,
         /// Open (undismissed) issues across the recording sites in the last 24h.
         open_issues: u32,
+    },
+    /// Reply to [`crate::Request::InsightsAcross`].
+    InsightsAcross {
+        /// All the sites, from above.
+        across: Box<crate::InsightsAcross>,
     },
     /// Reply to [`crate::Request::InsightsOverview`]. Boxed to keep
     /// `Response` small; `Box<T>` serialises transparently.
@@ -1175,6 +1183,7 @@ mod variant_name_pinning {
             Response::DumpsStatus { .. } => {}
             Response::InsightsStatus { .. } => {}
             Response::InsightsOverview { .. } => {}
+            Response::InsightsAcross { .. } => {}
             Response::InsightsRequests { .. } => {}
             Response::InsightsRequest { .. } => {}
             Response::Mails { .. } => {}
@@ -1447,9 +1456,13 @@ mod variant_name_pinning {
         });
         pin_response(Response::InsightsStatus {
             sites: vec!["blog".into()],
+            every: false,
             thresholds: crate::InsightsThresholds::default(),
             capture_enabled: true,
             open_issues: 0,
+        });
+        pin_response(Response::InsightsAcross {
+            across: Box::default(),
         });
         pin_response(Response::InsightsOverview {
             overview: Box::new(crate::InsightsOverview::empty(

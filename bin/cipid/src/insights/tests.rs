@@ -196,6 +196,7 @@ fn mappers_are_field_for_field() {
 fn tap_is_seeded_from_config() {
     let tmp = tempfile::tempdir().unwrap();
     let mut cfg = cipi_config::Config::default();
+    cfg.insights.every = false;
     cfg.insights.sites.insert("blog".into());
     cfg.dumps.port = 4321;
     cfg.dumps.features.insert("queries".into(), false);
@@ -494,9 +495,51 @@ async fn a_cap_prune_from_the_tick_forgets_the_written_hour() {
 }
 
 #[tokio::test]
+async fn every_site_records_until_one_is_taken_out() {
+    let tmp = tempfile::tempdir().unwrap();
+    let state = Arc::new(state_in(tmp.path()));
+    let tap = &state.insights.tap;
+    assert!(tap.is_enabled("blog") && tap.is_enabled("shop"));
+    set_enabled(&state, "Blog", false).await;
+    assert!(!tap.is_enabled("blog") && tap.is_enabled("shop"));
+    let saved = || cipi_config::Config::load(&state.config_path).unwrap();
+    assert!(saved().insights.except.contains("blog"));
+
+    // One by one, only what was chosen records, and then all of them again.
+    assert!(matches!(set_every(&state, false).await, Response::Ok));
+    assert!(!tap.is_enabled("blog") && !tap.is_enabled("shop"));
+    set_enabled(&state, "shop", true).await;
+    assert!(tap.is_enabled("shop"));
+    assert!(!saved().insights.every);
+    assert!(matches!(set_every(&state, true).await, Response::Ok));
+    assert!(!tap.is_enabled("blog") && tap.is_enabled("other"));
+}
+
+#[tokio::test]
+async fn the_sites_are_told_together() {
+    let tmp = tempfile::tempdir().unwrap();
+    let state = state_in(tmp.path());
+    let now = now_ms();
+    state
+        .insights
+        .agg
+        .lock()
+        .await
+        .on_sample(sample("r1", now, false), now);
+    tick_once(&state.insights, now, false, &mut TickState::default()).await;
+    for (site, rows) in [(None, 1), (Some(SITE), 1), (Some("nobody"), 0)] {
+        match across(&state, site, InsightsRange::OneHour).await {
+            Response::InsightsAcross { across } => assert_eq!(across.sites.len(), rows, "{site:?}"),
+            other => panic!("{other:?}"),
+        }
+    }
+}
+
+#[tokio::test]
 async fn enabling_persists_and_updates_the_tap() {
     let tmp = tempfile::tempdir().unwrap();
     let state = Arc::new(state_in(tmp.path()));
+    set_every(&state, false).await;
     let resp = crate::ipc_server::respond(
         Request::SetInsightsEnabled {
             site: "Blog".into(),
@@ -546,7 +589,7 @@ async fn concurrent_toggles_leave_the_tap_matching_the_config() {
         for h in handles {
             assert!(matches!(h.await.unwrap(), Response::Ok));
         }
-        let saved = state.config.lock().await.insights.sites.contains(SITE);
+        let saved = state.config.lock().await.insights.records(SITE);
         assert_eq!(state.insights.tap.is_enabled(SITE), saved);
     }
 }

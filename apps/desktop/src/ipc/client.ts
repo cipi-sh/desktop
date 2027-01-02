@@ -30,6 +30,7 @@ import type {
   GuiLogs,
   IdeOption,
   InfoResponse,
+  InsightsAcross,
   InsightsOverview,
   InsightsRange,
   InsightsRequestDetail,
@@ -2126,6 +2127,16 @@ export async function insightsStatus(): Promise<InsightsStatusResponse> {
 /** Turn Insights recording on or off for one site. */
 export async function setInsightsEnabled(site: string, enabled: boolean): Promise<void> {
   ensureOk(await call<Response>("set_insights_enabled", { site, enabled }));
+}
+
+/** Record every site, or only those chosen one by one. */
+export async function setInsightsEvery(every: boolean): Promise<void> {
+  ensureOk(await call<Response>("set_insights_every", { every }));
+}
+
+/** What all the sites did in the range together, or one of them. */
+export async function insightsAcross(site: string | null, range: InsightsRange): Promise<InsightsAcross> {
+  return expectInsights(await call<Response>("insights_across", { site, range }), "insights_across").across;
 }
 
 /** Replace the issue-detection thresholds. */

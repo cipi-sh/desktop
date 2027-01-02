@@ -29,12 +29,15 @@ import { CHIP_TONE, cn } from "@/lib/utils";
 const props = defineProps<{
   open: boolean;
   thresholds: InsightsThresholds | null;
+  /** Every site records. Null until it is known. */
+  every?: boolean | null;
   saving: boolean;
 }>();
 
 const emit = defineEmits<{
   "update:open": [boolean];
   save: [InsightsThresholds];
+  every: [boolean];
   changePort: [];
 }>();
 
@@ -134,6 +137,13 @@ function extChip(ext: DumpExtStatus): { text: string; class: string } {
 
 <template>
   <DialogFrame :open="open" :title="$t('insights.actions.settings')" width="lg" @update:open="emit('update:open', $event)">
+    <label v-if="every != null" class="mb-5 flex items-start gap-4 border-b pb-5" data-testid="every">
+      <span class="min-w-0 flex-1"
+        ><span class="block text-[13px] font-semibold">{{ $t("insights.settings.every") }}</span
+        ><span class="mt-0.5 block text-xs text-muted-foreground">{{ $t("insights.settings.everyHint") }}</span></span
+      >
+      <Switch :model-value="every" :aria-label="$t('insights.settings.every')" @update:model-value="emit('every', $event)" />
+    </label>
     <p :class="SECTION_LABEL">{{ $t("insights.settings.thresholds") }}</p>
     <p class="mt-1 text-xs text-muted-foreground">{{ $t("insights.settings.thresholdsHint") }}</p>
     <div class="mt-3 flex flex-col gap-3">

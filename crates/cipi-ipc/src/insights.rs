@@ -361,6 +361,104 @@ pub struct InsightsIssue {
     pub dismissed: bool,
 }
 
+/// How all the sites are going, or one of them: Insights from above.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct InsightsAcross {
+    /// The sites with requests in the range, by name.
+    pub sites: Vec<InsightsSiteRow>,
+    /// The routes that take the longest, slowest first.
+    pub routes: Vec<InsightsSiteRoute>,
+    /// The queries that take the longest all together.
+    pub queries: Vec<InsightsSiteQuery>,
+    /// What was counted beside the requests.
+    pub pulse: InsightsPulse,
+}
+
+/// A site in [`InsightsAcross`].
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct InsightsSiteRow {
+    /// The site.
+    pub site: String,
+    /// Its figures in the range.
+    pub kpis: InsightsKpis,
+    /// Issues nobody dismissed.
+    pub open_issues: u32,
+    /// Requests over the range, in as many parts as a small chart has.
+    pub series: Vec<InsightsPoint>,
+}
+
+/// A route and the site it is of.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct InsightsSiteRoute {
+    /// The site.
+    pub site: String,
+    /// The route.
+    pub route: InsightsRoute,
+}
+
+/// A query and the site it is of.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct InsightsSiteQuery {
+    /// The site.
+    pub site: String,
+    /// The query.
+    pub query: InsightsQuery,
+}
+
+/// What the extension reports besides requests and queries. Counted in memory:
+/// it starts again with the daemon.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct InsightsPulse {
+    /// Reads of the cache that found something.
+    pub cache_hits: u64,
+    /// Reads of the cache that did not.
+    pub cache_misses: u64,
+    /// Writes to the cache.
+    pub cache_writes: u64,
+    /// The keys most often not found, numbers and hashes as `*`.
+    pub cache_keys: Vec<InsightsCacheKey>,
+    /// Jobs that ended well during a request.
+    pub jobs_done: u64,
+    /// Jobs that failed during a request.
+    pub jobs_failed: u64,
+    /// Warnings written to the log.
+    pub log_warnings: u64,
+    /// Errors, and worse, written to the log.
+    pub log_errors: u64,
+    /// The servers the sites called, slowest call first.
+    pub hosts: Vec<InsightsHost>,
+}
+
+/// A key of the cache in [`InsightsPulse`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct InsightsCacheKey {
+    /// The site.
+    pub site: String,
+    /// The shape of the key.
+    pub key: String,
+    /// Times it was found.
+    pub hits: u64,
+    /// Times it was not.
+    pub misses: u64,
+}
+
+/// A server the sites called, in [`InsightsPulse`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct InsightsHost {
+    /// The site that called it.
+    pub site: String,
+    /// The server, with its port when the URL has one.
+    pub host: String,
+    /// Calls.
+    pub count: u64,
+    /// Calls with no answer, or one of 400 and up.
+    pub failed: u64,
+    /// Mean time of a call.
+    pub mean_ms: f64,
+    /// The slowest call.
+    pub max_ms: f64,
+}
+
 /// One row of the request list.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct InsightsRequestSummary {

@@ -129,7 +129,7 @@ class Order extends Model
     "routes/web.php": "<?php\n\nuse App\\Http\\Controllers\\OrderController;\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::view('/', 'welcome');\n\nRoute::middleware('auth')->group(function () {\n    Route::resource('orders', OrderController::class)->only(['index', 'store', 'show']);\n});\n",
     "storage/logs/laravel.log": "[2026-11-27 09:41:12] local.ERROR: Attempt to read property \"locale\" on null\n",
     "tests/Feature/OrderTest.php": "<?php\n\nit('lists the orders of the customer', function () {\n    //\n});\n",
-    ".env": `APP_NAME=${name[0].toUpperCase()}${name.slice(1)}\nAPP_ENV=local\nAPP_KEY=base64:Zm9yIHRoZSBwaWN0dXJlcyBvZiB0aGUgZ3VpZGUgMQ==\nAPP_DEBUG=true\nAPP_URL=http://localhost\n\nDB_CONNECTION=mysql\nDB_HOST=127.0.0.1\nDB_PORT=3306\nDB_DATABASE=${name.replace(/-/g, "_")}\nDB_USERNAME=root\nDB_PASSWORD=\n\nQUEUE_CONNECTION=redis\nCACHE_STORE=redis\nSESSION_DRIVER=redis\n\nMAIL_MAILER=log\nMAIL_FROM_ADDRESS=hello@example.com\n`,
+    ".env": `APP_NAME=${name[0].toUpperCase()}${name.slice(1)}\nAPP_ENV=local\nAPP_KEY=base64:Zm9yIHRoZSBwaWN0dXJlcyBvZiB0aGUgZ3VpZGUgMQ==\nAPP_DEBUG=true\nAPP_URL=http://localhost\n\nDB_CONNECTION=mysql\nDB_HOST=127.0.0.1\nDB_PORT=3306\nDB_DATABASE=${name.replace(/-/g, "_")}\nDB_USERNAME=root\nDB_PASSWORD=\n\nQUEUE_CONNECTION=database\nCACHE_STORE=redis\nSESSION_DRIVER=redis\n\nMAIL_MAILER=log\nMAIL_FROM_ADDRESS=hello@example.com\n`,
     ".env.example": "APP_NAME=Laravel\nAPP_ENV=local\nAPP_KEY=\nAPP_DEBUG=true\nAPP_URL=http://localhost\nDB_CONNECTION=mysql\nDB_HOST=127.0.0.1\nDB_PORT=3306\nDB_DATABASE=laravel\nDB_USERNAME=root\nDB_PASSWORD=\nMAIL_MAILER=log\nMAIL_FROM_ADDRESS=hello@example.com\nSTRIPE_KEY=\nSTRIPE_SECRET=\n",
     ".gitignore": "/vendor\n/node_modules\n.env\n",
     artisan: "#!/usr/bin/env php\n<?php\n",
@@ -357,8 +357,8 @@ class Order extends Model
     [/install$/, ["added 214 packages in 6s"]],
     [/build$/, ["vite v7.2.4 building for production...", "public/build/manifest.json  0.33 kB", "✓ built in 1.42s"]],
   ];
-  const runCommand = async ({ command, output }) => {
-    const said = SAYS.find(([pattern]) => pattern.test(command.join(" ")))?.[1] ?? [];
+  const runCommand = async ({ site: name, command, output }) => {
+    const said = globalThis.__OBSERVE?.said(name, command.join(" ")) ?? SAYS.find(([pattern]) => pattern.test(command.join(" ")))?.[1] ?? [];
     for (const line of said) {
       await wait(shot.fast ? 0 : 120);
       output.onmessage(line);

@@ -687,6 +687,20 @@ pub enum Request {
         /// Desired recording state.
         enabled: bool,
     },
+    /// Record every site but those turned off one by one, or only those turned
+    /// on one by one.
+    SetInsightsEvery {
+        /// Whether every site records.
+        every: bool,
+    },
+    /// How all the sites are going, or `site` alone.
+    InsightsAcross {
+        /// Only this site.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        site: Option<String>,
+        /// The time window.
+        range: crate::InsightsRange,
+    },
     /// Replace the issue-detection thresholds. Applies to new requests only.
     SetInsightsThresholds {
         /// The new thresholds.
@@ -1698,6 +1712,8 @@ mod variant_name_pinning {
             Request::DumpsStatus => {}
             Request::InsightsStatus => {}
             Request::SetInsightsEnabled { .. } => {}
+            Request::SetInsightsEvery { .. } => {}
+            Request::InsightsAcross { .. } => {}
             Request::SetInsightsThresholds { .. } => {}
             Request::InsightsOverview { .. } => {}
             Request::ListInsightsRequests { .. } => {}
@@ -2030,6 +2046,11 @@ mod variant_name_pinning {
         pin(Request::SetDumpsPersist { persist: true });
         pin(Request::DumpsStatus);
         pin(Request::InsightsStatus);
+        pin(Request::SetInsightsEvery { every: true });
+        pin(Request::InsightsAcross {
+            site: None,
+            range: crate::InsightsRange::OneHour,
+        });
         pin(Request::SetInsightsEnabled {
             site: "blog".into(),
             enabled: true,

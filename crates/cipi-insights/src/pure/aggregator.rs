@@ -32,7 +32,10 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
-use cipi_ipc::{DumpCategory, InsightsOverview, InsightsRange, InsightsSort};
+use cipi_ipc::{
+    DumpCategory, InsightsAcross, InsightsOverview, InsightsRange, InsightsSiteQuery,
+    InsightsSiteRoute, InsightsSiteRow, InsightsSort,
+};
 use serde_json::Value;
 
 use crate::error::InsightsError;
@@ -990,6 +993,47 @@ impl Aggregator {
             range,
             now,
         )
+    }
+
+    /// Every site with requests in `range`, or `only` one: how it goes, and
+    /// what takes the longest. The pulse is the caller's to add.
+    #[must_use]
+    pub fn across(&self, only: Option<&str>, range: InsightsRange, now: u64) -> InsightsAcross {
+        const ROWS: usize = 12;
+        let mut out = InsightsAcross::default();
+        for site in self.sites.keys() {
+            if only.is_some_and(|o| !o.eq_ignore_ascii_case(site)) {
+                continue;
+            }
+            let seen = self.overview(site, range, now);
+            if seen.kpis.requests == 0 {
+                continue;
+            }
+            out.routes
+                .extend(seen.routes.into_iter().map(|route| InsightsSiteRoute {
+                    site: site.clone(),
+                    route,
+                }));
+            out.queries
+                .extend(seen.queries.into_iter().map(|query| InsightsSiteQuery {
+                    site: site.clone(),
+                    query,
+                }));
+            out.sites.push(InsightsSiteRow {
+                site: site.clone(),
+                kpis: seen.kpis,
+                open_issues: self.open_issue_count(site),
+                series: seen.series,
+            });
+        }
+        let slow = |r: &InsightsSiteRoute| r.route.p95_ms.or(r.route.p50_ms).unwrap_or(0.0);
+        out.routes.sort_by(|a, b| slow(b).total_cmp(&slow(a)));
+        out.routes.truncate(ROWS);
+        out.queries
+            .sort_by(|a, b| b.query.total_ms.total_cmp(&a.query.total_ms));
+        out.queries.truncate(ROWS);
+        out.sites.sort_by(|a, b| a.site.cmp(&b.site));
+        out
     }
 
     /// In-memory requests for `site` within `range`, filtered, sorted and

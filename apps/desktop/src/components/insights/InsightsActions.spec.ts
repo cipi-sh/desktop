@@ -4,14 +4,10 @@ import { describe, expect, it } from "vitest";
 import InsightsActions from "./InsightsActions.vue";
 
 function render(site: string | null = "acme", tracked = true, paused = false) {
-  return mount(InsightsActions, { props: { site, tracked, range: "1h" as const, paused, busy: null } });
+  return mount(InsightsActions, { props: { site, tracked, paused, busy: null } });
 }
 
 describe("InsightsActions", () => {
-  it("offers only the three ranges", () => {
-    expect(render().findAll('[role="radio"]').map((r) => r.text())).toEqual(["5m", "1h", "24h"]);
-  });
-
   it("emits pause, clear and settings", async () => {
     const w = render();
     await w.get('[data-testid="pause"]').trigger("click");
@@ -26,7 +22,7 @@ describe("InsightsActions", () => {
     expect(render().get('[data-testid="pause"]').attributes("aria-label")).toBe("Pause recording");
     expect(render("acme", true, true).get('[data-testid="pause"]').attributes("aria-label")).toBe("Resume recording");
     expect(render("acme", false).get('[data-testid="pause"]').attributes("disabled")).toBeDefined();
-    const busy = mount(InsightsActions, { props: { site: "acme", tracked: true, range: "1h" as const, paused: false, busy: "clear" as const } });
+    const busy = mount(InsightsActions, { props: { site: "acme", tracked: true, paused: false, busy: "clear" as const } });
     expect(busy.get('[data-testid="pause"]').attributes("disabled")).toBeDefined();
   });
 

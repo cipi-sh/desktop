@@ -531,7 +531,8 @@
     db_plan: plan,
     db_read_script: ({ text }) => statements(text),
     db_explain: ({ engine, sql, measure }) => `EXPLAIN ${measure ? "ANALYZE " : ""}${engine === "postgres" ? "" : ""}${sql}`,
-    db_run: ({ connection: id, statements: list, limit }) => {
+    db_run: ({ connection: id, lane, statements: list, limit }) => {
+      if (lane.startsWith("observe:")) return globalThis.__OBSERVE.rows(lane, list[0]);
       if (shot.db === "slow_query") {
         return new Promise((resolve) => {
           stop = () => resolve({ outcomes: [{ sql: list[0], sets: [], done: done(), error: { code: "cancelled", message: "Stopped.", server: null }, took_ms: 1500 }], transaction, database: null });

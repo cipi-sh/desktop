@@ -613,6 +613,54 @@ export interface InsightsOverview {
   issues: InsightsIssue[];
 }
 
+/** crates/cipi-ipc/src/insights.rs - InsightsSiteRow. */
+export interface InsightsSiteRow {
+  site: string;
+  kpis: InsightsKpis;
+  open_issues: number;
+  series: InsightsPoint[];
+}
+
+/** crates/cipi-ipc/src/insights.rs - InsightsCacheKey. */
+export interface InsightsCacheKey {
+  site: string;
+  /** Numbers and hashes are a `*`. */
+  key: string;
+  hits: number;
+  misses: number;
+}
+
+/** crates/cipi-ipc/src/insights.rs - InsightsHost. */
+export interface InsightsHost {
+  site: string;
+  host: string;
+  count: number;
+  failed: number;
+  mean_ms: number;
+  max_ms: number;
+}
+
+/** crates/cipi-ipc/src/insights.rs - InsightsPulse. Counted since the daemon started. */
+export interface InsightsPulse {
+  cache_hits: number;
+  cache_misses: number;
+  cache_writes: number;
+  cache_keys: InsightsCacheKey[];
+  jobs_done: number;
+  jobs_failed: number;
+  log_warnings: number;
+  log_errors: number;
+  hosts: InsightsHost[];
+}
+
+/** crates/cipi-ipc/src/insights.rs - InsightsAcross. */
+export interface InsightsAcross {
+  sites: InsightsSiteRow[];
+  routes: { site: string; route: InsightsRoute }[];
+  queries: { site: string; query: InsightsQuery }[];
+  pulse: InsightsPulse;
+}
+
 /** crates/cipi-ipc/src/insights.rs - InsightsRequestSummary. */
 export interface InsightsRequestSummary {
   id: string;
@@ -1266,11 +1314,14 @@ export type Response =
   | {
       type: "insights_status";
       sites: string[];
+      /** Every site records, but those that were taken out. */
+      every: boolean;
       thresholds: InsightsThresholds;
       capture_enabled: boolean;
       open_issues: number;
     }
   | { type: "insights_overview"; overview: InsightsOverview }
+  | { type: "insights_across"; across: InsightsAcross }
   | { type: "insights_requests"; requests: InsightsRequestSummary[] }
   | { type: "insights_request"; request: InsightsRequestDetail }
   | { type: "mails"; mails: MailSummary[] }

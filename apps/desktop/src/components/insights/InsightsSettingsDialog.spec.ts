@@ -53,10 +53,10 @@ function status(overrides: Partial<DumpsStatusResponse> = {}): DumpsStatusRespon
 const Pass = { template: "<div><slot /></div>" };
 const mounted: VueWrapper[] = [];
 
-async function mountDialog(thresholds: InsightsThresholds | null = THRESHOLDS) {
+async function mountDialog(thresholds: InsightsThresholds | null = THRESHOLDS, every: boolean | null = null) {
   const wrapper = mount(InsightsSettingsDialog, {
     attachTo: document.body,
-    props: { open: true, thresholds, saving: false },
+    props: { open: true, thresholds, every, saving: false },
     global: { stubs: { DialogPortal: Pass } },
   });
   mounted.push(wrapper);
@@ -99,6 +99,15 @@ afterEach(() => {
 });
 
 describe("InsightsSettingsDialog", () => {
+  it("records every site, or only the chosen ones", async () => {
+    await mountDialog();
+    expect(document.body.querySelector('[data-testid="every"]')).toBeNull();
+    const w = await mountDialog(THRESHOLDS, true);
+    el<HTMLButtonElement>('[data-testid="every"] [role="switch"]').click();
+    await flushPromises();
+    expect(w.emitted("every")).toEqual([[false]]);
+  });
+
   it("fills the five thresholds from the current values", async () => {
     await mountDialog();
     expect(

@@ -749,8 +749,20 @@ fn insights_variants_roundtrip() {
     assert_request_roundtrips(Request::ClearInsights {
         site: "blog".into(),
     });
+    assert_request_roundtrips(Request::SetInsightsEvery { every: false });
+    assert_request_roundtrips(Request::InsightsAcross {
+        site: Some("blog".into()),
+        range: cipi_ipc::InsightsRange::FiveMinutes,
+    });
+    assert_response_roundtrips(Response::InsightsAcross {
+        across: Box::new(cipi_ipc::InsightsAcross {
+            sites: vec![cipi_ipc::InsightsSiteRow::default()],
+            ..cipi_ipc::InsightsAcross::default()
+        }),
+    });
     assert_response_roundtrips(Response::InsightsStatus {
         sites: vec![],
+        every: true,
         thresholds: cipi_ipc::InsightsThresholds::default(),
         capture_enabled: false,
         open_issues: 0,

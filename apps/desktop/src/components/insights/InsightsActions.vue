@@ -2,48 +2,31 @@
 import { Pause, Play, SlidersHorizontal, Trash2 } from "lucide-vue-next";
 
 import Button from "@/components/ui/Button.vue";
-import SegmentedControl from "@/components/ui/SegmentedControl.vue";
 import Spinner from "@/components/ui/Spinner.vue";
 import type { InsightsBusy } from "@/composables/useInsights";
-import type { InsightsRange } from "@/ipc/types";
-import { isRange, RANGE_OPTIONS } from "@/lib/insights";
 import { cn } from "@/lib/utils";
 
 /**
- * The Insights controls in the page header: the 5m / 1h / 24h range, pause
- * and resume recording for the open site (its tab and data stay), clear and
- * the settings dialog.
+ * The controls of the requests of a site: pause and resume recording them
+ * (what was recorded stays), clear and the settings dialog.
  */
 defineProps<{
   site: string | null;
   /** Whether the open site has a tab: recording or paused. */
   tracked: boolean;
-  range: InsightsRange;
   paused: boolean;
   busy: InsightsBusy;
 }>();
 
 const emit = defineEmits<{
-  "update:range": [InsightsRange];
   togglePause: [];
   clear: [];
   settings: [];
 }>();
-
-function onRange(v: string): void {
-  if (isRange(v)) emit("update:range", v);
-}
 </script>
 
 <template>
   <div class="flex items-center gap-2" data-testid="insights-actions">
-    <SegmentedControl
-      :model-value="range"
-      :options="RANGE_OPTIONS"
-      variant="plain"
-      :aria-label="$t('insights.actions.range')"
-      @update:model-value="onRange"
-    />
     <Button
       variant="outline"
       size="icon"

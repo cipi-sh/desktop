@@ -515,24 +515,66 @@ impl FavouritesSection {
 
 /// Insights recording (see [`Config::insights`]).
 ///
-/// `sites` is a GUI overlay like [`FavouritesSection`]: lowercased site names,
+/// Every site records unless it is in `except`; with `every` off, only those in
+/// `sites` do. Both lists are kept while the other counts, so turning `every`
+/// off and on again loses nothing.
+///
+/// They are a GUI overlay like [`FavouritesSection`]: lowercased site names,
 /// never validated against live sites, so an entry for a site that later
 /// disappears is simply ignored.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InsightsSection {
-    /// Lowercased names of the sites with Insights recording on.
+    /// Every site records but those in `except`.
+    pub every: bool,
+    /// Lowercased names of the sites that record while `every` is off.
     pub sites: BTreeSet<String>,
+    /// Lowercased names of the sites that do not record while `every` is on.
+    pub except: BTreeSet<String>,
     /// Issue-detection thresholds.
     pub thresholds: InsightsThresholds,
 }
 
 impl InsightsSection {
-    /// True when no site records and the thresholds are the defaults, so the
-    /// serialiser omits the `[insights]` table and a default config stays
-    /// byte-stable.
+    /// True when it is as it comes, so the serialiser omits the `[insights]`
+    /// table and a default config stays byte-stable.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.sites.is_empty() && self.thresholds == InsightsThresholds::default()
+        *self == Self::default()
+    }
+
+    /// Whether `site`, in lower case, records.
+    #[must_use]
+    pub fn records(&self, site: &str) -> bool {
+        if self.every {
+            !self.except.contains(site)
+        } else {
+            self.sites.contains(site)
+        }
+    }
+
+    /// Makes `site`, in lower case, record or not. Returns whether that is new.
+    pub fn set(&mut self, site: &str, on: bool) -> bool {
+        let (list, listed) = if self.every {
+            (&mut self.except, !on)
+        } else {
+            (&mut self.sites, on)
+        };
+        if listed {
+            list.insert(site.to_owned())
+        } else {
+            list.remove(site)
+        }
+    }
+}
+
+impl Default for InsightsSection {
+    fn default() -> Self {
+        Self {
+            every: true,
+            sites: BTreeSet::new(),
+            except: BTreeSet::new(),
+            thresholds: InsightsThresholds::default(),
+        }
     }
 }
 

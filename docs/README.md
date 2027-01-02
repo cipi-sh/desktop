@@ -21,7 +21,8 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 - [Sites](guide/sites.md), [PHP versions](guide/php-versions.md), [Node](guide/node.md), [HTTPS](guide/https.md), [DNS](guide/dns.md)
 - [Services](guide/services.md): databases, caches, search, storage
 - [Reverse proxies](guide/proxies.md), [access by localhost](guide/localhost-access.md), [sharing](guide/sharing.md)
-- [Mail](guide/mail.md), [dumps and queries](guide/laravel-dumps.md), [Xdebug](guide/xdebug.md), [coverage](guide/code-coverage.md)
+- [Observability](guide/observability.md): all the sites together, exceptions, logs, queues, schedule
+- [Mail](guide/mail.md), [requests, queries and dumps](guide/laravel-dumps.md), [Xdebug](guide/xdebug.md), [coverage](guide/code-coverage.md)
 - [Processes of a site](guide/site-processes.md), [tooling](guide/tooling.md), [Laravel in Rust](guide/laravel-rust.md), [Laravel in Go](guide/laravel-go.md)
 - [The Cipi suites](guide/suite.md): Larapilot, Partitura, the Cipi agent and the others, in your sites
 - [`.cipi.toml`, a project's file](guide/project-file.md), and [all its settings](project-file.md)

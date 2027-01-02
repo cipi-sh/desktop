@@ -9,6 +9,7 @@ pub mod hist;
 pub mod issues;
 pub mod model;
 mod num;
+pub mod pulse;
 pub mod retention;
 pub mod rollup;
 pub mod route;

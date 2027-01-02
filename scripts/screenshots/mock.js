@@ -664,7 +664,7 @@
   if (shot.onboarding) applyOnboarding();
   let fx = null;
   const load = async () => (fx ??= await import(globalThis.__FIXTURES ?? "/src/components/insights/fixtures.ts"));
-  const onSite = (args) => (args?.site ?? insightsSite) === insightsSite;
+  const onSite = () => recording;
   const pluginReply = (cmd) => {
     if (cmd.includes("theme")) return theme;
     if (cmd.includes("is_focused")) return true;
@@ -817,6 +817,32 @@
     return OK;
   };
   const newDatabases = [];
+  /** All the sites from above: each with less to do than the one before. */
+  const across = (name, f) => {
+    const whole = f.overviewFixture();
+    const among = recording ? sites.filter((s) => !name || s.name === name) : [];
+    const some = (s, i) => {
+      const part = 1 / (1 + ((s.name.length * 7 + i * 5) % 11));
+      const scale = (n) => (n == null ? n : Math.max(1, Math.round(n * (0.35 + part))));
+      return {
+        site: s.name, open_issues: i % 4 === 0 ? 5 - (i % 5) : 0,
+        kpis: { ...whole.kpis, requests: Math.round(whole.kpis.requests * part), p50_ms: scale(whole.kpis.p50_ms), p95_ms: scale(whole.kpis.p95_ms), failed_pct: i % 3 === 0 ? whole.kpis.failed_pct * part : 0 },
+        series: whole.series.map((p, k) => ({ ...p, count: Math.round(p.count * part * (0.7 + 0.3 * Math.sin(k / 4 + i))) })),
+      };
+    };
+    const of = (i) => among[i % among.length]?.name;
+    return {
+      sites: among.map(some).sort((a, b) => a.site.localeCompare(b.site)),
+      routes: among.length ? whole.routes.map((route, i) => ({ site: of(i), route })).sort((a, b) => (b.route.p95_ms ?? 0) - (a.route.p95_ms ?? 0)) : [],
+      queries: among.length ? whole.queries.map((query, i) => ({ site: of(i), query })) : [],
+      pulse: among.length ? {
+        cache_hits: 1204, cache_misses: 96, cache_writes: 88, jobs_done: 14, jobs_failed: 1, log_warnings: 6, log_errors: 2,
+        cache_keys: [["user:*:permissions", 210, 41], ["customers.index.page.*", 88, 27], ["rates:eur", 12, 9], ["sidebar", 402, 2]].map(([key, hits, misses], i) => ({ site: of(i), key, hits, misses })),
+        hosts: [["api.stripe.com", 31, 0, 412, 2380], ["api.openai.com", 6, 0, 1804, 4100], ["warehouse.example.com", 9, 2, 870, 10001], ["api.mailgun.net", 14, 0, 190, 420]].map(([host, count, failed, mean_ms, max_ms], i) => ({ site: of(i), host, count, failed, mean_ms, max_ms })),
+      } : { cache_hits: 0, cache_misses: 0, cache_writes: 0, cache_keys: [], jobs_done: 0, jobs_failed: 0, log_warnings: 0, log_errors: 0, hosts: [] },
+    };
+  };
+  let insightsEvery = shot.every !== "no";
   let insightsSites = recording ? ["acme", "acme-api", "crm", "portal"] : [];
   let mails = gui ? guiMails : [];
   const addresses = { cloudflare: "https://silver-maple-4210.trycloudflare.com", ngrok: "https://acme-demo.ngrok-free.app", zrok: "https://p7w2k9x4m3ab.share.zrok.io" };
@@ -863,8 +889,13 @@
       insightsSites = enabled ? [...new Set([...insightsSites, name])] : insightsSites.filter((s) => s !== name);
       return OK;
     },
+    set_insights_every: ({ every }) => {
+      insightsEvery = every;
+      return OK;
+    },
+    insights_across: ({ site: name }, f) => ({ type: "insights_across", across: across(name, f) }),
     insights_status: () => ({
-      type: "insights_status", sites: insightsSites, capture_enabled: true, open_issues: insightsSites.length ? 5 : 0,
+      type: "insights_status", every: insightsEvery, sites: insightsEvery && recording ? sites.map((s) => s.name.toLowerCase()) : insightsSites, capture_enabled: true, open_issues: insightsSites.length ? 5 : 0,
       thresholds: { n_plus_one_min: 5, duplicate_min: 2, slow_query_ms: 100, large_read_rows: 1000, max_queries: 50 },
     }),
     start_quick_tunnel: ({ site: name, provider }) => {
@@ -1050,6 +1081,7 @@
   let cbId = 0;
   const callbacks = {};
   const listeners = {};
+  globalThis.__SITES = () => sites;
   globalThis.__EMIT = (event, payload) => { for (const id of listeners[event] ?? []) callbacks[id]?.({ event, id, payload }); };
   const label = shot.window || "main";
   // What Tauri itself puts there, for who stops listening.

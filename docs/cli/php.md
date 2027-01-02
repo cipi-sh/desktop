@@ -263,8 +263,9 @@ pool size**.
 writes itself rather than what your app logs: fatal and parse errors,
 "Allowed memory size exhausted", `max_execution_time` timeouts, warnings,
 crashed workers, and FPM's own pool messages. It is the place to look when a
-page returns a blank 500 and nothing shows up in your app's log or in
-[Insights](../guide/laravel-dumps.md).
+page returns a blank 500 and nothing shows up in your app's log. The app reads
+it too, in [Observability ▸ Logs](../guide/observability.md#logs), and gives each
+error to its site.
 
 | Command | Description | Example |
 | --- | --- | --- |

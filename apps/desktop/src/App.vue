@@ -4,6 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { computed, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
+import BrowserAsks from "@/areas/vault/components/BrowserAsks.vue";
 import AppShell from "@/components/AppShell.vue";
 import DumpsWindowView from "@/views/DumpsWindowView.vue";
 import MailsViewerView from "@/views/MailsViewerView.vue";
@@ -147,6 +148,7 @@ onUnmounted(() => {
   <WelcomeView v-else-if="needsOnboarding" />
   <template v-else>
     <AppShell />
+    <BrowserAsks />
     <PackageJobDialog />
   </template>
   <Toaster />

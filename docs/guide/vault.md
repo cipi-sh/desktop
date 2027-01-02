@@ -34,6 +34,10 @@ The **generator** makes passwords and passphrases. Changing a password keeps the
 
 **Copy** empties the clipboard again after 30 seconds, if the secret is still there. You choose how long.
 
+## In the browsers
+
+An extension fills in the passwords in Chrome, Edge, Brave, Firefox and others, and offers to keep the ones you type: [Passwords in the browsers](passwords-in-browsers.md).
+
 ## Projects
 
 A **project** holds what belongs to one job: the passwords, servers and databases of a client, with notes. A connection can be marked as production, staging or development.

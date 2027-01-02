@@ -1,0 +1,70 @@
+{
+  "manifest_version": 3,
+  "name": "Cipi Passwords",
+  "version": "1.0.0",
+  "description": "Fills in and saves the passwords you keep in Cipi, on this computer. Turn it off with one click.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlv/RauBnvJto9d2m3OPWz584qnbKpCyFz5yrrJ/xWOZOczmEbruIpNb/tX749YBd/I+9V70vLnQwM+ZCXHsisl1OnbOwtl+ynF3dYeD1rVuj5Q8ulphBZcbfN96JxjdfqB8D6ew/OMzkcQZvTyN0xsvhxEhsBKxR77RHefxx04QGQ3Q8O8WY3oqQvei0DV2hzIVR3ds7ImAo1WYxtZ0cg4upj/61h0cbcVMcAkAaa279OQ2ECWk3BOHZs2xCT1WMKR45crhTR7oDy2V/5mqlq0AeligzCuY+XMipI3jDjC8ChlgVrU96g7PXaAwenhx79hIwphPbXp1qEjJIEmbdvwIDAQAB",
+  "homepage_url": "https://desktop.cipi.sh/docs/passwords/",
+  "icons": {
+    "16": "icons/on-16.png",
+    "32": "icons/on-32.png",
+    "48": "icons/on-48.png",
+    "128": "icons/on-128.png"
+  },
+  "action": {
+    "default_title": "Cipi Passwords",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/on-16.png",
+      "32": "icons/on-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "permissions": [
+    "nativeMessaging",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+U",
+        "mac": "Command+Shift+U"
+      }
+    },
+    "fill": {
+      "suggested_key": {
+        "default": "Alt+Shift+L"
+      },
+      "description": "Fill in the password of this page"
+    },
+    "toggle": {
+      "suggested_key": {
+        "default": "Alt+Shift+O"
+      },
+      "description": "Turn Cipi Passwords on or off"
+    }
+  },
+  "minimum_chrome_version": "121",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "passwords@cipi.sh",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
+}

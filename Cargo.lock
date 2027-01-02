@@ -1141,6 +1141,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "cipi-browser"
+version = "3.1.0"
+dependencies = [
+ "cipi-vault",
+ "hex",
+ "psl",
+ "rand 0.8.6",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "subtle",
+ "tempfile",
+ "thiserror 1.0.69",
+]
+
+[[package]]
 name = "cipi-checks"
 version = "3.1.0"
 dependencies = [
@@ -1271,6 +1287,7 @@ dependencies = [
  "async-trait",
  "base64 0.22.1",
  "block2 0.6.2",
+ "cipi-browser",
  "cipi-checks",
  "cipi-code",
  "cipi-config",

@@ -57,6 +57,7 @@ vi.mock("@/ipc/client", () => ({
   IpcError: class IpcError extends Error {},
   // The tools that lay out code: none is here.
   call: vi.fn(async (command: string) => {
+    if (command === "browsers_view") return { on: false, browsers: [], pairs: [], waiting: null, folder: "" };
     if (command !== "site_formatters") throw new Error(`${command} is not here`);
     return [];
   }),

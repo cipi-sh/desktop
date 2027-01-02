@@ -22,7 +22,7 @@ The column on the left holds the **areas**, and each has its own pages beside it
 | **SSH** | Terminals and files on any server: [SSH](ssh.md). |
 | **Databases** | A client for the databases here and on your servers: [Databases](databases.md). |
 | **API** | Requests, collections and checks, from the APIs of your sites: [API](api.md). |
-| **Passwords** | Passwords, tokens, notes and one-time codes, in projects: [Vault](vault.md). |
+| **Passwords** | Passwords, tokens, notes and one-time codes, in projects: [Vault](vault.md). Also [in the browsers](passwords-in-browsers.md). |
 | **Git** | Your repositories, and which server runs which branch: [Git](git.md). |
 | **Images** | Edit pictures, remove a background, make them lighter: [Images](images.md). |
 | **Security** | The problems of your sites, looked for all the time: [Security](security.md). |

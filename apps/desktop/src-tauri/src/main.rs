@@ -37,6 +37,10 @@ use tauri_plugin_autostart::MacosLauncher;
 const AUTOSTART_ARG: &str = "--autostarted";
 
 fn main() {
+    // A browser starts this program to ask for the passwords of a page.
+    if areas::vault::browser::ran_as_host() {
+        return;
+    }
     #[cfg(target_os = "linux")]
     let nv_explicit_sync_off = linux_gfx::apply();
 
@@ -327,6 +331,11 @@ fn main() {
             logging::get_gui_logs,
             logging::get_diagnostics,
             previous::previous_setup,
+            areas::vault::browser::browsers_view,
+            areas::vault::browser::browsers_turn,
+            areas::vault::browser::browsers_decide,
+            areas::vault::browser::browsers_remove,
+            areas::vault::browser::browsers_open,
             areas::vault::vault_status,
             areas::vault::vault_unlock,
             areas::vault::vault_lock,
@@ -664,6 +673,7 @@ fn main() {
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
                 areas::vault::stop(app);
+                areas::vault::browser::stop();
                 daemon::stop_on_exit();
             }
         });
@@ -675,6 +685,7 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     set_main_window_icon(app);
     app.manage(areas::Areas::new(areas_dir(app)?));
     areas::vault::start(app.handle());
+    areas::vault::browser::start(app.handle());
     areas::security::start(app.handle());
     #[cfg(target_os = "linux")]
     disable_webview_zoom(app);

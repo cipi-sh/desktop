@@ -12,7 +12,19 @@
  * "csv" or "ssh" (what the next chosen file turns out to be).
  */
 (() => {
-  const shot = globalThis.__SHOT || {};
+  const shot = { ...Object.fromEntries(new URLSearchParams(globalThis.location?.search ?? "")), ...globalThis.__SHOT };
+  /* `__SHOT.browsers`: "off", or "asks" (one waits to be let in). */
+  const browsers = {
+    on: shot.browsers !== "off",
+    browsers: [
+      { id: "chrome", name: "Google Chrome", family: "chrome", page: "chrome://extensions" },
+      { id: "brave", name: "Brave", family: "chrome", page: "brave://extensions" },
+      { id: "firefox", name: "Firefox", family: "firefox", page: "about:debugging#/runtime/this-firefox" },
+    ],
+    pairs: [{ id: "a1b2c3d4", name: "Google Chrome", since: 1795777400 - 86400 * 9, used: 1795777400 - 240 }],
+    waiting: shot.browsers === "asks" ? { name: "Brave", number: "4172" } : null,
+    folder: "/Users/maya/Library/Application Support/sh.cipi.Cipi/browser/Cipi Passwords",
+  };
   const NOW = 1795777400;
   const MIN = 60;
   const HOUR = 3600;
@@ -407,6 +419,15 @@
       : fail("invalid", "This is not a private key. It should start with -----BEGIN.")),
     vault_read_key: () => "-----BEGIN OPENSSH PRIVATE KEY-----\nZmljdGlvbmFsIGtleSBmb3IgYSBzY3JlZW5zaG90\n-----END OPENSSH PRIVATE KEY-----\n",
     vault_settings: () => clone(settings),
+    browsers_view: () => clone(browsers),
+    browsers_turn: ({ on }) => (Object.assign(browsers, { on }), clone(browsers)),
+    browsers_decide: ({ allow }) => {
+      if (allow && browsers.waiting) browsers.pairs.push({ id: hex(browsers.waiting.name).slice(0, 16), name: browsers.waiting.name, since: NOW, used: NOW });
+      browsers.waiting = null;
+      return clone(browsers);
+    },
+    browsers_remove: ({ id: pair }) => (Object.assign(browsers, { pairs: browsers.pairs.filter((p) => p.id !== pair) }), clone(browsers)),
+    browsers_open: () => null,
     vault_save_settings: (args) => { Object.assign(settings, args.settings); return null; },
     vault_import_open: ({ path }) => {
       const kind = path === "~/.ssh/config" ? "ssh" : shot.vaultImport || "bitwarden";

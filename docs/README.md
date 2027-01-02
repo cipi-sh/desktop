@@ -40,6 +40,7 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 - [Your servers](guide/servers.md): connect them, their apps, deploys, what runs where
 - [Providers](guide/providers.md): Cloudflare, Hetzner, AWS and 26 more
 - [The vault](guide/vault.md): passwords, one-time codes, projects, import and export
+- [Passwords in the browsers](guide/passwords-in-browsers.md): fill them in and keep them in Chrome, Edge, Brave, Firefox and others
 - [SSH](guide/ssh.md): terminals, files, keys and jump hosts
 - [Databases](guide/databases.md): a client for SQL and Redis
 - [API](guide/api.md): requests, collections and checks, from and to OpenAPI and Postman

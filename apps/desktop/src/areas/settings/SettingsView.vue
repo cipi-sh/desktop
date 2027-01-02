@@ -26,6 +26,7 @@ const PAGES = {
   app: GeneralSection,
   startup: defineAsyncComponent(() => import("./sections/StartupSection.vue")),
   code: defineAsyncComponent(() => import("./sections/CodeSection.vue")),
+  browsers: defineAsyncComponent(() => import("./sections/BrowsersSection.vue")),
   assistants: defineAsyncComponent(() => import("./sections/AccountsSection.vue")),
   mcp: defineAsyncComponent(() => import("./sections/ServersSection.vue")),
   network: defineAsyncComponent(() => import("./sections/NetworkSection.vue")),

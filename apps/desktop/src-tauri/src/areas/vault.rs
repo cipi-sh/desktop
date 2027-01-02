@@ -1,5 +1,6 @@
 //! The vault for the UI: its lock, its lists and its items.
 
+pub mod browser;
 mod clipboard;
 mod guard;
 mod screen;

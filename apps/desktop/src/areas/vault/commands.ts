@@ -1,5 +1,5 @@
 /** The passwords in the command palette. */
-import { ArrowLeftRight, Copy, KeyRound, LockKeyhole, Plus, ShieldCheck, Sparkles } from "lucide-vue-next";
+import { ArrowLeftRight, Copy, Puzzle, KeyRound, LockKeyhole, Plus, ShieldCheck, Sparkles } from "lucide-vue-next";
 import { ref } from "vue";
 
 import type { Command } from "@/lib/shortcuts/registry";
@@ -80,6 +80,7 @@ function pageCommands(): Command[] {
     page("all", "Everything in the vault", KeyRound, "/vault", "all items"),
     page("generator", "Password generator", Sparkles, "/vault/generator", "random words"),
     page("transfer", "Import and export", ArrowLeftRight, "/vault/transfer", "backup bitwarden 1password csv"),
+    page("browsers", "Passwords in the browsers", Puzzle, "/vault/browsers", "extension chrome chromium edge brave arc opera vivaldi firefox autofill fill save"),
     page("security", "Vault security", ShieldCheck, "/vault/security", "master password auto-lock"),
     ...made,
   ];

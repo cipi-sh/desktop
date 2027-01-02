@@ -1,0 +1,36 @@
+:root {
+  color-scheme: light dark;
+  --back: #f5f7f3; --card: #fff; --ink: #14201a; --soft: #5c6b62; --line: #d3dad0; --lime: #84cc16; --near: #e3f1c9; --bad: #b42318;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --back: #0f1512; --card: #17201b; --ink: #e6ede7; --soft: #9aaba0; --line: #2b382f; --near: #2b3a1a; --bad: #f4837a; }
+}
+* { box-sizing: border-box; }
+body { width: 340px; margin: 0; background: var(--back); color: var(--ink); font: 13px/1.45 system-ui, sans-serif; }
+header { display: flex; align-items: center; gap: 9px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+h1 { flex: 1; margin: 0; font-size: 14px; }
+h2 { margin: 0 0 4px; font-size: 14px; }
+p { margin: 0 0 10px; }
+.soft { color: var(--soft); font-size: 12px; }
+.bad { color: var(--bad); }
+.card { padding: 14px; }
+.card + .card { border-top: 1px solid var(--line); }
+.number { margin: 10px 0; font: 600 34px/1 ui-monospace, monospace; letter-spacing: 10px; text-align: center; }
+button { padding: 6px 12px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; cursor: pointer; }
+button.go { border-color: var(--lime); background: var(--lime); color: #14201a; font-weight: 600; }
+button.small { padding: 3px 8px; font-size: 12px; }
+button:focus-visible, input:focus-visible, .switch input:focus-visible + i { outline: 2px solid var(--lime); outline-offset: 1px; }
+input[type=search] { width: 100%; padding: 7px 10px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; }
+ul { max-height: 250px; margin: 10px 0 0; padding: 0; overflow: auto; list-style: none; }
+li { padding: 8px 0; border-top: 1px solid var(--line); }
+li:first-child { border-top: 0; }
+li b, li span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.switch { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.switch span { flex: 1; }
+.switch input { position: absolute; opacity: 0; }
+.switch i { flex: none; width: 36px; height: 20px; padding: 2px; border-radius: 10px; background: var(--soft); transition: background .15s; }
+.switch i::after { content: ""; display: block; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch input:checked + i { background: var(--lime); }
+.switch input:checked + i::after { transform: translateX(16px); }
+.card .switch + .switch { margin-top: 10px; }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftRight, History, ShieldCheck, Star, Trash2, Vault, WandSparkles } from "lucide-vue-next";
+import { ArrowLeftRight, Puzzle, History, ShieldCheck, Star, Trash2, Vault, WandSparkles } from "lucide-vue-next";
 import { computed } from "vue";
 
 import NavGroup from "@/components/shell/NavGroup.vue";
@@ -35,6 +35,7 @@ const everything = computed<NavItem[]>(() => [
 const weakKey = computed(() => status.value?.state === "open" && status.value.protection === "system" && status.value.key_store === "file");
 const tools = computed<NavItem[]>(() => [
   { to: "/vault/generator", label: "Generator", icon: WandSparkles },
+  { to: "/vault/browsers", label: "In the browsers", icon: Puzzle },
   { to: "/vault/transfer", label: "Import & export", icon: ArrowLeftRight },
   {
     to: "/vault/security",

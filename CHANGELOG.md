@@ -46,6 +46,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
   printed on one sheet or on several to join. Ties that the database does not declare are
   guessed from the names, and dashed. A single table has its own, with those around it.
 
+- **Passwords in the browsers**: an extension for Chrome, Chromium, Edge, Brave, Arc, Opera,
+  Vivaldi, Firefox, LibreWolf and Zen. It fills in what you choose, offers to keep what you
+  type and makes new passwords, beside any other password manager. It talks to Cipi inside
+  your computer, once you have allowed that browser. One switch, or ⌥⇧O, turns it off: then
+  nothing of it is in any page. **In the browsers**, in Passwords and in Settings, has the
+  steps. Until it is in the stores, Firefox forgets it when it closes.
+
 ### Changed
 
 - **The column of Local** is always there on its pages: nothing folds it away any more. On

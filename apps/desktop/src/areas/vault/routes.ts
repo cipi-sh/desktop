@@ -28,6 +28,12 @@ export const routes: RouteRecordRaw[] = [
     component: () => import("./views/TransferView.vue"),
   },
   {
+    path: "/vault/browsers",
+    name: "vault-browsers",
+    meta: { area: "vault" },
+    component: () => import("./views/BrowsersView.vue"),
+  },
+  {
     path: "/vault/security",
     name: "vault-security",
     meta: { area: "vault" },

@@ -1,0 +1,26 @@
+[package]
+name              = "cipi-browser"
+version.workspace = true
+edition.workspace = true
+rust-version      = "1.85"
+license.workspace = true
+publish.workspace = true
+description       = "The passwords of Cipi in the browsers: who may ask, for which page, and how they talk."
+
+[dependencies]
+cipi-vault = { path = "../cipi-vault" }
+serde      = { workspace = true }
+serde_json = { workspace = true }
+thiserror  = { workspace = true }
+rand       = { workspace = true }
+hex        = { workspace = true }
+sha2       = { workspace = true }
+subtle     = { workspace = true }
+# Where a site ends and the next begins: `shop.co.uk`, `someone.github.io`.
+psl        = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

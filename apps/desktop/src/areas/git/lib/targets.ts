@@ -80,20 +80,40 @@ async function liveOf(server: Server, app: string): Promise<Pick<Target, "live" 
   }
 }
 
+const targetOf = async (server: Server, a: Json): Promise<Target> => ({
+  server: { id: server.id, name: server.name, production: server.production },
+  app: text(a.app),
+  env: text(a.env) || "production",
+  branch: text(a.branch),
+  domain: text(a.domain),
+  previewOf: text(a.preview_of) || null,
+  ...(await liveOf(server, text(a.app))),
+});
+
 async function targetsOn(server: Server, wanted: ReadonlySet<string>): Promise<Target[]> {
   const answer = await request<{ data?: unknown }>(server.id, "GET", "/apps");
-  const ours = rows(answer.data).filter((a) => wanted.has(normalizeRemote(text(a.repository))));
-  return Promise.all(
-    ours.map(async (a): Promise<Target> => ({
-      server: { id: server.id, name: server.name, production: server.production },
-      app: text(a.app),
-      env: text(a.env) || "production",
-      branch: text(a.branch),
-      domain: text(a.domain),
-      previewOf: text(a.preview_of) || null,
-      ...(await liveOf(server, text(a.app))),
-    })),
-  );
+  return Promise.all(rows(answer.data).filter((a) => wanted.has(normalizeRemote(text(a.repository)))).map((a) => targetOf(server, a)));
+}
+
+/** Every app of every server that answers, whatever it is built from. */
+export async function everyApp(): Promise<{ key: string; label: string; server: string; app: string }[]> {
+  const servers = (await call<Server[]>("servers_list")).filter((s) => !s.paused);
+  const answers = await Promise.allSettled(servers.map((s) => request<{ data?: unknown }>(s.id, "GET", "/apps")));
+  return answers.flatMap((answer, i) => {
+    const server = servers[i];
+    if (answer.status === "rejected" || !server) return [];
+    return rows(answer.value.data).map((a) => ({ key: `${server.id}/${text(a.app)}`, label: `${text(a.app)} on ${server.name}`, server: server.id, app: text(a.app) }));
+  });
+}
+
+/** One app by its `targetKey`, for a site tied to it by hand. */
+export async function findTarget(key: string): Promise<Target | null> {
+  const at = key.indexOf("/");
+  const server = (await call<Server[]>("servers_list")).find((s) => s.id === key.slice(0, at));
+  if (!server) return null;
+  const answer = await request<{ data?: unknown }>(server.id, "GET", "/apps");
+  const found = rows(answer.data).find((a) => text(a.app) === key.slice(at + 1));
+  return found ? targetOf(server, found) : null;
 }
 
 /** Asks every server for the apps built from these remotes. */

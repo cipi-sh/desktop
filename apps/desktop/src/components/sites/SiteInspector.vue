@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  ChevronRight,
   Code2,
   Copy,
   ExternalLink,
@@ -7,13 +8,16 @@ import {
   FolderOpen,
   Lock,
   LockOpen,
+  SlidersHorizontal,
   SquareTerminal,
   Star,
   Trash2,
+  WandSparkles,
   X,
 } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 
 import SiteActionsMenu from "@/components/sites/SiteActionsMenu.vue";
 import SiteCodeCard from "@/components/sites/SiteCodeCard.vue";
@@ -88,7 +92,8 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const { supportsPathInstall, isMac } = usePlatform();
+const router = useRouter();
+const { supportsPathInstall } = usePlatform();
 
 const drawer = computed(() => props.mode === "drawer");
 const shown = computed(() => (drawer.value ? !!props.open : true) && props.site !== null);
@@ -120,6 +125,17 @@ const status = computed(() => (props.site ? servingState(props.site, props.repor
 
 function openSite(site: SiteEntry): void {
   void toastOnError(t("sites.inspector.openSiteFailed"), () => openInBrowser(siteUrl(site, props.report)));
+}
+
+/** Opens the page of the site, where its code and its settings are. */
+/** What the setup of a site like this one sees to. */
+function setupHint(site: SiteEntry): string {
+  if (site.framework === "wordpress") return t("sites.inspector.setupWordpress");
+  return site.framework === "laravel" ? t("sites.inspector.setupLaravel") : t("sites.inspector.setupHint");
+}
+
+function work(site: SiteEntry, tab: string, query: Record<string, string> = {}): void {
+  void router.push({ name: "site", params: { name: site.name, tab }, query });
 }
 
 function openTerminal(site: SiteEntry): void {
@@ -221,20 +237,14 @@ onMounted(() => {
           >
             <Star :class="site.favourite ? 'fill-current' : ''" />
           </Button>
-          <Button
-            v-if="supportsPathInstall"
-            variant="outline"
-            :class="INSPECTOR_TOOL"
-            :title="editor.editorTooltip.value"
-            @click="editor.openEditor(site)"
-          >
-            <Code2 /> {{ $t("sites.inspector.editor") }}
+          <Button variant="outline" :class="INSPECTOR_TOOL" data-testid="inspector-code" @click="work(site, 'code')">
+            <Code2 /> {{ $t("sites.inspector.code") }}
           </Button>
-          <Button variant="outline" :class="INSPECTOR_TOOL" @click="openTerminal(site)">
+          <Button variant="outline" :class="INSPECTOR_TOOL" data-testid="inspector-env" @click="work(site, 'env')">
+            <SlidersHorizontal /> {{ site.framework === "wordpress" ? "wp-config" : ".env" }}
+          </Button>
+          <Button variant="outline" :class="INSPECTOR_TOOL" data-testid="inspector-terminal" @click="work(site, 'code', { terminal: '1' })">
             <SquareTerminal /> {{ $t("sites.inspector.terminal") }}
-          </Button>
-          <Button variant="outline" :class="INSPECTOR_TOOL" @click="reveal(site)">
-            <FolderOpen /> {{ isMac ? "Finder" : $t("sites.inspector.files") }}
           </Button>
           <SiteActionsMenu
             v-model:layer-open="layerOpen"
@@ -262,8 +272,24 @@ onMounted(() => {
             @export-project-file="(s) => emit('exportProjectFile', s)"
             @import-settings="(s) => emit('importSettings', s)"
             @change-ide="changeIde"
+            @open-editor="editor.openEditor"
+            @open-terminal="openTerminal"
           />
         </div>
+
+        <button
+          type="button"
+          class="mt-4 flex w-full items-center gap-3 border border-brand/40 bg-selected px-3.5 py-2.5 text-left transition-colors hover:border-brand"
+          data-testid="inspector-setup"
+          @click="work(site, 'setup')"
+        >
+          <WandSparkles class="size-[18px] shrink-0 text-brand" />
+          <span class="min-w-0 flex-1">
+            <span class="block text-[13.5px] font-semibold">{{ $t("sites.inspector.setup") }}</span>
+            <span class="block text-[12.5px] text-muted-foreground">{{ setupHint(site) }}</span>
+          </span>
+          <ChevronRight class="size-4 shrink-0 text-faint" />
+        </button>
 
         <div
           class="mt-4 flex h-10 items-center gap-2.5 rounded-lg border bg-background px-3.5"

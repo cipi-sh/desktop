@@ -11,7 +11,7 @@ return [
     'body' => function () { ?>
 <h2 id="table">Side by side</h2>
 <div class="table-tight">
-<?= table(['', 'Cipi Desktop', 'Herd', 'Yerd', 'Lerd', 'Valet'], [
+<?= table(['<span class="sr-only">What</span>', 'Cipi Desktop', 'Herd', 'Yerd', 'Lerd', 'Valet'], [
     ['<strong>Runs on</strong>', 'macOS, Linux', 'macOS, Windows', 'macOS, Linux', 'Linux, macOS, WSL2', 'macOS'],
     ['<strong>Price, source</strong>', 'Free, MIT', 'Free, with a paid Pro; closed', 'Free, MIT', 'Free, MIT', 'Free, MIT'],
     ['<strong>How it runs PHP</strong>', 'Native', 'Native', 'Native', 'In rootless Podman; native on macOS if you want', 'Native, from Homebrew'],
@@ -20,7 +20,7 @@ return [
     ['<strong>Mail, dumps, queries</strong>', 'Included', 'In Pro', 'Included', 'Included, with a flame-graph profiler', '—'],
     ['<strong>A copy of the site per branch</strong>', '—', 'Workspaces', '—', 'Git worktrees', '—'],
     ['<strong>One file per project</strong>', '<code>.cipi.toml</code>', '<code>herd.yml</code>', '<code>.yerd.toml</code>', '<code>.lerd.yaml</code>', '<code>.valetrc</code>'],
-    ['<strong>Vault, SSH, database client, Git</strong>', 'Included', '—', '—', '—', '—'],
+    ['<strong>Passwords, SSH, database client, Git</strong>', 'Included', '—', '—', '—', '—'],
     ['<strong>Deploys to</strong>', 'Your own servers, with Cipi', 'Laravel Cloud, Forge', '—', '—', '—'],
 ]) ?>
 </div>
@@ -40,14 +40,15 @@ return [
 
 <h2 id="cipi">When to choose this one</h2>
 <ul>
-  <li><strong>You are tired of ten apps.</strong> The passwords of a client, the terminal of their server, their database and their repository are in the window where their project runs.</li>
+  <li><strong>You are tired of ten apps.</strong> The code of a project, its database, its server, its API, its board and the passwords of the client are in the window where the project runs.</li>
   <li><strong>You move between a Mac and Linux</strong>, or your team does: the same app and the same file on both.</li>
   <li><strong>You want everything without a licence.</strong> Databases, mail, request insights, Xdebug: all of it is in the app, and there is no paid version.</li>
-  <li><strong>You deploy to servers of your own.</strong> With <a href="https://cipi.sh/">Cipi</a> on them, a project knows which app runs it, and how far behind it is.</li>
+  <li><strong>You work with an assistant.</strong> Claude Code, Codex or Cursor sit beside the code, read the brief and the docs of the project, and can look at the site they are changing.</li>
+  <li><strong>You deploy to servers of your own.</strong> With <a href="https://cipi.sh/">Cipi</a> on them, a project knows which app runs it, and how far behind it is; and the online database comes here without the people in it.</li>
 </ul>
 
 <h2 id="credit">Where it comes from</h2>
-<p>The local environment is based on Yerd by Forjed, under the MIT licence, and Cipi downloads the builds of PHP and of the databases that Forjed publishes. What is added here is the rest of the window: the vault, SSH, the database client, Git, the toolbox and the servers. Thank you to everybody who works on it.</p>
+<p>The local environment is based on Yerd by Forjed, under the MIT licence, and Cipi downloads the builds of PHP and of the databases that Forjed publishes. What is added here is the rest of the window: the editor and the assistant, the brief, the board and the docs, security, SSH, databases, the API client, passwords, Git, images, the toolbox and the servers. Thank you to everybody who works on it.</p>
 <p>Laravel, Herd and Valet belong to their owners. Cipi Desktop has no tie with them, nor with Lerd.</p>
 <p>Decided? <a href="/docs/coming-from/">Bring your sites</a>. The other tool stays as it is.</p>
 <?php },

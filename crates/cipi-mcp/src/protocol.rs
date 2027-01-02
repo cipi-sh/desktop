@@ -207,14 +207,14 @@ fn instructions(availability: Availability) -> &'static str {
         }
         Availability::Disabled => {
             "Cipi's MCP tools are currently disabled. The user can enable them in Cipi under \
-             Settings > Integrations and security > AI agents (MCP); enabling applies to this \
+             Settings > MCP servers > Let agents run Cipi; enabling applies to this \
              session on the next tool call, so there is no need to restart."
         }
         Availability::Unknown => {
             "Cipi's MCP tools could not be checked because the Cipi daemon was not reachable at \
              startup. If Cipi is not running, ask the user to start it (open the Cipi app, or run \
              cipid); if a tool reports the feature is disabled, ask the user to enable it under \
-             Settings > Integrations and security > AI agents (MCP)."
+             Settings > MCP servers > Let agents run Cipi."
         }
     }
 }
@@ -226,13 +226,13 @@ fn gate_guidance(availability: Availability) -> &'static str {
     match availability {
         Availability::Enabled | Availability::Disabled => {
             "Cipi's MCP tools are disabled. Ask the user to enable them in Cipi under Settings > \
-             Integrations and security > AI agents (MCP), then retry - the change applies to \
+             MCP servers > Let agents run Cipi, then retry - the change applies to \
              this session on the next tool call."
         }
         Availability::Unknown => {
             "Cipi's MCP tools are unavailable: the Cipi daemon could not be reached, so the \
              setting could not be read. Ask the user to start Cipi (open the Cipi app, or run \
-             cipid), and to enable Settings > Integrations and security > AI agents (MCP) if it \
+             cipid), and to enable Settings > MCP servers > Let agents run Cipi if it \
              is off."
         }
     }

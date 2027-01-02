@@ -17,7 +17,7 @@ return [
     ['c' => 'cipi-local tunnel stop shop'],
 ], ['title' => 'A public link']) ?>
 <p>No account, nothing to open on the router. Or <strong>Share</strong> in the app, which shows the code to scan as well.</p>
-<?= shot('share', 'The Share page: six links over Cloudflare, ngrok and zrok, some with a password') ?>
+<?= film('share') ?>
 
 <h2 id="providers">Through whom</h2>
 <?= table(['', 'What it takes', 'Good for'], [

@@ -210,7 +210,7 @@ async fn answer(
         method: if body.is_some() { "POST" } else { "GET" }.to_owned(),
         headers: vec![("content-type".to_owned(), "application/json".to_owned())],
         body,
-        follow: false,
+        ..Ask::default()
     };
     let reply = ask(&request, proxy, None).await?;
     if reply.status != 200 {

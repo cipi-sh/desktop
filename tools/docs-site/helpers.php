@@ -7,11 +7,13 @@ function nav_sections(): array
 {
     return [
         'Start' => ['/docs/', '/docs/install/', '/docs/first-site/', '/docs/coming-from/', '/docs/compare/'],
-        'Sites' => ['/docs/sites/', '/docs/new-project/', '/docs/php/', '/docs/node-and-tools/', '/docs/https/', '/docs/project-file/', '/docs/processes/', '/docs/proxies/'],
-        'Behind them' => ['/docs/services/', '/docs/mail/'],
+        'Sites' => ['/docs/sites/', '/docs/new-project/', '/docs/setup/', '/docs/php/', '/docs/node-and-tools/', '/docs/https/', '/docs/project-file/', '/docs/processes/', '/docs/proxies/'],
+        'Write it' => ['/docs/code/', '/docs/assistant/', '/docs/mcp-servers/', '/docs/online/', '/docs/security/'],
+        'Plan it' => ['/docs/brief/', '/docs/tasks/', '/docs/project-docs/'],
+        'Behind it' => ['/docs/services/', '/docs/mail/'],
         'See what happens' => ['/docs/insights/', '/docs/debugging/', '/docs/doctor/'],
         'Show it' => ['/docs/sharing/', '/docs/lan/'],
-        'The rest of your day' => ['/docs/vault/', '/docs/ssh/', '/docs/database-client/', '/docs/git/', '/docs/toolbox/', '/docs/suite/', '/docs/servers/'],
+        'The rest of your day' => ['/docs/database-client/', '/docs/ssh/', '/docs/api/', '/docs/vault/', '/docs/git/', '/docs/images/', '/docs/toolbox/', '/docs/suite/', '/docs/servers/'],
         'Terminal and agents' => ['/docs/cli/', '/docs/ai-agents/', '/docs/headless/'],
         'Under the hood' => ['/docs/how-it-works/', '/docs/privacy/', '/docs/updates/'],
     ];
@@ -83,6 +85,21 @@ function icon(string $name, string $class = ''): string
         'replay' => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
         'prev' => '<path d="m15 18-6-6 6-6"/>',
         'next' => '<path d="m9 18 6-6-6-6"/>',
+        'bot' => '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/>',
+        'lightbulb' => '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>',
+        'tasks' => '<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/>',
+        'terminal2' => '<path d="m7 11 2-2-2-2M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2"/>',
+        'database2' => '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/>',
+        'braces' => '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>',
+        'images' => '<path d="M18 22H4a2 2 0 0 1-2-2V6M22 13l-1.3-1.3a2.4 2.4 0 0 0-3.4 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/>',
+        'shieldcheck' => '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+        'tool' => '<path d="M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13M8 6l2-2M18 16l2-2M17 11l4.3 4.3a2.41 2.41 0 0 1 0 3.4l-2.6 2.6a2.41 2.41 0 0 1-3.4 0L11 17"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4"/>',
+        'wand' => '<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72M14 7l3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9"/>',
+        'pointer' => '<path d="M4 4l7.1 17 2.5-7.4L21 11z"/>',
+        'back' => '<path d="M19 5 9 12l10 7zM5 5v14"/>',
+        'forward' => '<path d="m5 5 10 7-10 7zM19 5v14"/>',
+        'close' => '<path d="M18 6 6 18M6 6l12 12"/>',
+        'download' => '<path d="M12 3v12M7 11l5 5 5-5M4 21h16"/>',
         'expand' => '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
         'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
         'alert' => '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/>',
@@ -246,65 +263,77 @@ function shots(string ...$figures): string
     return '<div class="shot-pair">'.implode('', $figures).'</div>';
 }
 
-/**
- * The real screens, in motion: short clips over the screenshots — a camera pans and zooms, a cursor clicks,
- * a caption says what happens. Several clips get a chapter list; one clip plays alone. Defined in clips.php.
- *
- *   clips()                          every clip of the tour, with chapters
- *   clips(['ask', 'approve'])        some of them
- *   clips(['approve'], ['caption' => '…'])   one clip, in a page of the docs
- */
-function clips(array $names = [], array $o = []): string
+/** The films of tours.php. */
+function films(): array
 {
-    static $defs = null;
-    $defs ??= require __DIR__.'/clips.php';
-    $names = $names ?: array_keys($defs);
-    $data = [];
-    $imgs = [];
-    foreach ($names as $n) {
-        if (! isset($defs[$n])) {
-            throw new RuntimeException("no clip {$n} in clips.php");
-        }
-        $data[$n] = $defs[$n];
-        foreach ($defs[$n]['shots'] as $s) {
-            [$w, $h] = shot_size($s['img']);
-            $imgs[$s['img']] = ['light' => media('/img/shots/'.$s['img'].'-light.webp'), 'dark' => media('/img/shots/'.$s['img'].'-dark.webp'), 'ar' => round($h / $w, 5)];
-        }
-    }
-    $single = count($names) === 1;
-    $first = $data[$names[0]];
-    $poster = $imgs[$first['shots'][0]['img']]['light'];
-    $label = $o['label'] ?? ($single ? $first['title'].': '.$first['sub'] : 'Cipi Desktop at work, in short clips over its real screens');
-    $json = json_encode(['clips' => $data, 'order' => $names, 'imgs' => $imgs], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
+    static $films = null;
 
-    $list = '';
-    if (! $single) {
-        $list = '<ol class="clips-list" role="tablist" aria-label="Chapters">';
-        foreach ($names as $i => $n) {
-            $list .= '<li><button type="button" role="tab" data-clip="'.e($n).'" aria-selected="'.($i === 0 ? 'true' : 'false').'"><span class="clips-n">'.str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT).'</span><b>'.e($data[$n]['title']).'</b><small>'.e($data[$n]['sub']).'</small><i class="clips-prog"></i></button></li>';
+    return $films ??= require __DIR__.'/tours.php';
+}
+
+/**
+ * The product tour: films on the interface itself, in a frame, that whoever watches can stop and use
+ * (assets/tour.js). Each one is a chapter, and the chapters can have a part over them. Without JavaScript, or before it starts: the picture of the
+ * first one, and its captions as a list.
+ *
+ *   player(['setup', 'code'])              in the page
+ *   player(['Start' => ['new', 'setup'], 'Build' => ['code']])
+ *   player(['setup', 'code'], ['auto' => true])   starts by itself on a wide screen
+ */
+function player(array $names, array $o = []): string
+{
+    $films = films();
+    $parts = [];
+    foreach ($names as $part => $in) {
+        foreach ((array) $in as $i => $n) {
+            $parts[$n] = is_string($part) && $i === 0 ? '<span class="tour-part" role="presentation">'.e($part).'</span>' : '';
         }
-        $list .= '</ol>';
     }
-    // Without JavaScript, or before it runs: the first screen of the first clip, and every caption as a list.
+    $names = array_keys($parts);
+    $tabs = '';
     $captions = '';
-    foreach ($names as $n) {
-        foreach ($data[$n]['shots'] as $s) {
-            $captions .= '<li>'.e($s['cap']).'</li>';
+    foreach ($names as $i => $n) {
+        $film = $films[$n] ?? throw new RuntimeException("no tour {$n} in tours.php");
+        $tabs .= $parts[$n].'<button type="button" role="tab" data-tour-pick="'.e($n).'" aria-selected="'.($i === 0 ? 'true' : 'false').'" tabindex="'.($i === 0 ? '0' : '-1').'"><b>'.e($film['title']).'</b><small>'.e($film['sub']).'</small></button>';
+        foreach ($film['steps'] as $step) {
+            $captions .= '<li>'.e($step['say']).'</li>';
         }
     }
-    $player = '<figure class="clips-player">'
-        .'<div class="clips-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="clips-url" aria-hidden="true">Cipi Desktop</span>'
-        .'<span class="clips-ctl"><button type="button" data-clips-prev aria-label="Previous screen">'.icon('prev').'</button><button type="button" data-clips-pp aria-label="Pause">'.icon('pause', 'pause').icon('play', 'play').'</button><button type="button" data-clips-next aria-label="Next screen">'.icon('next').'</button><button type="button" data-clips-full aria-label="Full screen">'.icon('expand').'</button></span></div>'
-        .'<div class="clips-stage" role="img" aria-label="'.e($label).'"><img class="clips-img on" src="'.$poster.'" alt="" decoding="async"><img class="clips-img" alt="" decoding="async"><div class="clips-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L9.8 19 5 3z" fill="#fff" stroke="#0d1310" stroke-width="1.4" stroke-linejoin="round"/></svg></div><button type="button" class="clips-big" data-clips-pp aria-label="Play">'.icon('play').'</button></div>'
-        .'<figcaption class="clips-cap"><span class="clips-steps" data-clips-steps></span><span class="clips-title" data-clips-title>'.e($first['title']).'</span><span class="clips-text" aria-live="polite" data-clips-cap>'.e($first['shots'][0]['cap']).'</span></figcaption>'
-        .'</figure>';
-    $noscript = '<ul class="clips-fallback">'.$captions.'</ul>';
-    $html = '<div class="clips'.($single ? ' clips-single' : '').'" data-clips>'.$list.$player.$noscript.'<script type="application/json" class="clips-data">'.$json.'</script></div>';
-    if ($single && isset($o['caption'])) {
-        return '<figure class="shot clip-figure">'.$html.'<figcaption>'.$o['caption'].'</figcaption></figure>';
-    }
+    $first = $films[$names[0]];
+    $spare = $o['spare'] ?? false;
+    $poster = $spare ? '' : str_replace('loading="lazy"', 'fetchpriority="high"', shot($o['shot'] ?? $first['shot'], 'Cipi Desktop: '.$first['title'], ['bare' => true, 'link' => false, 'sizes' => '(max-width: 1280px) 100vw, 1240px']));
+    $button = static fn (string $name, string $label, string $icon = ''): string => '<button type="button" data-tour-'.$name.' aria-label="'.$label.'">'.$icon.'</button>';
 
-    return $html;
+    return '<div class="tour'.(isset($o['class']) ? ' '.e($o['class']) : '').'" data-tours="'.e(implode(',', $names)).'" data-state="poster"'.(($o['auto'] ?? false) ? ' data-auto' : '').($spare ? ' data-spare hidden' : '').(isset($o['id']) ? ' id="'.e($o['id']).'"' : '').'>'
+        .(count($names) > 1 && ! $spare ? '<div class="tour-tabs" role="tablist" aria-label="Chapters of the product tour">'.$tabs.'</div>' : '')
+        .'<div class="tour-box"><div class="tour-stage"><div class="tour-poster">'.$poster.'</div>'
+        .'<div class="tour-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L9.8 19 5 3z" fill="#fff" stroke="#0d1310" stroke-width="1.4" stroke-linejoin="round"/></svg></div>'
+        .'<div class="tour-shield"></div>'
+        .'<div class="tour-first"><button type="button" class="btn btn-primary" data-tour-start>'.icon('play').'Start the tour</button><button type="button" class="btn btn-ghost" data-tour-use>'.icon('pointer').'Explore on your own</button></div></div>'
+        .'<div class="tour-bar"><div class="tour-line"><div class="tour-steps" data-tour-steps></div></div>'
+        .'<p class="tour-cap"><b data-tour-title>'.e($first['title']).'</b><span data-tour-say aria-live="polite">'.e($first['steps'][0]['say']).'</span></p>'
+        .'<div class="tour-ctl">'.$button('prev', 'Step back', icon('back')).$button('toggle', 'Play', icon('play')).$button('next', 'Step on', icon('forward'))
+        .'<button type="button" class="tour-hand" data-tour-hand>'.icon('pointer').'<span>Explore</span></button>'
+        .$button('full', 'Large', icon('expand')).$button('close', 'Close', icon('close')).'</div></div></div>'
+        .($spare ? '' : '<ul class="tour-fallback">'.$captions.'</ul>').'</div>';
+}
+
+/** A button that shows a film in front of the page. */
+function watch(string $name, string $label = 'See it in the tour'): string
+{
+    $film = films()[$name] ?? throw new RuntimeException("no tour {$name} in tours.php");
+    $seconds = (int) (round(array_sum(array_column($film['steps'], 'ms')) / 5000) * 5);
+
+    return '<button type="button" class="watch" data-tour="'.e($name).'">'.icon('play').'<span>'.e($label).'</span><small>'.$seconds.' s</small></button>';
+}
+
+/** In a page of the docs: the picture of a film, with a button over it that plays it. */
+function film(string $name, string $caption = ''): string
+{
+    $film = films()[$name] ?? throw new RuntimeException("no tour {$name} in tours.php");
+
+    return '<figure class="shot film"><div class="film-in">'.shot($film['shot'], 'Cipi Desktop: '.$film['title'], ['bare' => true, 'link' => false]).'<div class="film-go">'.watch($name, $film['title']).'</div></div>'
+        .'<figcaption>'.($caption !== '' ? $caption : e($film['sub']).'.').' From the <a href="/tour/?chapter='.e($name).'">product tour</a>: stop it when you like, and explore.</figcaption></figure>';
 }
 
 /**
@@ -365,7 +394,7 @@ function table(array $head, array $rows): string
     $h = '<tr>'.implode('', array_map(static fn (string $c): string => '<th>'.$c.'</th>', $head)).'</tr>';
     $b = implode('', array_map(static fn (array $r): string => '<tr>'.implode('', array_map(static fn (string $c): string => '<td>'.$c.'</td>', $r)).'</tr>', $rows));
 
-    return '<div class="table-wrap"><table><thead>'.$h.'</thead><tbody>'.$b.'</tbody></table></div>';
+    return '<div class="table-wrap"><table>'.(implode('', $head) === '' ? '' : '<thead>'.$h.'</thead>').'<tbody>'.$b.'</tbody></table></div>';
 }
 
 /** @param list<array{0:string,1:string,2:string,3?:string}> $items  [href, title, text, icon] */
@@ -420,7 +449,7 @@ function anchor_headings(string $html, bool $links = true): array
 
 function text_of(string $html, bool $keepCode = false): string
 {
-    $html = (string) preg_replace(['/<svg.*?<\/svg>/s', '/<script.*?<\/script>/s', '/<a class="anchor"[^>]*>#<\/a>/', '/<button.*?<\/button>/s', '/<ul class="clips-fallback">.*?<\/ul>/s', '/<(ol|div) class="clips-list".*?<\/ol>/s', '/<figure class="clips-player">.*?<\/figure>/s'], ' ', $html);
+    $html = (string) preg_replace(['/<svg.*?<\/svg>/s', '/<script.*?<\/script>/s', '/<a class="anchor"[^>]*>#<\/a>/', '/<button.*?<\/button>/s', '/<ul class="tour-fallback">.*?<\/ul>/s', '/<div class="tour-bar">.*?<\/p>/s'], ' ', $html);
     if (! $keepCode) {
         $html = (string) preg_replace('/<pre.*?<\/pre>/s', ' ', $html);
     }

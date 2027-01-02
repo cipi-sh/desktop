@@ -15,6 +15,8 @@ export interface SiteCode {
   /** Null until the servers answered, or when there is nothing to ask them. */
   targets: Ref<Targets | null>;
   branches: Ref<Branch[]>;
+  /** True until all of the above is known. */
+  reading: Ref<boolean>;
   refresh: () => Promise<void>;
 }
 
@@ -31,6 +33,7 @@ interface Answer {
 }
 const answers = new Map<string, Answer>();
 let looked = 0;
+let looking: Promise<void> | null = null;
 
 export function useSiteCode(site: () => string | null): SiteCode {
   const { repositories, summaries, load, summarise } = useRepositories();
@@ -42,16 +45,28 @@ export function useSiteCode(site: () => string | null): SiteCode {
   const targets = shallowRef<Targets | null>(null);
   const branches = shallowRef<Branch[]>([]);
   const turn = ref(0);
+  const reading = ref(true);
 
   async function read(again: boolean): Promise<void> {
     const mine = ++turn.value;
+    reading.value = true;
+    try {
+      await readAs(mine, again);
+    } finally {
+      if (mine === turn.value) reading.value = false;
+    }
+  }
+
+  async function readAs(mine: number, again: boolean): Promise<void> {
     targets.value = null;
     branches.value = [];
     if (!site()) return;
     if (!repository.value && Date.now() - looked > LOOK_AGAIN_MS) {
       looked = Date.now();
-      await load();
+      looking = load().finally(() => (looking = null));
     }
+    // Another reader may have asked already: without a wait there is nothing yet.
+    if (!repository.value && looking) await looking;
     const repo = repository.value;
     if (!repo || mine !== turn.value) return;
     await summarise(repo.id);
@@ -73,11 +88,12 @@ export function useSiteCode(site: () => string | null): SiteCode {
   }
 
   watch(site, () => void read(false), { immediate: true });
-  return { repository, summary, targets, branches, refresh: () => read(true) };
+  return { repository, summary, targets, branches, reading, refresh: () => read(true) };
 }
 
 /** Test-only: forgets every answer. */
 export function resetSiteCode(): void {
   answers.clear();
   looked = 0;
+  looking = null;
 }

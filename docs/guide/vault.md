@@ -1,6 +1,8 @@
 # The vault
 
-The **Vault** keeps passwords, tokens, notes, one-time codes, SSH connections, databases and SSH keys, together by project. It is one encrypted file on your computer, and Cipi sends it nowhere.
+The vault keeps passwords, tokens, notes, one-time codes, SSH connections, databases and SSH keys, together by project. It is one encrypted file on your computer, and Cipi sends it nowhere.
+
+In the left column, **Passwords** is the vault itself. **SSH** and **Databases** are beside it, each with what it keeps in the vault: you can add a server or a database from there.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../screenshots/vault-dark.png">

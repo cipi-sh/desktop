@@ -109,7 +109,7 @@ Set it to `false` to allow those symlinks. The motivating case is a shared paren
 
 ### `mcp_enabled`
 
-Whether `cipi-local mcp` serves Cipi's tools to local AI agents over the Model Context Protocol. Defaults to `false`: exposing Cipi to agents is an explicit opt-in, toggled from the desktop app under **Settings › Integrations and security › AI agents (MCP)**.
+Whether `cipi-local mcp` serves Cipi's tools to local AI agents over the Model Context Protocol. Defaults to `false`: exposing Cipi to agents is an explicit opt-in, toggled from the desktop app under **Settings › MCP servers › Let agents run Cipi**.
 
 The daemon runs no MCP server of its own - it stores this flag and reports it in its status. Each agent session runs a short-lived `cipi-local mcp` process that reads it, so turning it **on** reaches agent sessions already running (on their next tool call), while turning it **off** applies to sessions started afterwards. See the [AI Agents guide](guide/ai-agents.md).
 

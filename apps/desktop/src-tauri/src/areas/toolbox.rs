@@ -28,7 +28,7 @@ impl From<CheckError> for GuiError {
 
 /// The proxy of the settings, and the sites of this computer. Both are read
 /// each time: a check is rare, and the settings may have just changed.
-async fn surroundings() -> Result<(ResolvedProxy, Local), GuiError> {
+pub(super) async fn surroundings() -> Result<(ResolvedProxy, Local), GuiError> {
     blocking(|| {
         let dirs = crate::autostart::resolve_dirs()
             .ok_or_else(|| GuiError::internal("This user has no home folder."))?;

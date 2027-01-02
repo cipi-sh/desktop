@@ -31,6 +31,7 @@ mod render;
 mod tools;
 
 pub use error::ArgError;
+pub use tools::read_only_tools;
 
 /// The MCP protocol revision this server offers when a client requests one it
 /// does not support. Kept as its own constant (rather than indexing

@@ -177,7 +177,7 @@ describe("the connection", () => {
     await startDb({ db: "host_key" });
     const ws = await opened("harbourDb");
     expect(ws.state).toBe("failed");
-    expect(ws.sshStep).toEqual({ path: `/vault/ssh/${id("harbourWeb")}`, label: "Check the key in SSH" });
+    expect(ws.sshStep).toEqual({ path: `/ssh/${id("harbourWeb")}`, label: "Check the key in SSH" });
 
     await startDb({ db: "needs_answer" });
     const asking = await opened("harbourDb");

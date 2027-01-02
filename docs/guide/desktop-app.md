@@ -1,25 +1,36 @@
 # The desktop app
 
-Everything Cipi does, in one window: your local environment, your Cipi servers,
-your passwords and connections, your repositories, and the small tools of every day.
+Everything Cipi does, in one window: your local environment, what you plan and write
+about each project, your Cipi servers, your terminals, databases and passwords, your
+repositories and pictures, and the small tools of every day.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../screenshots/overview-dark.png">
   <img src="../screenshots/overview-light.png" alt="The Overview of Local: the sites, their PHP versions, and the services that run">
 </picture>
 
-The column on the left holds five **areas**, and each has its own pages beside it:
+The column on the left holds the **areas**, and each has its own pages beside it:
 
 | Area | What is in it |
 |---|---|
 | **Local** | Your `.test` sites, PHP, Node, databases, mail and insights. This page is about it. |
+| **AI Agent** | One assistant for all your projects: [AI Agent](ai-agent.md). |
+| **Brief** | What a project should become, for you and for the assistants: [Brief](brief.md). |
+| **Tasks** | The work of each project, done by you or by an assistant: [Tasks](tasks.md). |
+| **Docs** | How each project works, committed with its code: [Docs](docs.md). |
 | **Servers** | Your Cipi servers and the apps on them: [Servers](servers.md), and the [providers](providers.md) around them. |
-| **Vault** | Passwords, SSH connections and databases, in projects: [Vault](vault.md), [SSH](ssh.md), [Databases](databases.md). |
+| **SSH** | Terminals and files on any server: [SSH](ssh.md). |
+| **Databases** | A client for the databases here and on your servers: [Databases](databases.md). |
+| **API** | Requests, collections and checks, from the APIs of your sites: [API](api.md). |
+| **Passwords** | Passwords, tokens, notes and one-time codes, in projects: [Vault](vault.md). |
 | **Git** | Your repositories, and which server runs which branch: [Git](git.md). |
+| **Images** | Edit pictures, remove a background, make them lighter: [Images](images.md). |
+| **Security** | The problems of your sites, looked for all the time: [Security](security.md). |
 | **Toolbox** | Checks of a site and of a project, and tools to convert, generate and try: [Toolbox](toolbox.md). |
 
 Cipi reopens in the area you left. **⌘K** (`Ctrl+K`) finds anything in any of
-them: a page, a site, a server, a password.
+them: a page, a site, a server, a password. **⌘⌥1** to **⌘⌥9**, and **⌘⌥0**
+(`Ctrl+Alt`), go to the first ten.
 
 Local is a client of [`cipid`](daemon.md), the background service, as is the
 [`cipi-local`](../cli/README.md) command: what one changes, the other shows. The
@@ -45,22 +56,28 @@ stopped, it offers to start it and shows why it did not.
 
 ### Settings
 
-At the bottom of the left column.
+At the bottom of the left column. **Find a setting** at the top takes you to the one you
+name; the search of every page (`⌘K`) does too.
 
+- **Appearance and tools.** Light, dark or the system's; the menu bar icon; the style of the
+  window's buttons; the editor that **Editor** buttons open; and the terminal commands on
+  your `PATH`.
 - **Startup.** Whether the service and the app start when you log in, whether the
   app starts hidden, and whether the service starts and stops with the app.
-- **Appearance.** Light, dark or the system's; the menu bar icon; the style of the
-  window's buttons; and the editor that **Editor** buttons open.
-- **Application ports.** HTTP, HTTPS, DNS, mail and dumps. Saving restarts the
+- **Accounts.** Claude Code, Codex and Cursor: their subscriptions and API keys.
+- **MCP servers.** What those three can use in [every project](mcp-servers.md), and whether
+  [agents outside Cipi](ai-agents.md) may run it.
+- **Domains and ports.** Another ending than `.test` (see [Changing the TLD](dns.md#changing-the-tld)),
+  and the ports of HTTP, HTTPS, DNS, mail and dumps. Saving the ports restarts the
   service. HTTP and HTTPS are locked while ports 80 and 443 are granted: revert
   that in [Doctor](#doctor) first.
-- **Domain suffix.** Another ending than `.test`. See [Changing the TLD](dns.md#changing-the-tld).
-- **Integrations and security.** [AI agents](ai-agents.md), the terminal commands
-  on your `PATH`, and symlink protection.
-- **Network.** The outbound proxy of downloads and tools. See
+- **Every site.** Symlink protection, and the defaults of
+  [site processes](site-processes.md#global-defaults).
+- **Network proxy.** The outbound proxy of downloads and tools. See
   [Corporate networks](corporate-networks.md).
-- **Site processes.** The defaults of [site processes](site-processes.md#global-defaults).
-- **About.** Versions, updates and their channel, logs and diagnostics.
+- **About and updates.** Versions, updates and their channel, logs and diagnostics.
+
+What belongs to one site is in the **Settings** of [its page](site-page.md#the-settings-of-the-site).
 
 ### PHP
 
@@ -194,7 +211,7 @@ Two are enough: **⌘K** (`Ctrl+K`) goes to any page or thing by typing, and **�
 |---|---|---|---|
 | Command palette | `⌘K` | `Ctrl+K` | Search-and-run overlay for every page and action |
 | Shortcuts | `⌘/` | `Ctrl+/` | Show this list inside the app |
-| Go to an area | `⌥⌘1` … `⌥⌘5` | `Ctrl+Alt+1` … `Ctrl+Alt+5` | Local, Servers, Vault, Git, Toolbox |
+| Go to an area | `⌥⌘1` … `⌥⌘9`, `⌥⌘0` | `Ctrl+Alt+1` … `Ctrl+Alt+9`, `Ctrl+Alt+0` | The first ten of the column on the left |
 | Go to a page of Local | `⌘1` … `⌘9` | `Ctrl+1` … `Ctrl+9` | Jump straight to a sidebar page (see order below) |
 | Settings | `⌘,` | `Ctrl+,` | Open the Settings page |
 | Find | `⌘F` | `Ctrl+F` | Focus the page's filter box (Sites, the Live feed window's event filter) |

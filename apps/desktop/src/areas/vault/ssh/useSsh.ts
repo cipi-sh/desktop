@@ -1,4 +1,4 @@
-import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
+import { computed, effectScope, ref, watch, type ComputedRef, type Ref } from "vue";
 
 import type { ItemSummary } from "@/areas/vault/api";
 import { useVault } from "@/areas/vault/useVault";
@@ -43,10 +43,16 @@ async function refresh(): Promise<void> {
 
 /**
  * Everything the vault knows about SSH, one copy for the window. It is read
- * again whenever the vault's own lists are.
+ * again whenever the vault's own lists are, in a scope of its own: in that of
+ * the page that asked first it would stop when the page closes, and servers
+ * saved after that would have no name and no place in the list.
  */
 export function useSsh(): UseSsh {
   if (shared) return shared;
+  return (shared = effectScope(true).run(make) as UseSsh);
+}
+
+function make(): UseSsh {
   const vault = useVault();
   const items = computed(() => new Map(vault.items.value.map((i) => [i.id, i])));
 
@@ -67,7 +73,7 @@ export function useSsh(): UseSsh {
     },
     { immediate: true },
   );
-  shared = {
+  return {
     connections,
     keys: computed(() => joined(book.value?.keys)),
     knownHosts: computed(() => book.value?.known_hosts ?? []),
@@ -79,5 +85,4 @@ export function useSsh(): UseSsh {
     connection: (id) => (id ? byId.value.get(id) : undefined),
     projectName: (id) => vault.projects.value.find((p) => p.id === id)?.name,
   };
-  return shared;
 }

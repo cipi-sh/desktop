@@ -17,8 +17,14 @@ vi.mock("@/ipc/client", async (original) => ({
 }));
 
 import { TOOLS } from "../tools";
+import { forgetHandOver, handOver } from "../lib/handover";
 import { forgetAll } from "../lib/kept";
+import CertificateTool from "./CertificateTool.vue";
+import ChmodTool from "./ChmodTool.vue";
+import CompareTool from "./CompareTool.vue";
+import CronTool from "./CronTool.vue";
 import CurlTool from "./CurlTool.vue";
+import EncodeTool from "./EncodeTool.vue";
 import HashTool from "./HashTool.vue";
 import KeysTool from "./KeysTool.vue";
 import PasswordTool from "./PasswordTool.vue";
@@ -27,17 +33,20 @@ import ProjectTool from "./ProjectTool.vue";
 import RegexTool from "./RegexTool.vue";
 import RequestTool from "./RequestTool.vue";
 import SiteTool from "./SiteTool.vue";
+import TextTool from "./TextTool.vue";
 
 const mounted: VueWrapper[] = [];
 
 async function open(view: Parameters<typeof mount>[0], query: Record<string, string> = {}): Promise<VueWrapper> {
-  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] });
+  const router = createRouter({ history: createMemoryHistory(), routes: ["/", "/toolbox/:tool"].map((path) => ({ path, component: { render: () => null } })) });
   await router.push({ path: "/", query });
   const w = mount(view, { global: { plugins: [router] }, attachTo: document.body });
   mounted.push(w);
   await flushPromises();
   return w;
 }
+
+const button = (w: VueWrapper, label: string) => w.findAll("button").find((b) => b.text() === label)!;
 
 const page = (url: string, more: object = {}) => ({
   url, hops: [], status: 200, reason: "OK", version: "HTTP/2.0", headers: [["content-type", "text/html"]], body: "<title>Shop</title><h1>Shop</h1>", text: true,
@@ -46,6 +55,7 @@ const page = (url: string, more: object = {}) => ({
 
 beforeEach(() => {
   forgetAll();
+  forgetHandOver();
   call.mockReset().mockResolvedValue(null);
   Object.defineProperty(navigator, "clipboard", { value: { writeText: clipboard.mockReset().mockResolvedValue(undefined) }, configurable: true });
 });
@@ -79,7 +89,8 @@ describe("the site check", () => {
     await vi.waitFor(() => expect(w.find('[data-testid="site-report"]').exists()).toBe(true));
     expect(w.text()).toContain("Shop");
     expect(w.text()).toContain("This page is on your computer");
-    await w.findAll("button").find((b) => b.text() === "Copy the report")!.trigger("click");
+    await button(w, "Copy the report").trigger("click");
+    await flushPromises();
     expect(clipboard.mock.calls[0]?.[0]).toContain("https://blog.test");
   });
 
@@ -114,7 +125,46 @@ describe("the project check", () => {
   });
 });
 
+describe("going from a tool to the next", () => {
+  it("takes what is there along", async () => {
+    call.mockImplementation(async (cmd: string, args: { ask: { url: string } }) => {
+      if (cmd === "toolbox_certificate") throw { code: "no_tls", message: "It does not speak TLS." };
+      return cmd === "toolbox_request" ? page(args.ask.url) : null;
+    });
+    const site = await open(SiteTool, { url: "https://shop.example.com" });
+    await vi.waitFor(() => expect(site.find('[data-testid="next"]').exists()).toBe(true));
+    await button(site, "Check its certificate").trigger("click");
+    await flushPromises();
+    site.unmount();
+    mounted.length = 0;
+    await open(CertificateTool);
+    expect(call).toHaveBeenLastCalledWith("toolbox_certificate", { host: "shop.example.com", port: 443 });
+    expect(document.body.textContent).toContain("It does not speak TLS.");
+  });
+
+  it("looks up the PHP of a folder that is one of the sites", async () => {
+    call.mockImplementation(async (cmd: string) => (cmd === "toolbox_project" ? { env: null, versions: [], composer: false, lockfiles: [] } : cmd === "toolbox_lifecycle" ? [] : null));
+    handOver("project", "/srv/blog/.env");
+    await open(ProjectTool);
+    await vi.waitFor(() => expect(call).toHaveBeenCalledWith("toolbox_lifecycle", { product: "php" }));
+    expect(call).toHaveBeenCalledWith("toolbox_project", { path: "/srv/blog" });
+  });
+});
+
 describe("the request", () => {
+  it("keeps a curl command on many lines whole when it is pasted", async () => {
+    const w = await open(RequestTool);
+    const field = w.get<HTMLInputElement>('input[aria-label="Address"]');
+    const event = new Event("paste", { bubbles: true, cancelable: true });
+    Object.assign(event, { clipboardData: { getData: () => "curl https://shop.test/api \\\n  -u me:secret \\\n  -d 'a=1'" } });
+    field.element.dispatchEvent(event);
+    await flushPromises();
+    expect(field.element.value).toBe("https://shop.test/api");
+    await w.get("form").trigger("submit");
+    await flushPromises();
+    expect(call).toHaveBeenCalledWith("toolbox_request", { ask: expect.objectContaining({ method: "POST", body: "a=1", headers: expect.arrayContaining([["Authorization", "Basic bWU6c2VjcmV0"]]) }) });
+  });
+
   it("takes a curl command, and shows JSON tidy", async () => {
     call.mockResolvedValue(page("https://shop.test/api", { headers: [["content-type", "application/json"]], body: '{"a":1}' }));
     const w = await open(RequestTool);
@@ -129,6 +179,15 @@ describe("the request", () => {
 });
 
 describe("the ports", () => {
+  it("asks for the port written with the host", async () => {
+    call.mockImplementation(async (cmd: string) => (cmd === "toolbox_listening" ? [] : { state: "open", millis: 9 }));
+    const w = await open(PortsTool);
+    await w.get('input[aria-label="Host"]').setValue("https://server.example:8443/x");
+    await w.get("form").trigger("submit");
+    await flushPromises();
+    expect(call).toHaveBeenCalledWith("toolbox_knock", { host: "server.example", port: 8443 });
+  });
+
   it("says what a closed port and a silent one mean", async () => {
     const answers = [{ state: "closed" }, { state: "silent" }];
     call.mockImplementation(async (cmd: string) => (cmd === "toolbox_listening" ? [{ port: 3306, pid: 9, program: "mariadbd", addresses: ["127.0.0.1"] }] : answers.shift()));
@@ -148,6 +207,53 @@ describe("the ports", () => {
 });
 
 describe("the tools that work in the page", () => {
+  it("offer to decode what is encoded already", async () => {
+    const w = await open(EncodeTool);
+    await w.get("textarea").setValue("Y2FmZsOoIGUgbGF0dGU=");
+    await w.get('[data-testid="offer-decode"]').trigger("click");
+    expect(w.text()).toContain("caffè e latte");
+  });
+
+  it("put the lines back after changing them", async () => {
+    const w = await open(TextTool);
+    const text = w.get<HTMLTextAreaElement>("textarea");
+    await text.setValue("b\na\nb");
+    await button(w, "Sort").trigger("click");
+    expect(text.element.value).toBe("a\nb\nb");
+    await button(w, "Undo").trigger("click");
+    expect(text.element.value).toBe("b\na\nb");
+  });
+
+  it("say nothing was removed from an empty text", async () => {
+    const w = await open(CompareTool);
+    await w.findAll("textarea")[1]!.setValue("one\ntwo");
+    expect(w.text()).not.toContain("removed.");
+    expect(w.text()).not.toMatch(/\d+ lines? removed/);
+  });
+
+  it("write Laravel's schedule with the command of the line", async () => {
+    handOver("cron", "30 3 * * * cd /srv/shop && php artisan reports:send >> /dev/null 2>&1");
+    const w = await open(CronTool);
+    expect(w.get('[data-testid="cron-words"]').text()).toBe("At 03:30, every day");
+    expect(w.text()).toContain("Schedule::command('reports:send')->dailyAt('3:30');");
+  });
+
+  it("keep the sticky bit when a box is ticked", async () => {
+    const w = await open(ChmodTool);
+    await w.get("input").setValue("1777");
+    await w.get('input[aria-label="Others: Write"]').setValue(false);
+    expect(w.get<HTMLInputElement>("input").element.value).toBe("1775");
+  });
+
+  it("take the matches out when there is nothing to put in their place", async () => {
+    const w = await open(RegexTool);
+    await w.get("input").setValue("\\d");
+    await w.get("textarea").setValue("a1b2");
+    await w.get('[aria-label="Replace the matches"]').trigger("click");
+    await vi.waitFor(() => expect(w.text()).toContain("After replacing"));
+    await vi.waitFor(() => expect(w.findAll("pre, code, p").some((p) => p.text() === "ab")).toBe(true));
+  });
+
   it("find which hash was pasted, with or without a secret", async () => {
     const w = await open(HashTool);
     await w.get("textarea").setValue("hello");

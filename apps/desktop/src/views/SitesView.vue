@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import { ChevronDown, FileInput, FolderMinus, FolderPlus, Layers, Link2, Plus, SearchX, Trash2 } from "lucide-vue-next";
 
 import NewSiteDialog from "@/components/site-create/NewSiteDialog.vue";
@@ -50,15 +51,14 @@ import { useDaemon } from "@/composables/useDaemon";
 import { useOperations } from "@/composables/useOperations";
 import { loadPlatform, usePlatform } from "@/composables/usePlatform";
 import { usePoll } from "@/composables/usePoll";
+import { useSiteEdits } from "@/composables/useSiteEdits";
 import { useResource } from "@/composables/useResource";
-import { openSiteInEditor } from "@/composables/useSiteEditor";
 import { useTld } from "@/composables/useTld";
 import { useToast } from "@/composables/useToast";
 import { useWideLayout } from "@/composables/useWideLayout";
 import {
   applyMigration,
   applyProjectConfig,
-  clearPhp,
   createGroup,
   deleteGroup,
   exportProjectConfig,
@@ -67,7 +67,6 @@ import {
   migrationCandidates,
   nodeSites,
   openInBrowser,
-  openInTerminal,
   openPath,
   park,
   pickDirectory,
@@ -79,15 +78,11 @@ import {
   setSecure,
   setSiteFavourite,
   setSiteGroup,
-  setWebRoot,
-  setWordpressAutoLogin,
-  setFrontController,
   sitesAndParked,
   listTunnelProviders,
   startQuickTunnel,
   stopTunnel,
   tunnelStatus,
-  unlink,
   unpark,
 } from "@/ipc/client";
 import type {
@@ -101,10 +96,11 @@ import type {
 import { checkProviderStart, cleanupFailedMessage, cleanupUnknownMessage, siteShare, unsupportedProviderMessage } from "@/lib/share";
 
 const { t } = useI18n();
+const router = useRouter();
 const toast = useToast();
 const operations = useOperations();
 const { report } = useDaemon();
-const { home, supportsPathInstall } = usePlatform();
+const { home } = usePlatform();
 
 // Cached SWR resource shared with the Overview and the command palette (same
 // "sites" key + fetcher), so revisits render instantly instead of flashing.
@@ -304,14 +300,18 @@ async function openSite(name: string): Promise<void> {
   await toastOnError(t("sites.view.openSiteFailed"), () => openInBrowser(siteUrl(site, report.value)));
 }
 
-function openEditorFor(name: string): void {
-  if (supportsPathInstall.value) void openSiteInEditor(name);
+function openPage(name: string, tab: "code" | "setup"): void {
+  newSiteOpen.value = false;
+  void router.push({ name: "site", params: { name, tab } });
 }
 
-async function openTerminalFor(name: string): Promise<void> {
-  const site = siteByName(name);
-  if (!site) return;
-  await toastOnError(t("sites.view.openTerminalFailed"), () => openInTerminal(site.document_root));
+/** Opens the page of a site on its code, with a terminal when asked for. */
+function openEditorFor(name: string): void {
+  void router.push({ name: "site", params: { name, tab: "code" } });
+}
+
+function openTerminalFor(name: string): void {
+  void router.push({ name: "site", params: { name, tab: "code" }, query: { terminal: "1" } });
 }
 
 async function copyUrlOf(name: string): Promise<void> {
@@ -325,87 +325,8 @@ async function revealDir(dir: string): Promise<void> {
 }
 
 // ── site mutations ──
-async function toggleSecure(site: Site): Promise<void> {
-  const next = !site.secure;
-  rowBusy.value = `edit:${site.name}`;
-  try {
-    await setSecure(site.name, next);
-    toast.success(
-      next
-        ? t("sites.view.httpsEnabled", { domain: `${site.name}.${tld.value}` })
-        : t("sites.view.httpsDisabled", { domain: `${site.name}.${tld.value}` }),
-    );
-    await reload();
-  } catch (e) {
-    toast.error(t("sites.view.httpsFailed"), (e as IpcError).message);
-  } finally {
-    rowBusy.value = null;
-  }
-}
-
-async function changeSitePhp(site: SiteEntry, version: string): Promise<void> {
-  if (version === site.php && site.php_pinned) return;
-  rowBusy.value = `edit:${site.name}`;
-  try {
-    await setPhp(site.name, version);
-    toast.success(t("sites.view.phpSelected", { version, site: site.name }));
-    await reload();
-  } catch (e) {
-    toast.error(t("sites.view.phpFailed"), (e as IpcError).message);
-  } finally {
-    rowBusy.value = null;
-  }
-}
-
-async function clearSitePhp(site: SiteEntry): Promise<void> {
-  rowBusy.value = `edit:${site.name}`;
-  try {
-    await clearPhp(site.name);
-    toast.success(t("sites.view.phpFollowsDefault", { site: site.name }));
-    await reload();
-  } catch (e) {
-    toast.error(t("sites.view.phpFailed"), (e as IpcError).message);
-  } finally {
-    rowBusy.value = null;
-  }
-}
-
-async function changeSiteWebRoot(site: SiteEntry, path: string): Promise<void> {
-  const current = site.web_subpath ?? "";
-  if (path === current) return;
-  rowBusy.value = `edit:${site.name}`;
-  try {
-    await setWebRoot(site.name, path === "" ? null : path);
-    toast.success(
-      path === ""
-        ? t("sites.view.webRootReset", { site: site.name })
-        : t("sites.view.webRootChanged", { site: site.name }),
-    );
-    await reload();
-  } catch (e) {
-    toast.error(t("sites.view.webRootFailed"), (e as IpcError).message);
-  } finally {
-    rowBusy.value = null;
-  }
-}
-
-async function toggleFrontController(site: SiteEntry, enabled: boolean): Promise<void> {
-  if (enabled === site.uses_front_controller) return;
-  rowBusy.value = `edit:${site.name}`;
-  try {
-    await setFrontController(site.name, enabled);
-    toast.success(
-      enabled
-        ? t("sites.view.frontControllerEnabled", { site: site.name })
-        : t("sites.view.frontControllerDisabled", { site: site.name }),
-    );
-    await reload();
-  } catch (e) {
-    toast.error(t("sites.view.frontControllerFailed"), (e as IpcError).message);
-  } finally {
-    rowBusy.value = null;
-  }
-}
+const { toggleSecure, changeSitePhp, clearSitePhp, changeSiteWebRoot, toggleFrontController, changeWpAutoLogin, removeSite } =
+  useSiteEdits(reload, rowBusy);
 
 async function toggleFavourite(site: SiteEntry): Promise<void> {
   const next = !site.favourite;
@@ -480,30 +401,6 @@ async function createGroupAndMove(site: SiteEntry, name: string): Promise<void> 
     toast.error(t("sites.view.groupFailed"), (e as IpcError).message);
   } finally {
     await load({ force: true });
-    rowBusy.value = null;
-  }
-}
-
-async function changeWpAutoLogin(
-  site: SiteEntry,
-  enabled: boolean,
-  user: string | null,
-): Promise<void> {
-  if (enabled === (site.wp_auto_login ?? false) && (user ?? "") === (site.wp_auto_login_user ?? "")) {
-    return;
-  }
-  rowBusy.value = `edit:${site.name}`;
-  try {
-    await setWordpressAutoLogin(site.name, enabled, user);
-    toast.success(
-      enabled
-        ? t("sites.view.autoLoginEnabled", { site: site.name })
-        : t("sites.view.autoLoginDisabled", { site: site.name }),
-    );
-    await load({ force: true });
-  } catch (e) {
-    toast.error(t("sites.view.autoLoginFailed"), (e as IpcError).message);
-  } finally {
     rowBusy.value = null;
   }
 }
@@ -754,7 +651,10 @@ async function onLink(request: LinkRequest): Promise<void> {
       toast.error(t("sites.view.linkFailed"), (e as IpcError).message);
       return;
     }
-    toast.success(t("sites.view.linked", { site: name }));
+    toast.success(t("sites.view.linked", { site: name }), t("sites.view.linkedHint"), 12_000, {
+      label: t("sites.view.linkedSetUp"),
+      run: () => openPage(name, "setup"),
+    });
     await reload();
     void refreshCandidates();
     selectedName.value = name;
@@ -983,17 +883,8 @@ function openUnlink(s: Site): void {
 async function confirmUnlink(): Promise<void> {
   const s = unlinkTarget.value;
   if (!s) return;
-  rowBusy.value = `unlink:${s.name}`;
-  try {
-    await unlink(s.name);
-    toast.success(t("sites.view.removed", { site: s.name }));
-    await reload();
-  } catch (e) {
-    toast.error(t("sites.view.removeFailed"), (e as IpcError).message);
-  } finally {
-    rowBusy.value = null;
-    unlinkTarget.value = null;
-  }
+  await removeSite(s);
+  unlinkTarget.value = null;
 }
 
 // ── new site ──
@@ -1323,6 +1214,7 @@ const inspectorProps = computed(() => {
     />
 
     <NewSiteDialog
+      @page="openPage"
       v-model:open="newSiteOpen"
       :existing-names="siteNames"
       :parked-folders="parked"

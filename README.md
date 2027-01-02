@@ -15,7 +15,8 @@
 
 <p align="center">
   <a href="https://github.com/cipi-sh/desktop/releases/latest"><strong>Download</strong></a> ·
-  <a href="https://desktop.cipi.sh/">Local development</a> ·
+  <a href="https://desktop.cipi.sh/tour/">Product tour</a> ·
+  <a href="https://desktop.cipi.sh/">Site</a> ·
   <a href="docs/README.md">Guides</a> ·
   <a href="CHANGELOG.md">What's new</a> ·
   <a href="https://cipi.sh/docs/desktop-overview">Documentation</a>
@@ -62,8 +63,15 @@
 [Cipi](https://cipi.sh) turns a VPS into a place for Laravel, PHP and Node apps. This is its desktop companion, for the whole life of an app.
 
 - **[Local](docs/guide/desktop-app.md)**: every project in a folder at `https://<name>.test`, each with its own PHP and Node. MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Meilisearch and S3 storage, without Docker. Mail capture, Xdebug, insights on slow and repeated queries, public links and phones on your network. The [packages of the Cipi suites](docs/guide/suite.md), such as Larapilot and Partitura, go into a site with a click.
+- **[The page of a site](docs/guide/site-page.md)**: a wizard that gets it running (packages, database, HTTPS, mail, queue, scheduled tasks), an editor with terminals, its `.env`, and Claude Code, Codex or Cursor beside it with the subscription you have. It says what is online and what is not, deploys, and brings the online database here with the people in it made up.
+- **[Brief](docs/guide/brief.md)**, **[Tasks](docs/guide/tasks.md)** and **[Docs](docs/guide/docs.md)**: what a project should become, the work to get there, and how it works, in plain files beside the code. You write them, or the assistant does, and every assistant reads them. They work together with Larapilot and Partitura, or on their own.
+- **[AI Agent](docs/guide/ai-agent.md)**: one assistant over all your projects, which can also run Cipi.
+- **[MCP servers](docs/guide/mcp-servers.md)**: your error tracker, a browser, a script of yours. Add them once, for every project or for one, and Claude Code, Codex and Cursor all have them.
 - **[Servers](docs/guide/servers.md)**: what [cipi/gui](https://github.com/cipi-sh/gui) does, without a panel to host. Apps, deploys with their live output, domains and certificates, `.env`, databases, backups, and the server itself, through the [Cipi API](https://github.com/cipi-sh/api).
-- **[Vault](docs/guide/vault.md)**: passwords, one-time codes, [SSH connections](docs/guide/ssh.md) and [databases](docs/guide/databases.md), in projects, encrypted on your computer. With a terminal, SFTP, and a client for SQL and Redis that can go through SSH.
+- **[SSH](docs/guide/ssh.md)**, **[Databases](docs/guide/databases.md)** and **[Passwords](docs/guide/vault.md)**: a terminal with SFTP, a client for SQL and Redis that can go through SSH, and your passwords with their one-time codes. All in projects, encrypted on your computer.
+- **[API](docs/guide/api.md)**: requests, collections, environments and checks. It finds the APIs of your sites by itself, and reads and writes OpenAPI and Postman.
+- **[Security](docs/guide/security.md)**: every site looked at all the time, with [Checkpoint](https://checkpoint.web.ap.it) and more: packages, secrets, settings, code, and what it shows from outside. Each problem says how to solve it.
+- **[Images](docs/guide/images.md)**: remove a background, correct, crop, convert, and make the heavy pictures of a site lighter, without sending them anywhere.
 - **[Git](docs/guide/git.md)**: your repositories, and which server runs which branch.
 - **[Toolbox](docs/guide/toolbox.md)**: what is wrong with a page or a project and how to fix it, DNS and mail records, certificates, ports, and the converters and generators of every day.
 

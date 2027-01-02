@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { Audit, DnsAnswer, Release } from "../api";
-import { countLookups, hostOf, judgeMail, parents, readMail, readRegistration } from "./domain";
+import { countLookups, hostOf, judgeMail, parents, portOf, readMail, readRegistration } from "./domain";
 import { byUrgency, score, toMarkdown, type Finding } from "./findings";
-import { judgeAudit, judgeEnv, judgeVersions, releaseOf } from "./project";
+import { folderOf, judgeAudit, judgeEnv, judgeVersions, releaseOf } from "./project";
 
 const verdict = (list: Finding[], id: string): string | undefined => list.find((f) => f.id === id)?.verdict;
 const txt = (kind: string, ...values: string[]): DnsAnswer => ({ kind, problem: null, records: values.map((value) => ({ name: "example.com", kind, ttl: 60, value })) });
@@ -20,6 +20,25 @@ describe("findings", () => {
     expect(score([list[3]!])).toBeNull();
     expect(byUrgency(list).map((f) => f.id)).toEqual(["c", "b", "d", "a"]);
     expect(toMarkdown("Shop", [{ id: "x", title: "Security", findings: list }])).toContain("## Security (60/100)\n\n- **Fix**: Broken\n  - What to do: Mend it");
+  });
+});
+
+describe("hosts", () => {
+  it("are found in whatever is pasted", () => {
+    const hosts: Record<string, string> = {
+      "https://user:pw@shop.example.com:8443/x": "shop.example.com",
+      "https://example.com/@user": "example.com",
+      "https://example.com?email=a@b.test": "example.com",
+      "me@example.com": "example.com",
+      "Example.com.": "example.com",
+      "example.com:993": "example.com",
+      "https://[::1]:443/": "::1",
+    };
+    for (const [typed, host] of Object.entries(hosts)) expect(hostOf(typed).replace(/[[\]]/g, ""), typed).toBe(host);
+  });
+
+  it("keep their port", () => {
+    expect([portOf("example.com:993"), portOf("https://example.com:8443/x:1"), portOf("example.com"), portOf("[::1]:443"), portOf("https://a:1@b.test")]).toEqual([993, 8443, null, 443, null]);
   });
 });
 
@@ -70,6 +89,14 @@ it("reads what a registry says", () => {
 });
 
 describe("projects", () => {
+  it("are the folder of whatever path is pasted", () => {
+    const same = ["/srv/shop", "/srv/shop/", "'/srv/shop'", "/srv/shop/.env", "/srv/shop/composer.json", "file:///srv/shop/", "file:///srv/shop/artisan"];
+    for (const path of same) expect(folderOf(path), path).toBe("/srv/shop");
+    expect(folderOf("file:///srv/my%20shop")).toBe("/srv/my shop");
+    expect(folderOf("file:///srv/100%")).toBe("/srv/100%");
+    expect(folderOf("/")).toBe("/");
+  });
+
   const now = Date.UTC(2026, 11, 28);
   const laravel: Release[] = [
     { cycle: "13", eol: "2028-03-17", support: "2027-09-30", releaseDate: "2026-03-17" },

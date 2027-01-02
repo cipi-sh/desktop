@@ -339,6 +339,22 @@ pub(crate) struct Created {
     pub(crate) sequences: Vec<String>,
 }
 
+/// The tables that hold rows of another one, as partitions or by inheritance:
+/// the schema and the name of the other one, then their own.
+pub(crate) async fn parts(conn: &mut dyn Connection) -> Result<Vec<[String; 4]>, DbError> {
+    let sql = format!(
+        "SELECT n.nspname, p.relname, m.nspname, c.relname FROM pg_inherits i \
+         JOIN pg_class p ON p.oid = i.inhparent JOIN pg_namespace n ON n.oid = p.relnamespace \
+         JOIN pg_class c ON c.oid = i.inhrelid JOIN pg_namespace m ON m.oid = c.relnamespace \
+         WHERE c.relkind IN ('r', 'p') AND {OWN}"
+    );
+    let rows = fetch(conn, &sql, &[]).await?;
+    Ok(rows
+        .iter()
+        .map(|row| [row.text(0), row.text(1), row.text(2), row.text(3)])
+        .collect())
+}
+
 /// Writes the statements for a table or a view: `PostgreSQL` has no
 /// `SHOW CREATE TABLE`.
 pub(crate) async fn create(

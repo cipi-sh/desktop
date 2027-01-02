@@ -76,6 +76,10 @@ In **Local › Sites**, **New site** creates a Laravel, WordPress, Slim, CodeIgn
 or CakePHP project and serves it. **Add existing** serves projects you have: a
 folder of them, a single one, or those of [another tool](importing-from-other-tools.md).
 
+**Set up with the wizard**, on the site, does what is missing to make it run: packages,
+`.env`, HTTPS, database, mail, queue and scheduled tasks. **Code** opens it in the
+[editor](site-page.md), beside an assistant if you use one.
+
 Then, on the site: its PHP version, HTTPS, more [domains](../cli/domains.md), and
 **Share** to show it to someone.
 

@@ -46,10 +46,31 @@ export const SHOTS = [
   { name: "doctor", route: "/doctor", data: { diagnoses } },
   { name: "palette", route: "/sites", steps: async (page) => { await page.keyboard.press("Meta+k"); await page.keyboard.type("shop"); } },
   { name: "welcome", route: "/overview", options: { onboarding: "true" } },
-  guide("vault"),
-  guide("terminal"),
-  guide("database"),
-  guide("git"),
+  { name: "site-env", route: "/sites/crm/env", steps: (page) => page.waitForTimeout(900) },
+  { name: "setup-wordpress", route: "/sites/blog/setup", steps: (page) => page.getByTestId("setup-start").waitFor() },
+  {
+    name: "online-database",
+    route: "/sites/crm/online",
+    steps: async (page) => {
+      await page.getByTestId("bring-start").click();
+      await page.getByTestId("bring-columns").click();
+      await page.waitForTimeout(500);
+    },
+  },
+  {
+    name: "security-site",
+    route: "/security/crm",
+    steps: async (page) => {
+      await page.getByText("SQL put together from a variable").first().click();
+      await page.getByTestId("open-file").waitFor();
+    },
+  },
+  { name: "drawing", route: "/brief/portal", steps: async (page) => { await page.getByTestId("brief-drawing-card").first().click(); await page.getByTestId("draw-canvas").waitFor(); await page.waitForTimeout(900); } },
+  { name: "task", route: "/tasks/portal", steps: async (page) => { await page.getByTestId("task-card").filter({ hasText: "No more than three bookings" }).click(); await page.waitForTimeout(900); } },
+  { name: "api-found", route: "/api", steps: (page) => page.getByTestId("add-found").first().waitFor() },
+  { name: "images-site", route: "/images/site/crm", steps: (page) => page.waitForTimeout(1500) },
+  { name: "ssh", route: "/ssh", steps: async (page) => { await click(page, "Web 1"); await page.getByTestId("ssh-detail").waitFor(); } },
+  ...["site-setup", "site-code", "site-online", "agent", "mcp", "brief", "tasks", "docs", "api", "security", "images", "vault", "terminal", "database", "git"].map(guide),
   { name: "toolbox", route: "/toolbox" },
   { ...guide("toolbox"), name: "site-check" },
   guide("suite"),

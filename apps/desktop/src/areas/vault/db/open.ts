@@ -3,7 +3,7 @@ import type { Engine } from "../api";
 import { localId } from "./engines";
 import { chooseDatabase, OVERVIEW, workspace } from "./workspace";
 
-export const workspacePath = (id: string): string => `/vault/databases/${encodeURIComponent(id)}`;
+export const workspacePath = (id: string): string => `/databases/${encodeURIComponent(id)}`;
 
 /** Opens the workspace of a vault item of kind `database`. */
 export function openDatabase({ itemId, database }: { itemId: string; database?: string }): Promise<void> {

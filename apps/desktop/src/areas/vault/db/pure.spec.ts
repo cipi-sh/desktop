@@ -4,7 +4,7 @@ import type { ItemSummary, Project } from "../api";
 import type { Column, Found, Job, Objects, SavedQuery } from "./api";
 import { questionFor } from "./ask";
 import { dropsText } from "./changes";
-import { groups, recent } from "./connections";
+import { groups, lastUsed } from "./connections";
 import { localDatabases } from "./local";
 import { complete } from "./filters";
 import { clearHistory, readHistory, remember, type Past } from "./history";
@@ -164,10 +164,10 @@ describe("the list of connections", () => {
     ["nothing like it", "", []],
   ])("finds %j in %j", (text, environment, expected) => expect(shown(text, environment)).toEqual(expected));
 
-  it("shows recent ones only when the list is long", () => {
-    expect(recent(items)).toEqual([]);
+  it("has those used last, the latest first, and not those never used", () => {
+    expect(lastUsed(items)).toEqual([]);
     const many = Array.from({ length: 8 }, (_, i) => item(`c${i}`, { last_used_at: i || null }));
-    expect(recent(many).map((i) => i.name)).toEqual(["c7", "c6", "c5", "c4"]);
+    expect(lastUsed(many, 4).map((i) => i.name)).toEqual(["c7", "c6", "c5", "c4"]);
   });
 });
 

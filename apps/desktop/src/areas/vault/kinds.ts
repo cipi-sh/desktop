@@ -19,13 +19,17 @@ export const KINDS: Record<ItemKind, KindFacts> = {
   login: { kind: "login", one: "password", many: "Passwords", icon: Globe, path: "/vault/passwords" },
   token: { kind: "token", one: "token", many: "Tokens", icon: Ticket, path: "/vault/tokens" },
   note: { kind: "note", one: "note", many: "Notes", icon: FileText, path: "/vault/notes" },
-  ssh: { kind: "ssh", one: "SSH connection", many: "SSH", icon: SquareTerminal, path: "/vault/ssh" },
-  database: { kind: "database", one: "database", many: "Databases", icon: Database, path: "/vault/databases" },
-  ssh_key: { kind: "ssh_key", one: "SSH key", many: "SSH keys", icon: KeyRound, path: "/vault/ssh/keys" },
+  ssh: { kind: "ssh", one: "SSH connection", many: "SSH", icon: SquareTerminal, path: "/ssh" },
+  database: { kind: "database", one: "database", many: "Databases", icon: Database, path: "/databases" },
+  ssh_key: { kind: "ssh_key", one: "SSH key", many: "SSH keys", icon: KeyRound, path: "/ssh/keys" },
 };
 
 /** In the order of the sidebar and of the "New" menu. */
 export const KIND_ORDER: ItemKind[] = ["login", "token", "note", "ssh", "database", "ssh_key"];
+
+/** What the Passwords area is about. Servers, their keys and databases have
+ *  areas of their own. */
+export const SECRET_KINDS: ItemKind[] = ["login", "token", "note"];
 
 export const ENGINES: Record<Engine, string> = {
   mysql: "MySQL",

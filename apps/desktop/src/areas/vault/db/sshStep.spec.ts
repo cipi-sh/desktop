@@ -8,7 +8,7 @@ describe("sshStep", () => {
     ["host_key_changed", "Check the key in SSH"],
     ["needs_answer", "Open the server in SSH"],
   ])("leads to the SSH connection for %s", (code, label) => {
-    expect(sshStep(code, "a1b2")).toEqual({ path: "/vault/ssh/a1b2", label });
+    expect(sshStep(code, "a1b2")).toEqual({ path: "/ssh/a1b2", label });
   });
 
   it.each([

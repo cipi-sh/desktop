@@ -23,10 +23,13 @@ const BROWSER: [string, string][] = [["Accept", "text/html,application/xhtml+xml
 
 type Asker = typeof request;
 
-/** Runs every check of a page. `ask` is replaced in the specs. */
-export async function checkSite(address: string, localTld: string | null, ask: Asker = request): Promise<SiteReport> {
+/** Runs every check of a page, and tells what it is at. `ask` is replaced in the
+ *  specs. */
+export async function checkSite(address: string, localTld: string | null, ask: Asker = request, tell: (step: string) => void = () => undefined): Promise<SiteReport> {
+  tell("Reading the page");
   const answer = await ask({ url: address, follow: true, headers: BROWSER });
   const page = new Page(answer, localTld);
+  tell("Looking at its files, and for the ones that should not be public");
   const probes = await probe(page, ask);
   const groups: Group[] = [
     { id: "security", title: "Security", findings: security(page, probes) },

@@ -199,7 +199,7 @@ describe("MailView toolbar and setup", () => {
     expect(toastTitles()).toContain("Copied to clipboard");
     bodyButton("Change port").click();
     await flushPromises();
-    expect(push).toHaveBeenCalledWith("/general");
+    expect(push).toHaveBeenCalledWith("/general/network?at=ports");
     expect(document.body.textContent).not.toContain("Capture outgoing mail");
   });
 

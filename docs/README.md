@@ -9,12 +9,14 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 ## The app
 
 - [The desktop app](guide/desktop-app.md): its areas, the palette, the menu bar, settings, updates
-- [AI agents](guide/ai-agents.md): the MCP server
+- [MCP servers](guide/mcp-servers.md): what the assistants in Cipi can use, in every project or in one
+- [AI agents](guide/ai-agents.md): let an assistant outside of it use Cipi, through MCP
 - [Diagnostics](guide/diagnostics.md): when something does not work
 - [Behind a corporate network](guide/corporate-networks.md): proxies and certificates
 
 ## Local
 
+- [The page of a site](guide/site-page.md): the wizard, the editor, its settings, the assistant, what is online
 - [Sites](guide/sites.md), [PHP versions](guide/php-versions.md), [Node](guide/node.md), [HTTPS](guide/https.md), [DNS](guide/dns.md)
 - [Services](guide/services.md): databases, caches, search, storage
 - [Reverse proxies](guide/proxies.md), [access by localhost](guide/localhost-access.md), [sharing](guide/sharing.md)
@@ -24,17 +26,27 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 - [`.cipi.toml`, a project's file](guide/project-file.md), and [all its settings](project-file.md)
 - [Coming from Herd, Valet and others](guide/importing-from-other-tools.md)
 
-## Servers, Vault and Git
+## What you plan and write
+
+- [Brief](guide/brief.md): what a project should become
+- [Tasks](guide/tasks.md): its work, done by you or by an assistant
+- [Docs](guide/docs.md): how it works, committed with the code
+- [AI Agent](guide/ai-agent.md): one assistant for all your projects
+
+## Servers, connections and repositories
 
 - [Your servers](guide/servers.md): connect them, their apps, deploys, what runs where
 - [Providers](guide/providers.md): Cloudflare, Hetzner, AWS and 26 more
 - [The vault](guide/vault.md): passwords, one-time codes, projects, import and export
 - [SSH](guide/ssh.md): terminals, files, keys and jump hosts
 - [Databases](guide/databases.md): a client for SQL and Redis
+- [API](guide/api.md): requests, collections and checks, from and to OpenAPI and Postman
 - [Git](guide/git.md): your repositories, and the servers that run them
 
-## Toolbox
+## Security, images and tools
 
+- [Security](guide/security.md): the problems of your sites, looked for all the time
+- [Images](guide/images.md): edit pictures, remove a background, make them lighter
 - [The toolbox](guide/toolbox.md): checks of a site and of a project, and the small tools of every day
 
 ## Below the surface

@@ -146,7 +146,7 @@ export function healthRows(report: StatusReport): HealthRow[] {
       key: "dns",
       tone: "bad",
       text: t("overview.health.dnsUnbound", { port: dnsUnbound, tld }),
-      link: { label: t("overview.health.changePort"), to: "/general" },
+      link: { label: t("overview.health.changePort"), to: "/general/network" },
     });
   } else if (resolver === true) {
     healthy.push({ key: "resolver", tone: "ok", text: t("overview.health.resolverInstalled", { tld }) });
@@ -171,7 +171,7 @@ export function healthRows(report: StatusReport): HealthRow[] {
         http: report.web_unbound.http,
         https: report.web_unbound.https,
       }),
-      link: { label: t("overview.health.changePorts"), to: "/general" },
+      link: { label: t("overview.health.changePorts"), to: "/general/network" },
     });
   } else if (!portsReady(report)) {
     const ports = { http: report.http.bound, https: report.https.bound };

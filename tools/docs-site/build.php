@@ -27,13 +27,21 @@ require $src.'/helpers.php';
 
 $assets = [];
 @mkdir($out.'/assets/fonts', 0755, true);
-foreach (['site.css', 'site.js'] as $file) {
+foreach (['site.css', 'site.js', 'tour.js'] as $file) {
     $body = (string) file_get_contents($src.'/assets/'.$file);
     file_put_contents($out.'/assets/'.$file, $body);
     $assets[$file] = '/assets/'.$file.'?v='.substr(sha1($body), 0, 10);
 }
 foreach (glob($src.'/assets/fonts/*') ?: [] as $font) {
     copy($font, $out.'/assets/fonts/'.basename($font));
+}
+$films = json_encode(films(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+file_put_contents($out.'/assets/tours.json', $films."\n");
+$assets['tours.json'] = '/assets/tours.json?v='.substr(sha1($films), 0, 10);
+// The app of the product tour is made by `npm run tour:build` in apps/desktop: its address changes with what is in it.
+$assets['app'] = '/tour/app/index.html';
+if (! is_file($out.'/tour/app/index.html')) {
+    fwrite(STDERR, "! no site/tour/app: npm run tour:build in apps/desktop\n");
 }
 $GLOBALS['assets'] = $assets;
 
@@ -57,6 +65,7 @@ foreach ($pages as $path => $page) {
     ob_start();
     ($page['body'])();
     $content = (string) ob_get_clean();
+    $pages[$path]['picture'] = preg_match('~/img/shots/([a-z0-9-]+?)-dark~', $content, $m) === 1 ? $m[1] : 'sites';
     [$content, $toc] = anchor_headings($content, ($page['layout'] ?? 'docs') === 'docs');
     $page['toc'] = $toc;
     $GLOBALS['page'] = $page;
@@ -134,7 +143,7 @@ foreach ($pages as $path => $page) {
 file_put_contents($out.'/sitemap.xml', "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n{$urls}</urlset>\n");
 file_put_contents($out.'/robots.txt', "User-agent: *\nAllow: /\n\nSitemap: ".SITE."/sitemap.xml\n");
 
-$llms = "# Cipi Desktop\n\n> Cipi Desktop is an open-source (MIT) local development environment for PHP, for macOS (Apple silicon) and Linux (cipi-sh/desktop). A daemon in Rust serves the projects of a computer on .test names with HTTPS, natively and without containers: PHP 8.2 to 8.6 per site (7.4 to 8.1 as an opt-in), Node.js per site, MySQL, MariaDB, PostgreSQL, Redis, Valkey, MongoDB, Meilisearch, S3 storage and Reverb, mail capture, request insights with N+1 detection, Xdebug, sharing through Cloudflare, ngrok and zrok, LAN access, site processes, and one .cipi.toml per project. The same app has an encrypted vault, an SSH terminal with SFTP, a database client, Git and a toolbox; it can also run Cipi servers, which is optional. A command, cipi-local, does what the app does, and a local MCP server (off until turned on) serves AI agents. No account and no telemetry. It imports from Laravel Herd, Laravel Valet, Lerd, Flock and EnvKit. Based on Yerd by Forjed (MIT). Version ".VERSION.".\n\n"
+$llms = "# Cipi Desktop\n\n> Cipi Desktop is an open-source (MIT) desktop app for PHP developers, for macOS (Apple silicon) and Linux (cipi-sh/desktop). It is a local development environment, and the tools of a project in the same window. The environment: a daemon in Rust serves the projects of a computer on .test names with HTTPS, natively and without containers: PHP 8.2 to 8.6 per site (7.4 to 8.1 as an opt-in), Node.js per site, MySQL, MariaDB, PostgreSQL, Redis, Valkey, MongoDB, Meilisearch, S3 storage and Reverb, mail capture, request insights with N+1 detection, Xdebug, sharing through Cloudflare, ngrok and zrok, LAN access, site processes, and one .cipi.toml per project. Beside it: a wizard that sets up a cloned Laravel or WordPress project, an editor with terminals, an assistant (Claude Code, Codex or Cursor with the account of the user) on one project or on all, a brief, a board of tasks and the docs of each project as text files in its repository, a comparison with what is online and its database without the personal data, security checks of the sites, SSH with SFTP, a database client, an API client that finds OpenAPI files by itself, encrypted passwords and one-time codes, Git, an image editor and a toolbox. It can also run Cipi servers, which is optional. A command, cipi-local, does what the local environment does, and a local MCP server (off until turned on) serves AI agents. No account and no telemetry. It imports from Laravel Herd, Laravel Valet, Lerd, Flock and EnvKit. Based on Yerd by Forjed (MIT). Version ".VERSION.".\n\nA product tour, on the interface of the app with sample projects, is at ".SITE."/tour/.\n\n"
     .'Download the app: '.REPO.'/releases/latest. Without the app, for a server or a terminal: `'.INSTALL.'`. The whole documentation as one text file: '.SITE."/llms-full.txt\n";
 foreach (nav_sections() as $section => $paths) {
     $llms .= "\n## {$section}\n\n";
@@ -151,7 +160,7 @@ file_put_contents($out.'/llms-full.txt', preg_replace('/[ \t]+$/m', '', '# Cipi 
 file_put_contents($out.'/site.webmanifest', json_encode([
     'name' => 'Cipi Desktop',
     'short_name' => 'Cipi Desktop',
-    'description' => 'Local PHP on .test, without containers, for macOS and Linux.',
+    'description' => 'Your PHP projects on .test, and everything beside them, in one window.',
     'start_url' => '/',
     'display' => 'standalone',
     'background_color' => '#f2f4f1',
@@ -166,7 +175,7 @@ file_put_contents($out.'/site.webmanifest', json_encode([
 // The social cards og.mjs draws: one per page.
 $cards = [];
 foreach ($pages as $path => $page) {
-    $cards[] = ['slug' => og_slug($path), 'title' => $page['og']['title'] ?? $page['title'], 'kicker' => $page['og']['kicker'] ?? 'Cipi Desktop', 'path' => $path];
+    $cards[] = ['slug' => og_slug($path), 'title' => $page['og']['title'] ?? $page['title'], 'kicker' => $page['og']['kicker'] ?? 'Cipi Desktop', 'path' => $path, 'picture' => $page['picture'] ?? 'sites'];
 }
 @mkdir($out.'/og', 0755, true);
 file_put_contents($src.'/og-cards.json', json_encode($cards, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");

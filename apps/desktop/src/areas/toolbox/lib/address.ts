@@ -8,7 +8,7 @@ export function readAddress(text: string): Parts {
   let url: URL;
   const clean = text.trim();
   try {
-    url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(clean) && !/^[\w.-]+:\d+(\/|$)/.test(clean) ? clean : `https://${clean}`);
+    url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(clean) && !/^[\w.-]+:\d+([/?#]|$)/.test(clean) ? clean : `https://${clean}`);
   } catch {
     throw new Error("This is not an address.");
   }
@@ -34,7 +34,7 @@ function decode(text: string): string {
 
 /** The address with other parameters. */
 export function withQuery(text: string, query: readonly { name: string; value: string }[]): string {
-  const [before = "", hash] = text.trim().split("#");
+  const [, before = "", hash] = /^([^#]*)(?:#(.*))?$/s.exec(text.trim()) ?? [];
   const search = new URLSearchParams(query.filter((p) => p.name).map((p) => [p.name, p.value])).toString();
   return `${before.split("?")[0]}${search ? `?${search}` : ""}${hash === undefined ? "" : `#${hash}`}`;
 }

@@ -153,7 +153,7 @@ Windows is on the [roadmap](services.md). The plan routes `.test` via the Name R
 
 ## Changing the TLD
 
-Cipi serves `.test` by default. You can switch to another single-label TLD, such as `.cipi`, from **Settings ▸ Domain suffix** in the desktop app, or from a terminal:
+Cipi serves `.test` by default. You can switch to another single-label TLD, such as `.cipi`, from **Settings ▸ Domains and ports** in the desktop app, or from a terminal:
 
 ```sh
 sudo cipi-local tld set cipi-local    # serve sites on *.cipi

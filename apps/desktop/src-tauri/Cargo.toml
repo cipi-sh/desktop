@@ -28,6 +28,11 @@ cipi-vault    = { path = "../../../crates/cipi-vault" }
 # Without `image-data`: only text is copied.
 arboard       = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
 cipi-checks   = { path = "../../../crates/cipi-checks" }
+cipi-guard    = { path = "../../../crates/cipi-guard" }
+cipi-mcp      = { path = "../../../crates/cipi-mcp" }
+cipi-mcp-client = { path = "../../../crates/cipi-mcp-client" }
+cipi-image    = { path = "../../../crates/cipi-image" }
+base64        = { workspace = true }
 cipi-git      = { path = "../../../crates/cipi-git" }
 cipi-connectors = { path = "../../../crates/cipi-connectors" }
 cipi-remote   = { path = "../../../crates/cipi-remote" }
@@ -48,9 +53,12 @@ tauri-plugin-single-instance  = "2"
 tauri-plugin-opener           = "2"
 tauri-plugin-dialog           = "2"
 tauri-plugin-autostart        = "2"
+# What the watch over the sites finds while the window is closed. 2.5 asks for
+# a newer Tauri than the one the rest is tried with.
+tauri-plugin-notification     = "~2.4"
 
 interprocess = { workspace = true }
-tokio        = { workspace = true, features = ["rt", "rt-multi-thread", "io-util", "macros", "net", "sync", "time"] }
+tokio        = { workspace = true, features = ["rt", "rt-multi-thread", "io-util", "macros", "net", "process", "sync", "time"] }
 async-trait  = { workspace = true }
 tokio-util   = "0.7"
 futures-util = { version = "0.3", default-features = false }
@@ -62,6 +70,7 @@ serde_json   = { workspace = true }
 tracing            = { workspace = true }
 tracing-subscriber = { workspace = true }
 libc         = "0.2"
+nix          = { workspace = true }
 # Compare the GUI/daemon version (`env!("CARGO_PKG_VERSION")`) against the
 # last-registered daemon version for the upgrade self-repair + directional guard.
 semver       = { workspace = true }
@@ -74,6 +83,10 @@ sha2 = { workspace = true }
 # SVG QR codes for LAN and share URLs (the `qr_svg` command), the same crate
 # the CLI renders its terminal codes with.
 qrcode = { workspace = true }
+portable-pty = "0.9.0"
+ignore = "0.4.35"
+regex = "1.13.2"
+trash = "5.4.2"
 
 # Linux only: pin the GTK program name so the Wayland app_id matches our
 # .desktop entry (cipi-desktop.desktop) for the taskbar/dock icon, and reach the

@@ -1,6 +1,6 @@
 # Databases
 
-**Vault** → **Databases** is a client for MySQL, MariaDB, PostgreSQL, SQLite and Redis or Valkey: the ones on your servers, and the ones on your computer.
+**Databases**, in the left column, is a client for MySQL, MariaDB, PostgreSQL, SQLite and Redis or Valkey: the ones on your servers, and the ones on your computer.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../screenshots/database-dark.png">
@@ -61,3 +61,5 @@ Search keys by name or pattern, and read each one in the shape of its type. You 
 - **Copy to another database** sends tables from one connection to another of the same kind (MySQL and MariaDB are one).
 
 They go on while you do something else.
+
+To bring the database of a site that is online to this computer, with the people in it made up, use [the **Online** tab of the site](site-page.md#bring-the-online-database-here).

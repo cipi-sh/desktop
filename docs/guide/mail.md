@@ -25,7 +25,7 @@ capture and read what's been caught.
   at startup, or **Capture off**. Right after you toggle capture it reads
   **Restart Cipi to apply** until the daemon restarts.
 - **Setup** holds the **Capture outgoing mail** switch, the SMTP address with a
-  **Change port** link to Settings ▸ Application Ports (both changes take
+  **Change port** link to Settings ▸ Domains and ports (both changes take
   effect on the next daemon restart), and the Laravel `.env` mail keys
   (`MAIL_HOST`, `MAIL_PORT`, …) ready to copy, with an editable From name and
   address.

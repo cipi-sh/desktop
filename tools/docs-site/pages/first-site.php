@@ -23,7 +23,7 @@ return [
 
 <h2 id="new">A project that does not exist yet</h2>
 <p><strong>New site</strong> creates it and serves it: Laravel, WordPress, Slim, CodeIgniter or CakePHP. It installs what is missing on the way, Composer and Node included. See <a href="/docs/new-project/">New project</a>.</p>
-<?= clips(['new'], ['caption' => 'New site, from the button to the last field.']) ?>
+<?= film('new') ?>
 
 <h2 id="https">Turn HTTPS on</h2>
 <p>It is a switch in the details of the site, or one command:</p>

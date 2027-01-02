@@ -10,15 +10,23 @@ The window: Vue 3, TypeScript and Tailwind in `src/`, on Tauri v2 in
 `src/ipc/client.ts` calls a Tauri command, the command sends one request to
 `cipid`, and all behaviour is in the service and its crates.
 
-**Servers**, **Vault** and **Git** have nothing to do with the service. Each is a
+The other areas have nothing to do with the service. Each is a
 folder in `src/areas/` with its pages, its sidebar and its entries for the
 palette, and a file in `src-tauri/src/areas/` that maps commands to a crate:
 
 | Area | Crates |
 | --- | --- |
 | Servers | `cipi-remote`, `cipi-connectors` |
-| Vault | `cipi-vault`, `cipi-secrets`, `cipi-ssh`, `cipi-dbclient` |
+| SSH, Databases, Passwords | `cipi-vault`, `cipi-secrets`, `cipi-ssh`, `cipi-dbclient` |
 | Git | `cipi-git`, `cipi-connectors` |
+| Images | `cipi-image` |
+| Security | `cipi-guard` |
+| Toolbox | `cipi-checks` |
+| MCP servers, in the settings | `cipi-mcp-client` |
+
+**AI Agent**, **Brief**, **Tasks**, **Docs** and **API** have no crate: what they keep is
+in the files of a project, and the assistants are the programs of their makers
+(`assistants.rs`).
 
 An area is an `AreaModule` (`src/areas/types.ts`), listed in `src/areas/index.ts`.
 The rail, the routes, the palette and the shortcuts all follow from that list.

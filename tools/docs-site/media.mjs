@@ -1,6 +1,6 @@
 // The pictures of the site, from the ones that scripts/screenshots/shoot.mjs leaves in .shots:
 //
-//   site/img/shots/<name>-<theme>.webp        full size (2624 wide), what the clips zoom into and the lightbox opens
+//   site/img/shots/<name>-<theme>.webp        full size (2624 wide), what the lightbox opens
 //   site/img/shots/<name>-<theme>-1080.webp   1080 wide, what a page shows on a phone or in a narrow column
 //
 // and the icons of the site from site/brand/cipi-desktop-icon.svg. Run it when a picture or the icon changed, then

@@ -155,7 +155,7 @@ function onResize(event: PointerEvent): void {
 /** The page goes first, and takes the id in the route with it. */
 async function leave(): Promise<void> {
   const mine = ws.value;
-  await router.push("/vault/databases");
+  await router.push("/databases");
   await disconnect(mine);
 }
 const redisDatabase = computed(() => (ws.value.state === "open" && redis.value ? redisSpace(ws.value).database : 0));
@@ -187,7 +187,7 @@ const redisDatabase = computed(() => (ws.value.state === "open" && redis.value ?
 
     <component :is="local ? Through : VaultGate">
       <div class="flex h-9 shrink-0 items-center gap-2.5 border-b bg-card px-3 text-[12.5px]" :class="ws.opened?.environment === 'production' && 'border-b-destructive/60'">
-        <RouterLink to="/vault/databases" class="grid size-6 place-items-center text-muted-foreground hover:text-foreground" title="All databases" aria-label="All databases"><ArrowLeft class="size-4" /></RouterLink>
+        <RouterLink to="/databases" class="grid size-6 place-items-center text-muted-foreground hover:text-foreground" title="All databases" aria-label="All databases"><ArrowLeft class="size-4" /></RouterLink>
         <button v-if="ws.state === 'open'" type="button" :class="cn('grid size-6 place-items-center text-muted-foreground hover:text-foreground', showTree && 'bg-muted')" :title="showTree ? 'Hide the list' : 'Show the list'" :aria-label="showTree ? 'Hide the list' : 'Show the list'" :aria-pressed="showTree" @click="showTree = !showTree">
           <PanelLeft class="size-4" />
         </button>
@@ -208,7 +208,7 @@ const redisDatabase = computed(() => (ws.value.state === "open" && redis.value ?
           <p class="text-sm font-semibold">This connection is not in the vault</p>
           <p class="mt-1 text-[13px] text-muted-foreground">It may have been deleted, or moved to the trash.</p>
         </div>
-        <Button variant="outline" @click="router.push('/vault/databases')">All databases</Button>
+        <Button variant="outline" @click="router.push('/databases')">All databases</Button>
       </div>
       <div v-else-if="ws.state === 'connecting' || ws.state === 'idle'" class="flex flex-1 flex-col items-center justify-center gap-3 text-[13px] text-muted-foreground" role="status">
         <Spinner class="size-5" /> Connecting to {{ name }}

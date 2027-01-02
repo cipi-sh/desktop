@@ -29,8 +29,8 @@ return [
 <p>On an arm64 computer the files are called <code>Arm64</code> in place of <code>x86_64</code>, for Debian, Ubuntu and Fedora.</p>
 
 <h2 id="first-time">The first time</h2>
-<p>Cipi asks what you came for. For a local environment choose <strong>Set up this computer</strong>; the other two, a Cipi server and the vault, stay one click away.</p>
-<?= shot('welcome', 'The first screen: set up this computer, connect a Cipi server, or open the vault') ?>
+<p>Cipi asks what you came for. For a local environment choose <strong>Set up this computer</strong>; the other two, a Cipi server and your passwords, stay one click away.</p>
+<?= shot('welcome', 'The first screen: set up this computer, connect a Cipi server, or save your servers and passwords') ?>
 <ol>
   <li><strong>Install.</strong> The service, the newest PHP and the terminal commands, with one click.</li>
   <li><strong>Projects.</strong> Choose the folder you keep them in. Nothing is moved or changed.</li>

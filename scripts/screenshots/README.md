@@ -13,6 +13,10 @@ service that does not answer, `?onboarding=true` for the first run. A command th
 nothing answers yet is logged in the console as `unmocked`; add it to the file of
 its area.
 
+`npm run tour:build` makes the same thing into `site/tour/app`, for the product tour of
+[desktop.cipi.sh](../../tools/docs-site/README.md). `tour.js` is what only that one
+needs.
+
 ## Pictures
 
 ```bash

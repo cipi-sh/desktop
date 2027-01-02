@@ -25,12 +25,12 @@ export const router = createRouter({
       component: () => import("@/views/OverviewView.vue"),
     },
     {
-      // Settings (the page is labelled "Settings"; the route name stays
-      // "general" so the tray/links and the daemon-free set don't churn).
-      path: "/general",
+      // Settings, one section at a time. The route name stays "general" so the
+      // tray, the links and the daemon-free set do not change.
+      path: "/general/:section",
       name: "general",
       meta: { area: "settings" },
-      component: () => import("@/views/GeneralView.vue"),
+      component: () => import("@/areas/settings/SettingsView.vue"),
     },
     // `title` is the catalog key of each view's own PageHeader title, so the
     // daemon-down screen (rendered by AppShell when the socket is unreachable)
@@ -52,6 +52,13 @@ export const router = createRouter({
       name: "sites",
       meta: { title: "nav.sites" },
       component: () => import("@/views/SitesView.vue"),
+    },
+    {
+      // One site: its code, its settings, what is online.
+      path: "/sites/:name/:tab?",
+      name: "site",
+      meta: { title: "nav.sites", roomy: "full" },
+      component: () => import("@/areas/site/SitePage.vue"),
     },
     {
       path: "/tooling",
@@ -130,9 +137,9 @@ export const router = createRouter({
       meta: { title: "nav.doctor" },
       component: () => import("@/views/DoctorView.vue"),
     },
-    // The About page moved into Settings; the tray's About and "Update…" items
-    // still navigate to /about, so land them on Settings.
-    { path: "/about", redirect: "/general" },
+    { path: "/general", redirect: "/general/app" },
+    // The tray's About and "Update…" items navigate to /about.
+    { path: "/about", redirect: "/general/about" },
     ...AREAS.flatMap((area) => area.routes),
   ],
 });

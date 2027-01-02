@@ -2,20 +2,37 @@
 export interface Mode {
   /** Owner, group, others: read 4, write 2, execute 1. */
   digits: [number, number, number];
+  /** Before them: setuid 4, setgid 2, sticky 1. */
+  special?: number;
 }
 
 export function readMode(text: string): Mode | null {
-  const clean = text.trim();
-  const octal = /^0?([0-7])([0-7])([0-7])$/.exec(clean);
-  if (octal) return { digits: [Number(octal[1]), Number(octal[2]), Number(octal[3])] };
+  // A whole line of `ls -l` starts with it, and so does what follows `chmod`.
+  const clean = text.trim().replace(/^chmod\s+(-R\s+)?/, "").split(/\s+/)[0] ?? "";
+  const octal = /^([0-7])?([0-7])([0-7])([0-7])$/.exec(clean);
+  if (octal) return { digits: [Number(octal[2]), Number(octal[3]), Number(octal[4])], special: Number(octal[1] ?? 0) };
   const letters = /^[-dlbcps]?((?:[r-][w-][xsStT-]){3})[@+.]?$/.exec(clean)?.[1];
   if (!letters) return null;
   const digit = (part: string): number => (part[0] === "r" ? 4 : 0) + (part[1] === "w" ? 2 : 0) + (/[xst]/.test(part[2] ?? "") ? 1 : 0);
-  return { digits: [digit(letters.slice(0, 3)), digit(letters.slice(3, 6)), digit(letters.slice(6))] };
+  const special = [2, 5, 8].reduce((sum, at, i) => sum + (/[sStT]/.test(letters[at]!) ? [4, 2, 1][i]! : 0), 0);
+  return { digits: [digit(letters.slice(0, 3)), digit(letters.slice(3, 6)), digit(letters.slice(6))], special };
 }
 
-export const octal = (mode: Mode): string => mode.digits.join("");
-export const letters = (mode: Mode): string => mode.digits.map((d) => `${d & 4 ? "r" : "-"}${d & 2 ? "w" : "-"}${d & 1 ? "x" : "-"}`).join("");
+export const octal = (mode: Mode): string => `${mode.special || ""}${mode.digits.join("")}`;
+export const letters = (mode: Mode): string =>
+  mode.digits
+    .map((d, i) => {
+      const marked = (mode.special ?? 0) & [4, 2, 1][i]!;
+      const last = marked ? (i === 2 ? "t" : "s") : "x";
+      return `${d & 4 ? "r" : "-"}${d & 2 ? "w" : "-"}${d & 1 ? last : marked ? last.toUpperCase() : "-"}`;
+    })
+    .join("");
+
+/** What the digit before the others does. */
+export function specialOf(mode: Mode): string | null {
+  const does = [[4, "setuid: it runs as its owner"], [2, "setgid: what is made in the folder takes its group"], [1, "sticky: only the owner of a file can delete it"]] as const;
+  return does.filter(([bit]) => (mode.special ?? 0) & bit).map(([, text]) => text).join(". ") || null;
+}
 
 /** What to think of it for the files of a web application. */
 export function advice(mode: Mode): { tone: "ok" | "warn" | "bad"; text: string } {

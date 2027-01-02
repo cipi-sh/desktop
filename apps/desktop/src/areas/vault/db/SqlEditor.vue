@@ -8,7 +8,7 @@ import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } 
 import { defaultKeymap, history, historyField, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { json } from "@codemirror/lang-json";
 import { MariaSQL, MySQL, PostgreSQL, sql, SQLite, type SQLNamespace } from "@codemirror/lang-sql";
-import { bracketMatching, HighlightStyle, indentOnInput, syntaxHighlighting } from "@codemirror/language";
+import { bracketMatching, indentOnInput, syntaxHighlighting } from "@codemirror/language";
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState, Prec, StateEffect, StateField, type Extension } from "@codemirror/state";
 import {
@@ -22,8 +22,9 @@ import {
   placeholder as placeholderText,
   type DecorationSet,
 } from "@codemirror/view";
-import { tags as t } from "@lezer/highlight";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+
+import { codeHighlight as highlight, codeTheme as theme } from "@/lib/codeTheme";
 
 import type { Engine } from "../api";
 import type { Names } from "./api";
@@ -61,56 +62,6 @@ const host = ref<HTMLElement | null>(null);
 let view: EditorView | null = null;
 
 const DIALECTS = { mysql: MySQL, mariadb: MariaSQL, postgres: PostgreSQL, sqlite: SQLite, redis: SQLite };
-
-const color = (name: string): string => `hsl(var(--${name}))`;
-const highlight = HighlightStyle.define([
-  { tag: [t.keyword, t.operatorKeyword, t.modifier], color: color("brand"), fontWeight: "600" },
-  { tag: [t.string, t.special(t.string)], color: color("info") },
-  { tag: [t.number, t.bool, t.null, t.atom], color: color("warning") },
-  { tag: [t.typeName, t.standard(t.name)], color: color("info") },
-  { tag: t.propertyName, color: color("brand") },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: color("faint"), fontStyle: "italic" },
-  { tag: [t.operator, t.punctuation], color: color("muted-foreground") },
-]);
-const theme = EditorView.theme({
-  "&": { height: "100%", backgroundColor: "transparent", color: color("foreground"), fontSize: "12.5px" },
-  "&.cm-focused": { outline: "none" },
-  ".cm-scroller": { fontFamily: '"JetBrains Mono", ui-monospace, Menlo, monospace', lineHeight: "1.6" },
-  ".cm-content": { padding: "8px 0", caretColor: color("foreground") },
-  ".cm-line": { padding: "0 12px 0 10px" },
-  ".cm-gutters": { backgroundColor: "transparent", color: color("faint"), border: "none", paddingLeft: "6px" },
-  ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "transparent" },
-  "&.cm-focused .cm-activeLineGutter": { color: color("foreground") },
-  ".cm-cursor": { borderLeftColor: color("foreground"), borderLeftWidth: "2px" },
-  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
-    backgroundColor: "hsl(var(--live) / 0.3) !important",
-  },
-  ".cm-selectionMatch": { backgroundColor: "hsl(var(--live) / 0.18)" },
-  ".cm-matchingBracket, &.cm-focused .cm-matchingBracket": { backgroundColor: color("selected"), outline: "none" },
-  ".cm-statement": { boxShadow: `inset 2px 0 0 ${color("live")}` },
-  ".cm-problem": { textDecoration: `underline wavy ${color("destructive")}`, textUnderlineOffset: "3px" },
-  ".cm-placeholder": { color: color("faint") },
-  ".cm-tooltip": { border: `1px solid ${color("border")}`, backgroundColor: color("popover"), color: color("popover-foreground") },
-  ".cm-tooltip-autocomplete > ul": { fontFamily: '"JetBrains Mono", monospace', fontSize: "12px", maxHeight: "16em" },
-  ".cm-tooltip-autocomplete > ul > li": { padding: "3px 8px !important" },
-  ".cm-tooltip-autocomplete > ul > li[aria-selected]": { backgroundColor: color("accent"), color: color("accent-foreground") },
-  ".cm-completionMatchedText": { textDecoration: "none", color: color("brand"), fontWeight: "700" },
-  ".cm-completionDetail": { color: color("faint"), fontStyle: "normal", marginLeft: "1.5em" },
-  ".cm-panels": { backgroundColor: color("background"), color: color("foreground"), borderColor: color("border") },
-  ".cm-panel.cm-search": { padding: "6px 10px", fontFamily: "inherit", fontSize: "12px" },
-  ".cm-panel.cm-search label": { fontSize: "12px" },
-  ".cm-textfield": { border: `1px solid ${color("input")}`, backgroundColor: color("card"), fontSize: "12px", padding: "3px 6px" },
-  ".cm-button": {
-    backgroundImage: "none",
-    border: `1px solid ${color("input")}`,
-    backgroundColor: color("card"),
-    color: color("foreground"),
-    fontSize: "12px",
-    padding: "3px 8px",
-  },
-  ".cm-searchMatch": { backgroundColor: "hsl(var(--warning) / 0.25)" },
-  ".cm-searchMatch-selected": { backgroundColor: "hsl(var(--live) / 0.5)" },
-});
 
 const setMarks = StateEffect.define<{ active: { from: number; to: number } | null; problem: number | null }>();
 const marks = StateField.define<DecorationSet>({

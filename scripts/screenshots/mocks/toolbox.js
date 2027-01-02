@@ -196,7 +196,7 @@
     toolbox_password_hash: passwordHash,
     toolbox_password_verify: async ({ password }) => {
       await wait(250);
-      return password === "secret";
+      return password === "secret" || password === "password";
     },
     toolbox_project: project,
     toolbox_audit: audit,

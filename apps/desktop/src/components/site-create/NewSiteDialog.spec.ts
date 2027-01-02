@@ -461,13 +461,19 @@ describe("NewSiteDialog options and create", () => {
     );
   });
 
-  it("opens the new site in its resolved editor", async () => {
-    getInstalledIdes.mockResolvedValue([{ id: "zed", label: "Zed" }]);
+  it("goes on to the code of the new site, or to its setup", async () => {
     const w = await openDialog();
     await toOptions(w);
     await click(w, "Create site");
-    await click(w, "Open in editor");
-    expect(openInIde).toHaveBeenCalledWith("blog", "zed");
+    await click(w, "Set up");
+    await click(w, "Code");
+    expect(w.emitted("page")).toEqual([["blog", "setup"], ["blog", "code"]]);
+  });
+
+  it("opens the folder and the address of the new site", async () => {
+    const w = await openDialog();
+    await toOptions(w);
+    await click(w, "Create site");
     await click(w, "Finder");
     expect(openPath).toHaveBeenCalledWith("/srv/blog");
     await click(w, "Open site");
@@ -482,8 +488,8 @@ describe("NewSiteDialog options and create", () => {
     const footer = w
       .findAll("button")
       .map((b) => b.text().trim())
-      .filter((t) => ["Open in editor", "Finder", "WP Admin", "Open site"].includes(t));
-    expect(footer).toEqual(["Open in editor", "Finder", "WP Admin", "Open site"]);
+      .filter((t) => ["Code", "Finder", "WP Admin", "Set up", "Open site"].includes(t));
+    expect(footer).toEqual(["Code", "Finder", "WP Admin", "Set up", "Open site"]);
   });
 
   it("returns to Options with the form kept after a failed create", async () => {

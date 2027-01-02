@@ -38,6 +38,12 @@ export function madeAt(id: string): Date | null {
   return null;
 }
 
+/** The version of a UUID, or nothing when it is not one. */
+export function versionOf(id: string): number | null {
+  const found = /^[0-9a-f]{8}-[0-9a-f]{4}-([1-8])[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.exec(id.trim())?.[1];
+  return found ? Number(found) : null;
+}
+
 const LETTERS = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
 const DIGITS = "23456789";
 const SIGNS = "!#%&()*+,-./:;<=>?@[]^_{|}~";

@@ -274,20 +274,33 @@ describe("SiteInspector header and actions", () => {
     expect(w.get('[data-testid="inspector-path"]').text()).toBe("~/Code/blog/public");
   });
 
-  it("opens the site, a terminal and the folder", async () => {
-    hostPlatform.value = "macos";
+  it("opens the site in the browser and its folder", async () => {
     const w = mountInspector();
     await button(w, "Open site").trigger("click");
     expect(openInBrowser).toHaveBeenCalledWith("https://blog.test");
-    await button(w, "Terminal").trigger("click");
-    expect(openInTerminal).toHaveBeenCalledWith("/srv/blog");
-    await button(w, "Finder").trigger("click");
+    await w.get('[data-testid="inspector-path"]').trigger("click");
     expect(openPath).toHaveBeenCalledWith("/srv/blog");
   });
 
-  it("calls the folder button Files off macOS", () => {
+  it("keeps the code, the settings and the terminal inside the app", async () => {
     const w = mountInspector();
-    expect(button(w, "Files").exists()).toBe(true);
+    await button(w, "Code").trigger("click");
+    expect(routerPush).toHaveBeenLastCalledWith({ name: "site", params: { name: "blog", tab: "code" }, query: {} });
+    await button(w, ".env").trigger("click");
+    expect(routerPush).toHaveBeenLastCalledWith({ name: "site", params: { name: "blog", tab: "env" }, query: {} });
+    await button(w, "Terminal").trigger("click");
+    expect(routerPush).toHaveBeenLastCalledWith({ name: "site", params: { name: "blog", tab: "code" }, query: { terminal: "1" } });
+    expect(openInTerminal).not.toHaveBeenCalled();
+  });
+
+  it("calls the settings of WordPress by the name of their file", () => {
+    expect(button(mountInspector(wpSite()), "wp-config").exists()).toBe(true);
+  });
+
+  it("still opens the terminal app of the user, from the menu", async () => {
+    const w = mountInspector();
+    await pick(w, "Open in your terminal app");
+    expect(openInTerminal).toHaveBeenCalledWith("/srv/blog");
   });
 
   it("reflects and toggles the favourite star", async () => {
@@ -580,15 +593,15 @@ describe("SiteInspector menu", () => {
     await ide("vscode").trigger("click");
     await flushPromises();
     expect(setSiteIdeOverride).toHaveBeenCalledWith("blog", "vscode");
-    await button(w, "Editor").trigger("click");
+    await pick(w, "Open in your editor");
     expect(openInIde).toHaveBeenCalledWith("blog", "vscode");
   });
 
-  it("hides the Editor button and submenu on a platform with no launcher", async () => {
+  it("hides the editors on a platform with no launcher", async () => {
     hostPlatform.value = "windows";
     const w = mountInspector();
     await flushPromises();
-    expect(w.findAll("button").some((b) => b.text() === "Editor")).toBe(false);
+    expect(menuItems(w)).not.toContain("Open in your editor");
     expect(w.find("[data-ide]").exists()).toBe(false);
   });
 });

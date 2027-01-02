@@ -7,7 +7,7 @@ return [
     'lead' => 'Choose what it starts from and give it a name. Cipi runs the framework’s own installer, brings what is missing, and the site is in the browser.',
     'og' => ['title' => 'From nothing {to a site}', 'kicker' => 'Docs · Sites'],
     'body' => function () { ?>
-<?= clips(['new']) ?>
+<?= film('new') ?>
 <h2 id="starters">What you can start from</h2>
 <?= table(['Starter', 'What happens'], [
     ['<strong>Laravel</strong>', 'The Laravel installer, with your starter kit, tests, database and Node release'],

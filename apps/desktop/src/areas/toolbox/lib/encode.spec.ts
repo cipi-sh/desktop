@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { decode, encode, FORMS } from "./encode";
+import { decode, encode, FORMS, guessForm } from "./encode";
 
 describe("encoding", () => {
   it("comes back as it was", () => {
@@ -24,6 +24,18 @@ describe("encoding", () => {
     expect(() => decode("base64", "/w==")).toThrow("not text");
     expect(() => decode("url", "%zz")).toThrow("%");
     expect(() => decode("hex", "abc")).toThrow("pairs");
+  });
+
+  it("keeps the spaces and the lines around HTML", () => {
+    expect(decode("html", "\n  &lt;b&gt;\n")).toBe("\n  <b>\n");
+  });
+
+  it("sees what is encoded already, and leaves words alone", () => {
+    expect(guessForm("Y2FmZsOoIGUgbGF0dGU=")).toBe("base64");
+    expect(guessForm("caff%C3%A8%20e%20latte")).toBe("url");
+    expect(guessForm("&lt;b&gt;caff&egrave;&lt;/b&gt;")).toBe("html");
+    expect(guessForm("caff\\u00e8")).toBe("unicode");
+    for (const text of ["", "hello", "configuration", "100% cotton", "Hello world", "deadline"]) expect(guessForm(text), text).toBeNull();
   });
 
   it("does not run what it decodes", () => {

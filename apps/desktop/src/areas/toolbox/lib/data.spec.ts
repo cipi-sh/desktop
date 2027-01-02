@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { read, toJson, toPhp } from "./data";
+import { read, readJson, toJson, toPhp } from "./data";
 
 describe("JSON and PHP", () => {
   it("writes an array as Pint does", () => {
@@ -21,6 +21,16 @@ describe("JSON and PHP", () => {
     expect(() => read("['a' => env('APP_KEY')]")).toThrow("line 1");
     expect(() => read('["a" => "$secret"]')).toThrow("variable");
     expect(() => read("[1, 2] => 3")).toThrow();
+  });
+
+  it("changes nothing but the spaces when it tidies", () => {
+    const text = '{"10":"ten","2":"two","id":12345678901234567890,"price":1.0,"big":1e400}';
+    expect(toJson(readJson(text), 0).replace(/\n| (?=\S)/g, "")).toBe(text);
+    expect(toJson(read(text).data)).toContain('"id": 12345678901234567890,\n    "price": 1.0,');
+  });
+
+  it("says the line where JSON breaks", () => {
+    expect(() => read('{\n  "a": 1,\n  "b": oops\n}')).toThrow("line 3");
   });
 
   it("says where JSON breaks", () => {

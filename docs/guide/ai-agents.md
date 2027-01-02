@@ -8,10 +8,12 @@ apps produce.
 
 It is **off by default**. Nothing is exposed until you turn it on.
 
+For the other way round, servers that the assistants *in* Cipi can use, see
+[MCP servers](mcp-servers.md).
+
 ## Enable it
 
-Open Cipi → **Settings** → **Integrations and security** → **AI agents (MCP)** and turn on
-the switch.
+Open Cipi → **Settings** → **MCP servers** and turn on **Let agents run Cipi**, below the list.
 
 The switch writes `mcp_enabled` to your config; Cipi's daemon does not run a
 server for it. Each agent session runs a short-lived `cipi-local mcp` process that
@@ -35,7 +37,7 @@ That means:
 ## Register Cipi with your agent
 
 You only do this once. The `cipi-local` binary must be on your `PATH` - on macOS use
-Settings → Integrations and security → **Terminal CLI** → Install to put it there.
+Settings → Appearance and tools → **Terminal CLI** → Install to put it there.
 While the MCP server is on, **Connect an agent** on the same row shows the
 commands below with copy buttons.
 
@@ -131,12 +133,12 @@ agent is told as much and asked to verify the outcome directly (with
 ## Troubleshooting
 
 **The server shows as connected but every tool says it is disabled.** The toggle
-is off. Turn it on in Settings → Integrations and security; the running session picks it up on its
+is off. Turn it on in Settings → MCP servers; the running session picks it up on its
 next call.
 
 **The server fails to start / shows red.** The agent could not run `cipi-local mcp` -
 almost always `cipi-local` not being on the `PATH` the agent inherits. Install the
-Terminal CLI (Settings → Integrations and security), then restart the agent so it picks up the new
+Terminal CLI (Settings → Appearance and tools), then restart the agent so it picks up the new
 `PATH`.
 
 **Tools report the daemon is not running.** Cipi itself is stopped. Open the Cipi

@@ -15,8 +15,8 @@ export function databaseCommands(): Command[] {
   const { items, projects } = peekVault();
   const base = { group: GROUP, scopes: ["main"] as Command["scopes"], inPalette: true };
   const commands: Command[] = [
-    { ...base, id: "db:list", title: "Databases", icon: Database, keywords: "sql redis mysql postgres sqlite", run: (ctx) => ctx.push("/vault/databases") },
-    { ...base, id: "db:new", title: "New database connection", icon: Plus, keywords: "add sql redis", run: (ctx) => ctx.push("/vault/databases?new=1") },
+    { ...base, id: "db:list", title: "Databases", icon: Database, keywords: "sql redis mysql postgres sqlite", run: (ctx) => ctx.push("/databases") },
+    { ...base, id: "db:new", title: "New database connection", icon: Plus, keywords: "add sql redis", run: (ctx) => ctx.push("/databases?new=1") },
   ];
   const names = new Map(projects.value.map((p) => [p.id, p.name]));
   for (const item of items.value) {

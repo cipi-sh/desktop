@@ -1,0 +1,31 @@
+[package]
+name              = "cipi-mcp-client"
+version.workspace = true
+edition.workspace = true
+rust-version      = "1.85"
+license.workspace = true
+publish.workspace = true
+description       = "The MCP servers the assistants of the user get: reading what their pages give, trying them, and signing in to them."
+
+[dependencies]
+base64      = { workspace = true }
+cipi-checks = { path = "../cipi-checks" }
+cipi-core   = { path = "../cipi-core" }
+rand        = { workspace = true }
+reqwest     = { workspace = true, features = ["http2", "json"] }
+serde       = { workspace = true }
+serde_json  = { workspace = true, features = ["raw_value"] }
+sha2        = { workspace = true }
+shell-words = "1"
+thiserror   = { workspace = true }
+tokio       = { workspace = true, features = ["io-util", "macros", "net", "process", "rt", "time"] }
+toml        = { workspace = true }
+url         = "2"
+zip         = { workspace = true, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio    = { workspace = true, features = ["rt-multi-thread"] }
+
+[lints]
+workspace = true

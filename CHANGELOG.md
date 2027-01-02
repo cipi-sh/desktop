@@ -5,13 +5,77 @@ also the text of its GitHub release, and its first sentences are what the app
 shows under *What's new*. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [3.0.1] - unreleased
+## [3.1.0] - unreleased
 
-A security update: the libraries with published vulnerabilities are on their fixed
-versions. Nothing changes in how Cipi works.
+A site has a page of its own, so you can work on it without leaving Cipi: a wizard that
+sets it up, an editor with terminals and an assistant, its settings, and what is online.
+Around the code there are four new areas: Brief, for what a project should become; Tasks,
+for the work, done by you or by an assistant; Docs, for how it works; and AI Agent, one
+assistant for all your projects. API, Images and Security are new too, and SSH, Databases
+and Passwords are areas of their own. The libraries with published vulnerabilities are on
+their fixed versions.
+
+### Added
+
+- **Set up with the wizard**: what a site is missing, done in one go. Packages, `.env`,
+  HTTPS, the database, mail, Redis, the queue worker, the scheduled tasks and the front
+  end; for WordPress also its configuration, its installation and its login.
+- **The code of a site**, inside Cipi: files, tabs, search and replace, a check of PHP
+  when you save, Pint and Prettier, what changed since the last commit, and terminals with
+  the PHP and Node of the site.
+- **An assistant** beside the code: Claude Code, Codex or Cursor, with the subscription
+  you have or an API key. Every change can be undone, message by message.
+- **The .env of a site**, or its `wp-config.php`, with what does not fit how
+  the site is served and a button that corrects it.
+- **Online**: where the code is between here, the remote and the server, what differs, the
+  one thing to do next, and the steps for a site that is not online yet.
+- **The online database, here**, through SSH: as it is, or with the people in it made up.
+- **Brief**: a page of questions, thoughts, drawings and documents for each project, in
+  `.brief`. Assistants read it, and make the tasks from it. It also works before there is a
+  project, and hands over to Larapilot or Partitura where they are in use.
+- **Tasks**: a board for each project. Do a task yourself, give it to an assistant, or let
+  it work through the backlog; what it finishes waits for you to check it. The stories of
+  Larapilot and Partitura are on the same board.
+- **Docs**: the pages on how a project works, in `.docs`, committed with the code. An editor
+  with drawings, history, and a search over all the projects. A page says when the code it
+  talks about changed after it.
+- **AI Agent**: Claude Code, Codex or Cursor over all your projects at once. If you want, it
+  runs Cipi too.
+- **MCP servers** for Claude Code, Codex and Cursor, added once for all three: for every
+  project, for one, or for the whole team in `.mcp.json`. Paste an address, a command or
+  the JSON of its instructions, choose your own script, folder or `.mcpb` bundle, or take
+  the ones your other programs have. Cipi tries it, signs in, and shows its tools.
+- **API**: a client for APIs, with collections, environments and checks. It finds the APIs
+  of your sites, and reads and writes OpenAPI, Swagger and Postman.
+- **Security**: a watch over all your sites, in five stages, with Checkpoint for Laravel
+  and the releases of WordPress.org for WordPress. Each problem comes with the way to solve
+  it. It is off until you turn it on.
+- **Images**: remove the background, enhance, colours, looks, crop, tilt, and save as WebP,
+  AVIF, JPEG, PNG or ICO while you see what it weighs. The heavy pictures of a site are
+  made lighter together, and the code that names them follows.
+
+### Changed
+
+- **Settings** are in pages with names that say what is in them, and a search that takes
+  you to the one you need. What belongs to a site is together in its own **Settings**: PHP,
+  Node, HTTPS, folder, domains, processes and MCP servers.
+- **SSH, Databases and Passwords** are areas of their own, in place of Vault. The sidebar of
+  the first two lists every connection by project, with its name and address.
+- **Toolbox** starts from one box: write what you need, or paste what you have and it says
+  which tool reads it. Tools can be pinned, and every one has an example.
+- **Code** and **Terminal** of a site open inside Cipi. Your own editor is in the menu.
+
+### Fixed
+
+- A server saved after the SSH page had been closed once had no name in its tab, and was
+  not in the list.
+- The tools of the Toolbox read addresses with a password or an IPv6 host wrong, rounded
+  large numbers in JSON, and lost some options of `curl`.
 
 ### Security
 
+- **The MCP servers that come with a project** do not start until you look at them and say
+  yes, and again if they change. Claude Code would have started them without asking.
 - **TLS and certificates**: rustls 0.23.46 and rustls-webpki.
 - **The local DNS** answers with hickory-dns 0.26.
 - **Archives and S3 replies**: zip 9 and quick-xml 0.41. Dates: time 0.3.47 or later.

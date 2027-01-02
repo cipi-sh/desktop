@@ -311,6 +311,6 @@ describe("InsightsView", () => {
     const link = Array.from(document.body.querySelectorAll("button")).find((b) => b.textContent?.trim() === "Change port");
     link?.click();
     await flushPromises();
-    expect(routerPush).toHaveBeenCalledWith("/general");
+    expect(routerPush).toHaveBeenCalledWith("/general/network?at=ports");
   });
 });

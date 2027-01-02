@@ -17,10 +17,10 @@ const chrome = process.argv.find(a => a.startsWith('--chrome='))?.slice(9);
 const font = async f => `data:font/woff2;base64,${(await readFile(join(here, 'assets/fonts', f))).toString('base64')}`;
 const [sans, mono] = await Promise.all([font('SchibstedGrotesk.woff2'), font('JetBrainsMono.woff2')]);
 const logo = await readFile(join(root, 'site/brand/cipi-desktop-mark-dark.svg'), 'utf8');
-const shot = `data:image/webp;base64,${(await readFile(join(root, 'site/img/shots/sites-dark-1080.webp'))).toString('base64')}`;
+const shot = async name => `data:image/webp;base64,${(await readFile(join(root, `site/img/shots/${name}-dark-1080.webp`))).toString('base64')}`;
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const html = card => `<!DOCTYPE html><html><head><style>
+const html = async card => `<!DOCTYPE html><html><head><style>
 @font-face { font-family: Sans; src: url(${sans}) format('woff2'); font-weight: 400 900; }
 @font-face { font-family: Mono; src: url(${mono}) format('woff2'); font-weight: 100 800; }
 * { box-sizing: border-box; margin: 0; }
@@ -36,7 +36,7 @@ h1 b { color: #a3e635; font-weight: 800; }
 .url { position: absolute; left: 72px; bottom: 56px; font: 500 20px Mono, monospace; color: #8e9c93; }
 .bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 10px; background: #84cc16; }
 </style></head><body>
-<div class="shot"><img src="${shot}"></div>
+<div class="shot"><img src="${await shot(card.picture)}"></div>
 <div class="text"><div class="brand">${logo}<span>Cipi Desktop</span></div>
 <div class="kicker">${esc(card.kicker)}</div>
 <h1>${esc(card.title).replace(/\{(.+?)\}/g, '<b>$1</b>')}</h1></div>
@@ -46,7 +46,7 @@ await mkdir(join(root, 'site/og'), { recursive: true });
 const browser = await chromium.launch(chrome ? { executablePath: chrome, args: ['--no-sandbox'] } : {});
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 for (const card of cards) {
-  await page.setContent(html(card), { waitUntil: 'load' });
+  await page.setContent(await html(card), { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   await writeFile(join(root, 'site/og', `${card.slug}.png`), await page.screenshot({ type: 'png' }));
   process.stdout.write(`${card.slug} `);

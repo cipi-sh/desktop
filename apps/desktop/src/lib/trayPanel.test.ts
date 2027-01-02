@@ -152,7 +152,7 @@ describe("healthStrip", () => {
         ca: { trusted_system: false },
         web_unbound: { http: 80, https: 443 },
       } as Partial<StatusReport>),
-      { tone: "bad", text: "Couldn't bind web ports 80/443 — they're in use", to: "/general" },
+      { tone: "bad", text: "Couldn't bind web ports 80/443 — they're in use", to: "/general/network" },
     ],
     [
       "the first of several equally severe problems",
@@ -168,7 +168,7 @@ describe("healthStrip", () => {
         dns_unbound: 53,
         web_unbound: { http: 80, https: 443 },
       } as Partial<StatusReport>),
-      { tone: "bad", text: "Couldn't bind DNS port 53 — .test names won't resolve", to: "/general" },
+      { tone: "bad", text: "Couldn't bind DNS port 53 — .test names won't resolve", to: "/general/network" },
     ],
   ] as const)("%s", (_name, input, expected) => {
     expect(healthStrip(input)).toEqual(expected);

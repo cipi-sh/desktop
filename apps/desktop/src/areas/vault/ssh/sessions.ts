@@ -1,6 +1,7 @@
 import { computed, effectScope, markRaw, reactive, ref, watch, type ComputedRef, type Ref } from "vue";
 
 import type { Environment } from "@/areas/vault/api";
+import { peekVault } from "@/areas/vault/useVault";
 
 import { sshConnect, sshDisconnect, sshDisconnectAll, type ShellEnd, type SshSource } from "./api";
 import { useAttempt, type Attempt, type AttemptHandle } from "./attempt";
@@ -188,20 +189,37 @@ function closed(session: Session, reason: string): void {
 }
 
 /** Copies what the vault says now. It may have been read, or renamed, since
- *  the tab opened. */
+ *  the tab opened. The vault's list knows a name before the details come. */
 function describe(session: Session): void {
+  if (!session.itemId) return;
   const known = useSsh().connection(session.itemId);
-  if (!known) return;
-  session.name = known.name;
-  session.address = address(known);
-  session.environment = known.environment;
+  const listed = known ?? peekVault().items.value.find((i) => i.id === session.itemId);
+  if (!listed) return;
+  session.name = listed.name;
+  session.address = known ? address(known) : listed.detail;
+  session.environment = listed.environment;
+}
+
+/** What each tab is called. Two tabs on one server are told apart. */
+export function tabNames(list: readonly Pick<Session, "key" | "name" | "address">[]): Map<string, string> {
+  const seen = new Map<string, number>();
+  return new Map(
+    list.map((s) => {
+      const name = s.name || s.address || "Server";
+      const nth = (seen.get(name) ?? 0) + 1;
+      seen.set(name, nth);
+      return [s.key, nth > 1 ? `${name} (${nth})` : name];
+    }),
+  );
 }
 
 function open(source: SshSource, view: SessionView = "terminal"): Session {
   if (!started) {
     started = true;
     void sshDisconnectAll().catch(() => {});
-    effectScope(true).run(() => watch(useSsh().connections, () => sessions.value.forEach(describe)));
+    const { connections } = useSsh();
+    const { items } = peekVault();
+    effectScope(true).run(() => watch([connections, items], () => sessions.value.forEach(describe)));
   }
   const shown = source.kind === "adhoc" ? address(source) : source.kind === "draft" ? address(source.data) : "";
   const session: Session = reactive({
@@ -228,6 +246,7 @@ function open(source: SshSource, view: SessionView = "terminal"): Session {
   );
   session.attempt = handle.attempt;
   handles.set(session.key, handle);
+  describe(session);
   sessions.value.push(session);
   void connect(session);
   return session;

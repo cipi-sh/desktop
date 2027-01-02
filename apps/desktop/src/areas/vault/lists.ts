@@ -1,6 +1,6 @@
 /** What the vault's lists show, as pure functions of the items. */
 import type { ItemKind, ItemSummary, Project } from "./api";
-import { ENGINES, ENVIRONMENTS, KINDS } from "./kinds";
+import { ENGINES, ENVIRONMENTS, KINDS, SECRET_KINDS } from "./kinds";
 
 export type Section = "all" | "favourites" | "recent" | "login" | "token" | "note" | "trash";
 export type Sort = "name" | "used" | "changed" | "created";
@@ -29,9 +29,10 @@ const byName = (a: ItemSummary, b: ItemSummary): number =>
 
 export function sectionItems(items: readonly ItemSummary[], section: Section): ItemSummary[] {
   if (section === "all" || section === "trash") return [...items];
-  if (section === "favourites") return items.filter((i) => i.favorite);
+  const secret = items.filter((i) => SECRET_KINDS.includes(i.kind));
+  if (section === "favourites") return secret.filter((i) => i.favorite);
   if (section === "recent") {
-    return items
+    return secret
       .filter((i) => i.last_used_at !== null)
       .sort((a, b) => (b.last_used_at ?? 0) - (a.last_used_at ?? 0))
       .slice(0, RECENT);

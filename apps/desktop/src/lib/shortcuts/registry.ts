@@ -99,12 +99,22 @@ export const VIEW_TARGETS: { path: string; titleKey: string; digit?: number }[] 
   { path: "/doctor", titleKey: "nav.doctor", digit: 9 },
 ];
 
-/** The rail's areas in order: Command+Option+1 to 5 (Control+Alt on Linux). */
+/** The rail's areas in order: Command+Option+1 to 9, then 0 (Control+Alt on
+ *  Linux). Those after the tenth have no shortcut. */
 export const AREA_TARGETS: { id: string; label: string; path: string }[] = [
   { id: "local", label: "Local", path: "/overview" },
+  { id: "agent", label: "AI Agent", path: "/agent" },
+  { id: "brief", label: "Brief", path: "/brief" },
+  { id: "tasks", label: "Tasks", path: "/tasks" },
+  { id: "docs", label: "Docs", path: "/docs" },
   { id: "servers", label: "Servers", path: "/servers" },
-  { id: "vault", label: "Vault", path: "/vault" },
+  { id: "ssh", label: "SSH", path: "/ssh" },
+  { id: "databases", label: "Databases", path: "/databases" },
+  { id: "api", label: "API", path: "/api" },
+  { id: "vault", label: "Passwords", path: "/vault/passwords" },
   { id: "git", label: "Git", path: "/git" },
+  { id: "images", label: "Images", path: "/images" },
+  { id: "security", label: "Security", path: "/security" },
   { id: "toolbox", label: "Toolbox", path: "/toolbox" },
 ];
 
@@ -153,7 +163,8 @@ export function buildCommands(): Command[] {
     title: `Go to ${area.label}`,
     group: "Go to",
     icon: AREA_ICONS[area.id],
-    chord: { mod: true, alt: true, code: `Digit${i + 1}` },
+    // There are ten digits.
+    chord: i < 10 ? { mod: true, alt: true, code: `Digit${(i + 1) % 10}` } : undefined,
     scopes: ["main"],
     inPalette: true,
     run: (ctx) => ctx.push(area.path),

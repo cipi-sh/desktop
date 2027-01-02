@@ -1,0 +1,70 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`what goes out > is written for curl 1`] = `
+"curl -X POST 'https://a.b/c' \\
+  -H 'X-It: it'\\''s' \\
+  -H 'Content-Type: application/json' \\
+  --data-raw '{"a":"it'\\''s"}'"
+`;
+
+exports[`what goes out > is written for fetch 1`] = `
+"const response = await fetch("https://a.b/c", {
+  method: "POST",
+  headers: {
+    "X-It": "it's",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    "a": "it's"
+  }),
+});
+
+const data = await response.json();"
+`;
+
+exports[`what goes out > is written for laravel 1`] = `
+"use Illuminate\\Support\\Facades\\Http;
+
+$response = Http::withHeaders([
+    'X-It' => 'it\\'s',
+])
+    ->post('https://a.b/c', [
+        'a' => 'it\\'s',
+    ]);
+
+$response->throw()->json();"
+`;
+
+exports[`what goes out > is written for php 1`] = `
+"<?php
+
+$curl = curl_init('https://a.b/c');
+curl_setopt_array($curl, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_CUSTOMREQUEST => 'POST',
+    CURLOPT_HTTPHEADER => [
+        'X-It: it\\'s',
+        'Content-Type: application/json',
+    ],
+    CURLOPT_POSTFIELDS => '{"a":"it\\'s"}',
+]);
+
+$body = curl_exec($curl);
+$status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);"
+`;
+
+exports[`what goes out > is written for python 1`] = `
+"import requests
+
+response = requests.request(
+    "POST",
+    "https://a.b/c",
+    headers={
+      "X-It": "it's",
+      "Content-Type": "application/json"
+    },
+    data="{\\"a\\":\\"it's\\"}".encode(),
+)
+
+data = response.json()"
+`;

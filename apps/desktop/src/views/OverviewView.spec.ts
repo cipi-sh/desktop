@@ -190,7 +190,7 @@ let router: Router;
 async function mountView(): Promise<VueWrapper> {
   router = createRouter({
     history: createMemoryHistory(),
-    routes: ["/overview", "/sites", "/services", "/doctor", "/general", "/php", "/node", "/tooling", "/mail"].map((path) => ({
+    routes: ["/overview", "/sites", "/services", "/doctor", "/general/network", "/php", "/node", "/tooling", "/mail"].map((path) => ({
       path,
       component: { template: "<div />" },
     })),
@@ -364,7 +364,7 @@ describe("OverviewView states", () => {
     expect(card.get("h2").text()).toBe("0 of 62 sites .test");
     const bad = card.get('[data-tone="bad"]');
     expect(bad.text()).toContain("Couldn't bind web ports 8080/8443");
-    expect(bad.get("a").attributes("href")).toBe("/general");
+    expect(bad.get("a").attributes("href")).toBe("/general/network");
     expect(bad.get("a").text()).toBe("Change ports");
   });
 

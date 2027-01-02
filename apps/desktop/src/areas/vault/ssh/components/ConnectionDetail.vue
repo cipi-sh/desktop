@@ -229,7 +229,7 @@ async function trash(): Promise<void> {
         <div class="flex gap-4 px-4 py-2.5">
           <dt class="w-32 shrink-0 text-muted-foreground">Signs in with</dt>
           <dd class="min-w-0">
-            <RouterLink v-if="key" :to="`/vault/ssh/keys/${key.id}`" class="flex items-center gap-1.5 hover:text-brand">
+            <RouterLink v-if="key" :to="`/ssh/keys/${key.id}`" class="flex items-center gap-1.5 hover:text-brand">
               <KeyRound class="size-3.5 text-muted-foreground" aria-hidden="true" /> {{ key.name }}
             </RouterLink>
             <span v-else-if="connection.method === 'key'" class="text-destructive">

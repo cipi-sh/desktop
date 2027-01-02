@@ -8,18 +8,20 @@ return [
     'og' => ['title' => 'No account. {No telemetry.}', 'kicker' => 'Docs · Under the hood'],
     'body' => function () { ?>
 <h2 id="stays">What stays here</h2>
-<p>Your projects, the databases, the captured mail, the requests that Insights records, the vault: all of it is in files on your disk. The app does not report what you do, nor how often, to anybody.</p>
+<p>Your projects, the databases, the captured mail, the requests that Insights records, your passwords: all of it is in files on your disk. The app does not report what you do, nor how often, to anybody.</p>
 
 <h2 id="leaves">What goes out</h2>
 <?= table(['When', 'To whom'], [
     ['It looks for a new version of itself, every few hours', 'GitHub'],
     ['You install PHP, a service or a tool, or it looks for their updates', 'GitHub, nodejs.org, go.dev, getcomposer.org, npm, MongoDB, ngrok'],
     ['You share a site', 'Cloudflare, ngrok or zrok, whichever you chose: the visits pass through them'],
-    ['You check a project', 'osv.dev and endoflife.date, with the names and versions of its packages'],
+    ['You write to <a href="/docs/assistant/">an assistant</a>', 'The company that makes it, with your account: what you write, and the files it reads'],
+    ['You check a project, or turn on the watch of <a href="/docs/security/">Security</a>', 'osv.dev, Packagist, php.net, endoflife.date and WordPress.org, with the names and versions of its packages'],
+    ['You send a request from <a href="/docs/api/">API</a>', 'The address you wrote'],
     ['You use a tool of the <a href="/docs/toolbox/">toolbox</a> that looks something up', 'The one written under its title'],
     ['You connect a server', 'That server, and nobody else'],
 ]) ?>
-<p>Behind a company proxy, <strong>Settings</strong> › <strong>Network</strong>, or <code>cipi-local network proxy --help</code>.</p>
+<p>Behind a company proxy, <strong>Settings</strong> › <strong>Network proxy</strong>, or <code>cipi-local network proxy --help</code>.</p>
 
 <h2 id="checked">What it downloads is checked</h2>
 <p>PHP and Cipi itself are signed: a file with the wrong signature or the wrong sum is not installed. On macOS the app is notarized by Apple.</p>

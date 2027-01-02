@@ -10,7 +10,10 @@ import PageHeader from "@/components/PageHeader.vue";
 import ShortcutsCheatSheet from "@/components/ShortcutsCheatSheet.vue";
 import AreaRail from "@/components/shell/AreaRail.vue";
 import { AREAS } from "@/areas";
+import { settingCommands } from "@/areas/settings/sections";
+import SettingsNav from "@/areas/settings/SettingsNav.vue";
 import { useDaemon } from "@/composables/useDaemon";
+import { SIDEBAR_KEY, useSidebar } from "@/composables/useSidebar";
 import { OPEN_PALETTE_KEY } from "@/lib/shortcuts/registry";
 import { useShortcuts } from "@/lib/shortcuts/useShortcuts";
 import { useSiteCommands } from "@/lib/shortcuts/useSiteCommands";
@@ -21,12 +24,17 @@ const { unreachable } = useDaemon();
 const { paletteOpen, cheatSheetOpen, commands, run, openPalette } = useShortcuts("main");
 const siteCommands = useSiteCommands(paletteOpen);
 const areaCommands = computed(() =>
-  paletteOpen.value ? AREAS.flatMap((area) => area.commands?.() ?? []) : [],
+  paletteOpen.value ? [...AREAS.flatMap((area) => area.commands?.() ?? []), ...settingCommands()] : [],
 );
 const paletteCommands = computed(() => [...commands, ...areaCommands.value, ...siteCommands.value]);
 
-/** The current area's own sidebar; Settings has none. */
-const areaNav = computed(() => AREAS.find((a) => a.id === (route.meta.area ?? "local"))?.nav);
+/** The current area's own sidebar. Settings is not one of the areas. */
+const areaNav = computed(() => (route.meta.area === "settings" ? SettingsNav : AREAS.find((a) => a.id === (route.meta.area ?? "local"))?.nav));
+
+/** Every page's toolbar has the button that folds the sidebar. */
+const sidebar = useSidebar();
+const sidebarShown = sidebar.shown;
+provide(SIDEBAR_KEY, { ...sidebar, available: computed(() => !!areaNav.value) });
 
 // Every view's PageHeader toolbar injects this to open the palette from its
 // search trigger, the same as the ⌘K / Ctrl+K chord.
@@ -67,7 +75,7 @@ const pageTitle = computed(() =>
 <template>
   <div class="flex h-full w-full overflow-hidden">
     <AreaRail />
-    <component :is="areaNav" v-if="areaNav" />
+    <component :is="areaNav" v-if="areaNav && sidebarShown" />
 
     <!-- Clip, don't scroll: every routed view is `h-full` and owns its own
          inner `overflow-y-auto`, so a scroll container here would be a second,

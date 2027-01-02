@@ -25,7 +25,30 @@ export interface PaneState {
   found: { index: number; count: number };
 }
 
+/** Where a terminal's shell is: over SSH, unless told otherwise. */
+export interface Wire {
+  open: (
+    session: string,
+    size: { columns: number; rows: number },
+    directory: string | null,
+    onOutput: (bytes: Uint8Array) => void,
+    onEnd: (end: ShellEnd) => void,
+  ) => Promise<string>;
+  write: (shell: string, text: string) => Promise<void>;
+  resize: (shell: string, columns: number, rows: number) => Promise<void>;
+  ack: (shell: string, bytes: number) => Promise<void>;
+  close: (shell: string) => Promise<void>;
+}
+const SSH_WIRE: Wire = {
+  open: sshShellOpen,
+  write: sshShellWrite,
+  resize: sshShellResize,
+  ack: sshShellAck,
+  close: sshShellClose,
+};
+
 export interface PaneHooks {
+  wire?: Wire;
   /** Text to paste. Returns whether it may go in now. */
   mayPaste: (text: string) => boolean;
   focused: () => void;
@@ -113,6 +136,7 @@ const SEARCH = {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function createPane(hooks: PaneHooks): Pane {
+  const wire = hooks.wire ?? SSH_WIRE;
   const term = new Terminal({
     allowProposedApi: true,
     cursorBlink: true,
@@ -164,7 +188,7 @@ export function createPane(hooks: PaneHooks): Pane {
       while (typed && shell) {
         const next = typed;
         typed = "";
-        await sshShellWrite(shell, next);
+        await wire.write(shell, next);
       }
     } catch {
       typed = "";
@@ -177,7 +201,7 @@ export function createPane(hooks: PaneHooks): Pane {
     if (!shell || drawn < ACK) return;
     const bytes = drawn;
     drawn = 0;
-    void sshShellAck(shell, bytes).catch(() => {});
+    void wire.ack(shell, bytes).catch(() => {});
   }
 
   function refit(): void {
@@ -205,7 +229,7 @@ export function createPane(hooks: PaneHooks): Pane {
     state.rows = rows;
     clearTimeout(sizeTimer);
     sizeTimer = setTimeout(() => {
-      if (shell) void sshShellResize(shell, cols, rows).catch(() => {});
+      if (shell) void wire.resize(shell, cols, rows).catch(() => {});
     }, 60);
   });
   term.onSelectionChange(() => {
@@ -283,7 +307,7 @@ export function createPane(hooks: PaneHooks): Pane {
     refit();
     let over = false;
     try {
-      const id = await sshShellOpen(
+      const id = await wire.open(
         session,
         { columns: term.cols, rows: term.rows },
         directory,
@@ -302,7 +326,7 @@ export function createPane(hooks: PaneHooks): Pane {
       );
       if (over) return;
       if (disposed) {
-        void sshShellClose(id).catch(() => {});
+        void wire.close(id).catch(() => {});
         return;
       }
       shell = id;
@@ -347,7 +371,7 @@ export function createPane(hooks: PaneHooks): Pane {
     },
     dispose: () => {
       disposed = true;
-      if (shell) void sshShellClose(shell).catch(() => {});
+      if (shell) void wire.close(shell).catch(() => {});
       shell = null;
       clearTimeout(sizeTimer);
       stopFont();

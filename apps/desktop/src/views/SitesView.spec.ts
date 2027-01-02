@@ -365,12 +365,11 @@ describe("SitesView folder sections", () => {
 });
 
 describe("SitesView keyboard", () => {
-  it("moves the selection and opens, opens a terminal and copies the URL", async () => {
+  it("moves the selection, opens, goes to the code and a terminal, and copies the URL", async () => {
     setWide(true);
     serve({
       sites: [site("alpha"), site("beta", { secure: true })],
       parked: ["/srv"],
-      routes: { open_terminal: () => undefined },
     });
     const w = await mountSites();
     expect(row(w, "alpha").attributes("aria-selected")).toBe("true");
@@ -381,7 +380,9 @@ describe("SitesView keyboard", () => {
     await key(w, { key: "Enter" });
     expect(openUrl).toHaveBeenCalledWith("https://beta.test");
     await key(w, { key: "t", metaKey: true });
-    expect(calls("open_terminal")).toEqual([{ path: "/srv/beta" }]);
+    expect(push).toHaveBeenLastCalledWith({ name: "site", params: { name: "beta", tab: "code" }, query: { terminal: "1" } });
+    await key(w, { key: "e", metaKey: true });
+    expect(push).toHaveBeenLastCalledWith({ name: "site", params: { name: "beta", tab: "code" } });
     await key(w, { key: "c", metaKey: true });
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith("https://beta.test");
   });

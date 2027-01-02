@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { readAddress, withQuery } from "./address";
-import { advice, letters, octal, readMode } from "./chmod";
+import { advice, letters, octal, readMode, specialOf } from "./chmod";
 import { toBase64, utf8 } from "./encode";
-import { appKey, madeAt, password, ulid, uuid4, uuid7 } from "./generate";
+import { appKey, madeAt, password, ulid, uuid4, uuid7, versionOf } from "./generate";
 import { hmac } from "./hash";
 import { readToken, signedWith, standing } from "./jwt";
 import { onlyInPhp, readPattern, run } from "./regex";
@@ -103,10 +103,20 @@ describe("patterns", () => {
   it("find with groups and replace", () => {
     const found = run({ pattern: "(?P<user>\\w+)@(\\w+)", flags: "g", text: "me@here you@there", replacement: "\\2 ${1}" });
     expect(found.matches.map((m) => [m.text, m.at])).toEqual([["me@here", 0], ["you@there", 8]]);
-    expect(found.matches[0]?.groups).toEqual([{ name: "1", text: "me" }, { name: "2", text: "here" }, { name: "user", text: "me" }]);
+    expect(found.matches[0]?.groups).toEqual([{ name: "1 user", text: "me" }, { name: "2", text: "here" }]);
     expect(found.replaced).toBe("here me there you");
     expect(run({ pattern: "x*", flags: "", text: "a", replacement: null }).matches).toHaveLength(2);
     expect(run({ pattern: ".", flags: "", text: "a".repeat(900), replacement: null }).more).toBe(true);
+  });
+
+  it("replace as preg_replace does, and not as JavaScript", () => {
+    const put = (replacement: string): string | null => run({ pattern: "(?<user>\\w+)@(\\w+)", flags: "", text: "me@here", replacement }).replaced;
+    expect([put("<$0>"), put("<\\0>"), put("$$1"), put("$&"), put("$<user>"), put("$9"), put("")]).toEqual(["<me@here>", "<me@here>", "$me", "$&", "me", "", ""]);
+  });
+
+  it("number their groups past brackets that are not groups", () => {
+    const groups = (pattern: string, text: string): string[] => run({ pattern, flags: "", text, replacement: null }).matches[0]!.groups.map((g) => g.name);
+    expect(groups("\\((?:a)[(](?<x>b)(?<!q)(c)", "(a(bc")).toEqual(["1 x", "2"]);
   });
 
   it("are taken out of the delimiters of PHP", () => {
@@ -126,6 +136,25 @@ describe("permissions and addresses", () => {
     expect(readMode("888")).toBeNull();
     expect(advice(readMode("777")!).tone).toBe("bad");
     expect(advice(readMode("600")!).text).toContain(".env");
+  });
+
+  it("keeps setuid, setgid and sticky", () => {
+    expect(letters(readMode("2775")!)).toBe("rwxrwsr-x");
+    expect(octal(readMode("drwxrwsr-x 5 me www 160 Apr 20 10:00 storage")!)).toBe("2775");
+    expect(octal(readMode("rwxrwxrwt")!)).toBe("1777");
+    expect(octal(readMode("chmod -R 755 storage")!)).toBe("755");
+    expect(specialOf(readMode("2775")!)).toContain("group");
+    expect(specialOf(readMode("755")!)).toBeNull();
+  });
+
+  it("does not take a port for a scheme, nor lose a second #", () => {
+    const parts = Object.fromEntries(readAddress("localhost:3000?x=1").rows.map((r) => [r.label, r.value]));
+    expect(parts).toMatchObject({ Host: "localhost", Port: "3000" });
+    expect(withQuery("https://a.test/?a=1#/one#two", [{ name: "a", value: "2" }])).toBe("https://a.test/?a=2#/one#two");
+  });
+
+  it("says which UUID it is", () => {
+    expect([versionOf(uuid4()), versionOf(uuid7()), versionOf("x"), versionOf(ulid())]).toEqual([4, 7, null, null]);
   });
 
   it("takes an address apart and puts it together", () => {

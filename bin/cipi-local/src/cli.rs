@@ -394,7 +394,7 @@ pub enum Command {
     /// Serve Cipi's tools to AI agents over MCP on stdin/stdout. Not meant to be
     /// run by hand: an agent spawns it. Register it once, e.g.
     /// `claude mcp add --scope user cipi -- cipi-local mcp`. Tools are served only
-    /// when AI agents (MCP) is enabled in Cipi's Integrations and security settings.
+    /// when Let agents run Cipi is on in Cipi's settings, under MCP servers.
     Mcp,
     /// Set up the project in the current directory from its `.cipi.toml`.
     /// With a file, applies it (links the folder, sets PHP, HTTPS, domains,

@@ -218,7 +218,7 @@ The **sliders** button in the toolbar opens **Insights settings**:
   stays empty.
 - **Dump server:** the loopback address the extension reports to
   (`127.0.0.1:2304` by default) and whether it's running. **Change port** opens
-  **Settings ▸ Application Ports**.
+  **Settings ▸ Domains and ports**.
 - **Captured signals:** one switch per Live feed category. **Outgoing HTTP** is
   off by default because it adds a little overhead; the others are on. Changes
   take effect on the next request, with no PHP restart.

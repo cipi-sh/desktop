@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CircleCheck,
   Code2,
+  Wand2,
   ExternalLink,
   FolderOpen,
   Loader2,
@@ -28,7 +29,6 @@ import { useLaravelRustStarter } from "@/composables/useLaravelRustStarter";
 import { useLaravelStarter } from "@/composables/useLaravelStarter";
 import { usePlatform } from "@/composables/usePlatform";
 import { type SiteBasicsForm, useSiteBasics } from "@/composables/useSiteBasics";
-import { openSiteInEditor } from "@/composables/useSiteEditor";
 import {
   type ActiveStarter,
   type StarterContext,
@@ -72,10 +72,12 @@ const emit = defineEmits<{
   "update:open": [boolean];
   created: [];
   existing: [];
+  /** The new site is wanted on this tab of its page. */
+  page: [name: string, tab: "code" | "setup"];
 }>();
 
 const { t } = useI18n();
-const { supportsPathInstall, isMac } = usePlatform();
+const { isMac } = usePlatform();
 
 const basics = reactive<SiteBasicsForm>({ name: "", location: "", php: "", secure: false });
 const { siteName, nameValid, projectPath, domain, openUrl, basicsValid } = useSiteBasics(
@@ -230,6 +232,11 @@ function create(): void {
     doneSummary: active.value.doneSummary,
     phases: [...active.value.phases],
   });
+}
+
+function page(tab: "code" | "setup"): void {
+  emit("page", siteName.value, tab);
+  close();
 }
 
 function close(): void {
@@ -430,8 +437,8 @@ const currentStepNumber = computed(() => (step.value === "options" ? 2 : 1));
       </template>
 
       <template v-else-if="state === 'succeeded'">
-        <Button v-if="supportsPathInstall" variant="outline" @click="openSiteInEditor(siteName)">
-          <Code2 /> {{ $t("siteCreate.dialog.openInEditor") }}
+        <Button variant="outline" @click="page('code')">
+          <Code2 /> {{ $t("sites.inspector.code") }}
         </Button>
         <Button variant="outline" @click="openPath(projectPath)">
           <FolderOpen /> {{ isMac ? "Finder" : $t("siteCreate.dialog.files") }}
@@ -443,6 +450,9 @@ const currentStepNumber = computed(() => (step.value === "options" ? 2 : 1));
           @click="wordpress.openWpAdmin()"
         >
           <UserRound /> WP Admin
+        </Button>
+        <Button variant="outline" :title="$t('siteCreate.dialog.setUpTitle')" @click="page('setup')">
+          <Wand2 /> {{ $t("siteCreate.dialog.setUp") }}
         </Button>
         <Button @click="openInBrowser(openUrl)"><ExternalLink /> {{ $t("siteCreate.dialog.openSite") }}</Button>
       </template>

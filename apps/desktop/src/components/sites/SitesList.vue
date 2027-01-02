@@ -377,6 +377,7 @@ function groupIndex(name: string): number {
                 )
               "
               @click="select(s.name)"
+              @dblclick="emit('editor', s.name)"
             >
               <button
                 type="button"

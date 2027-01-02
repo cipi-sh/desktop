@@ -175,7 +175,7 @@ async function saveThresholds(next: InsightsThresholds): Promise<void> {
 
 function changePort(): void {
   settingsOpen.value = false;
-  void router.push("/general");
+  void router.push("/general/network?at=ports");
 }
 </script>
 

@@ -61,9 +61,27 @@ The fastest way to manage PHP is the **PHP** page in the [desktop app](desktop-a
 cipi-local install php 8.5
 ```
 
-Cipi detects your platform (`linux`/`macos`, `x86_64`/`aarch64`), fetches the signed `php.json` manifest of [Forjed's PHP builds](https://github.com/forjedio/yerd-php/releases), resolves the single published build for your platform and minor, downloads the CLI and FPM tarballs, verifies each against its published SHA-256, then atomically swaps them into place. The manifest is the source of truth for what's installable, so a new PHP patch becomes available as soon as Cipi's build pipeline publishes it.
+Cipi detects your platform (`linux`/`macos`, `x86_64`/`aarch64`), fetches the signed `php.json` manifest of [Forjed's PHP builds](https://github.com/forjedio/yerd-php/releases), resolves the single published build for your platform and minor, downloads the CLI and FPM tarballs, verifies each against its published SHA-256, then atomically swaps them into place. The manifest is the source of truth for what's installable, so a new PHP patch becomes available as soon as Forjed publishes it.
 
 Installs are **idempotent**: running it again replaces the directory with a fresh download of the current build. If the version isn't published for your platform, the install fails cleanly and writes nothing. The running daemon picks up a new version automatically, no restart required.
+
+### Where it comes from
+
+php.net publishes PHP as source code, and no ready-made PHP for macOS or Linux. So every tool of this kind takes it from somebody who builds it:
+
+- The **source** is the one of php.net.
+- It is **built** with [StaticPHP](https://github.com/crazywhalecc/static-php-cli), an open source tool that Laravel Herd, NativePHP and [FrankenPHP](https://github.com/php/frankenphp), a project of the PHP organisation, use too. It puts PHP and its extensions in one file. That is why `php -v` says `Built by StaticPHP`, with the version of the tool: it is not the version of PHP.
+- It is built and **published** by [Forjed](https://github.com/forjedio/yerd-php), a British studio, for [Yerd](https://github.com/forjedio/yerd). The recipe is public and runs on GitHub. Cipi installs only files listed in a manifest signed with Forjed's key, and only when their SHA-256 is the one written there.
+
+The signature says who published a file and that nobody changed it on the way. It is not a check by the PHP project or by Apple: on macOS these files are not notarized.
+
+### When an antivirus stops PHP
+
+Some antivirus programs stop a program for what it does, as writing many files in a short time, and `php-fpm` does whatever the code of your sites asks. So the alarm can be a mistake, and it can also be a site with a bad plugin. Before you allow it:
+
+1. Stop PHP, and read in the antivirus **which files** were touched and when.
+2. Check that the file is the published one. Its archive and SHA-256 are in [`php.json`](https://github.com/forjedio/yerd-php/releases/download/php/php.json).
+3. Run [Security](security.md) on the site those files belong to. For WordPress it compares the files of the core with the ones of WordPress.org.
 
 > [!NOTE]
 > **A version is always a major.minor**

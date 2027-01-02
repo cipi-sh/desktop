@@ -8,13 +8,12 @@ return [
     'og' => ['title' => 'It found {the N+1}', 'kicker' => 'Docs · See what happens'],
     'body' => function () { ?>
 <?= film('slow') ?>
-<h2 id="record">Record a site</h2>
+<h2 id="record">It is already recording</h2>
 <ol>
-  <li>Open <strong>Insights</strong> and choose <strong>Add a site</strong>.</li>
-  <li>Use the site as you normally would.</li>
-  <li>Come back.</li>
+  <li>Use a site as you normally would.</li>
+  <li>Open <strong>Observability</strong> › <strong>Requests</strong>, and choose the site.</li>
 </ol>
-<p>No package, no provider, no line in your code. Only the sites you add are recorded, the others keep their speed. What is recorded stays on your computer for 24 hours, then it is deleted.</p>
+<p>No package, no provider, no line in your code. Every PHP site is recorded from the start, for less than a millisecond of each request: pause one, or turn it off for all. What is recorded stays on your computer for 24 hours, then it is deleted. What happens across all the sites, with their errors, logs and queues, is in <a href="/docs/observability/">Observability</a>.</p>
 <p>The timing works for any PHP project. Queries are seen as they pass through <code>PDO</code>, so any framework is fine; routes, jobs, views and cache need Laravel.</p>
 
 <h2 id="overview">The overview</h2>

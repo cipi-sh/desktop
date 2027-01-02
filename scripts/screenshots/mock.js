@@ -20,7 +20,7 @@
   const theme = shot.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const recording = shot.recording !== false;
   const insightsSite = shot.site || "acme";
-  const VERSION = "3.1.0";
+  const VERSION = "3.2.0";
 
   const report = {
     daemon_pid: 3557, uptime_secs: 17940, daemon_rss_bytes: 40000000, tld: "test",
@@ -990,7 +990,7 @@
       const latest = dumpEvents.length;
       return { type: "dumps", events: dumpEvents.filter((e) => e.id > since), removed_ids: [], counts: dumpCounts, latest_id: latest, min_live_id: 1 };
     },
-    get_installed_ides: () => [],
+    get_installed_ides: () => [{ id: "phpstorm", label: "PhpStorm" }, { id: "vscode", label: "VS Code" }],
     protocol_version: () => 1,
     get_network_settings: () => ({ type: "network_settings", settings: { mode: "system", no_proxy: [], effective: { mode: "off", source: "macos_system_settings", bypass: ["localhost", "127.0.0.1", ".test"] } } }),
     get_preferred_ide: noReply,

@@ -4,19 +4,19 @@ return [
     'path' => '/tour/',
     'title' => 'Product tour',
     'seo_title' => 'Product tour: Cipi Desktop, chapter by chapter',
-    'description' => 'The product tour of Cipi Desktop in nineteen short chapters, from a new project to what is online. It plays on the app itself, and you can stop it and explore at any moment.',
+    'description' => 'The product tour of Cipi Desktop in twenty-two short chapters, from a new project to what is online. It plays on the app itself, and you can stop it and explore at any moment.',
     'layout' => 'tour',
     'og' => ['title' => 'Cipi Desktop, {chapter by chapter}', 'kicker' => 'Product tour'],
     'body' => function () { ?>
 <section class="tour-page">
   <div class="tour-head">
     <h1>Product tour</h1>
-    <p>Nineteen short chapters, from a new project to what is online. Stop at any moment, and explore on your own.</p>
+    <p>Twenty-two short chapters, from a new project to what is online. Stop at any moment, and explore on your own.</p>
   </div>
   <?= player([
       'Start' => ['new', 'setup', 'services'],
-      'Build' => ['code', 'agent', 'mcp', 'plan', 'docs'],
-      'Look inside' => ['slow', 'mail', 'database', 'api'],
+      'Build' => ['code', 'agent', 'local-ai', 'mcp', 'plan', 'docs'],
+      'Look inside' => ['watch', 'slow', 'mail', 'database', 'diagram', 'api'],
       'Go online' => ['git', 'online', 'ssh', 'share', 'security'],
       'And every day' => ['images', 'toolbox'],
   ], ['id' => 'player', 'class' => 'tour-tall']) ?>

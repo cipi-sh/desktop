@@ -31,8 +31,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   takes the processor and the memory, what was asked and how long it took, the slow pages
   and the heaviest queries, each different **exception** with its steps and its line of
   code, every **log** in one place, what waits and what failed in the **queues** of
-  Laravel, Symfony and WordPress, and what each site does by itself and when. One site or all of them,
-  with nothing added to the projects. Insights is the part of it that opens a request.
+  Laravel, Symfony and WordPress, and what each site does by itself and when. One site or
+  all of them, with nothing added to the projects. Insights is the part of it that opens a
+  request.
 - **Symfony in New site**: a web app, an API with API Platform or the skeleton alone, in the
   newest version or in 7.4 with its long-term support. Cipi makes the database and writes
   its address, the site's and the mail catcher's in `.env.local`.

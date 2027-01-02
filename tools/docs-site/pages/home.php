@@ -23,9 +23,9 @@ $areas = [
     ['book', 'Docs', 'How it works, written down', ['Pages in a tree, committed with the code', 'A note when the code a page talks about has changed', 'Read by who joins the project, and by the assistant'], 'docs', 'docs', '/docs/portal/bookings', '/docs/project-docs/'],
     ['server', 'Servers', 'If you deploy with Cipi', ['Apps, releases, logs and health of each server', 'Deploy from the window where you wrote it', 'It stays out of the way until you connect one'], 'server', '', '/servers', '/docs/servers/'],
     ['terminal2', 'SSH', 'Every server by its name', ['Tabs, split panes and the files beside them', 'Keys from your passwords, or from your agent', 'Production is red, and asks before you paste'], 'terminal', 'ssh', '/ssh', '/docs/ssh/'],
-    ['database2', 'Databases', 'MySQL, PostgreSQL, SQLite, Redis', ['The ones of this computer are already connected', 'The others through SSH, read-only if you want', 'A change is shown as SQL before it runs'], 'database', 'database', '/databases', '/docs/database-client/'],
+    ['database2', 'Databases', 'MySQL, PostgreSQL, SQLite, Redis', ['The ones of this computer are already connected', 'The others through SSH, read-only if you want', 'A diagram to move, search and print'], 'diagram', 'diagram', '/sites/crm/database', '/docs/database-client/'],
     ['braces', 'API', 'Requests, collections, checks', ['Finds the OpenAPI file of your sites by itself', 'Reads and writes Postman and OpenAPI', 'Runs a whole collection and says what failed'], 'api', 'api', '/api/r/r-customers', '/docs/api/'],
-    ['key', 'Passwords', 'By client, in one encrypted file', ['One-time codes under the password', 'Reads 1Password, Bitwarden, KeePass and others', 'On your disk, and nowhere else'], 'vault', '', '/vault/passwords', '/docs/vault/'],
+    ['key', 'Passwords', 'By client, in one encrypted file', ['One-time codes under the password', 'Reads 1Password, Bitwarden, KeePass and others', 'Filled in by an extension in Chrome, Firefox and others'], 'vault', '', '/vault/passwords', '/docs/vault/'],
     ['git', 'Git', 'What each repository is waiting for', ['Changes, commits to push, conflicts, all in a list', 'Commit a file, or a piece of it', 'Stops you before a key or a password goes in'], 'git', 'git', '/git', '/docs/git/'],
     ['images', 'Images', 'Lighter, cropped, cut out', ['Removes a background on this computer', 'Colours, effects, crop, WebP and AVIF', 'Finds the heavy ones of a site, and makes them light'], 'images', 'images', '/images/site/crm', '/docs/images/'],
     ['shieldcheck', 'Security', 'Your sites, looked at all day', ['Packages with known holes, keys in the code, open settings', 'Why it matters, and the line to change', 'Laravel read by Checkpoint, WordPress by its checksums'], 'security', 'security', '/security', '/docs/security/'],
@@ -36,7 +36,7 @@ $areas = [
 $story = [
     ['Write down what it has to do', 'Who it is for, what has to work first, what stays out. Add the sheet the client sent you and a drawing of how it works. The tasks come out of it, in order.', 'plan', 'brief', '/docs/brief/', 'Brief and tasks'],
     ['Get it running', 'Cipi reads the project and lists what it is missing: packages, the .env, the database, mail, the queue, the scheduled tasks. Untick what you do not want. A WordPress gets its database, its login and its address.', 'setup', 'site-setup', '/docs/setup/', 'The wizard'],
-    ['Write it', 'Files, tabs, search, a terminal in the right folder with the right PHP. And an assistant beside them, that shows each change before it makes it and can take it back.', 'code', 'site-code', '/docs/code/', 'The editor'],
+    ['Write it', 'Click a class and you are in it, rename a method everywhere, with the keys of VS Code and a terminal with the right PHP. And an assistant beside it, that shows each change before it makes it and can take it back.', 'code', 'site-code', '/docs/code/', 'The editor'],
     ['See what it really does', 'Use the site, then look: each request with its queries, the mail it sent, the answers of its API. The same query forty-eight times is not a feeling, it is a line of a file.', 'slow', 'insights-requests', '/docs/insights/', 'Insights'],
     ['Put it online, and know what is there', 'What is here, on GitHub and on the server, side by side, with the next thing to do. And the real database, brought here with the names, emails and phones made up on the way.', 'online', 'site-online', '/docs/online/', 'What is online'],
     ['Keep it well', 'A package with a known hole, a key that ended up in the code, a plugin that was taken down. Cipi looks at every site while you do something else, and tells you when there is something new.', 'security', 'security-site', '/docs/security/', 'Security'],
@@ -66,7 +66,7 @@ return [
   </div>
   <div class="wrap wrap-wide">
     <?= player(['setup', 'code', 'slow', 'online', 'api', 'plan'], ['auto' => true, 'id' => 'tour', 'shot' => 'sites']) ?>
-    <p class="hero-note">The tour runs on the app itself, with sample projects. Press <strong>Explore</strong> and click what you like, or see <a href="/tour/">all nineteen chapters</a>.</p>
+    <p class="hero-note">The tour runs on the app itself, with sample projects. Press <strong>Explore</strong> and click what you like, or see <a href="/tour/">all twenty-two chapters</a>.</p>
   </div>
 </section>
 
@@ -151,7 +151,7 @@ return [
             ['/docs/https/', 'HTTPS', 'A switch, and the padlock is there. Passkeys and webhooks behave as online'],
             ['/docs/services/', 'Databases', 'MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Meilisearch, S3 storage, Reverb'],
             ['/docs/mail/', 'Mail', 'What your projects send is caught here. Nobody gets the test you sent to everybody'],
-            ['/docs/insights/', 'Insights', 'Every request timed, the N+1 with its file and its line, nothing added to the project'],
+            ['/docs/observability/', 'Observability', 'Requests, exceptions, logs and queues of every site, the N+1 with its file and its line, nothing added to the project'],
             ['/docs/processes/', 'Processes', 'Vite, Horizon and the queue start with the site and stop when you leave it'],
             ['/docs/sharing/', 'Share', 'A public address while a call lasts: Cloudflare without an account, ngrok or zrok'],
             ['/docs/lan/', 'Phone', 'Scan a code, and hold the site in your hand'],
@@ -177,6 +177,7 @@ return [
           <div><dt>It is where the work is</dt><dd>Beside the code, on the board, in the docs, on a security problem. Or in an area of its own, with all your projects.</dd></div>
           <div><dt>It knows what you wrote</dt><dd>The brief and the docs are files of the project. It reads them before it starts, and so does one that runs outside Cipi.</dd></div>
           <div><dt>It has your tools</dt><dd>Sentry, a browser, a script of yours: add an <a href="/docs/mcp-servers/">MCP server</a> once, for every project or for one, and all three have it.</dd></div>
+          <div><dt>It can stay at home</dt><dd>If your computer is powerful enough, Cipi proposes a <a href="/docs/local-models/">model that runs on it</a>: free, offline, and your code goes nowhere.</dd></div>
           <div><dt>You decide how far it goes</dt><dd>It can only propose, ask before each change, or go to the end. Every change shows its diff, and one click takes it back.</dd></div>
           <div><dt>It gets along with the others</dt><dd>Where a project uses <a href="https://larapilot.web.ap.it">Larapilot</a> or <a href="https://partitura.web.ap.it">Partitura</a>, those lead the work, and their stories are on the same board.</dd></div>
         </dl>

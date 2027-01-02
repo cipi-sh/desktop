@@ -17,7 +17,7 @@ Download the app: https://github.com/cipi-sh/desktop/releases/latest. Without th
 ## Sites
 
 - [Sites](https://desktop.cipi.sh/docs/sites/): How a folder becomes a site on .test in Cipi Desktop: parked folders, linked projects, web roots, more domains, wildcards, headers and routing rules.
-- [New project](https://desktop.cipi.sh/docs/new-project/): Create a Laravel, WordPress, Slim, CodeIgniter or CakePHP project in Cipi Desktop, with its tools, its database and its .test address. Laravel in PHP, Rust or Go.
+- [New project](https://desktop.cipi.sh/docs/new-project/): Create a Laravel, Symfony, WordPress, CakePHP, CodeIgniter or Slim project in Cipi Desktop, with its tools, its database and its .test address. Laravel in PHP, Rust or Go.
 - [Set up a site with the wizard](https://desktop.cipi.sh/docs/setup/): The wizard of Cipi Desktop reads a Laravel or WordPress project and sets up what is missing: packages, .env, database, HTTPS, mail, queue, scheduled tasks and front end.
 - [PHP versions](https://desktop.cipi.sh/docs/php/): PHP 8.2 to 8.6 side by side in Cipi Desktop, 7.4 to 8.1 on request, one version per site, settings per version, custom extensions and the terminal.
 - [Node and the other tools](https://desktop.cipi.sh/docs/node-and-tools/): Node.js per project from .nvmrc, plus Composer, Bun, pnpm, the Laravel installer, WP-CLI, Go and Rust, installed by Cipi Desktop without Homebrew or nvm.
@@ -28,8 +28,9 @@ Download the app: https://github.com/cipi-sh/desktop/releases/latest. Without th
 
 ## Write it
 
-- [The editor of a site](https://desktop.cipi.sh/docs/code/): Edit a PHP project inside Cipi Desktop: files, tabs, search and replace, terminals with the right PHP, the .env by group, and a diff with the last commit.
+- [The editor of a site](https://desktop.cipi.sh/docs/code/): An editor inside Cipi Desktop that reads your PHP project: go to a class, find its usages, rename it everywhere, format on save, with the keys of VS Code and a terminal with the right PHP.
 - [The assistant: Claude Code, Codex, Cursor](https://desktop.cipi.sh/docs/assistant/): Use Claude Code, Codex or Cursor inside Cipi Desktop with your own subscription or API key: on one site, on the board, or on all your projects at once, with every change shown and undoable.
+- [AI models on your computer](https://desktop.cipi.sh/docs/local-models/): Run Claude Code and Codex with a coding model on your own Mac or Linux computer: free, offline, without sending your code anywhere. Cipi proposes the one your computer can run.
 - [MCP servers for your assistants](https://desktop.cipi.sh/docs/mcp-servers/): Add MCP servers once and Claude Code, Codex and Cursor all have them: in every project or in one, your own scripts and folders included. Cipi tries them, signs in, and asks before one that came with a repository starts.
 - [What is online, and its database](https://desktop.cipi.sh/docs/online/): Compare a local project with its server in Cipi Desktop, deploy it, and bring the online database to your computer with the personal data made up.
 - [Security of your sites](https://desktop.cipi.sh/docs/security/): Cipi Desktop looks at your local Laravel and WordPress sites all day: vulnerable packages, secrets in the code, open settings, risky code. With why it matters and how to fix it.
@@ -47,6 +48,7 @@ Download the app: https://github.com/cipi-sh/desktop/releases/latest. Without th
 
 ## See what happens
 
+- [Observability](https://desktop.cipi.sh/docs/observability/): See how every local site is doing: requests, slow pages, exceptions, logs, queues and schedule of Laravel, Symfony, WordPress and any other project, with nothing to install in them.
 - [Insights](https://desktop.cipi.sh/docs/insights/): Time every request of a local PHP site and find N+1, duplicate and slow queries, with nothing to add to the project. Dumps, jobs, logs and mail as they happen.
 - [Xdebug, coverage and Tinker](https://desktop.cipi.sh/docs/debugging/): Turn Xdebug on for one PHP version with a switch in Cipi Desktop, set up VS Code or PhpStorm, run tests with coverage and try code against a Laravel app.
 - [When something is wrong](https://desktop.cipi.sh/docs/doctor/): A .test site does not open, the certificate is not trusted, a port is taken: Doctor in Cipi Desktop says what is wrong and gives the command that fixes it.
@@ -62,6 +64,7 @@ Download the app: https://github.com/cipi-sh/desktop/releases/latest. Without th
 - [SSH and files](https://desktop.cipi.sh/docs/ssh/): A terminal on your servers and their files over SFTP, inside Cipi Desktop: connections and keys in an encrypted vault, jump hosts, split panes, fingerprints checked.
 - [The API client](https://desktop.cipi.sh/docs/api/): An API client inside Cipi Desktop: finds the OpenAPI file of your local sites, imports Postman, sends requests over HTTPS on .test, checks answers and exports OpenAPI 3.1.
 - [Passwords and codes](https://desktop.cipi.sh/docs/vault/): An encrypted vault in Cipi Desktop for passwords, tokens, one-time codes, SSH keys and databases, by project. One file on your computer, sent nowhere.
+- [Passwords in your browser](https://desktop.cipi.sh/docs/passwords/): The extension of Cipi Desktop for Chrome, Edge, Brave, Arc, Opera, Vivaldi, Firefox and others: fill in and keep passwords from the vault on your computer, without a cloud.
 - [Git](https://desktop.cipi.sh/docs/git/): See what each repository needs in Cipi Desktop: changes to commit, commits to push, conflicts to resolve. Stage by line, and stop before a secret is committed.
 - [Images](https://desktop.cipi.sh/docs/images/): Edit and lighten the pictures of your sites in Cipi Desktop: remove a background, crop, colours, effects, WebP and AVIF, one or many at once. They never leave your computer.
 - [The toolbox](https://desktop.cipi.sh/docs/toolbox/): Check a site or a project, read a certificate, decode a token, write a cron line, turn curl into Laravel: the small tools of every day, on your computer.

@@ -15,6 +15,9 @@ return [
 <h2 id="codes">One-time codes</h2>
 <p>Paste the key a site shows beside its QR code, or the <code>otpauth://</code> link, and the code of the second factor is there under the password. More than one if you need: another account, the root user of a cloud.</p>
 
+<h2 id="browsers">In the browser</h2>
+<p>An <a href="/docs/passwords/">extension</a> fills them in, and keeps the new ones, in Chrome, Edge, Brave, Firefox and others.</p>
+
 <h2 id="lock">The lock</h2>
 <p>Without a master password the vault opens for whoever uses your account: its key is in the macOS Keychain, or in the keyring of your Linux desktop. <strong>Security</strong> › <strong>Set a master password</strong> makes it ask, when Cipi starts, when you have been away, when the computer sleeps.</p>
 <?= callout('<p><strong>If you forget the master password, what is in the vault is lost.</strong> Nobody can reset it, because nobody else has it.</p>', 'warn') ?>

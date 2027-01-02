@@ -28,10 +28,10 @@ export const SHOTS = [
   { name: "services", route: "/services", steps: (page) => main(page).getByText("MySQL", { exact: true }).first().click() },
   { name: "add-service", route: "/services", steps: (page) => page.getByRole("button", { name: "Add service" }).first().click() },
   { name: "mail", route: "/mail", steps: (page) => click(page, "Your order #AC-10482 is confirmed") },
-  { name: "insights", route: "/insights", options: { site: "crm" } },
+  { name: "insights", route: "/observe/requests?site=acme-shop", options: { site: "crm" } },
   {
     name: "insights-requests",
-    route: "/insights",
+    route: "/observe/requests?site=acme-shop",
     options: { site: "crm" },
     steps: async (page) => {
       await main(page).getByRole("button", { name: /^Requests [\d,]+$/ }).click();
@@ -39,7 +39,7 @@ export const SHOTS = [
       await main(page).getByText("/orders/1042").first().click();
     },
   },
-  { name: "insights-issues", route: "/insights", options: { site: "crm" }, steps: (page) => main(page).getByRole("button", { name: /^Issues \d+$/ }).click() },
+  { name: "insights-issues", route: "/observe/requests?site=acme-shop", options: { site: "crm" }, steps: (page) => main(page).getByRole("button", { name: /^Issues \d+$/ }).click() },
   { name: "proxies", route: "/proxies" },
   { name: "lan", route: "/lan", options: { lan: "1" } },
   { name: "share", route: "/integrations", options: { shares: "1" } },
@@ -70,7 +70,7 @@ export const SHOTS = [
   { name: "api-found", route: "/api", steps: (page) => page.getByTestId("add-found").first().waitFor() },
   { name: "images-site", route: "/images/site/crm", steps: (page) => page.waitForTimeout(1500) },
   { name: "ssh", route: "/ssh", steps: async (page) => { await click(page, "Web 1"); await page.getByTestId("ssh-detail").waitFor(); } },
-  ...["site-setup", "site-code", "site-online", "agent", "mcp", "brief", "tasks", "docs", "api", "security", "images", "vault", "terminal", "database", "git"].map(guide),
+  ...["site-setup", "site-code", "code-editor", "site-online", "agent", "local-models", "mcp", "brief", "tasks", "docs", "api", "security", "images", "vault", "passwords-browsers", "terminal", "database", "diagram", "observability", "git"].map(guide),
   { name: "toolbox", route: "/toolbox" },
   { ...guide("toolbox"), name: "site-check" },
   guide("suite"),

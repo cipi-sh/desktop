@@ -30,7 +30,7 @@ return [
 <h2 id="all">In all your projects</h2>
 <p>The <strong>AI Agent</strong> area answers what no single site can: what is left to do in each, what is not pushed yet, which packages are old, where you did this already. <strong>All the projects</strong>, above the conversation, limits it to some of them.</p>
 <p><strong>Runs Cipi</strong> lets it use Cipi as well: sites, databases, logs, the mail that was caught. It is off until you turn it on.</p>
-<?= callout('<p>What you write, and the files the assistant reads, go to the company that makes it, with your account.</p>') ?>
+<?= callout('<p>What you write, and the files the assistant reads, go to the company that makes it, with your account. With a <a href="/docs/local-models/">model that runs on your computer</a>, for Claude Code and Codex, they go nowhere.</p>') ?>
 
 <h2 id="outside">From outside Cipi</h2>
 <p>An assistant that runs in your terminal or in your editor can use Cipi too, through MCP: see <a href="/docs/ai-agents/">AI agents</a>.</p>

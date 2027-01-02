@@ -126,7 +126,7 @@ The AI Agent area answers what no single site can: what is left to do in each, w
 
 Runs Cipi lets it use Cipi as well: sites, databases, logs, the mail that was caught. It is off until you turn it on.
 
- What you write, and the files the assistant reads, go to the company that makes it, with your account.
+ What you write, and the files the assistant reads, go to the company that makes it, with your account. With a model that runs on your computer, for Claude Code and Codex, they go nowhere.
 
 From outside Cipi
 
@@ -240,7 +240,7 @@ cipi is the command on a server, and cipi-cli the one that talks to it from here
 
 URL: https://desktop.cipi.sh/docs/code/
 
-Edit a PHP project inside Cipi Desktop: files, tabs, search and replace, terminals with the right PHP, the .env by group, and a diff with the last commit.
+An editor inside Cipi Desktop that reads your PHP project: go to a class, find its usages, rename it everywhere, format on save, with the keys of VS Code and a terminal with the right PHP.
 
 An editor, and an assistant beside it. From the product tour: stop it when you like, and explore.
 Files, tabs, search
@@ -249,10 +249,24 @@ Open a site and choose Code. Each file says what Git knows of it, and a right cl
 
 Keys
 ⌘ PGo to a file; :20 after the name goes to the line
+⌘ TGo to a class or a method
 ⇧ ⌘ FSearch in every file, and replace
+⇧ ⌘ PEvery command, by name
 ⌘ SSave. PHP is checked, and a mistake is marked at its line
 
+The keys are the ones of VS Code: to comment a block, move a line, put a cursor on each match. ⌘ K ⌘ S lists them all.
+
 On Linux, Ctrl in place of ⌘. What you have not saved is still there if you close Cipi. If another program changed the file in the meantime, you see both versions and choose.
+
+It reads the code
+
+⌘ click on a class, a method, a view or a route goes to where it is defined. ⇧ F12 finds where it is used, and ⌥ ⇧ H what it inherits from and what inherits from it. In full for PHP and Laravel; by names and imports for Go, Rust, JavaScript, TypeScript, Vue, Python, Ruby and Java.
+
+Rename a class or a method everywhere, move it to another namespace, extract a variable or a method, write the methods an interface asks for. You see every line before it changes, and one click takes it all back.
+
+It formats, if you want
+
+When you save: Go from the start, the others when you turn them on. It uses what the project has, Pint, PHP CS Fixer, Prettier, Biome, gofmt, rustfmt, Ruff and others. Settings › Code editor has the tool and the rules for each language, and a switch for one site or for all.
 
 The terminal
 
@@ -268,9 +282,9 @@ The panel on the right is Claude Code, Codex or Cursor, working on these files.
 
 Your own editor
 
-It is one click away, in the ⋯ of the site. The files are the same.
+Open in your IDE, above the file, opens it there at the same line. Without an IDE it goes to the text editor of the computer, or to the terminal.
 
- The whole guide: guide/site-page.md
+ The whole guide: guide/code-editor.md
 
 ---
 
@@ -420,6 +434,12 @@ Connect
 The services of this computer are at the top of the list: click and you are in. For another one, New connection, and paste an address or the .env of a Laravel project. Test goes step by step, so you see which one fails.
 
 MySQL, MariaDB, PostgreSQL, SQLite, Redis and Valkey. A database that only its server can reach goes through one of your SSH connections.
+
+The database of a site is also a tab of its page: Database reads the settings of the project and opens the one they name, with everything that is here.
+
+See how it is made
+
+Diagram draws the tables, their columns and what ties them. Move it, zoom, search, follow the ties of a table, choose which ones to show. Export it as PNG, SVG, PDF, Mermaid or DBML, or print it on as many sheets as it takes.
 
 Look, and change
 
@@ -649,7 +669,7 @@ cipi-local link
 
 A project that does not exist yet
 
-New site creates it and serves it: Laravel, WordPress, Slim, CodeIgniter or CakePHP. It installs what is missing on the way, Composer and Node included. See New project.
+New site creates it and serves it: Laravel, Symfony, WordPress, CakePHP, CodeIgniter or Slim. It installs what is missing on the way, Composer and Node included. See New project.
 
 Laravel, WordPress and others. From the product tour: stop it when you like, and explore.
 
@@ -795,7 +815,7 @@ From git clone to online, in one window
 
  macOS on Apple silicon, and Linux · free and open source
 
- The tour runs on the app itself, with sample projects. Press Explore and click what you like, or see all nineteen chapters.
+ The tour runs on the app itself, with sample projects. Press Explore and click what you like, or see all twenty-two chapters.
 
  Fourteen tools, one sidebar
 
@@ -861,7 +881,7 @@ Production is red, and asks before you paste
 
  The ones of this computer are already connected
 The others through SSH, read-only if you want
-A change is shown as SQL before it runs
+A diagram to move, search and print
 
  More about Databases
 
@@ -877,7 +897,7 @@ Runs a whole collection and says what failed
 
  One-time codes under the password
 Reads 1Password, Bitwarden, KeePass and others
-On your disk, and nowhere else
+Filled in by an extension in Chrome, Firefox and others
 
  More about Passwords
 
@@ -931,7 +951,7 @@ Checks speed, search and headers of a page
 
  Write it
 
- Files, tabs, search, a terminal in the right folder with the right PHP. And an assistant beside them, that shows each change before it makes it and can take it back.
+ Click a class and you are in it, rename a method everywhere, with the keys of VS Code and a terminal with the right PHP. And an assistant beside it, that shows each change before it makes it and can take it back.
 
  The editor
 
@@ -986,8 +1006,8 @@ MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Meilisearch, S3 storage, Reverb
 Mail
 What your projects send is caught here. Nobody gets the test you sent to everybody
 
-Insights
-Every request timed, the N+1 with its file and its line, nothing added to the project
+Observability
+Requests, exceptions, logs and queues of every site, the N+1 with its file and its line, nothing added to the project
 
 Processes
 Vite, Horizon and the queue start with the site and stop when you leave it
@@ -1027,6 +1047,9 @@ The brief and the docs are files of the project. It reads them before it starts,
 
  It has your tools
 Sentry, a browser, a script of yours: add an MCP server once, for every project or for one, and all three have it.
+
+ It can stay at home
+If your computer is powerful enough, Cipi proposes a model that runs on it: free, offline, and your code goes nowhere.
 
  You decide how far it goes
 It can only propose, ask before each change, or go to the end. Every change shows its diff, and one click takes it back.
@@ -1275,15 +1298,13 @@ URL: https://desktop.cipi.sh/docs/insights/
 Time every request of a local PHP site and find N+1, duplicate and slow queries, with nothing to add to the project. Dumps, jobs, logs and mail as they happen.
 
 The N+1, with its file and its line. From the product tour: stop it when you like, and explore.
-Record a site
+It is already recording
 
- Open Insights and choose Add a site.
+ Use a site as you normally would.
 
- Use the site as you normally would.
+ Open Observability › Requests, and choose the site.
 
- Come back.
-
-No package, no provider, no line in your code. Only the sites you add are recorded, the others keep their speed. What is recorded stays on your computer for 24 hours, then it is deleted.
+No package, no provider, no line in your code. Every PHP site is recorded from the start, for less than a millisecond of each request: pause one, or turn it off for all. What is recorded stays on your computer for 24 hours, then it is deleted. What happens across all the sites, with their errors, logs and queues, is in Observability.
 
 The timing works for any PHP project. Queries are seen as they pass through PDO, so any framework is fine; routes, jobs, views and cache need Laravel.
 
@@ -1434,6 +1455,46 @@ cipi-local lan disable
 
 ---
 
+# AI models on your computer
+
+URL: https://desktop.cipi.sh/docs/local-models/
+
+Run Claude Code and Codex with a coding model on your own Mac or Linux computer: free, offline, without sending your code anywhere. Cipi proposes the one your computer can run.
+
+Free, offline, and the code stays here. From the product tour: stop it when you like, and explore.
+Cipi looks at your computer, and proposes one
+
+Settings › Local models reads the chip, the memory and the graphics. For each model it says what there is to download, the memory it takes while it works and how fast it should be. Try its speed then measures it on yours.
+
+Your computerWhat to start with
+Mac with 8 GB, or an Intel chipNone. Cipi says so: a model that fits is not good enough for code
+Apple chip, 16 GBMiMo V2.6 9B, for questions and small changes
+24 or 32 GBgpt-oss 20B
+36 or 48 GBQwen3.6 35B, Flint 1.1, or Qwen3.8 27B on a Max
+64 GBQwen4 35B
+96 GB and moreQwen3 Coder Next
+Linux, with a graphics cardBy the memory of the card, from 12 GB
+
+One click, and it is an account
+
+ Get it downloads the model, and Ollama, which runs it, if you do not have it.
+
+ In a conversation, open the menu with the name of the assistant and choose This computer.
+
+Claude Code or Codex has to be installed, and needs no account for this. Any other model of Ollama's library goes too: write its name, and Cipi says how large it is and whether it runs here before anything is downloaded.
+
+What to expect
+
+It does well at explaining code, small changes and tests. It falls short of the models that run online, by far: for a feature across many files, or a bug that is hard to find, use one of those. You can change in the middle of a conversation.
+
+The first answer is the slowest, because the model is loaded and reads its instructions. Cipi keeps those short, a quarter of what Claude Code says by itself, and after the first message only what is new is read.
+
+ A model takes its memory while it works, and gives it back 10 minutes after its last answer, or when you click Free it now.
+
+ The whole guide: guide/local-models.md
+
+---
+
 # Mail
 
 URL: https://desktop.cipi.sh/docs/mail/
@@ -1535,7 +1596,7 @@ For the other way round, an assistant outside Cipi that uses Cipi, see AI agents
 
 URL: https://desktop.cipi.sh/docs/new-project/
 
-Create a Laravel, WordPress, Slim, CodeIgniter or CakePHP project in Cipi Desktop, with its tools, its database and its .test address. Laravel in PHP, Rust or Go.
+Create a Laravel, Symfony, WordPress, CakePHP, CodeIgniter or Slim project in Cipi Desktop, with its tools, its database and its .test address. Laravel in PHP, Rust or Go.
 
 Laravel, WordPress and others. From the product tour: stop it when you like, and explore.
 What you can start from
@@ -1543,8 +1604,9 @@ What you can start from
 StarterWhat happens
 LaravelThe Laravel installer, with your starter kit, tests, database and Node release
 Laravel, in Rust or GoThe official Laravel CLI; Cipi starts the server of the application when you open the site
+SymfonyA web app, an API or the skeleton alone, with its database and a .env.local for this computer
 WordPressDownloaded, configured and installed, with its database and an administrator
-Slim, CodeIgniter, CakePHPThe Composer template of the framework
+CakePHP, CodeIgniter, SlimThe Composer template of the framework
 
 The second step shows the options of what you picked, and the command they add up to. If a tool is missing, Composer or Node or Rust, it is listed there with a button that installs it.
 
@@ -1559,6 +1621,10 @@ These applications have a server of their own, so there is no PHP to choose. Cip
 Terminal
 cipi-local laravel-rust --help
 cipi-local laravel-go --help
+
+Symfony
+
+Say what it is: a web app with Twig, Doctrine, forms, login and mail; an API with API Platform; or the skeleton alone. Take the newest version, or 7.4 with its long-term support, and SQLite, PostgreSQL, MySQL or MariaDB. Cipi creates the database and writes its address, the one of the site and its mail catcher in .env.local, which Git does not see. It needs PHP 8.2 or newer, and not the Symfony CLI.
 
 WordPress
 
@@ -1633,6 +1699,35 @@ A tool you installed yourself is found and used, marked External. Updates are an
 
 ---
 
+# Observability
+
+URL: https://desktop.cipi.sh/docs/observability/
+
+See how every local site is doing: requests, slow pages, exceptions, logs, queues and schedule of Laravel, Symfony, WordPress and any other project, with nothing to install in them.
+
+Errors, logs, queues, all in one page. From the product tour: stop it when you like, and explore.
+If you know Laravel Pulse and Telescope, this is the same idea without the package: it also works for Symfony, WordPress, and a project that is not in PHP. Choose a site or all of them, and the last 5 minutes, hour or day.
+
+What it has
+NowWho takes the processor and the memory, the sites one by one, the slow pages, the queries that cost the most
+RequestsEach request and where its time went. It is Insights
+ExceptionsEach different error once, with how many times, its steps, and your line of code
+LogsThe logs of every site and of PHP, in one place, as they are written
+QueuesWhat waits and what failed, in Laravel, Symfony Messenger and Action Scheduler. Try again, or delete
+ScheduleWhat each site does by itself, and when it is due
+
+Does it slow the sites down?
+
+By less than a millisecond for each request, measured on a Laravel application. So it is on for every site from the start. What is recorded stays on your computer for a day, and never takes more than 2 GB. You turn it off for one site, or for all.
+
+From the error to the line
+
+A click opens the file at its line in the editor of the site, or in yours. Or hand the error to the assistant, with its steps and what the log says around it.
+
+ The whole guide: guide/observability.md
+
+---
+
 # What is online, and its database
 
 URL: https://desktop.cipi.sh/docs/online/
@@ -1662,6 +1757,40 @@ It takes an SSH connection to the server and the password of the database. Cipi 
 
 ---
 
+# Passwords in your browser
+
+URL: https://desktop.cipi.sh/docs/passwords/
+
+The extension of Cipi Desktop for Chrome, Edge, Brave, Arc, Opera, Vivaldi, Firefox and others: fill in and keep passwords from the vault on your computer, without a cloud.
+
+Add it
+
+Passwords › In the browsers lists the ones you have, with the steps for each: Chrome, Chromium, Edge, Brave, Arc, Opera, Vivaldi, Firefox, LibreWolf and Zen. The first time, the browser and Cipi show the same number, and you allow it in Cipi.
+
+ It is not in the stores of the browsers yet, so you add it from a folder that Cipi opens for you. Firefox forgets an extension added this way when it closes. Safari only takes extensions that come inside an app of the App Store, so it is not there.
+
+What it does
+
+ Fills in what you choose, in the page you are on, with its one-time code. It never fills in on its own.
+
+ Offers to keep a password you typed, or to change the one it has.
+
+ Makes a new one where a page asks you to choose it.
+
+It is fine beside another password manager. It offers a password only to the site it belongs to.
+
+One switch
+
+The switch in the extension, or ⌥ ⇧ O (Alt ⇧ O), turns it off. Then nothing of it is in any page, until you turn it on again.
+
+What the browser gets
+
+Only what you fill in, when you fill it in. The vault stays encrypted in Cipi: if it is locked, the extension asks you to open it there. In Cipi you see which browsers are allowed, and take one off.
+
+ The whole guide: guide/passwords-in-browsers.md
+
+---
+
 # PHP versions
 
 URL: https://desktop.cipi.sh/docs/php/
@@ -1677,7 +1806,7 @@ ok
 ~ $ cipi-local use shop 8.4
 ok
 
-Or PHP › Install PHP. The builds are self-contained: no Homebrew, no package of your distribution, nothing compiled here. They are signed, and checked before they run.
+Or PHP › Install PHP. The builds are self-contained: no Homebrew, no package of your distribution, nothing compiled here. They are made from the source of php.net with StaticPHP, signed by Forjed, who publishes them, and checked before they are installed.
 
 You ask for 8.4 and get its newest patch. When a newer one comes out, Cipi tells you; cipi-local update php 8.4 installs it.
 
@@ -1754,7 +1883,7 @@ Cipi Desktop has no account and no telemetry. What stays on your computer, what 
 
 What stays here
 
-Your projects, the databases, the captured mail, the requests that Insights records, your passwords: all of it is in files on your disk. The app does not report what you do, nor how often, to anybody.
+Your projects, the databases, the captured mail, the requests that Insights records, your passwords, also the ones an extension fills in: all of it is in files on your disk. The app does not report what you do, nor how often, to anybody.
 
 What goes out
 
@@ -1763,6 +1892,7 @@ It looks for a new version of itself, every few hoursGitHub
 You install PHP, a service or a tool, or it looks for their updatesGitHub, nodejs.org, go.dev, getcomposer.org, npm, MongoDB, ngrok
 You share a siteCloudflare, ngrok or zrok, whichever you chose: the visits pass through them
 You write to an assistantThe company that makes it, with your account: what you write, and the files it reads
+You get a model for this computerGitHub, for Ollama, and the library of Ollama. What you then write to it goes to nobody
 You check a project, or turn on the watch of Securityosv.dev, Packagist, php.net, endoflife.date and WordPress.org, with the names and versions of its packages
 You send a request from APIThe address you wrote
 You use a tool of the toolbox that looks something upThe one written under its title
@@ -1772,7 +1902,7 @@ Behind a company proxy, Settings › Network proxy, or cipi-local network proxy 
 
 What it downloads is checked
 
-PHP and Cipi itself are signed: a file with the wrong signature or the wrong sum is not installed. On macOS the app is notarized by Apple.
+Cipi and PHP are signed, by us and by Forjed, who builds it: a file with the wrong signature or the wrong sum is not installed. Ollama has to be the very file its makers published. On macOS the app is notarized by Apple.
 
 Where secrets are
 
@@ -2434,11 +2564,11 @@ Passwords, secrets and tokens are forgotten when you leave the page.
 
 URL: https://desktop.cipi.sh/tour/
 
-The product tour of Cipi Desktop in nineteen short chapters, from a new project to what is online. It plays on the app itself, and you can stop it and explore at any moment.
+The product tour of Cipi Desktop in twenty-two short chapters, from a new project to what is online. It plays on the app itself, and you can stop it and explore at any moment.
 
 Product tour
 
- Nineteen short chapters, from a new project to what is online. Stop at any moment, and explore on your own.
+ Twenty-two short chapters, from a new project to what is online. Stop at any moment, and explore on your own.
 
  Start Build Look inside Go online And every day
 
@@ -2507,6 +2637,10 @@ Passwords, in the left column, is the vault of Cipi. It keeps passwords, tokens 
 One-time codes
 
 Paste the key a site shows beside its QR code, or the otpauth:// link, and the code of the second factor is there under the password. More than one if you need: another account, the root user of a cloud.
+
+In the browser
+
+An extension fills them in, and keeps the new ones, in Chrome, Edge, Brave, Firefox and others.
 
 The lock
 

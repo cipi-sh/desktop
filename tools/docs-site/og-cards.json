@@ -161,6 +161,13 @@
         "picture": "lan"
     },
     {
+        "slug": "local-models",
+        "title": "An assistant that {stays home}",
+        "kicker": "Docs · Write it",
+        "path": "/docs/local-models/",
+        "picture": "local-models"
+    },
+    {
         "slug": "mail",
         "title": "Mail that {never leaves}",
         "kicker": "Docs · Behind them",
@@ -189,11 +196,25 @@
         "picture": "node"
     },
     {
+        "slug": "observability",
+        "title": "Every site, {at a glance}",
+        "kicker": "Docs · See what happens",
+        "path": "/docs/observability/",
+        "picture": "observability"
+    },
+    {
         "slug": "online",
         "title": "The real database, {without the people}",
         "kicker": "Docs · Write it",
         "path": "/docs/online/",
         "picture": "site-online"
+    },
+    {
+        "slug": "passwords",
+        "title": "Filled in {from your computer}",
+        "kicker": "Docs · The rest of your day",
+        "path": "/docs/passwords/",
+        "picture": "passwords-browsers"
     },
     {
         "slug": "php",

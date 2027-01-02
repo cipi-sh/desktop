@@ -36,6 +36,11 @@ One click looks at a table, a double click keeps its tab. Tabs stay open while y
 
 **Diagram**, beside **Tables**, draws the tables of the database with their columns, and a line for each foreign key: the crow's foot is on the side that can be many, the circle where there may be none. On a table, **Diagram** beside **Structure** draws that one and those around it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/diagram-dark.png">
+  <img src="../screenshots/diagram-light.png" alt="The diagram of a database: its tables, their columns and what ties them">
+</picture>
+
 Many databases do not declare what ties their tables. Cipi then goes by the names, as `user_id` for `users`, and by what is known of WordPress. Those lines are dashed, and a switch hides them.
 
 - Drag to move, and scroll with <kbd>⌘</kbd> or with two fingers to zoom. <kbd>+</kbd>, <kbd>-</kbd> and <kbd>0</kbd> (all of it) do it from the keyboard. The map in the corner says where you are.

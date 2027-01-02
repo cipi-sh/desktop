@@ -49,7 +49,7 @@ return [
     'slow' => [
         'title' => 'Find the slow query',
         'sub' => 'The N+1, with its file and its line',
-        'route' => '/insights',
+        'route' => '/observe/requests?site=acme-shop',
         'shot' => 'insights-requests',
         'steps' => [
             ['say' => 'You used the site for an hour. Cipi timed every request, with nothing added to the project.', 'on' => '~Requests 1,846', 'zoom' => 1.11, 'ms' => 3600],
@@ -143,6 +143,43 @@ return [
             ['say' => 'This one is the shop, in production: it opens read-only.', 'on' => '=Shop database', 'do' => 'click', 'until' => '#connection-detail', 'ms' => 2400],
             ['say' => 'Here are its tables, with what each one weighs.', 'on' => '#connection-detail>Open', 'do' => 'click', 'until' => '#schema-tree', 'ms' => 3000],
             ['say' => 'Filter, follow a key to its row, export. What you change is shown to you as SQL before it runs.', 'on' => '#schema-tree>orders', 'do' => 'click', 'until' => '#grid', 'look' => '#grid', 'zoom' => 1.08, 'ms' => 5200],
+        ],
+    ],
+    'diagram' => [
+        'title' => 'See how a database is made',
+        'sub' => 'Its tables, and what ties them',
+        'route' => '/sites/crm/database',
+        'shot' => 'diagram',
+        'steps' => [
+            ['say' => 'Each site has its database in its own page, already open.', 'on' => '#schema-tree', 'look' => '#schema-tree', 'zoom' => 1.16, 'ms' => 3000],
+            ['say' => 'Draw it: the tables, their columns, and a line for each tie.', 'on' => '=Diagram', 'do' => 'click', 'until' => '#diagram', 'look' => '#diagram', 'zoom' => 1.07, 'ms' => 4200],
+            ['say' => 'Who has a coupon? Look for it.', 'on' => '#diagram-find', 'do' => 'type', 'text' => 'coupon', 'until' => '#diagram-only', 'zoom' => 1.18, 'ms' => 3200],
+            ['say' => 'And leave only those. Move them, then export or print what you see.', 'on' => '#diagram-only', 'do' => 'click', 'look' => '#diagram', 'zoom' => 1.1, 'ms' => 4200],
+        ],
+    ],
+    'watch' => [
+        'title' => 'How are the sites?',
+        'sub' => 'Errors, logs, queues, all in one page',
+        'route' => '/observe/now',
+        'shot' => 'observability',
+        'steps' => [
+            ['say' => 'Every site at a glance, whatever it is made with. Nothing was added to any of them.', 'on' => '~acme-shop.test', 'zoom' => 1.14, 'ms' => 3800],
+            ['say' => 'What went wrong? Each error is here once, with how many times.', 'on' => '=Exceptions', 'do' => 'click', 'until' => '~PaymentRefused', 'zoom' => 1.16, 'ms' => 3600],
+            ['say' => 'Open it: its steps, and the line of your code.', 'on' => '~PaymentRefused', 'do' => 'click', 'zoom' => 1.14, 'ms' => 4400],
+            ['say' => 'The logs of all the sites, in one place.', 'on' => '=Logs', 'do' => 'click', 'zoom' => 1.1, 'ms' => 3600],
+            ['say' => 'And the queues: what waits, and what failed.', 'on' => '=Queues', 'do' => 'click', 'zoom' => 1.14, 'ms' => 3600],
+        ],
+    ],
+    'local-ai' => [
+        'title' => 'A model of your own',
+        'sub' => 'Free, offline, and the code stays here',
+        'route' => '/general/local-models',
+        'shot' => 'local-models',
+        'steps' => [
+            ['say' => 'Cipi looks at your computer: this one can run a coding model.', 'on' => '#this-computer', 'zoom' => 1.22, 'ms' => 3600],
+            ['say' => 'It says which is the best for it, and what it takes.', 'on' => '#model-flint-1.1:40b-a2b', 'zoom' => 1.24, 'ms' => 3800],
+            ['say' => 'One click gets it. You can go and do something else.', 'on' => '#get-flint-1.1:40b-a2b', 'do' => 'click', 'look' => '#model-flint-1.1:40b-a2b', 'zoom' => 1.24, 'ms' => 7600],
+            ['say' => 'From now on Claude Code and Codex can think with it, and nobody else reads your code.', 'on' => '#how-to-use', 'zoom' => 1.2, 'ms' => 4200],
         ],
     ],
     'docs' => [

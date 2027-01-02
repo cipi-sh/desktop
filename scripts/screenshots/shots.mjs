@@ -16,6 +16,22 @@ export const SHOTS = [
       await page.waitForTimeout(1000);
     },
   },
+  {
+    name: "code-editor",
+    route: "/sites/crm/code?path=app/Http/Controllers/OrderController.php",
+    steps: async (page) => {
+      // On the class it extends, to see who else does.
+      const line = page.locator(".cm-line", { hasText: "class OrderController" });
+      await line.click();
+      await page.keyboard.press("End");
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("Alt+Shift+KeyH");
+      await page.getByTestId("toggle-chat").click();
+      // Playwright moves a wide line under the mouse sideways.
+      await page.locator(".cm-scroller").evaluate((editor) => (editor.scrollLeft = 0));
+      await page.waitForTimeout(1200);
+    },
+  },
   { name: "site-setup", route: "/sites/crm/setup", steps: (page) => page.getByTestId("setup-start").waitFor() },
   { name: "site-online", route: "/sites/crm/online", steps: (page) => page.getByTestId("bring-start").waitFor() },
   {
@@ -28,12 +44,14 @@ export const SHOTS = [
     },
   },
   { name: "mcp", route: "/sites/crm/settings?part=mcp", steps: (page) => page.getByTestId("mcp-warehouse").waitFor() },
+  { name: "local-models", route: "/general/local-models", steps: (page) => page.getByTestId("this-computer").waitFor() },
   { name: "brief", route: "/brief/portal", steps: (page) => page.waitForTimeout(1200) },
   { name: "tasks", route: "/tasks/portal", steps: async (page) => { await page.getByTestId("board-onward").click(); await page.waitForTimeout(900); } },
   { name: "docs", route: "/docs/portal/bookings", steps: (page) => page.waitForTimeout(1500) },
   { name: "suite", route: "/suite" },
   { name: "server-app", route: "/servers/a1b2c3d4e5/apps/shop/deploy" },
   { name: "vault", route: "/vault/passwords", steps: async (page) => { await click(page, "Shop admin"); await page.mouse.move(900, 780); } },
+  { name: "passwords-browsers", route: "/vault/browsers", steps: (page) => page.waitForTimeout(900) },
   {
     name: "terminal",
     route: "/ssh",
@@ -55,6 +73,16 @@ export const SHOTS = [
       await page.waitForTimeout(1000);
     },
   },
+  {
+    name: "diagram",
+    route: "/sites/crm/database",
+    steps: async (page) => {
+      await page.getByText("Diagram", { exact: true }).first().click();
+      await page.getByTestId("diagram").waitFor();
+      await page.waitForTimeout(1500);
+    },
+  },
+  { name: "observability", route: "/observe/now", steps: (page) => page.waitForTimeout(2500) },
   {
     name: "toolbox",
     route: "/toolbox/site",

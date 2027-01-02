@@ -17,7 +17,7 @@ return [
     ['c' => 'cipi-local use shop 8.4'],
     ['o' => [['ok', 'ok']], 'd' => 300],
 ], ['title' => 'PHP']) ?>
-<p>Or <strong>PHP</strong> › <strong>Install PHP</strong>. The builds are self-contained: no Homebrew, no package of your distribution, nothing compiled here. They are signed, and checked before they run.</p>
+<p>Or <strong>PHP</strong> › <strong>Install PHP</strong>. The builds are self-contained: no Homebrew, no package of your distribution, nothing compiled here. They are made from the source of php.net with <a href="https://github.com/crazywhalecc/static-php-cli">StaticPHP</a>, signed by <a href="https://github.com/forjedio/yerd-php">Forjed</a>, who publishes them, and checked before they are installed.</p>
 <p>You ask for <code>8.4</code> and get its newest patch. When a newer one comes out, Cipi tells you; <code>cipi-local update php 8.4</code> installs it.</p>
 
 <h2 id="versions">Which versions there are</h2>

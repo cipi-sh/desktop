@@ -13,6 +13,12 @@ return [
 <p>The <a href="/docs/services/">services of this computer</a> are at the top of the list: click and you are in. For another one, <strong>New connection</strong>, and paste an address or the <code>.env</code> of a Laravel project. <strong>Test</strong> goes step by step, so you see which one fails.</p>
 <p>MySQL, MariaDB, PostgreSQL, SQLite, Redis and Valkey. A database that only its server can reach goes through one of your <a href="/docs/ssh/">SSH connections</a>.</p>
 
+<p>The database of a site is also a tab of its page: <strong>Database</strong> reads the settings of the project and opens the one they name, with everything that is here.</p>
+
+<h2 id="diagram">See how it is made</h2>
+<?= shot('diagram', 'The diagram of a database: the tables with their columns, and a line for each foreign key') ?>
+<p><strong>Diagram</strong> draws the tables, their columns and what ties them. Move it, zoom, search, follow the ties of a table, choose which ones to show. Export it as PNG, SVG, PDF, Mermaid or DBML, or print it on as many sheets as it takes.</p>
+
 <h2 id="data">Look, and change</h2>
 <p>Sort, filter, follow a foreign key, open a long text or a JSON in full. Double-click a cell to change it. <strong>Nothing is saved until you review it</strong>: Cipi shows the SQL, and runs all of it or none.</p>
 <p>Mark a connection as <strong>Production</strong> and every change asks first, saying where it is about to happen. Mark it <strong>Read-only</strong> and nothing can change.</p>

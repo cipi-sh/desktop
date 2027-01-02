@@ -5,10 +5,15 @@ took, what went wrong, what they wrote in their logs, what waits in their queues
 and what they do by themselves. It is in the side column of
 [Local](desktop-app.md), under **Activity**.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/observability-dark.png">
+  <img src="../screenshots/observability-light.png" alt="Observability: the computer, the requests, the errors and the queues of every site">
+</picture>
+
 It is for **any site**, whatever it is made with. What every site has (requests,
 errors, logs, the computer) is read the same way for all of them, and what
-belongs to a framework is asked in the words of that framework. **Nothing is added to your project**: no package, no table, no
-service provider.
+belongs to a framework is asked in the words of that framework. **Nothing is added
+to your project**: no package, no table, no service provider.
 
 At the top of the page you choose **All sites** or one of them, and how far back
 to look: 5 minutes, an hour or a day. The choice stays as you move between the

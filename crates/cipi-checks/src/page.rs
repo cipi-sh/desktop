@@ -210,7 +210,7 @@ pub struct Exchange {
 
 /// A client that goes out as the app does, but for the sites of this computer:
 /// those are reached here, without a proxy.
-pub(crate) fn client(
+pub fn client(
     proxy: &ResolvedProxy,
     local: Option<&Local>,
     timeout: Duration,

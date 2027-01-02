@@ -22,7 +22,7 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{ChildStdin, Command};
 
 use super::site_files::decoded;
-use super::{blocking, local_shell, site_env, Areas};
+use super::{blocking, local_shell, mcp, site_env, Areas};
 use crate::error::GuiError;
 
 const SECRETS: &str = "sh.cipi.desktop.assistants";
@@ -32,6 +32,9 @@ const ASK: Duration = Duration::from_secs(20);
 
 /// How much of what a failed run complained about is kept.
 const COMPLAINT: usize = 4_000;
+
+/// Where what each run is given is, as long as it lasts.
+const GIVEN: &str = "given";
 
 /// An attachment longer than this is not taken.
 const ATTACHMENT: usize = 32 * 1024 * 1024;
@@ -213,6 +216,8 @@ fn locked<T>(lock: &Mutex<T>) -> MutexGuard<'_, T> {
 fn assistants(app: &AppHandle) -> State<'_, Assistants> {
     if app.try_state::<Assistants>().is_none() {
         app.manage(Assistants::default());
+        // What a run was given goes when it ends, unless the app went first.
+        let _ = std::fs::remove_dir_all(folder(app).join(GIVEN));
     }
     app.state::<Assistants>()
 }
@@ -235,12 +240,16 @@ pub(super) fn put(path: &Path, bytes: &[u8]) -> Result<(), GuiError> {
         std::fs::create_dir_all(parent).map_err(failed)?;
     }
     let part = path.with_extension("part");
-    std::fs::write(&part, bytes).map_err(failed)?;
+    // One left by a stop halfway would keep the rights it has.
+    let _ = std::fs::remove_file(&part);
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
     #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&part, std::fs::Permissions::from_mode(0o600)).map_err(failed)?;
-    }
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    options
+        .open(&part)
+        .and_then(|mut file| std::io::Write::write_all(&mut file, bytes))
+        .map_err(failed)?;
     std::fs::rename(&part, path).map_err(failed)
 }
 
@@ -664,12 +673,14 @@ struct Ground {
     reach: Vec<PathBuf>,
     /// The program that serves the tools of Cipi.
     cipi: Option<PathBuf>,
+    /// The arguments that give it the MCP servers, or the settings for Codex.
+    servers: Vec<String>,
 }
 
 /// The name of Cipi among the tools of an assistant.
-const CIPI: &str = "cipi";
+pub(super) const CIPI: &str = "cipi";
 
-async fn ground(app: &AppHandle, agent: Agent, turn: &Turn) -> Result<Ground, GuiError> {
+async fn ground(app: &AppHandle, turn: &Turn) -> Result<Ground, GuiError> {
     if turn.site != site_env::EVERYWHERE {
         let site = site_env::find(&turn.site).await?;
         return Ok(Ground {
@@ -690,31 +701,57 @@ async fn ground(app: &AppHandle, agent: Agent, turn: &Turn) -> Result<Ground, Gu
             .cipi
             .then(|| crate::daemon::resolve_binary("cipi-local"))
             .flatten(),
+        servers: Vec::new(),
     };
     std::fs::create_dir_all(&ground.root).map_err(|e| GuiError::internal(e.to_string()))?;
-    if agent == Agent::Cursor {
-        // It takes its tools from a file, and cannot be told which only look.
-        let given = ground.cipi.as_ref().filter(|_| acts(turn.mode));
-        let servers = servers(given.map(PathBuf::as_path)).to_string();
-        put(&ground.root.join(".cursor/mcp.json"), servers.as_bytes())?;
-    }
     Ok(ground)
 }
 
-/// Whether it may change things without a yes each time.
-fn acts(mode: Mode) -> bool {
-    matches!(mode, Mode::Edit | Mode::Auto)
+/// What a run is given in a folder of its own. It goes with the run: there are
+/// secrets in it.
+struct Given(PathBuf);
+
+impl Drop for Given {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
 }
 
-fn servers(cipi: Option<&Path>) -> serde_json::Value {
-    let mut all = serde_json::Map::new();
-    if let Some(program) = cipi {
-        all.insert(
-            CIPI.to_owned(),
-            serde_json::json!({ "command": program, "args": ["mcp"] }),
-        );
+/// Puts the servers of `kit` in `ground`, in the way `account` takes them.
+/// Returns the variables it needs.
+fn give(
+    account: &Account,
+    folder: &Path,
+    mode: Mode,
+    kit: &mcp::Kit,
+    ground: &mut Ground,
+    given: &Given,
+) -> Result<Vec<(String, String)>, GuiError> {
+    let cipi = ground.cipi.as_deref();
+    let mut variables = Vec::new();
+    match account.agent {
+        Agent::Claude => {
+            ground.servers = mcp::to_claude(kit, cipi, mode, &given.0.join("mcp.json"))?;
+        }
+        Agent::Codex => {
+            let home = folders(account, folder)
+                .first()
+                .map(|(_, own)| PathBuf::from(own))
+                .or_else(|| Some(crate::daemon::home_dir()?.join(".codex")));
+            let settings = home
+                .and_then(|h| std::fs::read_to_string(h.join("config.toml")).ok())
+                .unwrap_or_default();
+            let has = cipi_mcp_client::CodexHas::read(&settings);
+            (ground.servers, variables) = mcp::to_codex(kit, mode, &has);
+        }
+        Agent::Cursor => ground.servers = mcp::to_cursor(kit, cipi, mode, &given.0)?,
     }
-    serde_json::json!({ "mcpServers": all })
+    Ok(variables)
+}
+
+/// Whether it may change things without a yes each time.
+pub(super) fn acts(mode: Mode) -> bool {
+    matches!(mode, Mode::Edit | Mode::Auto)
 }
 
 /// The settings of Codex for the folders and the tools of `ground`.
@@ -738,6 +775,7 @@ fn codex_settings(mode: Mode, ground: &Ground) -> Vec<String> {
             all.push(of("enabled_tools", look));
         }
     }
+    all.extend(ground.servers.iter().cloned());
     all
 }
 
@@ -788,9 +826,10 @@ fn arguments(
             for folder in &ground.reach {
                 add(&["--add-dir", &folder.to_string_lossy()]);
             }
+            for argument in &ground.servers {
+                add(&[argument]);
+            }
             if ground.cipi.is_some() {
-                let servers = servers(ground.cipi.as_deref());
-                add(&["--mcp-config", &servers.to_string()]);
                 for tool in cipi_mcp::read_only_tools() {
                     add(&["--allowedTools", &format!("mcp__{CIPI}__{tool}")]);
                 }
@@ -848,7 +887,12 @@ fn arguments(
                 "stream-json",
                 "--stream-partial-output",
             ]);
-            add(&["--trust", "--approve-mcps"]);
+            // The servers in the project's own file are not approved: the ones
+            // the user said yes to are given with the others.
+            add(&["--trust"]);
+            for argument in &ground.servers {
+                add(&[argument]);
+            }
             match turn.mode {
                 Mode::Plan => add(&["--mode", "plan"]),
                 Mode::Ask => add(&["--mode", "ask"]),
@@ -873,6 +917,8 @@ fn arguments(
 pub enum Said {
     /// A line of the program, as it is.
     Line { line: String },
+    /// The MCP servers it goes without, and why.
+    Without { servers: Vec<mcp::Left> },
     /// It is over. `complaint` is what it wrote where programs write errors.
     End {
         status: Option<i32>,
@@ -893,8 +939,13 @@ pub async fn assistant_start(
         move || account(&folder, &id)
     })
     .await?;
-    let ground = ground(&app, account.agent, &turn).await?;
+    let id = cipi_vault::new_id();
     let (program, path) = program(account.agent).await?;
+    let mut ground = ground(&app, &turn).await?;
+    let kit = mcp::kit(&app, &turn.site, &ground.root).await?;
+    let runs = assistants(&app);
+    let given = Given(folder.join(GIVEN).join(&id));
+    let variables = give(&account, &folder, turn.mode, &kit, &mut ground, &given)?;
     let attachments = attachments(&app, &turn.site);
     let (args, first) = arguments(account.agent, &turn, &attachments, &ground);
 
@@ -903,6 +954,12 @@ pub async fn assistant_start(
     let mut command = command(&program, &path, &account, &folder);
     if let Some(key) = key_of(&app, &account).await? {
         command.env(account.agent.key_variable(), key);
+    }
+    command.envs(variables);
+    // The sites of this computer have a certificate Node does not know.
+    let authority = ground.shims.with_file_name("ca.cert.pem");
+    if std::env::var_os("NODE_EXTRA_CA_CERTS").is_none() && authority.is_file() {
+        command.env("NODE_EXTRA_CA_CERTS", authority);
     }
     let speaks = listens(account.agent) || first.is_some();
     command
@@ -927,9 +984,11 @@ pub async fn assistant_start(
     let (Some(said), Some(complained)) = (child.stdout.take(), child.stderr.take()) else {
         return Err(GuiError::internal("The assistant did not start."));
     };
-    let id = cipi_vault::new_id();
+    if !kit.left.is_empty() {
+        let _ = output.send(Said::Without { servers: kit.left });
+    }
     let input = Arc::new(tokio::sync::Mutex::new(input));
-    locked(&assistants(&app).runs).insert(
+    locked(&runs.runs).insert(
         id.clone(),
         Run {
             input,
@@ -938,8 +997,9 @@ pub async fn assistant_start(
     );
     let complaint = tauri::async_runtime::spawn(last_words(complained));
     tauri::async_runtime::spawn({
-        let id = id.clone();
+        let (id, app) = (id.clone(), app.clone());
         async move {
+            let _given = given;
             let mut lines = BufReader::new(said).lines();
             while let Ok(Some(line)) = lines.next_line().await {
                 if !line.trim().is_empty() && output.send(Said::Line { line }).is_err() {
@@ -1220,9 +1280,6 @@ mod tests {
         };
         let claude = line(Agent::Claude, Mode::Ask);
         assert!(claude.windows(2).any(|w| w == ["--add-dir", "/s/my blog"]));
-        assert!(claude.contains(
-            &r#"{"mcpServers":{"cipi":{"args":["mcp"],"command":"/opt/cipi-local"}}}"#.to_owned()
-        ));
         // What changes something is asked for.
         assert!(claude.contains(&"mcp__cipi__list_sites".to_owned()));
         assert!(!claude.contains(&"mcp__cipi__create_site".to_owned()));

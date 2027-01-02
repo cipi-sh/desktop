@@ -95,7 +95,7 @@ async function copyEnv(): Promise<void> {
 
 function changePort(): void {
   setupOpen.value = false;
-  void router.push("/general");
+  void router.push("/general/network?at=ports");
 }
 
 async function openWindow(): Promise<void> {

@@ -54,6 +54,23 @@ describe("a conversation", () => {
     expect(api.startTurn.mock.calls[1]?.[0]).toMatchObject({ session: "s1", prompt: "And then" });
   });
 
+  it("says once which MCP servers it goes without", async () => {
+    const s = store();
+    const chat = s.start();
+    const turn = async (text: string) => {
+      await s.send(chat, text);
+      say({ event: "without", servers: [{ id: "1", name: "sentry", why: "Your sign-in to it is over." }] });
+      line({ type: "system", subtype: "init", session_id: "s1", mcp_servers: [{ name: "tides", status: "failed" }, { name: "docs", status: "connected" }] });
+      line({ type: "result", is_error: false });
+      say({ event: "end", status: 0, complaint: "" });
+      await settled();
+    };
+    await turn("One");
+    await turn("Two");
+    const notes = chat.items.flatMap((i) => (i.kind === "note" ? [i.text] : []));
+    expect(notes).toEqual(["Without sentry. Your sign-in to it is over.", "Without tides. It did not start. Try it in the MCP servers to see why."]);
+  });
+
   it("keeps what is written meanwhile for when it is done", async () => {
     const s = store();
     const chat = s.start();

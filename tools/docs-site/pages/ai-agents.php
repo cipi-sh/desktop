@@ -8,7 +8,7 @@ return [
     'og' => ['title' => 'Let the agent {see the result}', 'kicker' => 'Docs · Terminal and agents'],
     'body' => function () { ?>
 <h2 id="on">Turn it on</h2>
-<p>It is off until you say so: <strong>Settings</strong> › <strong>Integrations and security</strong> › <strong>AI agents (MCP)</strong>. Then tell your agent, once.</p>
+<p>It is off until you say so: <strong>Settings</strong> › <strong>MCP servers</strong> › <strong>Let agents run Cipi</strong>. Then tell your agent, once.</p>
 <?= code('claude mcp add --scope user cipi-local -- cipi-local mcp', 'bash', 'Claude Code') ?>
 <?= code(<<<'TXT'
 {

@@ -846,6 +846,7 @@ figure.shot.phone figcaption { text-align: center; }
 .film { margin: 0; }
 .film .frame video { aspect-ratio: 16 / 9; background: var(--bg-2); }
 .film figcaption { margin-top: 14px; color: var(--muted); font-size: .98rem; }
+.shot.film figcaption a { display: inline; }
 .film figcaption b { color: var(--ink); font-weight: 600; }
 .secure { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
 .secure .connectors { grid-template-columns: repeat(2, 1fr); margin-top: 0; }

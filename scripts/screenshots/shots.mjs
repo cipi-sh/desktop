@@ -27,6 +27,7 @@ export const SHOTS = [
       await page.waitForTimeout(3000);
     },
   },
+  { name: "mcp", route: "/sites/crm/settings?part=mcp", steps: (page) => page.getByTestId("mcp-warehouse").waitFor() },
   { name: "brief", route: "/brief/portal", steps: (page) => page.waitForTimeout(1200) },
   { name: "tasks", route: "/tasks/portal", steps: async (page) => { await page.getByTestId("board-onward").click(); await page.waitForTimeout(900); } },
   { name: "docs", route: "/docs/portal/bookings", steps: (page) => page.waitForTimeout(1500) },

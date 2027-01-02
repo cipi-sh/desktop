@@ -10,7 +10,7 @@ An MCP server for Claude Code, Cursor and the others: an agent creates sites, se
 
 Turn it on
 
-It is off until you say so: Settings › Integrations and security › AI agents (MCP). Then tell your agent, once.
+It is off until you say so: Settings › MCP servers › Let agents run Cipi. Then tell your agent, once.
 
 Claude Code
 claude mcp add --scope user cipi-local -- cipi-local mcp
@@ -115,6 +115,10 @@ Not all of them can stop to ask, and Cipi says so where you choose. Every change
 In a site
 
 Write @ for a file, paste a picture, select some code and send it. It reads the brief and the docs of the project by itself.
+
+With your tools
+
+Your error tracker, a browser, the docs of a library, a server you wrote: add them once as MCP servers, for every project or for one, and all three assistants have them.
 
 In all your projects
 
@@ -552,7 +556,7 @@ It is open source under the MIT licence, and it is based on Yerd by Forjed.
 
 Where to start
 
- Product tourEighteen short chapters, on the app itself.
+ Product tourNineteen short chapters, on the app itself.
  Install itmacOS or Linux, with the app or without.
  Your first siteFrom a folder to an address in the browser.
  Coming from another toolHerd, Valet, Lerd, Flock or EnvKit: bring your sites.
@@ -791,7 +795,7 @@ From git clone to online, in one window
 
  macOS on Apple silicon, and Linux · free and open source
 
- The tour runs on the app itself, with sample projects. Press Explore and click what you like, or see all eighteen chapters.
+ The tour runs on the app itself, with sample projects. Press Explore and click what you like, or see all nineteen chapters.
 
  Fourteen tools, one sidebar
 
@@ -1020,6 +1024,9 @@ Beside the code, on the board, in the docs, on a security problem. Or in an area
 
  It knows what you wrote
 The brief and the docs are files of the project. It reads them before it starts, and so does one that runs outside Cipi.
+
+ It has your tools
+Sentry, a browser, a script of yours: add an MCP server once, for every project or for one, and all three have it.
 
  You decide how far it goes
 It can only propose, ask before each change, or go to the end. Every change shows its diff, and one click takes it back.
@@ -1472,6 +1479,58 @@ With --json a script can read them. cipi-local mail clear empties the box.
 
 ---
 
+# MCP servers for your assistants
+
+URL: https://desktop.cipi.sh/docs/mcp-servers/
+
+Add MCP servers once and Claude Code, Codex and Cursor all have them: in every project or in one, your own scripts and folders included. Cipi tries them, signs in, and asks before one that came with a repository starts.
+
+MCP servers, yours too. From the product tour: stop it when you like, and explore.
+For every project, or for one
+
+WhereWho has it
+Settings › MCP serversEvery project, and the AI Agent
+Settings in the page of a siteOnly that project. Here you also turn off what it does not need
+The whole team, in a siteIt goes in .mcp.json, for you to commit. Its secrets stay with you
+
+Add one, also your own
+
+Add a server takes it from wherever you have it. Cipi starts it, shows its tools, and opens your browser when it wants you to sign in.
+
+ Paste an address, a command, or the JSON that its instructions give for another program.
+
+ Choose a file: your script, a program, an .mcpb bundle, or a file of settings.
+
+ Choose a folder: a server you are writing, in Node, Python or PHP. Cipi finds out how to start it.
+
+ Bring them from Claude Code, Claude Desktop, Codex, Cursor and VS Code.
+
+ From the project: Laravel Boost, and the servers you wrote with Laravel MCP.
+
+ Well known: Sentry, Linear, GitHub, Notion, Playwright and others.
+
+Anything like this can be pasted
+https://mcp.sentry.dev/mcp
+npx -y @playwright/mcp@latest
+php /Users/you/mcp/warehouse.php
+https://shop.test/mcp/orders
+
+When it asks you
+
+Use it without asking me is off when you add a server. Until you turn it on, Claude Code asks before each use, Codex has only the tools that say they just read, and Cursor, which cannot stop to ask, goes without. The conversation says so.
+
+What a repository brings
+
+A project you cloned can have a .mcp.json: commands written by somebody else, that would run on your computer. Cipi starts nothing from it before you look and say yes, and asks again when it changes.
+
+ Secrets and sign-ins are in the keychain of this computer, never in the project or in a command line.
+
+For the other way round, an assistant outside Cipi that uses Cipi, see AI agents.
+
+ The whole guide: guide/mcp-servers.md
+
+---
+
 # New project
 
 URL: https://desktop.cipi.sh/docs/new-project/
@@ -1709,7 +1768,7 @@ You send a request from APIThe address you wrote
 You use a tool of the toolbox that looks something upThe one written under its title
 You connect a serverThat server, and nobody else
 
-Behind a company proxy, Settings › Network, or cipi-local network proxy --help.
+Behind a company proxy, Settings › Network proxy, or cipi-local network proxy --help.
 
 What it downloads is checked
 
@@ -2375,11 +2434,11 @@ Passwords, secrets and tokens are forgotten when you leave the page.
 
 URL: https://desktop.cipi.sh/tour/
 
-The product tour of Cipi Desktop in eighteen short chapters, from a new project to what is online. It plays on the app itself, and you can stop it and explore at any moment.
+The product tour of Cipi Desktop in nineteen short chapters, from a new project to what is online. It plays on the app itself, and you can stop it and explore at any moment.
 
 Product tour
 
- Eighteen short chapters, from a new project to what is online. Stop at any moment, and explore on your own.
+ Nineteen short chapters, from a new project to what is online. Stop at any moment, and explore on your own.
 
  Start Build Look inside Go online And every day
 

@@ -44,7 +44,7 @@ fn reason(error: &reqwest::Error) -> String {
 }
 
 /// Puts a failed request in words, by what went wrong.
-pub(crate) fn explain(error: &reqwest::Error, host: &str) -> CheckError {
+pub fn explain(error: &reqwest::Error, host: &str) -> CheckError {
     let why = reason(error);
     let lower = why.to_lowercase();
     if lower.contains("certificate") {

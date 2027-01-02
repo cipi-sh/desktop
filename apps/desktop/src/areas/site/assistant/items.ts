@@ -79,6 +79,8 @@ export interface Chat {
   memory: { used: number; size: number } | null;
   /** Dollars so far, for an account billed by use. */
   cost: number;
+  /** The MCP servers it was said to go without, and why: once is enough. */
+  without?: string[];
 }
 
 const OUTPUT = 20_000;
@@ -116,6 +118,14 @@ export function wrote(chat: Chat, kind: "text" | "thinking", whole: string): voi
 export function note(chat: Chat, tone: "info" | "bad", text: string): void {
   const signIn = tone === "bad" && /log ?in|logged|sign(ed)? in|api key|authenticat|unauthori[sz]ed|\b401\b/i.test(text);
   chat.items.push({ kind: "note", id: itemId(), tone, text, signIn });
+}
+/** Says which MCP servers it goes without, once each. */
+export function goesWithout(chat: Chat, servers: { name: string; why: string }[]): void {
+  const said = (chat.without ??= []);
+  const fresh = servers.map((s) => `Without ${s.name}. ${s.why}`).filter((line) => !said.includes(line));
+  if (!fresh.length) return;
+  said.push(...fresh);
+  note(chat, "info", fresh.join("\n"));
 }
 export function setTodos(chat: Chat, list: Todo[]): void {
   const last = chat.items.map((i) => i.kind).lastIndexOf("user");

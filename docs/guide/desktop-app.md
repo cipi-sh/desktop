@@ -56,22 +56,28 @@ stopped, it offers to start it and shows why it did not.
 
 ### Settings
 
-At the bottom of the left column.
+At the bottom of the left column. **Find a setting** at the top takes you to the one you
+name; the search of every page (`⌘K`) does too.
 
+- **Appearance and tools.** Light, dark or the system's; the menu bar icon; the style of the
+  window's buttons; the editor that **Editor** buttons open; and the terminal commands on
+  your `PATH`.
 - **Startup.** Whether the service and the app start when you log in, whether the
   app starts hidden, and whether the service starts and stops with the app.
-- **Appearance.** Light, dark or the system's; the menu bar icon; the style of the
-  window's buttons; and the editor that **Editor** buttons open.
-- **Application ports.** HTTP, HTTPS, DNS, mail and dumps. Saving restarts the
+- **Accounts.** Claude Code, Codex and Cursor: their subscriptions and API keys.
+- **MCP servers.** What those three can use in [every project](mcp-servers.md), and whether
+  [agents outside Cipi](ai-agents.md) may run it.
+- **Domains and ports.** Another ending than `.test` (see [Changing the TLD](dns.md#changing-the-tld)),
+  and the ports of HTTP, HTTPS, DNS, mail and dumps. Saving the ports restarts the
   service. HTTP and HTTPS are locked while ports 80 and 443 are granted: revert
   that in [Doctor](#doctor) first.
-- **Domain suffix.** Another ending than `.test`. See [Changing the TLD](dns.md#changing-the-tld).
-- **Integrations and security.** [AI agents](ai-agents.md), the terminal commands
-  on your `PATH`, and symlink protection.
-- **Network.** The outbound proxy of downloads and tools. See
+- **Every site.** Symlink protection, and the defaults of
+  [site processes](site-processes.md#global-defaults).
+- **Network proxy.** The outbound proxy of downloads and tools. See
   [Corporate networks](corporate-networks.md).
-- **Site processes.** The defaults of [site processes](site-processes.md#global-defaults).
-- **About.** Versions, updates and their channel, logs and diagnostics.
+- **About and updates.** Versions, updates and their channel, logs and diagnostics.
+
+What belongs to one site is in the **Settings** of [its page](site-page.md#the-settings-of-the-site).
 
 ### PHP
 

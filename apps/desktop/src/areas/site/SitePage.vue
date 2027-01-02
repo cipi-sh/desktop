@@ -24,10 +24,11 @@ const TABS: { id: string; name: string; view: Component }[] = [
   { id: "tasks", name: "Tasks", view: defineAsyncComponent(() => import("@/areas/tasks/views/SiteView.vue")) },
   { id: "docs", name: "Docs", view: defineAsyncComponent(() => import("@/areas/docs/views/SiteView.vue")) },
   { id: "code", name: "Code", view: defineAsyncComponent(() => import("./code/CodeView.vue")) },
-  { id: "env", name: "Settings", view: defineAsyncComponent(() => import("./env/EnvView.vue")) },
+  { id: "env", name: ".env", view: defineAsyncComponent(() => import("./env/EnvView.vue")) },
   { id: "api", name: "API", view: defineAsyncComponent(() => import("@/areas/api/views/SiteView.vue")) },
   { id: "security", name: "Security", view: defineAsyncComponent(() => import("@/areas/security/views/SiteView.vue")) },
   { id: "online", name: "Online", view: defineAsyncComponent(() => import("./online/OnlineView.vue")) },
+  { id: "settings", name: "Settings", view: defineAsyncComponent(() => import("./settings/SettingsView.vue")) },
 ];
 const LAST = "cipi.site.tab";
 
@@ -92,7 +93,7 @@ const openSite = (): void => void toastOnError("Couldn't open the site", () => o
     </PageHeader>
     <template v-if="site">
       <nav role="tablist" aria-label="Parts of the site" class="flex h-10 shrink-0 items-stretch gap-1 border-b px-5">
-        <button v-for="t in TABS" :key="t.id" type="button" role="tab" :aria-selected="t.id === tab?.id" :data-testid="`site-tab-${t.id}`" class="border-b-2 border-transparent px-3 text-[13.5px] font-medium text-muted-foreground hover:text-foreground aria-selected:border-live aria-selected:text-foreground" @click="go(t.id)">{{ t.id === "env" ? (site.framework === "wordpress" ? "wp-config" : ".env") : t.name }}</button>
+        <button v-for="t in TABS" :key="t.id" type="button" role="tab" :aria-selected="t.id === tab?.id" :data-testid="`site-tab-${t.id}`" class="border-b-2 border-transparent px-3 text-[13.5px] font-medium text-muted-foreground hover:text-foreground aria-selected:border-live aria-selected:text-foreground" @click="go(t.id)">{{ t.id === "env" && site.framework === "wordpress" ? "wp-config" : t.name }}</button>
         <span class="flex-1" />
         <button type="button" class="flex items-center gap-1.5 px-2 text-[13px] text-muted-foreground hover:text-foreground" title="Its database, in Databases" data-testid="site-database" @click="site && openDatabaseOf(site)"><Database class="size-3.5" />Database</button>
       </nav>

@@ -168,6 +168,13 @@
         "picture": "mail"
     },
     {
+        "slug": "mcp-servers",
+        "title": "Give your assistant {your tools}",
+        "kicker": "Docs · Write it",
+        "path": "/docs/mcp-servers/",
+        "picture": "mcp"
+    },
+    {
         "slug": "new-project",
         "title": "From nothing {to a site}",
         "kicker": "Docs · Sites",

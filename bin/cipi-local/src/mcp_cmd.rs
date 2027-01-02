@@ -92,7 +92,7 @@ const MAX_LINE_BYTES: usize = 1024 * 1024;
 pub async fn run() -> ExitCode {
     let availability = probe_availability().await;
     eprintln!(
-        "cipi-local mcp: serving MCP over stdio ({}). Tools are gated by Cipi's Settings > Integrations and security > AI agents (MCP).",
+        "cipi-local mcp: serving MCP over stdio ({}). Tools are gated by Cipi's Settings > MCP servers > Let agents run Cipi.",
         match availability {
             Availability::Enabled => "enabled",
             Availability::Disabled => "disabled",

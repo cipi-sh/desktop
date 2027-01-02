@@ -42,8 +42,8 @@ uses, so an agent sees exactly the state `cipi-local` and the app see.
 
 ### Gating
 
-Tools are served only when **AI agents (MCP)** is enabled in Cipi's **Settings ›
-Integrations and security** (the `mcp_enabled` config key). The gate is read from the daemon, not from the
+Tools are served only when **Let agents run Cipi** is on in Cipi's **Settings ›
+MCP servers** (the `mcp_enabled` config key). The gate is read from the daemon, not from the
 config file directly:
 
 - **Enabled** - tools run.

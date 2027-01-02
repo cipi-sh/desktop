@@ -52,7 +52,6 @@ const daemon = (daemonModule as unknown as { daemonState: { connected: { value: 
   .daemonState;
 
 const mounted: VueWrapper[] = [];
-const LAYOUTS = ["column", "card"] as const;
 
 function upd(over: Partial<UpdateStatusResponse> = {}): UpdateStatusResponse {
   return {
@@ -70,8 +69,8 @@ function upd(over: Partial<UpdateStatusResponse> = {}): UpdateStatusResponse {
   };
 }
 
-async function mountAbout(layout: "column" | "card", updates: UpdateCheck = useUpdateCheck()) {
-  const w = mount(AboutSection, { props: { layout, updates } });
+async function mountAbout(updates: UpdateCheck = useUpdateCheck()) {
+  const w = mount(AboutSection, { props: { updates } });
   mounted.push(w);
   await flushPromises();
   return w;
@@ -103,15 +102,15 @@ afterEach(() => {
 });
 
 describe("AboutSection", () => {
-  it.each(LAYOUTS)("%s: renders the versions", async (layout) => {
-    const w = await mountAbout(layout);
+  it("renders the versions", async () => {
+    const w = await mountAbout();
     expect(w.find('[data-testid="about-app-version"]').text()).toBe("2.1.0");
     expect(w.find('[data-testid="about-daemon-version"]').text()).toBe("2.1.0-rc.1");
     expect(w.find('[data-testid="about-protocol"]').text()).toBe("1");
   });
 
-  it.each(LAYOUTS)("%s: up to date offers Check now, not Update", async (layout) => {
-    const w = await mountAbout(layout);
+  it("up to date offers Check now, not Update", async () => {
+    const w = await mountAbout();
     expect(w.find('[data-testid="update-headline"]').text()).toContain("Up to date");
     expect(button(w, "Check now")).toBeDefined();
     expect(button(w, "Update")).toBeUndefined();
@@ -120,11 +119,11 @@ describe("AboutSection", () => {
     expect(mocks.checkUpdates).toHaveBeenCalledTimes(1);
   });
 
-  it.each(LAYOUTS)("%s: an available update offers Update instead", async (layout) => {
+  it("an available update offers Update instead", async () => {
     let fail: (e: Error) => void = () => {};
     mocks.cachedUpdateStatus.mockResolvedValue(upd({ available: true, target: "2.1.0" }));
     mocks.applyUpdate.mockReturnValue(new Promise((_, reject) => (fail = reject)));
-    const w = await mountAbout(layout);
+    const w = await mountAbout();
     expect(w.find('[data-testid="update-headline"]').text()).toContain("Cipi 2.1.0 is available");
     expect(button(w, "Check now")).toBeUndefined();
     await button(w, "Update")?.trigger("click");
@@ -134,11 +133,11 @@ describe("AboutSection", () => {
     await flushPromises();
   });
 
-  it.each(LAYOUTS)("%s: an unverified cached update offers Check now, not Update", async (layout) => {
+  it("an unverified cached update offers Check now, not Update", async () => {
     mocks.cachedUpdateStatus.mockResolvedValue(
       upd({ source: "unverified", available: true, target: "2.1.0" }),
     );
-    const w = await mountAbout(layout);
+    const w = await mountAbout();
     expect(w.find('[data-testid="update-headline"]').text()).toContain(
       "Couldn't verify the update information",
     );
@@ -148,7 +147,7 @@ describe("AboutSection", () => {
 
   it("Check now toasts a View update action that opens About", async () => {
     mocks.checkUpdates.mockResolvedValue(upd({ available: true, target: "2.1.0" }));
-    const w = await mountAbout("column");
+    const w = await mountAbout();
     await button(w, "Check now")?.trigger("click");
     await flushPromises();
 
@@ -166,7 +165,7 @@ describe("AboutSection", () => {
     ["cached", upd({ source: "cached" }), "Couldn't reach the update server"],
   ])("Check now toasts the %s source", async (_name, result, title) => {
     mocks.checkUpdates.mockResolvedValue(result);
-    const w = await mountAbout("column");
+    const w = await mountAbout();
     await button(w, "Check now")?.trigger("click");
     await flushPromises();
 
@@ -179,12 +178,12 @@ describe("AboutSection", () => {
     mocks.cachedUpdateStatus.mockResolvedValue(upd({ available: true, target: "2.1.0" }));
     mocks.applyUpdate.mockReturnValue(new Promise((_, reject) => (fail = reject)));
     const updates = useUpdateCheck();
-    const first = await mountAbout("column", updates);
+    const first = await mountAbout(updates);
     await button(first, "Update")?.trigger("click");
     first.unmount();
     mounted.length = 0;
 
-    const second = await mountAbout("card", updates);
+    const second = await mountAbout(updates);
     expect(button(second, "Updating…")?.attributes("disabled")).toBeDefined();
 
     fail(new Error("offline"));
@@ -192,16 +191,16 @@ describe("AboutSection", () => {
     expect(button(second, "Update")?.attributes("disabled")).toBeUndefined();
   });
 
-  it("keeps an in-flight Check now and its result across a layout switch", async () => {
+  it("keeps an in-flight Check now and its result when the section is mounted again", async () => {
     let resolve: (s: UpdateStatusResponse) => void = () => {};
     mocks.checkUpdates.mockReturnValue(new Promise((r) => (resolve = r)));
     const updates = useUpdateCheck();
-    const first = await mountAbout("column", updates);
+    const first = await mountAbout(updates);
     await button(first, "Check now")?.trigger("click");
     first.unmount();
     mounted.length = 0;
 
-    const second = await mountAbout("card", updates);
+    const second = await mountAbout(updates);
     expect(button(second, "Check now")?.attributes("disabled")).toBeDefined();
 
     resolve(upd({ available: true, target: "2.1.0" }));
@@ -209,31 +208,31 @@ describe("AboutSection", () => {
     expect(second.find('[data-testid="update-headline"]').text()).toContain("Cipi 2.1.0 is available");
   });
 
-  it("card: shows the pre-release line when ahead of stable", async () => {
+  it("shows the pre-release line when ahead of stable", async () => {
     mocks.cachedUpdateStatus.mockResolvedValue(upd({ ahead_of_stable: true }));
-    const w = await mountAbout("card");
+    const w = await mountAbout();
     expect(w.find('[data-testid="update-prerelease"]').text()).toBe("On a pre-release ahead of stable.");
   });
 
-  it.each(LAYOUTS)("%s: daemon down disables the channel and Check now", async (layout) => {
+  it("daemon down disables the channel and Check now", async () => {
     daemon.connected.value = false;
     mocks.cachedUpdateStatus.mockRejectedValue(new Error("down"));
-    const w = await mountAbout(layout);
+    const w = await mountAbout();
     expect(w.find('[data-testid="update-headline"]').text()).toContain("Start the daemon");
     expect(button(w, "Check now")?.attributes("disabled")).toBeDefined();
     expect(w.find('[role="radiogroup"]').attributes("data-disabled")).toBeDefined();
   });
 
-  it.each(LAYOUTS)("%s: switching channel saves then re-checks", async (layout) => {
-    const w = await mountAbout(layout);
+  it("switching channel saves then re-checks", async () => {
+    const w = await mountAbout();
     await w.findAll('[role="radio"]')[0]?.trigger("click");
     await flushPromises();
     expect(mocks.setUpdateChannel).toHaveBeenCalledWith("stable");
     expect(mocks.checkUpdates).toHaveBeenCalledTimes(1);
   });
 
-  it.each(LAYOUTS)("%s: each link opens its URL", async (layout) => {
-    const w = await mountAbout(layout);
+  it("each link opens its URL", async () => {
+    const w = await mountAbout();
     for (const label of ["cipi.sh", "GitHub", "MIT licence"]) {
       await button(w, label)?.trigger("click");
     }
@@ -244,8 +243,8 @@ describe("AboutSection", () => {
     ]);
   });
 
-  it.each(LAYOUTS)("%s: Logs and Diagnostics emit their events", async (layout) => {
-    const w = await mountAbout(layout);
+  it("Logs and Diagnostics emit their events", async () => {
+    const w = await mountAbout();
     await button(w, "Logs")?.trigger("click");
     await button(w, "Diagnostics")?.trigger("click");
     expect(w.emitted("logs")).toHaveLength(1);
@@ -256,7 +255,7 @@ describe("AboutSection", () => {
     daemon.connected.value = false;
     mocks.status.mockRejectedValue(Object.assign(new Error("down"), { unreachable: true }));
     mocks.cachedUpdateStatus.mockRejectedValue(new Error("down"));
-    const w = await mountAbout("column");
+    const w = await mountAbout();
     expect(w.find('[data-testid="about-protocol"]').text()).toBe("1");
     expect(w.find('[data-testid="about-daemon-version"]').text()).toBe("unknown");
 

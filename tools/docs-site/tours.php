@@ -167,6 +167,20 @@ return [
             ['say' => 'It goes and looks.', 'on' => '#chat-send', 'do' => 'click', 'until' => '#chat-items', 'look' => '#chat-items', 'zoom' => 1.14, 'ms' => 6000],
         ],
     ],
+    'mcp' => [
+        'title' => 'Give it your tools',
+        'sub' => 'MCP servers, yours too',
+        'route' => '/sites/crm/settings?part=mcp',
+        'shot' => 'mcp',
+        'steps' => [
+            ['say' => 'An assistant knows the code. The rest, you give it: here is what it has in this project.', 'look' => '#mcp-panel', 'zoom' => 1.12, 'ms' => 4000],
+            ['say' => 'Add one: paste it, or pick one that is well known.', 'on' => '#mcp-add-open', 'do' => 'click', 'until' => '#mcp-folder', 'look' => '#mcp-add', 'zoom' => 1.12, 'ms' => 3800],
+            ['say' => 'Or choose the folder of a server you are writing.', 'on' => '#mcp-folder', 'do' => 'click', 'until' => '#mcp-save', 'zoom' => 1.3, 'ms' => 2800],
+            ['say' => 'Cipi has found out how to start it. Have it only here, in every project, or for the whole team.', 'look' => '#mcp-form', 'zoom' => 1.24, 'ms' => 4400],
+            ['say' => 'It starts, and shows its tools. Claude Code, Codex and Cursor all have it now.', 'on' => '#mcp-save', 'do' => 'click', 'until' => '#mcp-done', 'look' => '~It works', 'zoom' => 1.2, 'ms' => 4400],
+            ['say' => 'What holds for every project can be turned off where you do not need it.', 'on' => '#mcp-done', 'do' => 'click', 'until' => '#mcp-stock-levels', 'look' => '#mcp-group-all', 'zoom' => 1.2, 'ms' => 4200],
+        ],
+    ],
     'new' => [
         'title' => 'Start a new project',
         'sub' => 'Laravel, WordPress and others',

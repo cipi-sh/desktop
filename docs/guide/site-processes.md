@@ -133,7 +133,7 @@ one reaches the log rotation size (10 MB by default) it is moved to
 
 ### Global defaults
 
-**Settings → Site processes** sets the defaults every site uses unless
+**Settings → Every site** sets the defaults every site uses unless
 it overrides them. Each field shows its built-in value until you change it.
 
 | Setting | Default | Meaning |

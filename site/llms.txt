@@ -30,6 +30,7 @@ Download the app: https://github.com/cipi-sh/desktop/releases/latest. Without th
 
 - [The editor of a site](https://desktop.cipi.sh/docs/code/): Edit a PHP project inside Cipi Desktop: files, tabs, search and replace, terminals with the right PHP, the .env by group, and a diff with the last commit.
 - [The assistant: Claude Code, Codex, Cursor](https://desktop.cipi.sh/docs/assistant/): Use Claude Code, Codex or Cursor inside Cipi Desktop with your own subscription or API key: on one site, on the board, or on all your projects at once, with every change shown and undoable.
+- [MCP servers for your assistants](https://desktop.cipi.sh/docs/mcp-servers/): Add MCP servers once and Claude Code, Codex and Cursor all have them: in every project or in one, your own scripts and folders included. Cipi tries them, signs in, and asks before one that came with a repository starts.
 - [What is online, and its database](https://desktop.cipi.sh/docs/online/): Compare a local project with its server in Cipi Desktop, deploy it, and bring the online database to your computer with the personal data made up.
 - [Security of your sites](https://desktop.cipi.sh/docs/security/): Cipi Desktop looks at your local Laravel and WordPress sites all day: vulnerable packages, secrets in the code, open settings, risky code. With why it matters and how to fix it.
 

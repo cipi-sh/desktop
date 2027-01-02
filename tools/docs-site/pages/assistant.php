@@ -24,6 +24,9 @@ return [
 <h2 id="site">In a site</h2>
 <p>Write <code>@</code> for a file, paste a picture, select some code and send it. It reads the <a href="/docs/brief/">brief</a> and the <a href="/docs/project-docs/">docs</a> of the project by itself.</p>
 
+<h2 id="tools">With your tools</h2>
+<p>Your error tracker, a browser, the docs of a library, a server you wrote: add them once as <a href="/docs/mcp-servers/">MCP servers</a>, for every project or for one, and all three assistants have them.</p>
+
 <h2 id="all">In all your projects</h2>
 <p>The <strong>AI Agent</strong> area answers what no single site can: what is left to do in each, what is not pushed yet, which packages are old, where you did this already. <strong>All the projects</strong>, above the conversation, limits it to some of them.</p>
 <p><strong>Runs Cipi</strong> lets it use Cipi as well: sites, databases, logs, the mail that was caught. It is off until you turn it on.</p>

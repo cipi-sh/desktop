@@ -66,7 +66,7 @@ return [
   </div>
   <div class="wrap wrap-wide">
     <?= player(['setup', 'code', 'slow', 'online', 'api', 'plan'], ['auto' => true, 'id' => 'tour', 'shot' => 'sites']) ?>
-    <p class="hero-note">The tour runs on the app itself, with sample projects. Press <strong>Explore</strong> and click what you like, or see <a href="/tour/">all eighteen chapters</a>.</p>
+    <p class="hero-note">The tour runs on the app itself, with sample projects. Press <strong>Explore</strong> and click what you like, or see <a href="/tour/">all nineteen chapters</a>.</p>
   </div>
 </section>
 
@@ -176,6 +176,7 @@ return [
         <dl>
           <div><dt>It is where the work is</dt><dd>Beside the code, on the board, in the docs, on a security problem. Or in an area of its own, with all your projects.</dd></div>
           <div><dt>It knows what you wrote</dt><dd>The brief and the docs are files of the project. It reads them before it starts, and so does one that runs outside Cipi.</dd></div>
+          <div><dt>It has your tools</dt><dd>Sentry, a browser, a script of yours: add an <a href="/docs/mcp-servers/">MCP server</a> once, for every project or for one, and all three have it.</dd></div>
           <div><dt>You decide how far it goes</dt><dd>It can only propose, ask before each change, or go to the end. Every change shows its diff, and one click takes it back.</dd></div>
           <div><dt>It gets along with the others</dt><dd>Where a project uses <a href="https://larapilot.web.ap.it">Larapilot</a> or <a href="https://partitura.web.ap.it">Partitura</a>, those lead the work, and their stories are on the same board.</dd></div>
         </dl>

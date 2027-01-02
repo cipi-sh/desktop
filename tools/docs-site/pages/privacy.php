@@ -21,7 +21,7 @@ return [
     ['You use a tool of the <a href="/docs/toolbox/">toolbox</a> that looks something up', 'The one written under its title'],
     ['You connect a server', 'That server, and nobody else'],
 ]) ?>
-<p>Behind a company proxy, <strong>Settings</strong> › <strong>Network</strong>, or <code>cipi-local network proxy --help</code>.</p>
+<p>Behind a company proxy, <strong>Settings</strong> › <strong>Network proxy</strong>, or <code>cipi-local network proxy --help</code>.</p>
 
 <h2 id="checked">What it downloads is checked</h2>
 <p>PHP and Cipi itself are signed: a file with the wrong signature or the wrong sum is not installed. On macOS the app is notarized by Apple.</p>

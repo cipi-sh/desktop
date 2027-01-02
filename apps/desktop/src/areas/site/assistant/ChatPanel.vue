@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { ArrowDown, ChevronDown, Download, FileDiff, History, MessageSquarePlus, PanelRightClose, RotateCcw, Settings2, Sparkles, Trash2 } from "lucide-vue-next";
+import { ArrowDown, ChevronDown, Download, FileDiff, History, MessageSquarePlus, PanelRightClose, Plug, RotateCcw, Settings2, Sparkles, Trash2 } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 
+import { listServers } from "@/areas/mcp/api";
+import { plural } from "@/areas/mcp/words";
 import Markdown from "@/components/markdown/Markdown.vue";
 import Button from "@/components/ui/Button.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
@@ -66,6 +69,22 @@ function start(): void {
 function use(next: ReadyAccount): void {
   if (chat.value) props.store.choose(chat.value, { agent: next.agent, account: next.id });
 }
+
+// ── the servers it works with ──
+const router = useRouter();
+/** What the files of the project bring, that nobody has looked at yet. */
+const unseen = ref(0);
+const openServers = (): void => void router.push(props.site ? { name: "site", params: { name: props.site.name, tab: "settings" }, query: { part: "mcp" } } : "/general/mcp");
+watch(
+  () => props.site?.name,
+  async (name) => {
+    unseen.value = 0;
+    if (!name) return;
+    const found = await listServers(name).catch(() => null);
+    if (name === props.site?.name) unseen.value = found?.servers.filter((s) => !s.allowed && !s.hidden).length ?? 0;
+  },
+  { immediate: true },
+);
 
 // ── what is shown ──
 /** Reading and looking around, one after the other, is one line. */
@@ -198,6 +217,7 @@ const pick = (agent: Agent): ReadyAccount[] => overview.value?.accounts.filter((
           </template>
           <DropdownMenuSeparator />
           <DropdownMenuItem class="text-[13px]" @select="accounts = true"><Settings2 class="size-3.5" />Assistants and accounts…</DropdownMenuItem>
+          <DropdownMenuItem class="text-[13px]" data-testid="chat-servers" @select="openServers"><Plug class="size-3.5" />MCP servers…</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <span class="flex-1" />
@@ -282,6 +302,7 @@ const pick = (agent: Agent): ReadyAccount[] => overview.value?.accounts.filter((
       <span class="flex-1" /><span v-if="chat.cost && paying?.pays === 'key'" title="What this conversation cost so far">${{ chat.cost.toFixed(2) }}</span>
       <button v-if="!page" type="button" class="text-faint hover:text-foreground" aria-label="Download the conversation" title="Download the conversation" @click="download"><Download class="size-3.5" /></button>
     </div>
+    <button v-if="unseen && ready && !listing" type="button" class="flex shrink-0 items-center gap-2 border-t bg-warning/10 px-3 py-1.5 text-left text-[12.5px] hover:bg-warning/20" data-testid="chat-unseen" @click="openServers"><Plug class="size-3.5 shrink-0 text-warning" /><span class="min-w-0 flex-1">This project brings {{ plural(unseen, "MCP server") }}. {{ unseen === 1 ? "It waits" : "They wait" }} for your yes.</span><span class="font-semibold text-brand">Look</span></button>
     <Composer v-if="chat && ready && !listing" ref="composer" :chat="chat" :store="store" :code="code" :page="page" />
 
     <AccountsDialog v-model:open="accounts" :agent="chat?.agent ?? 'claude'" @use="use" />

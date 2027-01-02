@@ -184,7 +184,7 @@ describe("healthRows", () => {
         key: "ports",
         tone: "bad",
         text: "Couldn't bind web ports 8080/8443 — they're in use",
-        link: { label: "Change ports", to: "/general" },
+        link: { label: "Change ports", to: "/general/network" },
       },
     ]);
   });
@@ -197,7 +197,7 @@ describe("healthRows", () => {
         key: "dns",
         tone: "bad",
         text: "Couldn't bind DNS port 1053 — .test names won't resolve",
-        link: { label: "Change port", to: "/general" },
+        link: { label: "Change port", to: "/general/network" },
       },
     ]);
   });

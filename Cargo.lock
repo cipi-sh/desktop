@@ -1260,6 +1260,7 @@ dependencies = [
  "cipi-image",
  "cipi-ipc",
  "cipi-mcp",
+ "cipi-mcp-client",
  "cipi-platform",
  "cipi-remote",
  "cipi-secrets",
@@ -1496,6 +1497,27 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 1.0.69",
+]
+
+[[package]]
+name = "cipi-mcp-client"
+version = "3.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "cipi-checks",
+ "cipi-core",
+ "rand 0.8.6",
+ "reqwest 0.12.9",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "shell-words",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tokio",
+ "toml 0.8.2",
+ "url",
+ "zip",
 ]
 
 [[package]]

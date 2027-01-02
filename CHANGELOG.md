@@ -25,7 +25,7 @@ their fixed versions.
   the PHP and Node of the site.
 - **An assistant** beside the code: Claude Code, Codex or Cursor, with the subscription
   you have or an API key. Every change can be undone, message by message.
-- **Settings**: the `.env` of a site, or its `wp-config.php`, with what does not fit how
+- **The .env of a site**, or its `wp-config.php`, with what does not fit how
   the site is served and a button that corrects it.
 - **Online**: where the code is between here, the remote and the server, what differs, the
   one thing to do next, and the steps for a site that is not online yet.
@@ -41,6 +41,10 @@ their fixed versions.
   talks about changed after it.
 - **AI Agent**: Claude Code, Codex or Cursor over all your projects at once. If you want, it
   runs Cipi too.
+- **MCP servers** for Claude Code, Codex and Cursor, added once for all three: for every
+  project, for one, or for the whole team in `.mcp.json`. Paste an address, a command or
+  the JSON of its instructions, choose your own script, folder or `.mcpb` bundle, or take
+  the ones your other programs have. Cipi tries it, signs in, and shows its tools.
 - **API**: a client for APIs, with collections, environments and checks. It finds the APIs
   of your sites, and reads and writes OpenAPI, Swagger and Postman.
 - **Security**: a watch over all your sites, in five stages, with Checkpoint for Laravel
@@ -52,6 +56,9 @@ their fixed versions.
 
 ### Changed
 
+- **Settings** are in pages with names that say what is in them, and a search that takes
+  you to the one you need. What belongs to a site is together in its own **Settings**: PHP,
+  Node, HTTPS, folder, domains, processes and MCP servers.
 - **SSH, Databases and Passwords** are areas of their own, in place of Vault. The sidebar of
   the first two lists every connection by project, with its name and address.
 - **Toolbox** starts from one box: write what you need, or paste what you have and it says
@@ -67,6 +74,8 @@ their fixed versions.
 
 ### Security
 
+- **The MCP servers that come with a project** do not start until you look at them and say
+  yes, and again if they change. Claude Code would have started them without asking.
 - **TLS and certificates**: rustls 0.23.46 and rustls-webpki.
 - **The local DNS** answers with hickory-dns 0.26.
 - **Archives and S3 replies**: zip 9 and quick-xml 0.41. Dates: time 0.3.47 or later.

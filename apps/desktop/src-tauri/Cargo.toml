@@ -30,6 +30,7 @@ arboard       = { version = "3.7", default-features = false, features = ["waylan
 cipi-checks   = { path = "../../../crates/cipi-checks" }
 cipi-guard    = { path = "../../../crates/cipi-guard" }
 cipi-mcp      = { path = "../../../crates/cipi-mcp" }
+cipi-mcp-client = { path = "../../../crates/cipi-mcp-client" }
 cipi-image    = { path = "../../../crates/cipi-image" }
 base64        = { workspace = true }
 cipi-git      = { path = "../../../crates/cipi-git" }

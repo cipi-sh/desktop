@@ -22,6 +22,7 @@ Write `@` and the name of a project, or of a file in it.
 
 - **All the projects**, below the box, limits it to some of them. The others are left out of what it is told, and of what it may change.
 - **Runs Cipi** lets it use Cipi itself: sites, PHP, databases, services, logs and the mail that was caught. It is off until you turn it on, and it asks before it changes something.
+- **MCP servers** are [those of every project](mcp-servers.md): **Settings › MCP servers**.
 - **Plan**, **Ask first**, **Edit** and **Autopilot** are [the same as in a site](site-page.md#the-assistant).
 
 Every change says which project it is in, shows its diff, and can be undone message by message.

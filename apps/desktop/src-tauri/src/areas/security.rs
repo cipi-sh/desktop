@@ -780,7 +780,7 @@ async fn bring(folder: &Path, path: &std::ffi::OsStr) -> Result<(), GuiError> {
 }
 
 /// The address the site has on this computer.
-fn address(entry: &cipi_ipc::SiteEntry, tld: &str, status: &StatusReport) -> String {
+pub(super) fn address(entry: &cipi_ipc::SiteEntry, tld: &str, status: &StatusReport) -> String {
     let host = entry
         .primary_domain
         .clone()

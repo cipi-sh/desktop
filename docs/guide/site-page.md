@@ -16,10 +16,11 @@ Open it from **Local › Sites**: **Code** and **Terminal** on a site go to its 
 | **Tasks** | its [board](tasks.md) |
 | **Docs** | [how it works](docs.md) |
 | **Code** | the files, the editor, terminals and an [assistant](#the-assistant) |
-| **.env** | [its settings](#the-settings). In WordPress it is **wp-config** |
+| **.env** | [its configuration](#the-env-file). In WordPress it is **wp-config** |
 | **API** | the [APIs](api.md) found in it, and its collections |
 | **Security** | the [problems found](security.md) in it |
 | **Online** | [what the server has](#what-is-online), and its database brought here |
+| **Settings** | [PHP, domains, processes and MCP servers](#the-settings-of-the-site) |
 
 **Database**, on the right, opens its database in [Databases](databases.md).
 
@@ -53,7 +54,7 @@ A step that fails stops only the steps that need it, and says why. Do it again a
 
 Your own editor is still one click away, in the **⋯** of the site.
 
-## The settings
+## The .env file
 
 The values of `.env` by group, with the secret ones hidden until you ask. Above them is what does not fit how the site is served: an `APP_URL` with another address, a database that does not run, the port of another mail catcher. Each one has a button that corrects it.
 
@@ -78,7 +79,7 @@ Write `@` for a file, paste a picture, or select some code and send it. Every ch
 
 > What you write, and the files the assistant reads, go to the company that makes it, with your account.
 
-It reads the [brief](brief.md) and the [docs](docs.md) of the site by itself. For something that touches more than one project there is the [AI Agent](ai-agent.md).
+It reads the [brief](brief.md) and the [docs](docs.md) of the site by itself. [MCP servers](mcp-servers.md) give it more to work with, like your error tracker or a browser: **⋯ › MCP servers** in the conversation. For something that touches more than one project there is the [AI Agent](ai-agent.md).
 
 ## What is online
 
@@ -106,6 +107,15 @@ Cipi recognises the app by its repository. If it cannot, choose it by hand.
 What was here is saved first. Then the site is pointed to the copy, and a WordPress gets its local address back.
 
 It takes an [SSH connection](ssh.md) to the server and the password of the database. Cipi finds them when the API token of the server may read the settings of the app; otherwise choose a connection you have.
+
+## The settings of the site
+
+- **PHP and folder**: its PHP and Node, HTTPS, the folder that is served, and **Remove from Cipi**, which leaves the files where they are.
+- **Domains**: the names it answers to here, and the headers of its answers.
+- **Processes**: [what it needs running](site-processes.md), like Vite or a queue.
+- **MCP servers**: [what the assistants can use](mcp-servers.md) in this project only, and which of the ones for every project it does without.
+
+What holds for every site is in **Settings**, at the bottom of the left column.
 
 ## See also
 

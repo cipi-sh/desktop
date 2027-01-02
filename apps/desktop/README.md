@@ -22,6 +22,7 @@ palette, and a file in `src-tauri/src/areas/` that maps commands to a crate:
 | Images | `cipi-image` |
 | Security | `cipi-guard` |
 | Toolbox | `cipi-checks` |
+| MCP servers, in the settings | `cipi-mcp-client` |
 
 **AI Agent**, **Brief**, **Tasks**, **Docs** and **API** have no crate: what they keep is
 in the files of a project, and the assistants are the programs of their makers

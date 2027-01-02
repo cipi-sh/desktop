@@ -26,7 +26,7 @@ const applying = ref(false);
  *  View update action. */
 const UPDATE_TOAST_TTL_MS = 10_000;
 
-/** The self-update state behind Settings ▸ About, shared by both of its layouts. */
+/** The self-update state behind Settings ▸ About. */
 export interface UpdateCheck {
   running: ComputedRef<boolean>;
   channel: Ref<UpdateChannel>;
@@ -37,7 +37,7 @@ export interface UpdateCheck {
   /** "4 minutes ago" for the last check, or null when never checked. */
   checkedAgo: ComputedRef<string | null>;
   /** Pre-fill from the daemon's persisted last-check result (no network); a
-   *  no-op once a status is shown, so a layout switch doesn't re-fetch it. */
+   *  no-op once a status is shown. */
   loadCached: () => Promise<void>;
   /** Re-read the daemon's persisted last-check result even when a status is
    *  already shown, so a result found elsewhere (the tray) replaces a stale one. */
@@ -50,11 +50,7 @@ export interface UpdateCheck {
   changeChannel: (value: string) => Promise<void>;
 }
 
-/**
- * The About section's update flow. The Settings view owns one instance and
- * hands it to whichever About layout is showing, so crossing the wide
- * breakpoint mid-check keeps the spinner and the fresh result.
- */
+/** The About section's update flow. */
 export function useUpdateCheck(): UpdateCheck {
   const toast = useToast();
   const { connected } = useDaemon();

@@ -11,7 +11,7 @@ import {
 import { answerLine, CLAUDE_MODE, controlLine, forNow, messageLine, readClaude, rulesIn } from "./claude";
 import { readCodex } from "./codex";
 import { readCursor } from "./cursor";
-import { itemId, note, obj, settle, str, type Chat, type Ground, type Json } from "./items";
+import { goesWithout, itemId, note, obj, settle, str, type Chat, type Ground, type Json } from "./items";
 
 const READERS = { claude: readClaude, codex: readCodex, cursor: readCursor };
 
@@ -185,6 +185,10 @@ function create(site: string) {
       finish(chat, failed || chat.state === "failed" ? "failed" : "idle");
       return true;
     }
+    if (said.event === "without") {
+      goesWithout(chat, said.servers);
+      return false;
+    }
     let event: Json;
     try {
       event = obj(JSON.parse(said.line));
@@ -193,6 +197,8 @@ function create(site: string) {
     }
     if (chat.agent === "claude" && event.type === "system" && event.subtype === "init") {
       chats.commands = (Array.isArray(event.slash_commands) ? event.slash_commands : []).map(str).filter((c) => c && !c.startsWith("__"));
+      const broken = (Array.isArray(event.mcp_servers) ? event.mcp_servers : []).map(obj).filter((m) => m.status === "failed");
+      if (broken.length) goesWithout(chat, broken.map((m) => ({ name: str(m.name), why: "It did not start. Try it in the MCP servers to see why." })));
     }
     const done = READERS[chat.agent](chat, event, place.root);
     if (done) {

@@ -8,7 +8,7 @@ function nav_sections(): array
     return [
         'Start' => ['/docs/', '/docs/install/', '/docs/first-site/', '/docs/coming-from/', '/docs/compare/'],
         'Sites' => ['/docs/sites/', '/docs/new-project/', '/docs/setup/', '/docs/php/', '/docs/node-and-tools/', '/docs/https/', '/docs/project-file/', '/docs/processes/', '/docs/proxies/'],
-        'Write it' => ['/docs/code/', '/docs/assistant/', '/docs/online/', '/docs/security/'],
+        'Write it' => ['/docs/code/', '/docs/assistant/', '/docs/mcp-servers/', '/docs/online/', '/docs/security/'],
         'Plan it' => ['/docs/brief/', '/docs/tasks/', '/docs/project-docs/'],
         'Behind it' => ['/docs/services/', '/docs/mail/'],
         'See what happens' => ['/docs/insights/', '/docs/debugging/', '/docs/doctor/'],

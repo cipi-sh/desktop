@@ -46,7 +46,11 @@ export interface Turn {
   among?: string[];
   cipi?: boolean;
 }
-export type Said = { event: "line"; line: string } | { event: "end"; status: number | null; complaint: string };
+export type Said =
+  | { event: "line"; line: string }
+  /** The MCP servers it goes without, and why. */
+  | { event: "without"; servers: { id: string; name: string; why: string }[] }
+  | { event: "end"; status: number | null; complaint: string };
 export interface Heading {
   id: string;
   title: string;

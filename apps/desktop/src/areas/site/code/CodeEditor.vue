@@ -1,3 +1,14 @@
+<script lang="ts">
+import { Compartment } from "@codemirror/state";
+
+// The states outlive the editor that made them (`store.states`), so these are
+// the same for every one.
+const language = new Compartment();
+const wrapping = new Compartment();
+/** What belongs to the editor on the screen, and to the file it shows. */
+const live = new Compartment();
+</script>
+
 <script setup lang="ts">
 import { autocompletion, closeBrackets, closeBracketsKeymap, completeAnyWord, completionKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab, toggleComment } from "@codemirror/commands";
@@ -6,7 +17,7 @@ import {
 } from "@codemirror/language";
 import { lintGutter, setDiagnostics } from "@codemirror/lint";
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
-import { Compartment, EditorSelection, EditorState, Prec } from "@codemirror/state";
+import { EditorSelection, EditorState, Prec, type Extension } from "@codemirror/state";
 import {
   crosshairCursor, drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, highlightSpecialChars, keymap,
   lineNumbers, rectangularSelection,
@@ -25,8 +36,6 @@ const emit = defineEmits<{ save: []; move: [{ line: number; column: number; sele
 
 const host = ref<HTMLElement | null>(null);
 let view: EditorView | null = null;
-const language = new Compartment();
-const wrapping = new Compartment();
 
 const wide = EditorView.theme({
   ".cm-activeLine": { backgroundColor: "hsl(var(--muted) / 0.5)" },
@@ -63,21 +72,26 @@ function extensions() {
     wide,
     language.of([]),
     wrapping.of(wrapLines.value ? EditorView.lineWrapping : []),
-    Prec.highest(
-      keymap.of([
-        { key: "Mod-s", preventDefault: true, run: () => (emit("save"), true) },
-        { key: "Mod-Shift-7", run: toggleComment },
-        { key: "Alt-z", run: () => ((wrapLines.value = !wrapLines.value), true) },
-      ]),
-    ),
     keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, indentWithTab]),
-    EditorView.contentAttributes.of({ "aria-label": `Editor of ${props.file.path}`, spellcheck: "false" }),
-    EditorView.updateListener.of((update) => {
-      if (update.docChanged) props.store.change(props.file.path, update.state.doc.toString());
-      if (update.docChanged || update.selectionSet) say();
-    }),
+    live.of([]),
   ];
 }
+/** Ties a state to this editor and to `path`: one kept by another editor would
+ *  go on telling that one, and about the file it showed last. */
+const here = (path: string): Extension => [
+  Prec.highest(
+    keymap.of([
+      { key: "Mod-s", preventDefault: true, run: () => (emit("save"), true) },
+      { key: "Mod-Shift-7", run: toggleComment },
+      { key: "Alt-z", run: () => ((wrapLines.value = !wrapLines.value), true) },
+    ]),
+  ),
+  EditorView.contentAttributes.of({ "aria-label": `Editor of ${path}`, spellcheck: "false" }),
+  EditorView.updateListener.of((update) => {
+    if (update.docChanged) props.store.change(path, update.state.doc.toString());
+    if (update.docChanged || update.selectionSet) say();
+  }),
+];
 
 function say(): void {
   if (!view) return;
@@ -92,8 +106,8 @@ async function show(): Promise<void> {
   const kept = store.states.get(file.path);
   if (kept && kept.doc.toString() === file.text) view.setState(kept);
   else view.setState(EditorState.create({ doc: file.text, extensions: extensions() }));
-  view.dispatch({ effects: wrapping.reconfigure(wrapLines.value ? EditorView.lineWrapping : []) });
   const path = file.path;
+  view.dispatch({ effects: [live.reconfigure(here(path)), wrapping.reconfigure(wrapLines.value ? EditorView.lineWrapping : [])] });
   const found = await support(languageOf(path), path).catch(() => []);
   if (view && props.file.path === path) view.dispatch({ effects: language.reconfigure(found) });
   jump();

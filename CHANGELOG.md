@@ -17,6 +17,9 @@ arrived whole, and the background of a picture could not be removed.
   that it did not arrive whole.
 - **Remove the background** downloads what finds the subject. It took the page that sends
   to the file for the file.
+- **The editor of a site** keeps what you write in the file you write it in. After going
+  from one tab to another and opening a file that was closed, it could land in the text of
+  another open file.
 - What is large, like a picture or the output of a terminal, reaches the window as it is.
   It was turned into text and back, which took longer and more memory.
 

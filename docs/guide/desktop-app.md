@@ -39,6 +39,11 @@ installed yet? See [Getting started](getting-started.md).
 
 ## Local
 
+Its pages are in the column beside the areas, which is always there: on a page of Local
+nothing folds it away. In the other areas the button at the left of the title does.
+Lists show everything they have, in alphabetical order; versions and what happened in
+time go from the newest.
+
 Some pages carry a badge: how many sites you have, updates for PHP and Node,
 unread mail, shared sites, open issues in Insights, and a dot on **Doctor** when
 something needs fixing. The book icon at the top right of a page opens its guide.
@@ -48,7 +53,7 @@ something needs fixing. The book icon at the top right of a page opens its guide
 What is running, and what needs you. The strip at the top says whether Cipi is
 serving, how many sites, and the state of the certificate authority, the `.test`
 resolver, the DNS port and the web ports; a problem links to where it is fixed.
-**Restart** and **Stop** ask first. Below are your sites (**Pinned** and
+**Restart** and **Stop** ask first. **All sites** goes to [your sites](#sites). Below are your sites (**Pinned** and
 **Recently added**), the runtimes and services, and what is new in your version.
 
 Without the local environment, the page offers to set it up; if the service is
@@ -111,7 +116,7 @@ The toolbar has **Add existing**, a menu to park a folder, link one, bring sites
 
 An amber strip under the toolbar flags busy or unforwarded web ports and an untrusted local CA; its action opens the **Doctor** page, where one click runs the fix. See [HTTPS & Certificates](https.md).
 
-The list is grouped: your [groups](sites.md#site-groups), then each parked folder (a folder's header can reveal or un-park it), then **Linked**. Each row shows the `name.test` domain, its path, a `+N alias` count when it answers extra domains, a lock for HTTPS, and its PHP version (amber when it isn't the default; click it to pick another installed version, with the default labelled). **Filter chips** narrow the list by HTTPS, linked, framework or "not on the default PHP", and the filter field matches names, paths and **any** domain a site answers - typing `admin.` finds `codestash.test` when its only match is an added `admin.codestash.test`. With the list focused, ↑/↓ select, Return opens the site, ⌘E / Ctrl+E opens your editor, ⌘T / Ctrl+T a terminal, and ⌘C / Ctrl+C copies the URL; in the narrow table, Space or → opens the selected site's inspector. These keys ignore a selected site that a filter hides.
+The list is grouped: your [groups](sites.md#site-groups), then each parked folder (a folder's header can reveal or un-park it), then **Linked**. Each has all its sites, in alphabetical order, starred or not. Each row shows the `name.test` domain, its path, a `+N alias` count when it answers extra domains, a lock for HTTPS, and its PHP version (amber when it isn't the default; click it to pick another installed version, with the default labelled). **Filter chips** narrow the list by HTTPS, linked, framework or "not on the default PHP", and the filter field matches names, paths and **any** domain a site answers - typing `admin.` finds `codestash.test` when its only match is an added `admin.codestash.test`. With the list focused, ↑/↓ select, Return opens the site, ⌘E / Ctrl+E opens your editor, ⌘T / Ctrl+T a terminal, and ⌘C / Ctrl+C copies the URL; in the narrow table, Space or → opens the selected site's inspector. These keys ignore a selected site that a filter hides.
 
 #### The site inspector
 

@@ -815,13 +815,14 @@ describe("OverviewView runtimes card", () => {
     mocks.listNode.mockResolvedValue([nodeRelease("22.11.0", true), nodeRelease("20.9.0")]);
     const w = await mountView();
 
-    expect(runtimeKeys(w)).toEqual(["php:8.5", "node", "bun", "go", "rustup"]);
-    const node = w.get('[data-runtime="node"]');
+    expect(runtimeKeys(w)).toEqual(["php:8.5", "node:22.11.0", "node:20.9.0", "bun", "go", "rustup"]);
+    const node = w.get('[data-runtime="node:22.11.0"]');
     expect(node.text()).toContain("22.11.0");
-    expect(node.text()).toContain("default · 1 more");
+    expect(node.text()).toContain("default");
+    expect(w.get('[data-runtime="node:20.9.0"]').text()).not.toContain("default");
     expect(w.get('[data-runtime="go"]').text()).toContain("external");
     expect(w.get('[data-runtime="rustup"]').text()).toContain("1.96.0");
-    expect(w.get('[aria-label="Open Node"]').attributes("href")).toBe("/node");
+    expect(w.get('[aria-label="Open Node 22"]').attributes("href")).toBe("/node");
     expect(w.get('[aria-label="Open Bun"]').attributes("href")).toBe("/tooling");
   });
 
@@ -863,7 +864,7 @@ describe("OverviewView runtimes card", () => {
     mocks.listNode.mockResolvedValue([nodeRelease("22.11.0", true)]);
     const w = await mountView();
 
-    await w.get('[aria-label="Open Node"]').trigger("click");
+    await w.get('[aria-label="Open Node 22"]').trigger("click");
     await flushPromises();
     expect(router.currentRoute.value.path).toBe("/node");
   });

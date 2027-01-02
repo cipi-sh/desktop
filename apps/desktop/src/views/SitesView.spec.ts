@@ -277,12 +277,10 @@ describe("SitesView list", () => {
     expect(w.find('[aria-label="Move Work up"]').exists()).toBe(false);
   });
 
-  it("cuts a long folder and expands it", async () => {
+  it("lists every site of a long folder", async () => {
     const many = Array.from({ length: 12 }, (_, i) => site(`s${String(i).padStart(2, "0")}`));
     serve({ sites: many, parked: ["/srv"] });
     const w = await mountSites();
-    expect(rowNames(w)).toHaveLength(10);
-    await button(w, "+ 2 more in /srv").trigger("click");
     expect(rowNames(w)).toHaveLength(12);
   });
 

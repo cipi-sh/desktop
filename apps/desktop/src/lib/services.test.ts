@@ -136,11 +136,11 @@ describe("service predicates", () => {
 });
 
 describe("serviceSections", () => {
-  it("groups installed services in display order and keeps daemon order within a group", () => {
+  it("groups installed services in display order and lists each group by name", () => {
     const sections = serviceSections([reverb, redis, svc(), mariadb, postgres, meili, unknown]);
     expect(sections.map((s) => [s.group, s.label, s.items.map((i) => i.service)])).toEqual([
       ["databases", "Databases", ["mysql", "postgres"]],
-      ["cache", "Cache & search", ["redis", "meilisearch", "s3"]],
+      ["cache", "Cache & search", ["meilisearch", "redis", "s3"]],
       ["site", "Per-site", ["reverb:blog"]],
     ]);
   });

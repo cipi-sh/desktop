@@ -11,7 +11,6 @@ import {
   matchesChip,
   memberGroup,
   normalizeDomain,
-  OVERFLOW_LIMIT,
   servedPath,
   servingState,
   siteAtPath,
@@ -23,7 +22,6 @@ import {
   tildify,
   untildify,
   urlParts,
-  visibleRows,
   type SiteSection,
 } from "./sites";
 import type { GroupsState, ProxyEntry, SiteEntry, StatusReport } from "@/ipc/types";
@@ -151,12 +149,12 @@ describe("buildSections", () => {
       parked: [herd, cipi],
       filtering: false,
     });
-    expect(keys(sections)).toEqual(["Client Work", `dir:${herd}`, `dir:${cipi}`, ":linked", ":parked"]);
+    expect(keys(sections)).toEqual(["Client Work", `dir:${cipi}`, `dir:${herd}`, ":linked", ":parked"]);
     expect(sections[0]?.groupName).toBe("Client Work");
     expect(names(sections[0])).toEqual(["member"]);
-    expect(names(sections[1])).toEqual(["alpha", "zeta"]);
-    expect(sections[1]?.dir).toBe(herd);
-    expect(names(sections[2])).toEqual(["y1"]);
+    expect(names(sections[1])).toEqual(["y1"]);
+    expect(names(sections[2])).toEqual(["alpha", "zeta"]);
+    expect(sections[2]?.dir).toBe(herd);
     expect(names(sections[3])).toEqual(["lnk"]);
     expect(sections[4]?.label).toBe("Other parked sites");
     expect(names(sections[4])).toEqual(["odd"]);
@@ -199,92 +197,29 @@ describe("buildSections", () => {
     );
   });
 
-  it.each([
-    ["no favourites", [site("gamma"), site("alpha"), site("beta")], ["alpha", "beta", "gamma"]],
-    [
-      "one late favourite",
-      [site("alpha"), site("gamma", { favourite: true }), site("beta")],
-      ["gamma", "alpha", "beta"],
-    ],
-    [
-      "several favourites",
-      [
-        site("zeta", { favourite: true }),
-        site("alpha"),
-        site("gamma"),
-        site("beta", { favourite: true }),
-      ],
-      ["beta", "zeta", "alpha", "gamma"],
-    ],
-    [
-      "favourite false",
-      [site("gamma", { favourite: false }), site("alpha"), site("beta", { favourite: false })],
-      ["alpha", "beta", "gamma"],
-    ],
-  ])("lists favourites first in a folder: %s", (_label, sites, want) => {
-    const sections = buildSections({ sites, groups: NO_GROUPS, parked: [herd], filtering: false });
-    expect(names(sections.find((s) => s.key === `dir:${herd}`))).toEqual(want);
-  });
-
-  it("lists favourites first in group and Linked sections", () => {
+  it("lists every site of a section by name, starred or not", () => {
+    const many = Array.from({ length: 46 }, (_, i) => site(`shop${i + 1}`, { favourite: i === 45 }));
     const sections = buildSections({
       sites: [
-        site("aaa"),
+        ...many.reverse(),
         site("mmm"),
+        site("Aaa"),
         site("zzz", { favourite: true }),
         site("l-a", { kind: "linked", document_root: "/elsewhere/l-a" }),
         site("l-z", { kind: "linked", document_root: "/elsewhere/l-z", favourite: true }),
       ],
-      groups: { order: ["Work"], members: { aaa: "Work", mmm: "Work", zzz: "Work" } },
+      groups: { order: ["Work"], members: { Aaa: "Work", mmm: "Work", zzz: "Work" } },
       parked: [herd],
       filtering: false,
     });
-    expect(names(sections.find((s) => s.key === "Work"))).toEqual(["zzz", "aaa", "mmm"]);
-    expect(names(sections.find((s) => s.key === ":linked"))).toEqual(["l-z", "l-a"]);
+    expect(names(sections.find((s) => s.key === "Work"))).toEqual(["Aaa", "mmm", "zzz"]);
+    expect(names(sections.find((s) => s.key === ":linked"))).toEqual(["l-a", "l-z"]);
+    expect(names(sections.find((s) => s.key === `dir:${herd}`))).toEqual(Array.from({ length: 46 }, (_, i) => `shop${i + 1}`));
   });
 
-  it("keeps a late favourite above the overflow line", () => {
-    const folderSites = Array.from({ length: OVERFLOW_LIMIT + 3 }, (_, i) =>
-      site(`s${String(i).padStart(2, "0")}`, { favourite: i === OVERFLOW_LIMIT + 2 }),
-    );
-    const sections = buildSections({
-      sites: folderSites,
-      groups: NO_GROUPS,
-      parked: [herd],
-      filtering: false,
-    });
-    const folder = sections.find((s) => s.key === `dir:${herd}`);
-    expect(folder).toBeDefined();
-    const { rows, hidden } = visibleRows(folder as SiteSection, false, false);
-    expect(rows[0]?.name).toBe(`s${OVERFLOW_LIMIT + 2}`);
-    expect(hidden).toBe(3);
-  });
-});
-
-describe("visibleRows", () => {
-  const many: SiteSection = {
-    key: "k",
-    kind: "dir",
-    label: "k",
-    sites: Array.from({ length: OVERFLOW_LIMIT + 3 }, (_, i) => site(`s${i}`)),
-  };
-
-  it("cuts a long section after the limit", () => {
-    const { rows, hidden } = visibleRows(many, false, false);
-    expect(rows).toHaveLength(OVERFLOW_LIMIT);
-    expect(hidden).toBe(3);
-  });
-
-  it.each([
-    [true, false],
-    [false, true],
-  ])("shows everything when expanded=%s or filtering=%s", (expanded, filtering) => {
-    expect(visibleRows(many, expanded, filtering)).toEqual({ rows: many.sites, hidden: 0 });
-  });
-
-  it("leaves a short section alone", () => {
-    const short = { ...many, sites: many.sites.slice(0, OVERFLOW_LIMIT) };
-    expect(visibleRows(short, false, false).hidden).toBe(0);
+  it("lists the folders by path", () => {
+    const sections = buildSections({ sites: [], groups: NO_GROUPS, parked: ["/w/Sites", "/w/code"], filtering: false });
+    expect(sections.map((s) => s.dir)).toEqual(["/w/code", "/w/Sites"]);
   });
 });
 

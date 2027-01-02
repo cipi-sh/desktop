@@ -7,8 +7,10 @@ const KEY = "cipi.sidebar";
 
 export interface Sidebar {
   shown: ComputedRef<boolean>;
-  /** Whether the area has one. Set by the shell. */
+  /** Whether the area has one that folds. Set by the shell. */
   available?: ComputedRef<boolean>;
+  /** Whether the one of this area can be folded away. */
+  folds: ComputedRef<boolean>;
   toggle: () => void;
 }
 export const SIDEBAR_KEY: InjectionKey<Sidebar> = Symbol("sidebar");
@@ -24,7 +26,8 @@ function read(): Choices {
 }
 
 /**
- * Whether the sidebar of an area is shown. It can be folded away on any page,
+ * Whether the sidebar of an area is shown. Local's is always there: it is how
+ * one gets to the sites, PHP and the rest. In the others it can be folded away on any page,
  * and is remembered apart for the pages that are short of room (a terminal, a
  * table, an editor), which start without it in a narrow window, or in any when
  * they are full by themselves.
@@ -43,10 +46,14 @@ export function useSidebar(): Sidebar {
     if (route.meta.roomy === "full") return `${area}:full`;
     return `${area}${route.meta.roomy ? `:roomy${wide.value ? "" : ":narrow"}` : ""}`;
   });
-  const shown = computed(() => choices.value[place.value] ?? (route.meta.roomy !== "full" && (!route.meta.roomy || wide.value)));
+  const folds = computed(() => (route.meta.area ?? "local") !== "local");
+  const shown = computed(
+    () => !folds.value || (choices.value[place.value] ?? (route.meta.roomy !== "full" && (!route.meta.roomy || wide.value))),
+  );
   function toggle(): void {
+    if (!folds.value) return;
     choices.value = { ...choices.value, [place.value]: !shown.value };
     localStorage.setItem(KEY, JSON.stringify(choices.value));
   }
-  return { shown, toggle };
+  return { shown, folds, toggle };
 }

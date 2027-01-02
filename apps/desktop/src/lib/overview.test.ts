@@ -354,13 +354,20 @@ describe("toolRows", () => {
       "managed Node with a default and two more",
       [tool("node")],
       [nodeRelease("24.1.0"), nodeRelease("22.12.0", true), nodeRelease("20.9.0")],
-      [["node", "Node", "22.12.0", "default · 2 more", "/node"]],
+      [
+        ["node:24.1.0", "Node 24", "24.1.0", "", "/node"],
+        ["node:22.12.0", "Node 22", "22.12.0", "default", "/node"],
+        ["node:20.9.0", "Node 20", "20.9.0", "", "/node"],
+      ],
     ],
     [
-      "managed Node without a flagged default shows the newest",
+      "managed Node without a flagged default",
       [tool("node")],
       [nodeRelease("24.1.0"), nodeRelease("22.12.0")],
-      [["node", "Node", "24.1.0", "1 more", "/node"]],
+      [
+        ["node:24.1.0", "Node 24", "24.1.0", "", "/node"],
+        ["node:22.12.0", "Node 22", "22.12.0", "", "/node"],
+      ],
     ],
     [
       "external-only Node",
@@ -409,7 +416,7 @@ describe("toolRows", () => {
       ],
       [nodeRelease("22.12.0", true)],
       [
-        ["node", "Node", "22.12.0", "default", "/node"],
+        ["node:22.12.0", "Node 22", "22.12.0", "default", "/node"],
         ["bun", "Bun", "1.2.3", "managed", "/tooling"],
         ["go", "Go", "1.27.0", "managed", "/tooling"],
         ["rustup", "Rust", "", "rustup", "/tooling"],
@@ -431,7 +438,7 @@ describe("toolRows", () => {
 
   it("still lists managed Node while the tool list is not loaded", () => {
     const rows = toolRows(null, [nodeRelease("22.12.0", true)]);
-    expect(rows.map((r) => r.key)).toEqual(["node"]);
+    expect(rows.map((r) => r.key)).toEqual(["node:22.12.0"]);
   });
 });
 

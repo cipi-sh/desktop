@@ -5,9 +5,9 @@ import InsightsIssueList from "./InsightsIssueList.vue";
 import { issuesFixture } from "./fixtures";
 import type { IssueChipKey } from "@/lib/insights";
 
-function render(filter: IssueChipKey = "all", limit?: number) {
+function render(filter: IssueChipKey = "all", brief?: boolean) {
   return mount(InsightsIssueList, {
-    props: { issues: issuesFixture(), busy: null, filter, limit, "onUpdate:filter": () => undefined },
+    props: { issues: issuesFixture(), busy: null, filter, brief, "onUpdate:filter": () => undefined },
   });
 }
 
@@ -54,10 +54,10 @@ describe("InsightsIssueList", () => {
     expect(open.classes()).toContain("focus-visible:ring-ring");
   });
 
-  it("caps the rows and says how many more", () => {
-    const w = render("all", 3);
-    expect(w.findAll("[data-issue]")).toHaveLength(3);
-    expect(w.text()).toContain("2 more in the Issues tab");
+  it("lists every issue on the Overview too", () => {
+    const w = render("all", true);
+    expect(w.findAll("[data-issue]")).toHaveLength(5);
+    expect(w.text()).not.toMatch(/\d+ more/);
   });
 
   it("copies one AI prompt covering every open issue on the Issues tab", async () => {
@@ -71,7 +71,7 @@ describe("InsightsIssueList", () => {
   });
 
   it("hides the copy-all button on the capped Overview card", () => {
-    expect(render("all", 3).find('[data-testid="copy-all-ai-prompt"]').exists()).toBe(false);
+    expect(render("all", true).find('[data-testid="copy-all-ai-prompt"]').exists()).toBe(false);
   });
 
   it("copies an AI prompt for a single issue", async () => {

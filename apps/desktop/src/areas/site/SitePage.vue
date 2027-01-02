@@ -92,10 +92,10 @@ const openSite = (): void => void toastOnError("Couldn't open the site", () => o
       </template>
     </PageHeader>
     <template v-if="site">
-      <nav role="tablist" aria-label="Parts of the site" class="flex h-10 shrink-0 items-stretch gap-1 border-b px-5">
-        <button v-for="t in TABS" :key="t.id" type="button" role="tab" :aria-selected="t.id === tab?.id" :data-testid="`site-tab-${t.id}`" class="border-b-2 border-transparent px-3 text-[13.5px] font-medium text-muted-foreground hover:text-foreground aria-selected:border-live aria-selected:text-foreground" @click="go(t.id)">{{ t.id === "env" && site.framework === "wordpress" ? "wp-config" : t.name }}</button>
+      <nav role="tablist" aria-label="Parts of the site" class="scrollbar-none flex h-10 shrink-0 items-stretch gap-1 overflow-x-auto overflow-y-hidden border-b px-5">
+        <button v-for="t in TABS" :key="t.id" type="button" role="tab" :aria-selected="t.id === tab?.id" :data-testid="`site-tab-${t.id}`" class="whitespace-nowrap border-b-2 border-transparent px-3 text-[13.5px] font-medium text-muted-foreground hover:text-foreground aria-selected:border-live aria-selected:text-foreground" @click="go(t.id)">{{ t.id === "env" && site.framework === "wordpress" ? "wp-config" : t.name }}</button>
         <span class="flex-1" />
-        <button type="button" class="flex items-center gap-1.5 px-2 text-[13px] text-muted-foreground hover:text-foreground" title="Its database, in Databases" data-testid="site-database" @click="site && openDatabaseOf(site)"><Database class="size-3.5" />Database</button>
+        <button type="button" class="flex shrink-0 items-center gap-1.5 px-2 text-[13px] text-muted-foreground hover:text-foreground" title="Its database, in Databases" data-testid="site-database" @click="site && openDatabaseOf(site)"><Database class="size-3.5" /><span class="hidden min-[1100px]:inline">Database</span></button>
       </nav>
       <component :is="tab?.view" :key="`${site.name}/${tab?.id}`" class="min-h-0 flex-1" :site="site" :url="url" :go-to="goTo" :ask="text('ask')" :terminal="text('terminal') !== null" @arrived="arrived" @edit="(path: string) => go('code', { path })" @terminal="go('code', { terminal: '1' })" @go="go" />
     </template>

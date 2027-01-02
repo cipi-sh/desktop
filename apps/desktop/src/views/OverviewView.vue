@@ -5,6 +5,7 @@ import {
   Database,
   Download,
   Github,
+  Globe,
   Link,
   LoaderCircle,
   Plus,
@@ -282,6 +283,10 @@ const stopBody = computed(() =>
         <div data-testid="overview-actions" class="flex items-center gap-2">
           <Button size="sm" class="h-[34px] px-3.5" :disabled="!running" @click="openSites('create')">
             <Plus /> {{ $t("overview.actions.newSite") }}
+          </Button>
+          <Button size="sm" variant="outline" class="h-[34px] px-3" data-testid="all-sites" @click="router.push('/sites')">
+            <Globe class="!size-3.5" /> {{ $t("overview.actions.sites") }}
+            <span v-if="siteCount" class="font-mono text-muted-foreground">{{ siteCount }}</span>
           </Button>
           <Button
             size="sm"

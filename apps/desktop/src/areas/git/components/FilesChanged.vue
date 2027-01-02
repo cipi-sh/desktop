@@ -7,7 +7,7 @@ import Spinner from "@/components/ui/Spinner.vue";
 import { gitDiff, type CommitFile, type DiffTarget, type FileDiff } from "../api";
 import { diffPreferences } from "../lib/diffPreferences";
 import { problemOf } from "../lib/problem";
-import { useNarrow } from "../lib/useNarrow";
+import { useNarrow } from "@/composables/useNarrow";
 import { many } from "../lib/words";
 import ChangeLetter from "./ChangeLetter.vue";
 import DiffLines from "./DiffLines.vue";

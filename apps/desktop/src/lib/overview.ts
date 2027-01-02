@@ -310,16 +310,14 @@ function toolRow(key: string, name: string, version: string, state: string, to: 
   return { key, name, version, state, tone: "normal", dot: TOOL_DOT, to, restartable: false };
 }
 
-function nodeRow(nodeTool: ToolStatus | undefined, node: readonly NodeRelease[] | null): RuntimeRow | null {
-  const current = node?.find((r) => r.default) ?? node?.[0];
-  if (node && current) {
-    const parts: string[] = [];
-    if (current.default) parts.push(t("overview.runtimes.default"));
-    if (node.length > 1) parts.push(t("overview.runtimes.more", { count: node.length - 1 }));
-    return toolRow(NODE_TOOL, "Node", current.version, parts.join(STATE_JOIN), "/node");
+/** One row per installed Node release, as PHP has, in the order of its page. */
+function nodeRows(nodeTool: ToolStatus | undefined, node: readonly NodeRelease[] | null): RuntimeRow[] {
+  if (node?.length) {
+    return node.map((r) =>
+      toolRow(`${NODE_TOOL}:${r.version}`, `Node ${r.version.split(".")[0]}`, r.version, r.default ? t("overview.runtimes.default") : "", "/node"),
+    );
   }
-  if (nodeTool?.external) return toolRow(NODE_TOOL, "Node", "", t("overview.runtimes.external"), "/node");
-  return null;
+  return nodeTool?.external ? [toolRow(NODE_TOOL, "Node", "", t("overview.runtimes.external"), "/node")] : [];
 }
 
 function pathToolRow(tool: ToolStatus | undefined, name: string): RuntimeRow | null {
@@ -342,7 +340,7 @@ function rustRow(tool: ToolStatus | undefined): RuntimeRow | null {
 export function toolRows(tools: readonly ToolStatus[] | null, node: readonly NodeRelease[] | null): RuntimeRow[] {
   const byId = (id: string): ToolStatus | undefined => tools?.find((tool) => tool.id === id);
   return [
-    nodeRow(byId(NODE_TOOL), node),
+    ...nodeRows(byId(NODE_TOOL), node),
     pathToolRow(byId(BUN_TOOL), "Bun"),
     pathToolRow(byId(GO_TOOL), "Go"),
     rustRow(byId(RUSTUP_TOOL)),

@@ -1,5 +1,6 @@
 import { t } from "@/i18n";
 import type { ToolComponent, ToolStatus } from "@/ipc/types";
+import { byWords } from "@/lib/byName";
 import { joinWithAnd } from "@/lib/utils";
 
 /**
@@ -90,7 +91,7 @@ export const TOOL_CATEGORIES: readonly ToolCategory[] = [
   "general",
 ];
 
-/** Known tool ids in section member order; an id not listed lands in General Tooling. */
+/** The section of each known tool; an id not listed lands in General Tooling. */
 const CATEGORY_ORDER: readonly (readonly [string, ToolCategory])[] = [
   ["composer", "php"],
   ["laravel", "php"],
@@ -108,10 +109,6 @@ const CATEGORY_ORDER: readonly (readonly [string, ToolCategory])[] = [
 ];
 
 const CATEGORY_OF: Record<string, ToolCategory> = Object.fromEntries(CATEGORY_ORDER);
-
-const MEMBER_ORDER: Record<string, number> = Object.fromEntries(
-  CATEGORY_ORDER.map(([id], i) => [id, i]),
-);
 
 /** The section a tool id belongs to; unknown or future ids fall back to General Tooling. */
 export function categoryOf(id: string): ToolCategory {
@@ -194,19 +191,16 @@ export type ToolSection = { category: ToolCategory; tools: ToolStatus[] };
 
 /**
  * The sections for `tab` and `query`, in `TOOL_CATEGORIES` order with members
- * in the known order (unknown ids last, in daemon order). Empty sections are
+ * by the name they show. Empty sections are
  * dropped, so there are at most five.
  */
 export function toolSections(tools: ToolStatus[], tab: ToolTab, query: string): ToolSection[] {
   const shown = listedTools(tools).filter((tool) => inTab(tool, tab) && matchesFilter(tool, query));
-  const rank = (id: string) => MEMBER_ORDER[id] ?? CATEGORY_ORDER.length;
   return TOOL_CATEGORIES.map((category) => ({
     category,
     tools: shown
       .filter((tool) => categoryOf(tool.id) === category)
-      .map((tool, i) => ({ tool, i }))
-      .sort((a, b) => rank(a.tool.id) - rank(b.tool.id) || a.i - b.i)
-      .map(({ tool }) => tool),
+      .sort((a, b) => byWords(tileName(a), tileName(b))),
   })).filter((section) => section.tools.length > 0);
 }
 

@@ -57,7 +57,7 @@ export const router = createRouter({
       // One site: its code, its settings, what is online.
       path: "/sites/:name/:tab?",
       name: "site",
-      meta: { title: "nav.sites", roomy: "full" },
+      meta: { title: "nav.sites" },
       component: () => import("@/areas/site/SitePage.vue"),
     },
     {

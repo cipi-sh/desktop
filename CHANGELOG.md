@@ -5,6 +5,20 @@ also the text of its GitHub release, and its first sentences are what the app
 shows under *What's new*. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] - Unreleased
+
+### Changed
+
+- **The column of Local** is always there, also on the page of a site: nothing folds it
+  away any more.
+- **Every list of Local** shows all it has, in alphabetical order. The sites had the first
+  ten and "+36 more", and the starred ones first; now a site is always at its letter. The
+  same goes for services, tools, packages and the releases of Node on the Overview, and
+  Insights lists every issue it found.
+- **All sites** is a button of the Overview.
+- **The assistant beside the code** opens over it in a narrow window, where it left no room
+  for the file.
+
 ## [3.1.1] - 2027-01-02
 
 Pictures, drawings and attachments are saved again. In 3.1.0 whatever held a file never

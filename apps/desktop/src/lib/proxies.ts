@@ -1,5 +1,6 @@
 import { t } from "@/i18n";
 import type { ProxyEntry, ProxyRuleEntry, SiteEntry } from "@/ipc/types";
+import { byName, byWords } from "@/lib/byName";
 import { siteHost, type SiteLike } from "@/lib/siteUrl";
 
 /**
@@ -108,7 +109,7 @@ export function proxySections(
       kind: "proxy",
       label: t("proxies.sections.domains"),
       items: [...proxies]
-        .sort((a, b) => a.name.localeCompare(b.name))
+        .sort(byName)
         .map((proxy) => ({ kind: "proxy", key: proxyKey(proxy.name), proxy })),
     });
   }
@@ -117,7 +118,7 @@ export function proxySections(
       kind: "rule",
       label: t("proxies.sections.paths"),
       items: [...rules]
-        .sort((a, b) => a.site.localeCompare(b.site) || a.prefix.localeCompare(b.prefix))
+        .sort((a, b) => byWords(a.site, b.site) || byWords(a.prefix, b.prefix))
         .map((rule) => ({ kind: "rule", key: ruleKey(rule.site, rule.prefix), rule })),
     });
   }

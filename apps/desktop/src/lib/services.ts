@@ -4,6 +4,7 @@
  */
 import type { ServiceRunState, ServiceStatus, SiteEntry, StatusReport } from "@/ipc/types";
 import { t } from "@/i18n";
+import { byWords } from "@/lib/byName";
 
 /** A per-site instance (Reverb) has no installed version, but it is still a
  *  configured, startable instance identified by its linked site. */
@@ -225,7 +226,7 @@ export function serviceGroup(s: ServiceStatus): ServiceGroup {
   return s.supports_databases || isMongoDb(s) ? "databases" : "cache";
 }
 
-/** Installed services grouped for the list, in daemon order within a group and
+/** Installed services grouped for the list, by name within a group and
  *  with empty groups left out. */
 export function serviceSections(services: ServiceStatus[]): ServiceSection[] {
   const order: ServiceGroup[] = ["databases", "cache", "storage", "site"];
@@ -233,7 +234,9 @@ export function serviceSections(services: ServiceStatus[]): ServiceSection[] {
     .map((group) => ({
       group,
       label: groupLabel(group),
-      items: services.filter((s) => isInstalled(s) && serviceGroup(s) === group),
+      items: services
+        .filter((s) => isInstalled(s) && serviceGroup(s) === group)
+        .sort((a, b) => byWords(a.display_name, b.display_name) || byWords(a.site ?? "", b.site ?? "")),
     }))
     .filter((section) => section.items.length > 0);
 }

@@ -31,10 +31,10 @@ const paletteCommands = computed(() => [...commands, ...areaCommands.value, ...s
 /** The current area's own sidebar. Settings is not one of the areas. */
 const areaNav = computed(() => (route.meta.area === "settings" ? SettingsNav : AREAS.find((a) => a.id === (route.meta.area ?? "local"))?.nav));
 
-/** Every page's toolbar has the button that folds the sidebar. */
+/** The toolbar of a page has the button that folds the sidebar, where it folds. */
 const sidebar = useSidebar();
 const sidebarShown = sidebar.shown;
-provide(SIDEBAR_KEY, { ...sidebar, available: computed(() => !!areaNav.value) });
+provide(SIDEBAR_KEY, { ...sidebar, available: computed(() => !!areaNav.value && sidebar.folds.value) });
 
 // Every view's PageHeader toolbar injects this to open the palette from its
 // search trigger, the same as the ⌘K / Ctrl+K chord.

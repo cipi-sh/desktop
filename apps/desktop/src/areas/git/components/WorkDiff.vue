@@ -9,7 +9,7 @@ import { gitDiff, type FileDiff, type Part, type Pick, type Repository } from ".
 import type { Entry } from "../lib/changes";
 import { diffPreferences } from "../lib/diffPreferences";
 import { problemOf } from "../lib/problem";
-import { useNarrow } from "../lib/useNarrow";
+import { useNarrow } from "@/composables/useNarrow";
 import { CHANGES } from "../lib/words";
 import type { Repo } from "../useRepo";
 import DiffLines from "./DiffLines.vue";

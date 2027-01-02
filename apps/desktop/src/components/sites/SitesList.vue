@@ -10,7 +10,7 @@ import {
   Pencil,
   Star,
 } from "lucide-vue-next";
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import PhpVersionMenu from "@/components/sites/PhpVersionMenu.vue";
@@ -27,7 +27,6 @@ import {
   isAppSite,
   type SiteSection,
   tildify,
-  visibleRows,
 } from "@/lib/sites";
 import { useSitesGroupState } from "@/lib/sitesGroupState";
 import { siteHost } from "@/lib/siteUrl";
@@ -41,7 +40,7 @@ import { cn } from "@/lib/utils";
  * the selection, Return opens the site, ⌘E/⌘T open the editor/terminal and ⌘C
  * copies the URL (only when no text is selected). In the table, Space or → opens
  * the selected site's drawer. The shortcuts act only on a selection the user can
- * see: a site hidden by a filter, a collapsed section or the overflow is ignored.
+ * see: a site hidden by a filter or a collapsed section is ignored.
  * A visible selection that an update pushes behind its section's overflow, such
  * as a star toggle re-sorting it, expands that section so it stays visible.
  * A site another tool has settings for shows a small Import tag.
@@ -88,7 +87,6 @@ function importTools(name: string): MigrationTool[] {
 }
 
 const { isCollapsed, toggle } = useSitesGroupState();
-const expandedOverflow = ref<Set<string>>(new Set());
 const root = ref<HTMLElement | null>(null);
 
 function expanded(sec: SiteSection): boolean {
@@ -99,33 +97,10 @@ function toggleSection(sec: SiteSection): void {
   if (!props.filtering) toggle(sec.key);
 }
 
-function rowsOf(sec: SiteSection) {
-  return visibleRows(sec, expandedOverflow.value.has(sec.key), props.filtering);
-}
-
-function showAll(sec: SiteSection): void {
-  expandedOverflow.value = new Set([...expandedOverflow.value, sec.key]);
-}
-
 /** Every row the user can currently see, in order: the keyboard walks these. */
 const flatRows = computed<SiteEntry[]>(() =>
-  props.sections.flatMap((sec) => (expanded(sec) ? rowsOf(sec).rows : [])),
+  props.sections.flatMap((sec) => (expanded(sec) ? sec.sites : [])),
 );
-
-/**
- * Expands the selected site's section when an update moves the selection from
- * the visible rows to behind that section's overflow. A selection that was
- * already hidden is left alone.
- */
-watch(flatRows, (now, before) => {
-  const name = props.selected;
-  if (name === null || !before.some((r) => r.name === name)) return;
-  if (now.some((r) => r.name === name)) return;
-  const sec = props.sections.find(
-    (s) => expanded(s) && s.sites.some((r) => r.name === name),
-  );
-  if (sec && !rowsOf(sec).rows.some((r) => r.name === name)) showAll(sec);
-});
 
 /** The selected site when it is one of the visible rows, else null. */
 const visibleSelected = computed(() =>
@@ -361,7 +336,7 @@ function groupIndex(name: string): number {
             {{ sec.kind === "group" ? $t("sites.list.emptyGroup") : $t("sites.list.emptyFolder") }}
           </p>
 
-          <template v-for="s in rowsOf(sec).rows" :key="s.name">
+          <template v-for="s in sec.sites" :key="s.name">
             <div
               v-if="layout === 'list'"
               :id="rowId(s.name)"
@@ -526,16 +501,6 @@ function groupIndex(name: string): number {
               </button>
             </div>
           </template>
-
-          <button
-            v-if="rowsOf(sec).hidden > 0"
-            type="button"
-            tabindex="-1"
-            class="px-2 py-1.5 text-xs text-faint hover:text-foreground"
-            @click="showAll(sec)"
-          >
-            {{ $t("sites.list.moreIn", { count: rowsOf(sec).hidden, section: sectionLabel(sec) }) }}
-          </button>
         </template>
       </section>
     </div>

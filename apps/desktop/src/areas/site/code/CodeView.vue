@@ -8,6 +8,7 @@ import { gitDiff, type FileDiff } from "@/areas/git/api";
 import DiffLines from "@/areas/git/components/DiffLines.vue";
 import Button from "@/components/ui/Button.vue";
 import Spinner from "@/components/ui/Spinner.vue";
+import { useNarrow } from "@/composables/useNarrow";
 import { useToast } from "@/composables/useToast";
 import type { IpcError } from "@/ipc/client";
 import type { SiteEntry } from "@/ipc/types";
@@ -32,7 +33,7 @@ import { languageOf } from "./languages";
 import { baseName, folderOf } from "./paths";
 import QuickOpen from "./QuickOpen.vue";
 import SearchPane from "./SearchPane.vue";
-import { chatShown, chatWidth, dockHeight, formatOnSave, treeWidth, wrapLines } from "./settings";
+import { chatShown as chatKept, chatWidth, dockHeight, formatOnSave, treeWidth, wrapLines } from "./settings";
 import TerminalDock from "./TerminalDock.vue";
 import { isDirty, useCode } from "./useCode";
 import { useGitLetters } from "./useGitLetters";
@@ -146,7 +147,17 @@ async function toggleDock(): Promise<void> {
 }
 watch(() => shells.shells.list.length, (now, before) => now > before && (dock.value = true));
 
-// ── the assistant ──
+// ── the assistant: beside the code, or over it where there is no room for both ──
+const page = ref<HTMLElement | null>(null);
+const narrow = useNarrow(page, 900);
+const over = ref(false);
+const chatShown = computed({
+  get: () => (narrow.value ? over.value : chatKept.value),
+  set: (shown) => {
+    if (narrow.value) over.value = shown;
+    else chatKept.value = shown;
+  },
+});
 async function tell(text: string, whole = false): Promise<void> {
   chatShown.value = true;
   await nextTick();
@@ -221,8 +232,8 @@ const STATUS = "flex h-full items-center gap-1.5 px-2 hover:bg-accent hover:text
 </script>
 
 <template>
-  <div class="flex h-full min-h-0 flex-col" data-testid="code-view">
-    <div class="flex min-h-0 flex-1">
+  <div ref="page" class="flex h-full min-h-0 flex-col" data-testid="code-view">
+    <div class="relative flex min-h-0 flex-1">
       <aside class="flex min-h-0 shrink-0 flex-col bg-background" :style="{ width: `${treeWidth}px` }">
         <div role="tablist" aria-label="Side panel" class="flex h-9 shrink-0 border-b">
           <button type="button" role="tab" :class="SIDE" :aria-selected="side === 'files'" aria-label="Files" :title="`Files ${key('e', true)}`" @click="side = 'files'"><Files class="size-4" /></button>
@@ -283,8 +294,8 @@ const STATUS = "flex h-full items-center gap-1.5 px-2 hover:bg-accent hover:text
       </div>
 
       <template v-if="chatShown">
-        <Splitter v-model="chatWidth" side="right" :min="300" :max="640" label="Width of the assistant" />
-        <ChatPanel ref="chat" class="shrink-0" :style="{ width: `${chatWidth}px` }" :site="site" :store="chats" :code="store" :letters="letters.size" @hide="chatShown = false" @compare="compareKept" @file="(path, line) => store.open(path, { line })" @review="review" />
+        <Splitter v-if="!narrow" v-model="chatWidth" side="right" :min="300" :max="640" label="Width of the assistant" />
+        <ChatPanel ref="chat" class="shrink-0" :class="narrow && 'absolute inset-y-0 right-0 z-20 max-w-full border-l shadow-xl'" :style="{ width: `${chatWidth}px` }" :site="site" :store="chats" :code="store" :letters="letters.size" @hide="chatShown = false" @compare="compareKept" @file="(path, line) => store.open(path, { line })" @review="review" />
       </template>
     </div>
 

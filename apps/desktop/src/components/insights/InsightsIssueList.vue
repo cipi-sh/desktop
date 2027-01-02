@@ -29,14 +29,14 @@ import { CHIP_TONE, cn } from "@/lib/utils";
  * open issues, Dismissed) filtered client-side, and one row per issue with its
  * SQL, what happened and where, the route and the time it costs. A row opens
  * the latest affected request; the hover actions copy an AI prompt for it and
- * dismiss or restore it. Without a row cap (the Issues tab) the header also
+ * dismiss or restore it. On the Issues tab the header also
  * copies one AI prompt covering every issue the current filter shows.
  */
 const props = defineProps<{
   issues: readonly InsightsIssue[];
   busy: InsightsBusy;
-  /** Cap the rows (the Overview card), or show them all (the Issues tab). */
-  limit?: number;
+  /** The card of the Overview: without the button that copies them all. */
+  brief?: boolean;
 }>();
 
 const filter = defineModel<IssueChipKey>("filter", { required: true });
@@ -49,13 +49,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const open = computed(() => issueFilter(props.issues, "all").length);
 const chips = computed(() => issueChips(props.issues, filter.value));
-const shown = computed(() => {
-  const rows = issueFilter(props.issues, filter.value);
-  return props.limit ? rows.slice(0, props.limit) : rows;
-});
-const hidden = computed(() => issueFilter(props.issues, filter.value).length - shown.value.length);
-
-const all = computed(() => issueFilter(props.issues, filter.value));
+const shown = computed(() => issueFilter(props.issues, filter.value));
 
 async function copyOne(i: InsightsIssue): Promise<void> {
   await copyWithToast(issuePrompt(i), {
@@ -65,9 +59,9 @@ async function copyOne(i: InsightsIssue): Promise<void> {
 }
 
 async function copyAll(): Promise<void> {
-  await copyWithToast(issuesPrompt(all.value), {
+  await copyWithToast(issuesPrompt(shown.value), {
     title: t("insights.issues.promptCopied"),
-    detail: t("insights.issues.promptPasteAll", { count: all.value.length }, all.value.length),
+    detail: t("insights.issues.promptPasteAll", { count: shown.value.length }, shown.value.length),
   });
 }
 
@@ -93,10 +87,10 @@ const ROW_ACTION =
       </span>
       <FilterChips v-model="filter" class="ml-auto" :chips="chips" :label="$t('insights.issues.filter')" />
       <button
-        v-if="!limit"
+        v-if="!brief"
         type="button"
         class="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-        :disabled="all.length === 0"
+        :disabled="shown.length === 0"
         :title="$t('insights.issues.copyAllTitle')"
         data-testid="copy-all-ai-prompt"
         @click="copyAll"
@@ -174,8 +168,5 @@ const ROW_ACTION =
         </span>
       </li>
     </ul>
-    <p v-if="hidden > 0" class="border-t px-5 py-2.5 text-xs text-muted-foreground">
-      {{ $t("insights.issues.moreInTab", { count: hidden }) }}
-    </p>
   </section>
 </template>

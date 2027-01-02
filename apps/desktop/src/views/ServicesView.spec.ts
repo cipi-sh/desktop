@@ -327,13 +327,15 @@ describe("ServicesView list", () => {
 
   it("re-lists after the card creates a database", async () => {
     stubIpc();
+    servicesSelectIntent.value = "mysql";
     const w = await mountView();
+    const before = dbCalls("mysql");
     await button(w, "New database").trigger("click");
     await w.get('[aria-label="New database name"]').setValue("shop");
     await button(w, "Create").trigger("click");
     await flushPromises();
     expect(invokeMock).toHaveBeenCalledWith("create_database", { service: "mysql", name: "shop" });
-    expect(dbCalls("mysql")).toBe(2);
+    expect(dbCalls("mysql")).toBe(before + 1);
   });
 
   it("re-lists a running SQL engine when it is selected", async () => {
@@ -366,8 +368,8 @@ describe("ServicesView layouts", () => {
   it("selects the first service on a wide window and switches on click", async () => {
     stubIpc();
     const w = await mountView();
-    expect(row(w, "mysql").attributes("aria-current")).toBe("true");
-    expect(inspector(w).text()).toContain("MySQL");
+    expect(row(w, "mariadb").attributes("aria-current")).toBe("true");
+    expect(inspector(w).text()).toContain("MariaDB");
     await select(w, "redis");
     expect(inspector(w).get('[data-testid="service-header"]').text()).toContain("Redis (Valkey)");
   });
@@ -420,7 +422,7 @@ describe("ServicesView layouts", () => {
     stubIpc();
     servicesSelectIntent.value = "mongodb";
     const w = await mountView();
-    expect(row(w, "mysql").attributes("aria-current")).toBe("true");
+    expect(row(w, "mariadb").attributes("aria-current")).toBe("true");
     expect(servicesSelectIntent.value).toBeNull();
   });
 
@@ -459,6 +461,10 @@ describe("ServicesView layouts", () => {
 });
 
 describe("ServicesView actions", () => {
+  beforeEach(() => {
+    servicesSelectIntent.value = "mysql";
+  });
+
   it("stops, starts and restarts with a toast", async () => {
     stubIpc();
     const w = await mountView();
@@ -750,6 +756,7 @@ describe("ServicesView add", () => {
           }),
       },
     });
+    servicesSelectIntent.value = "mysql";
     const w = await mountView();
     await inspector(w).get('button[data-action="stop"]').trigger("click");
     await flushPromises();

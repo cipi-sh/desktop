@@ -1,5 +1,6 @@
 import { t } from "@/i18n";
 import type { GroupsState, SiteEntry, SiteFramework, StatusReport } from "@/ipc/types";
+import { byName, byWords } from "@/lib/byName";
 import { FRAMEWORK_LABELS, portsReady } from "@/lib/overview";
 
 /**
@@ -161,24 +162,19 @@ export interface BuildSectionsInput {
   filtering: boolean;
 }
 
-function favouritesFirst(a: SiteEntry, b: SiteEntry): number {
-  return (
-    Number(b.favourite === true) - Number(a.favourite === true) || a.name.localeCompare(b.name)
-  );
-}
-
 /**
  * The list's sections: user groups in their stored order, then one section per
- * parked folder holding its ungrouped sites, then ungrouped linked sites, then
+ * parked folder (by path) holding its ungrouped sites, then ungrouped linked sites, then
  * any ungrouped parked site whose folder matches no parked root (defensive, e.g.
  * a symlinked root). A membership naming a group that no longer exists counts as
  * ungrouped. Empty groups and folders stay visible while nothing is filtered so
  * they remain manageable; Linked and the trailing section show only with sites.
- * Within a section, starred sites come first, then the rest, each by name.
+ * A section has all its sites, by name: a star never moves one, so it is always
+ * found at its letter.
  */
 export function buildSections(input: BuildSectionsInput): SiteSection[] {
   const { groups, parked, filtering } = input;
-  const sites = [...input.sites].sort(favouritesFirst);
+  const sites = [...input.sites].sort(byName);
   const known = new Set(groups.order.map(asciiLower));
   const groupOf = (s: SiteEntry): string | null => {
     const g = memberGroup(groups, s.name);
@@ -196,7 +192,7 @@ export function buildSections(input: BuildSectionsInput): SiteSection[] {
   const ungrouped = sites.filter((s) => groupOf(s) === null);
   const ungroupedParked = ungrouped.filter((s) => s.kind === "parked");
   const roots = new Set(parked);
-  const dirSections: SiteSection[] = parked.map((dir) => ({
+  const dirSections: SiteSection[] = [...parked].sort(byWords).map((dir) => ({
     key: `dir:${dir}`,
     kind: "dir",
     label: dir,
@@ -219,24 +215,6 @@ export function buildSections(input: BuildSectionsInput): SiteSection[] {
   const keepEmpty = (sec: SiteSection) =>
     sec.sites.length > 0 || (!filtering && (sec.kind === "group" || sec.kind === "dir"));
   return [...groupSections, ...dirSections, linked, other].filter(keepEmpty);
-}
-
-/** How many rows a collapsed-by-length section shows before "+ N more". */
-export const OVERFLOW_LIMIT = 10;
-
-/** The rows a section renders and how many sit behind its "+ N more" line. */
-export function visibleRows(
-  section: SiteSection,
-  expanded: boolean,
-  filtering: boolean,
-): { rows: SiteEntry[]; hidden: number } {
-  if (filtering || expanded || section.sites.length <= OVERFLOW_LIMIT) {
-    return { rows: section.sites, hidden: 0 };
-  }
-  return {
-    rows: section.sites.slice(0, OVERFLOW_LIMIT),
-    hidden: section.sites.length - OVERFLOW_LIMIT,
-  };
 }
 
 /** One amber strip under the Sites toolbar. Both actions open Doctor. */

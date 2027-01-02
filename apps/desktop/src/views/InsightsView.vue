@@ -343,7 +343,7 @@ function changePort(): void {
           v-model:filter="issueFilterKey"
           :issues="overview.issues"
           :busy="busy"
-          :limit="5"
+          brief
           @open="openIssue"
           @dismiss="insights.dismiss"
         />

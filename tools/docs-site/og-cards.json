@@ -35,6 +35,13 @@
         "picture": "brief"
     },
     {
+        "slug": "cipi-links",
+        "title": "A whole server {in one link}",
+        "kicker": "Docs · The rest of your day",
+        "path": "/docs/cipi-links/",
+        "picture": "cipi-link"
+    },
+    {
         "slug": "cli",
         "title": "cipi-local, {all of it}",
         "kicker": "Docs · Terminal and agents",

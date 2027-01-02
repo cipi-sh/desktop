@@ -70,7 +70,7 @@ export const SHOTS = [
   { name: "api-found", route: "/api", steps: (page) => page.getByTestId("add-found").first().waitFor() },
   { name: "images-site", route: "/images/site/crm", steps: (page) => page.waitForTimeout(1500) },
   { name: "ssh", route: "/ssh", steps: async (page) => { await click(page, "Web 1"); await page.getByTestId("ssh-detail").waitFor(); } },
-  ...["site-setup", "site-code", "code-editor", "site-online", "agent", "local-models", "mcp", "brief", "tasks", "docs", "api", "security", "images", "vault", "passwords-browsers", "terminal", "database", "diagram", "observability", "git"].map(guide),
+  ...["site-setup", "site-code", "code-editor", "site-online", "agent", "local-models", "mcp", "brief", "tasks", "docs", "api", "security", "images", "vault", "passwords-browsers", "cipi-link", "terminal", "database", "diagram", "observability", "git"].map(guide),
   { name: "toolbox", route: "/toolbox" },
   { ...guide("toolbox"), name: "site-check" },
   guide("suite"),

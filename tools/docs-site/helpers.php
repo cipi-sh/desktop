@@ -13,7 +13,7 @@ function nav_sections(): array
         'Behind it' => ['/docs/services/', '/docs/mail/'],
         'See what happens' => ['/docs/observability/', '/docs/insights/', '/docs/debugging/', '/docs/doctor/'],
         'Show it' => ['/docs/sharing/', '/docs/lan/'],
-        'The rest of your day' => ['/docs/database-client/', '/docs/ssh/', '/docs/api/', '/docs/vault/', '/docs/passwords/', '/docs/git/', '/docs/images/', '/docs/toolbox/', '/docs/suite/', '/docs/servers/'],
+        'The rest of your day' => ['/docs/database-client/', '/docs/ssh/', '/docs/api/', '/docs/vault/', '/docs/passwords/', '/docs/cipi-links/', '/docs/git/', '/docs/images/', '/docs/toolbox/', '/docs/suite/', '/docs/servers/'],
         'Terminal and agents' => ['/docs/cli/', '/docs/ai-agents/', '/docs/headless/'],
         'Under the hood' => ['/docs/how-it-works/', '/docs/privacy/', '/docs/updates/'],
     ];

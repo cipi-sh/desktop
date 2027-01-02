@@ -176,6 +176,46 @@ Where a project uses Larapilot or Partitura, that one leads the work, and the br
 
 ---
 
+# A server in one link
+
+URL: https://desktop.cipi.sh/docs/cipi-links/
+
+Cipi links: a server, or one of its apps, in an encrypted link. Cipi Desktop opens it with its code and keeps the SSH connection, the databases and the passwords in its vault.
+
+Make one
+
+On a server with Cipi 6.4 or newer, for the whole server or for one app:
+
+On the server
+sudo cipi link server
+sudo cipi link app shop
+
+It prints a link, and the code that opens it. Send them to a colleague in two different ways.
+
+ A link does not expire. Who has both has the passwords, until they are changed on the server.
+
+Open it
+
+Click the link, or Paste a Cipi link in Servers, SSH, Databases or Passwords, and enter the code. You see what is in it, with every host and user, before anything is saved:
+
+ What is new goes in the vault, in a folder with the name of the server. The databases already know which SSH connection to go through.
+
+ What you have only gets its new password. Names, folders and notes stay as you left them.
+
+ Where the server takes a key, you choose yours: a private key is never in a link.
+
+A link made with --api also has a token to add the server to Servers. Cipi asks you about it, apart.
+
+Is it safe to click one?
+
+Any page can have a link to click, so a click only opens the window, with the link filled in. Nothing is read, saved or connected before you enter the code and confirm. If you did not expect it, close the window.
+
+The link is opened on your computer, with AES-256-GCM and a code of 125 random bits. Nobody is asked anything.
+
+ The whole guide: guide/cipi-links.md
+
+---
+
 # In the terminal
 
 URL: https://desktop.cipi.sh/docs/cli/
@@ -2173,7 +2213,7 @@ On the server, make a token:
 On the server
 sudo cipi api token create --name=desktop --full-access
 
-In the app, Servers › Connect a server: its address, and the token.
+In the app, Servers › Connect a server: its address, and the token. Or let the server write it all in a Cipi link, with its SSH and its databases.
 
 What Cipi is
 
@@ -2650,7 +2690,7 @@ Without a master password the vault opens for whoever uses your account: its key
 
 Bring yours
 
-Import & export reads 1Password, Bitwarden and Vaultwarden, LastPass, KeePass and KeePassXC, Dashlane, Proton Pass, NordPass, the browsers, any CSV, and your ~/.ssh/config. You see what is new before anything is saved.
+Import & export reads 1Password, Bitwarden and Vaultwarden, LastPass, KeePass and KeePassXC, Dashlane, Proton Pass, NordPass, the browsers, any CSV, and your ~/.ssh/config. You see what is new before anything is saved. A server with Cipi brings its own passwords in with one link.
 
 Delete the exported file afterwards: it is plain text.
 

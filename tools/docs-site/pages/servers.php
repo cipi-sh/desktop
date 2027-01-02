@@ -15,7 +15,7 @@ return [
 <h2 id="connect">Connect one</h2>
 <p>On the server, make a token:</p>
 <?= code("sudo cipi api token create --name=desktop --full-access", 'bash', 'On the server') ?>
-<p>In the app, <strong>Servers</strong> › <strong>Connect a server</strong>: its address, and the token.</p>
+<p>In the app, <strong>Servers</strong> › <strong>Connect a server</strong>: its address, and the token. Or let the server write it all in a <a href="/docs/cipi-links/">Cipi link</a>, with its SSH and its databases.</p>
 <h2 id="cipi">What Cipi is</h2>
 <p>An open-source platform that turns a VPS into a place to deploy PHP: isolated applications, releases without downtime, queues, certificates. It has <a href="https://cipi.sh/docs">docs of its own</a>, with a <a href="https://cipi.sh/docs/desktop-overview">section on this app and servers</a>.</p>
 <?= guide('guide/servers.md', 'The whole guide:') ?>

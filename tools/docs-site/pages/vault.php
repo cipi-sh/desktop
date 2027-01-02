@@ -23,7 +23,7 @@ return [
 <?= callout('<p><strong>If you forget the master password, what is in the vault is lost.</strong> Nobody can reset it, because nobody else has it.</p>', 'warn') ?>
 
 <h2 id="import">Bring yours</h2>
-<p><strong>Import &amp; export</strong> reads 1Password, Bitwarden and Vaultwarden, LastPass, KeePass and KeePassXC, Dashlane, Proton Pass, NordPass, the browsers, any CSV, and your <code>~/.ssh/config</code>. You see what is new before anything is saved.</p>
+<p><strong>Import &amp; export</strong> reads 1Password, Bitwarden and Vaultwarden, LastPass, KeePass and KeePassXC, Dashlane, Proton Pass, NordPass, the browsers, any CSV, and your <code>~/.ssh/config</code>. You see what is new before anything is saved. A server with Cipi brings its own passwords in with <a href="/docs/cipi-links/">one link</a>.</p>
 <p>Delete the exported file afterwards: it is plain text.</p>
 
 <h2 id="backup">Take a copy</h2>

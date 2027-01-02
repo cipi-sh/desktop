@@ -10,9 +10,9 @@ use std::time::UNIX_EPOCH;
 use ignore::WalkBuilder;
 use regex::{Regex, RegexBuilder};
 use serde::{Deserialize, Serialize};
-use tauri::ipc::{InvokeBody, Request, Response};
+use tauri::ipc::{Request, Response};
 
-use super::{blocking, site_env};
+use super::{blocking, carried, site_env};
 use crate::error::GuiError;
 
 /// A text longer than this is not for an editor.
@@ -560,22 +560,10 @@ struct Put {
     replace: bool,
 }
 
-/// Saves bytes, which are the whole body. What they are is JSON in the `put`
-/// header, percent-encoded since a header holds no accents.
+/// Saves bytes as a file of the site.
 #[tauri::command]
 pub async fn site_file_put(request: Request<'_>) -> Result<String, GuiError> {
-    let bad = || err("invalid", "The file did not arrive whole. Try again.");
-    let header = request
-        .headers()
-        .get("put")
-        .and_then(|h| h.to_str().ok())
-        .and_then(decoded)
-        .ok_or_else(bad)?;
-    let put: Put = serde_json::from_str(&header).map_err(|_| bad())?;
-    let InvokeBody::Raw(bytes) = request.body() else {
-        return Err(bad());
-    };
-    let bytes = bytes.clone();
+    let (put, bytes): (Put, _) = carried(request.headers(), request.body(), "file")?;
     let root = root(&put.site).await?;
     blocking(move || {
         if let Some((folder, _)) = put.path.rsplit_once('/') {
@@ -589,21 +577,6 @@ pub async fn site_file_put(request: Request<'_>) -> Result<String, GuiError> {
         write(&root, &put.path, &bytes, None)
     })
     .await
-}
-
-/// Undoes `encodeURIComponent`.
-pub fn decoded(text: &str) -> Option<String> {
-    let mut out = Vec::with_capacity(text.len());
-    let mut bytes = text.bytes();
-    while let Some(byte) = bytes.next() {
-        if byte == b'%' {
-            let pair = [bytes.next()?, bytes.next()?];
-            out.push(u8::from_str_radix(std::str::from_utf8(&pair).ok()?, 16).ok()?);
-        } else {
-            out.push(byte);
-        }
-    }
-    String::from_utf8(out).ok()
 }
 
 #[tauri::command]
@@ -856,14 +829,5 @@ mod tests {
         assert!(seen.folders["gone"].is_none());
         assert_eq!(seen.folders[""].as_ref().unwrap().len(), 1);
         assert!(seen.files["a.txt"].is_some() && seen.files["b"].is_none());
-    }
-
-    #[test]
-    fn reads_an_encoded_header() {
-        assert_eq!(
-            decoded("%7B%22a%22%3A%22%C3%A8%22%7D").unwrap(),
-            r#"{"a":"è"}"#
-        );
-        assert!(decoded("%7").is_none());
     }
 }

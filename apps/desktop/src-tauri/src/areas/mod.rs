@@ -9,6 +9,7 @@
 pub mod api;
 pub mod assistants;
 pub mod briefs;
+mod carried;
 pub mod connectors;
 pub mod db;
 pub mod docs;
@@ -30,6 +31,7 @@ pub mod vault;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
+pub(crate) use carried::carried;
 use cipi_secrets::{SecretStore, StoreKind};
 use cipi_vault::{FileStorage, Vault, VaultError};
 use tauri::{AppHandle, Emitter, Manager};

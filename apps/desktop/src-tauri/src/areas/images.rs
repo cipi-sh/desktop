@@ -8,11 +8,11 @@ use std::sync::LazyLock;
 use cipi_image::{Ask, Cutter, Found, ImageError, Picture, MODEL};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
-use tauri::ipc::{InvokeBody, Request, Response};
+use tauri::ipc::{Request, Response};
 use tauri::{AppHandle, Emitter, Manager};
 use tokio::sync::Mutex;
 
-use super::{blocking, site_env, site_files, toolbox, Areas};
+use super::{blocking, carried, site_env, toolbox, Areas};
 use crate::error::GuiError;
 
 /// How much of what finds the subject has arrived.
@@ -54,20 +54,9 @@ fn picture(path: &Path) -> Result<(), GuiError> {
     }
 }
 
-/// What came with a request: what its bytes are, in the `put` header.
+/// What came with a request, and the bytes of a picture.
 fn parts<T: DeserializeOwned>(request: &Request<'_>) -> Result<(T, Vec<u8>), GuiError> {
-    let bad = || err("invalid", "The picture did not arrive whole. Try again.");
-    let header = request
-        .headers()
-        .get("put")
-        .and_then(|h| h.to_str().ok())
-        .and_then(site_files::decoded)
-        .ok_or_else(bad)?;
-    let what = serde_json::from_str(&header).map_err(|_| bad())?;
-    let InvokeBody::Raw(bytes) = request.body() else {
-        return Err(bad());
-    };
-    Ok((what, bytes.clone()))
+    carried(request.headers(), request.body(), "picture")
 }
 
 /// The pictures in a place, and whether there are more than can be shown.

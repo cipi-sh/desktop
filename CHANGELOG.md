@@ -5,6 +5,21 @@ also the text of its GitHub release, and its first sentences are what the app
 shows under *What's new*. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.1.1] - 2027-01-02
+
+Pictures, drawings and attachments are saved again. In 3.1.0 whatever held a file never
+arrived whole, and the background of a picture could not be removed.
+
+### Fixed
+
+- **Files sent by the window** arrive: saving a picture in Images, a drawing or a file in
+  Brief, an attachment in Docs or in a conversation with an assistant. Each of them said
+  that it did not arrive whole.
+- **Remove the background** downloads what finds the subject. It took the page that sends
+  to the file for the file.
+- What is large, like a picture or the output of a terminal, reaches the window as it is.
+  It was turned into text and back, which took longer and more memory.
+
 ## [3.1.0] - 2027-01-02
 
 A site has a page of its own, so you can work on it without leaving Cipi: a wizard that

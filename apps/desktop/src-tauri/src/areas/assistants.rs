@@ -16,13 +16,12 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use tauri::ipc::{Channel, InvokeBody, Request};
+use tauri::ipc::{Channel, Request};
 use tauri::{AppHandle, Manager, State};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{ChildStdin, Command};
 
-use super::site_files::decoded;
-use super::{blocking, local_shell, mcp, site_env, Areas};
+use super::{blocking, carried, local_shell, mcp, site_env, Areas};
 use crate::error::GuiError;
 
 const SECRETS: &str = "sh.cipi.desktop.assistants";
@@ -1211,21 +1210,10 @@ struct Attached {
 /// is never committed. Returns where it is.
 #[tauri::command]
 pub async fn assistant_attach(app: AppHandle, request: Request<'_>) -> Result<String, GuiError> {
-    let bad = || err("invalid", "The file did not arrive whole. Try again.");
-    let header = request
-        .headers()
-        .get("put")
-        .and_then(|h| h.to_str().ok())
-        .and_then(decoded)
-        .ok_or_else(bad)?;
-    let attached: Attached = serde_json::from_str(&header).map_err(|_| bad())?;
-    let InvokeBody::Raw(bytes) = request.body() else {
-        return Err(bad());
-    };
+    let (attached, bytes): (Attached, _) = carried(request.headers(), request.body(), "file")?;
     if bytes.len() > ATTACHMENT {
         return Err(err("too_big", "A file can be up to 32 MB."));
     }
-    let bytes = bytes.clone();
     let name = Path::new(&attached.name)
         .file_name()
         .map(|n| plain(&n.to_string_lossy()))

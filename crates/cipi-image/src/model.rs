@@ -51,8 +51,10 @@ pub async fn bring(
     let builder = reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(15))
         .read_timeout(Duration::from_secs(30));
+    // Where it is published sends to where it is kept. Its sum says whether
+    // what comes from there is that file.
     let client = cipi_remote::through(builder, proxy)
-        .and_then(reqwest::ClientBuilder::build)
+        .and_then(|b| b.redirect(reqwest::redirect::Policy::limited(5)).build())
         .map_err(trouble)?;
     let mut answer = client
         .get(model.url)
@@ -93,22 +95,29 @@ mod tests {
     use super::*;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
+    /// Serves `body`, and sends there whoever asks for `/release`.
     async fn serve(body: &'static [u8]) -> &'static str {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let url = format!("http://{}/model", listener.local_addr().unwrap());
+        let url = format!("http://{}", listener.local_addr().unwrap());
         tokio::spawn(async move {
             while let Ok((mut stream, _)) = listener.accept().await {
                 let mut asked = [0; 1024];
-                let _ = stream.read(&mut asked).await;
+                let n = stream.read(&mut asked).await.unwrap_or(0);
+                let moved = asked.get(..n).unwrap().starts_with(b"GET /release");
+                let (head, body) = if moved {
+                    ("302 Found\r\nLocation: /model", b"".as_slice())
+                } else {
+                    ("200 OK", body)
+                };
+                let length = body.len();
                 let head = format!(
-                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                    body.len()
+                    "HTTP/1.1 {head}\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n"
                 );
                 let _ = stream.write_all(head.as_bytes()).await;
                 let _ = stream.write_all(body).await;
             }
         });
-        Box::leak(url.into_boxed_str())
+        Box::leak(format!("{url}/release").into_boxed_str())
     }
     fn none() -> ResolvedProxy {
         ResolvedProxy::off()

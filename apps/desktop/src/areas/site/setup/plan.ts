@@ -251,7 +251,8 @@ export function databaseSettings(facts: Facts, engine: Pick<Engine, "type" | "ve
   if (kind === "wordpress") return { DB_NAME: name, DB_USER: user, DB_PASSWORD: "", DB_HOST: at, ...(bedrock(facts) ? { DATABASE_URL: null } : {}) };
   if (kind === "symfony") {
     const version = engine.version ?? "";
-    const server = engine.type === "mariadb" ? `${version}-MariaDB` : version;
+    // Doctrine refuses a MariaDB that is not in three parts.
+    const server = engine.type === "mariadb" ? `${[...version.split("."), "0", "0"].slice(0, 3).join(".")}-MariaDB` : version;
     const scheme = engine.type === "postgres" ? "postgresql" : "mysql";
     return { DATABASE_URL: `${scheme}://${user}@${at}/${name}?${version ? `serverVersion=${server}&` : ""}charset=${engine.type === "postgres" ? "utf8" : "utf8mb4"}` };
   }

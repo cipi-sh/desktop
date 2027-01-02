@@ -27,6 +27,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   off for one site or for all.
 - **Open in your IDE**, above the file, opens it at the same line, in the text editor of the
   computer when there is no IDE, or in the terminal.
+- **Symfony in New site**: a web app, an API with API Platform or the skeleton alone, in the
+  newest version or in 7.4 with its long-term support. Cipi makes the database and writes
+  its address, the site's and the mail catcher's in `.env.local`.
 - **Database** is a tab of the site. It opens the database its settings name, with all that
   Databases has: tables, queries, structure, import and export. It starts the service when
   it is stopped, makes the database when it is missing, and opens any other connection in
@@ -53,6 +56,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - A database that is not there any more left its tables loading forever.
+- The wizard gave Symfony a version of MariaDB that Doctrine refuses, such as `11.4`.
 - Scrolled sideways, the code went through the numbers of its lines.
 
 ## [3.1.1] - 2027-01-02

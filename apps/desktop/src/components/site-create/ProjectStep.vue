@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import {
   ChevronsUpDown,
-  Feather,
   Folder,
   FolderInput,
+  Layers,
   Lock,
   LockOpen,
   Package,
@@ -71,18 +71,18 @@ const tiles = computed<{ id: StarterId; label: string; hint: string; icon: Compo
       tone: "bg-red-500/15 text-red-500",
     },
     {
+      id: "symfony",
+      label: "Symfony",
+      hint: t("siteCreate.project.symfonyHint"),
+      icon: Layers,
+      tone: "bg-foreground/10 text-foreground",
+    },
+    {
       id: "wordpress",
       label: "WordPress",
       hint: t("siteCreate.project.wordpressHint"),
       icon: Package,
       tone: "bg-cyan-500/15 text-cyan-500",
-    },
-    {
-      id: "slim",
-      label: "Slim",
-      hint: t("siteCreate.project.slimHint"),
-      icon: Feather,
-      tone: "bg-green-500/15 text-green-500",
     },
   ],
 );

@@ -73,6 +73,12 @@ pub enum Framework {
     Cakephp,
     /// Scaffold a Slim 4 app via `composer create-project slim/skeleton`.
     Slim,
+    /// Scaffold a Symfony app via `composer create-project symfony/skeleton`
+    /// and the pack for its kind.
+    Symfony {
+        /// Symfony-specific options.
+        options: SymfonyOptions,
+    },
     /// Scaffold a Laravel Rust app via the official Laravel CLI
     /// (`laravel new <name> --rust`), wired to the chosen database. The site
     /// is served by its own Rust server, so [`CreateSiteSpec::php`] is ignored:
@@ -89,6 +95,50 @@ pub enum Framework {
         /// Laravel Go-specific options.
         options: LaravelGoOptions,
     },
+}
+
+/// Options for a new Symfony app.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SymfonyOptions {
+    /// What it is going to be.
+    pub kind: SymfonyKind,
+    /// The branch to start from, such as `7.4`. `None` is the newest one the
+    /// PHP of the site can run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+    /// The database Doctrine is given. `None` leaves it to be set up later.
+    /// Ignored for [`SymfonyKind::Minimal`], which has no Doctrine.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub database: Option<SymfonyDatabase>,
+    /// Starts a Git repository, with a first commit.
+    pub git: bool,
+}
+
+/// What a new Symfony app is going to be.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SymfonyKind {
+    /// Pages: Twig, Doctrine, forms, security, mail (the `webapp` pack).
+    Web,
+    /// An API with API Platform and Doctrine (the `api` pack).
+    Api,
+    /// The skeleton alone: a service, or a console.
+    Minimal,
+}
+
+/// Database for a new Symfony app. All but `Sqlite` provision a Cipi service
+/// and a database named after the site.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SymfonyDatabase {
+    /// `SQLite`, a file inside the project.
+    Sqlite,
+    /// `PostgreSQL`, via Cipi's service.
+    Postgres,
+    /// `MySQL`, via Cipi's service.
+    Mysql,
+    /// `MariaDB`, via Cipi's service.
+    Mariadb,
 }
 
 /// Options for a new Laravel Rust app.

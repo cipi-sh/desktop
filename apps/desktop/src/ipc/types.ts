@@ -737,9 +737,26 @@ export interface WordPressOptions {
 export type Framework =
   | { framework: "laravel"; options: LaravelOptions }
   | { framework: "wordpress"; options: WordPressOptions }
+  | { framework: "symfony"; options: SymfonyOptions }
   | { framework: "laravel_rust"; options: LaravelRustOptions }
   | { framework: "laravel_go"; options: LaravelGoOptions }
   | { framework: ComposerFramework };
+
+/** crates/cipi-ipc/src/create.rs - SymfonyKind. */
+export type SymfonyKind = "web" | "api" | "minimal";
+
+/** crates/cipi-ipc/src/create.rs - SymfonyDatabase. */
+export type SymfonyDatabase = "sqlite" | "postgres" | "mysql" | "mariadb";
+
+/** crates/cipi-ipc/src/create.rs - SymfonyOptions. */
+export interface SymfonyOptions {
+  kind: SymfonyKind;
+  /** A branch such as `7.4`. Absent for the newest one the PHP can run. */
+  version?: string;
+  /** Absent when it is set up later. */
+  database?: SymfonyDatabase;
+  git: boolean;
+}
 
 /** crates/cipi-ipc/src/create.rs - LaravelRustDatabase. */
 export type LaravelRustDatabase = "sqlite" | "postgres" | "mysql";

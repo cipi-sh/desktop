@@ -12,6 +12,7 @@ export type StarterId =
   | "laravel_rust"
   | "laravel_go"
   | "wordpress"
+  | "symfony"
   | ComposerFramework;
 
 /** The Laravel tile's Language choice: each language keeps its own starter. */
@@ -97,13 +98,11 @@ export const FRAMEWORKS: Record<ComposerFramework, { label: string; pkg: string;
     slim: { label: "Slim", pkg: "slim/skeleton", minPhp: "7.4" },
   };
 
-/** A `composer create-project` starter (CodeIgniter, CakePHP, Slim): no options. */
-export function useComposerStarter(
-  framework: ComposerFramework,
-  basics: SiteBasicsForm,
-  ctx: StarterContext,
-): StarterModel & { pkg: string } {
-  const meta = FRAMEWORKS[framework];
+/**
+ * What a starter that needs only PHP and Composer has of its own: the PHP
+ * window, the toolchain gate and its texts.
+ */
+export function composerBase(meta: { id: StarterId; label: string; minPhp: string }, basics: SiteBasicsForm, ctx: StarterContext) {
   const prereqs = ctx.prereqs;
 
   function supportsPhp(v: string): boolean {
@@ -147,24 +146,12 @@ export function useComposerStarter(
     });
   }
 
-  function buildSpec(): CreateSiteSpec {
-    return {
-      name: basics.name.trim(),
-      parent_dir: basics.location,
-      php: basics.php,
-      secure: basics.secure,
-      framework: { framework },
-    };
-  }
-
   return {
-    id: framework,
+    id: meta.id,
     label: meta.label,
-    pkg: meta.pkg,
-    phases: COMPOSER_PHASES,
     supportsPhp,
     preferredPhp: () => preferredPhp(ctx.phpVersions(), ctx.defaultPhp(), supportsPhp),
-    phpLabel: (v) => v,
+    phpLabel: (v: string) => v,
     phpHint: () => t("siteCreate.php.hintMin", { label: meta.label, min: meta.minPhp }),
     get noPhpText() {
       return t("siteCreate.php.noSupported");
@@ -176,8 +163,35 @@ export function useComposerStarter(
     ready,
     installAll,
     optionsValid: computed(() => true),
-    buildSpec,
     doneSummary: computed(() => `${meta.label} · PHP ${basics.php}`),
+  };
+}
+
+/** A `composer create-project` starter (CodeIgniter, CakePHP, Slim): no options. */
+export function useComposerStarter(
+  framework: ComposerFramework,
+  basics: SiteBasicsForm,
+  ctx: StarterContext,
+): StarterModel & { pkg: string } {
+  const meta = FRAMEWORKS[framework];
+  const base = composerBase({ id: framework, ...meta }, basics, ctx);
+  return {
+    ...base,
+    get noPhpText() {
+      return base.noPhpText;
+    },
+    get prereqSummary() {
+      return base.prereqSummary;
+    },
+    pkg: meta.pkg,
+    phases: COMPOSER_PHASES,
+    buildSpec: () => ({
+      name: basics.name.trim(),
+      parent_dir: basics.location,
+      php: basics.php,
+      secure: basics.secure,
+      framework: { framework },
+    }),
     reset: () => undefined,
   };
 }

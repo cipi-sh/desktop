@@ -114,7 +114,7 @@ Manages your installed [Node.js versions](node.md):
 
 The home base for [managing sites](sites.md). Polls the daemon every 5 seconds while running, so sites added or changed elsewhere show up without a manual refresh.
 
-The toolbar has **Add existing**, a menu to park a folder, link one, bring sites from another tool or make a group, and **New site**, which opens one two-step dialog, **Project** then **Options**, for Laravel (PHP, Rust or Go), WordPress, Slim, CodeIgniter or CakePHP, or links an **Existing folder**. It runs one create at a time: closing the dialog or leaving the page leaves it running (it shows in the sidebar footer and a notification announces the result), and reopening **New site** shows its progress. A name an existing site already uses is refused. See [Create a new site](sites.md#create-a-new-site).
+The toolbar has **Add existing**, a menu to park a folder, link one, bring sites from another tool or make a group, and **New site**, which opens one two-step dialog, **Project** then **Options**, for Laravel (PHP, Rust or Go), Symfony, WordPress, CakePHP, CodeIgniter or Slim, or links an **Existing folder**. It runs one create at a time: closing the dialog or leaving the page leaves it running (it shows in the sidebar footer and a notification announces the result), and reopening **New site** shows its progress. A name an existing site already uses is refused. See [Create a new site](sites.md#create-a-new-site).
 
 An amber strip under the toolbar flags busy or unforwarded web ports and an untrusted local CA; its action opens the **Doctor** page, where one click runs the fix. See [HTTPS & Certificates](https.md).
 

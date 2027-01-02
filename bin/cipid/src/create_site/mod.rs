@@ -9,7 +9,7 @@
 //! This module holds the framework-agnostic job orchestration (name
 //! reservation, the per-job scratch dir, `JobRegistry` wiring, the streamed-
 //! process runner, registration); [`laravel`], [`wordpress`],
-//! [`composer_project`], [`laravel_rust`] and [`laravel_go`] hold each
+//! [`symfony`], [`composer_project`], [`laravel_rust`] and [`laravel_go`] hold each
 //! framework's own scaffolding body, dispatched on `spec.framework` from
 //! [`run_inner`]. The Laravel Rust and Laravel Go bodies run the managed
 //! Laravel CLI ([`crate::tools::laravel_cli`]).
@@ -19,6 +19,7 @@ mod laravel;
 mod laravel_go;
 mod laravel_rust;
 mod registration;
+mod symfony;
 mod wordpress;
 
 use std::path::{Path, PathBuf};
@@ -50,6 +51,7 @@ pub async fn start(spec: CreateSiteSpec, state: Arc<DaemonState>) -> Response {
         | Framework::LaravelRust { .. }
         | Framework::LaravelGo { .. }
         | Framework::Wordpress { .. }
+        | Framework::Symfony { .. }
         | Framework::Codeigniter
         | Framework::Cakephp
         | Framework::Slim => {}
@@ -146,6 +148,9 @@ async fn run_inner(
         }
         Framework::Wordpress { options } => {
             wordpress::run(id, name, spec, options, state, cancel_rx).await
+        }
+        Framework::Symfony { options } => {
+            symfony::run(id, name, spec, options, job_dir, state, cancel_rx).await
         }
         Framework::LaravelRust { options } => {
             laravel_rust::run(id, name, spec, options, job_dir, state, cancel_rx).await

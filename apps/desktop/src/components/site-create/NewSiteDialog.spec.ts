@@ -431,6 +431,20 @@ describe("NewSiteDialog options and create", () => {
     expect(spec()?.framework.options.starter_kit).toEqual({ community: "acme/kit" });
   });
 
+  it("creates a Symfony API on PostgreSQL", async () => {
+    const w = await openDialog();
+    await setName(w, "shop");
+    await click(w, "Symfony");
+    await click(w, "Next: Options");
+    expect(w.text()).toContain("New Symfony site");
+    await click(w, "API");
+    await w.get('select[aria-label="Database"]').setValue("postgres");
+    expect(w.get('[data-testid="ns-sf-db"]').text()).toContain("PostgreSQL");
+    expect(w.get('[data-testid="ns-command"]').text()).toContain("composer require api");
+    await click(w, "Create site");
+    expect(spec()?.framework).toEqual({ framework: "symfony", options: { kind: "api", database: "postgres", git: true } });
+  });
+
   it("creates CakePHP from the starter picker", async () => {
     const w = await openDialog();
     await setName(w, "shop");
@@ -604,7 +618,7 @@ describe("NewSiteDialog Laravel tile", () => {
   it("shows one Laravel tile for PHP, Rust or Go", async () => {
     const w = await openDialog();
     const tiles = w.findAll("[data-starter]").map((t) => t.attributes("data-starter"));
-    expect(tiles).toEqual(["laravel", "wordpress", "slim"]);
+    expect(tiles).toEqual(["laravel", "symfony", "wordpress"]);
     expect(w.get('[data-starter="laravel"]').text()).toContain("PHP, Rust or Go");
   });
 

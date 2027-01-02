@@ -22,7 +22,7 @@ return [
 <?= code("cd ~/Code/invoices\ncipi-local link", 'bash') ?>
 
 <h2 id="new">A project that does not exist yet</h2>
-<p><strong>New site</strong> creates it and serves it: Laravel, WordPress, Slim, CodeIgniter or CakePHP. It installs what is missing on the way, Composer and Node included. See <a href="/docs/new-project/">New project</a>.</p>
+<p><strong>New site</strong> creates it and serves it: Laravel, Symfony, WordPress, CakePHP, CodeIgniter or Slim. It installs what is missing on the way, Composer and Node included. See <a href="/docs/new-project/">New project</a>.</p>
 <?= film('new') ?>
 
 <h2 id="https">Turn HTTPS on</h2>

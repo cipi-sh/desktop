@@ -19,6 +19,7 @@ import LaravelOptionsStep from "@/components/site-create/LaravelOptionsStep.vue"
 import LaravelRustOptionsStep from "@/components/site-create/LaravelRustOptionsStep.vue";
 import MissingToolsPanel from "@/components/site-create/MissingToolsPanel.vue";
 import ProjectStep from "@/components/site-create/ProjectStep.vue";
+import SymfonyOptionsStep from "@/components/site-create/SymfonyOptionsStep.vue";
 import WordPressOptionsStep from "@/components/site-create/WordPressOptionsStep.vue";
 import Button from "@/components/ui/Button.vue";
 import DialogFrame from "@/components/ui/DialogFrame.vue";
@@ -36,6 +37,7 @@ import {
   FRAMEWORKS,
   useComposerStarter,
 } from "@/composables/useSiteStarters";
+import { useSymfonyStarter } from "@/composables/useSymfonyStarter";
 import { useToolPrereqs } from "@/composables/useToolPrereqs";
 import { useWordPressStarter } from "@/composables/useWordPressStarter";
 import { openInBrowser, openPath } from "@/ipc/client";
@@ -97,6 +99,7 @@ const ctx: StarterContext = {
 const laravel = reactive(useLaravelStarter(basics, ctx));
 const laravelRust = reactive(useLaravelRustStarter(basics, ctx));
 const laravelGo = reactive(useLaravelGoStarter(basics, ctx));
+const symfony = reactive(useSymfonyStarter(basics, ctx));
 const wordpress = reactive(useWordPressStarter(basics, ctx));
 const composer = (framework: ComposerFramework) =>
   reactive(useComposerStarter(framework, basics, ctx));
@@ -109,6 +112,7 @@ const models: Record<StarterId, ActiveStarter> = {
   laravel,
   laravel_rust: laravelRust,
   laravel_go: laravelGo,
+  symfony,
   wordpress,
   ...composerModels,
 };
@@ -364,6 +368,7 @@ const currentStepNumber = computed(() => (step.value === "options" ? 2 : 1));
       <LaravelOptionsStep v-if="starter === 'laravel'" :starter="laravel" />
       <LaravelRustOptionsStep v-else-if="starter === 'laravel_rust'" :starter="laravelRust" />
       <LaravelRustOptionsStep v-else-if="starter === 'laravel_go'" :starter="laravelGo" />
+      <SymfonyOptionsStep v-else-if="starter === 'symfony'" :starter="symfony" />
       <WordPressOptionsStep v-else-if="starter === 'wordpress'" :starter="wordpress" />
       <p v-else class="text-[13px] text-muted-foreground" data-testid="ns-composer-note">
         <i18n-t scope="global" keypath="siteCreate.dialog.composerNote" tag="span">

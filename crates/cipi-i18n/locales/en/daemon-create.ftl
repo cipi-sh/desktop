@@ -26,6 +26,7 @@ daemon-create-git-missing = git was not found on PATH - install git to use a sta
 daemon-create-registration-failed = scaffolded, but registration failed: { $error }
 daemon-create-node-save-failed = scaffolded and registered, but saving the site's Node version failed: { $error }
 daemon-create-serving = serving { $url }
+daemon-create-symfony-version = { $version } is not a version of Symfony. It is written like 7.4
 daemon-create-composer-no-project = composer create-project finished without creating { $path }
 daemon-create-write-env-failed = could not write .env: { $error }
 daemon-create-wp-invalid-admin = invalid WordPress admin account: { $error }

@@ -21,14 +21,14 @@ import { cn } from "@/lib/utils";
 
 /**
  * The "Another starter" tile: a searchable list of the starters without a tile
- * of their own (CodeIgniter, CakePHP). Once one is picked the tile becomes the
+ * of their own (CakePHP, CodeIgniter, Slim). Once one is picked the tile becomes the
  * selected card, showing its package.
  */
 const props = defineProps<{ modelValue: StarterId }>();
 const emit = defineEmits<{ "update:modelValue": [StarterId] }>();
 
 /** Starters listed here rather than as tiles. */
-const PICKER_STARTERS: ComposerFramework[] = ["codeigniter", "cakephp"];
+const PICKER_STARTERS: ComposerFramework[] = ["cakephp", "codeigniter", "slim"];
 
 const picked = computed(() =>
   (PICKER_STARTERS as string[]).includes(props.modelValue)
@@ -64,7 +64,7 @@ function onPick(value: unknown): void {
         </template>
         <template v-else>
           <span class="text-[13px] font-semibold">{{ $t("siteCreate.picker.another") }}</span>
-          <span class="min-w-0 flex-1 truncate text-xs text-faint">CodeIgniter, CakePHP…</span>
+          <span class="min-w-0 flex-1 truncate text-xs text-faint">CakePHP, CodeIgniter, Slim</span>
         </template>
         <ChevronsUpDown class="size-3.5 shrink-0 text-faint" aria-hidden="true" />
       </ComboboxTrigger>

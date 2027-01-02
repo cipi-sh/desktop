@@ -71,7 +71,7 @@ Beyond registering folders you already have, the app can **scaffold a brand-new 
 
 **Project** asks for:
 
-- **Start from** - **Laravel** (PHP, Rust or Go), **WordPress** or **Slim**, or **Another starter** (CodeIgniter, CakePHP) from a searchable list. **Existing folder** links a folder you already have instead. Switching starters keeps everything else you've typed.
+- **Start from** - **Laravel** (PHP, Rust or Go), **Symfony** or **WordPress**, or **Another starter** (CakePHP, CodeIgniter, Slim) from a searchable list. **Existing folder** links a folder you already have instead. Switching starters keeps everything else you've typed.
 - **Project name** - the site is served at `<name>.test`; the line under it shows the URL and the folder that will be created. A name an existing site already uses (linked or parked, in any letter case) is refused.
 - **Language** - asked after the project name when **Laravel** is picked: **PHP** (the default), **Rust** for a [Laravel Rust](#laravel-rust) app or **Go** for a [Laravel Go](#laravel-go) app. Clicking the Laravel tile again keeps your choice; coming back to it from another starter picks PHP.
 - **Location** - pick the parent folder. If it's a [parked](#parking-a-directory) root the new site is served automatically; **Choose another folder…** picks any other folder, and the site is [linked](#linking-a-directory) there under the project name.
@@ -100,6 +100,24 @@ Beyond registering folders you already have, the app can **scaffold a brand-new 
 - **Initialise git** and **Laravel Boost** (installs [Boost](https://laravel.com/docs) for AI-assisted coding).
 
 A **What Cipi will do** strip shows the `laravel new` command your choices produce and what Cipi installs around it. The progress phases are **Preflight → Scaffolding → Registering with Cipi → Ready**.
+
+### Symfony
+
+> [!TIP]
+> **Prerequisites**
+>
+> Creating a Symfony site needs **PHP 8.2 or newer** and **Composer**, yours or Cipi's. It does not need the Symfony CLI.
+
+**Options** for Symfony:
+
+- **What it is** - **Web app** (pages with Twig, plus Doctrine, forms, login and mail: the `webapp` pack), **API** ([API Platform](https://api-platform.com) with Doctrine: the `api` pack), or **Minimal** (the skeleton alone, for a service or a console).
+- **Version** - **The newest one** the chosen PHP can run, or **7.4, long-term support**. It is asked from PHP 8.4, because with 8.2 and 8.3 the newest one is 7.4.
+- **Database** - **SQLite**, a file inside the project; **PostgreSQL**, **MySQL** or **MariaDB**, for which Cipi installs and starts its service when needed and creates a database named after the site; or **Later**. Minimal has no Doctrine, so it is not asked.
+- **Initialise git** - with a first commit of what was created.
+
+**What Cipi will do** lists the Composer commands. What belongs to this computer goes to `.env.local`, which Symfony reads after `.env` and Git does not see: `DATABASE_URL` with the version of the server, `DEFAULT_URI` with the site's address, and `MAILER_DSN` with Cipi's [mail catcher](mail.md) when it is on. Cipi also sets `extra.symfony.docker` to `false` in `composer.json`, so packages do not add a `compose.yaml` for services Cipi already runs.
+
+The phases are **Preflight → Provisioning database** (with a server) **→ Scaffolding → Installing packages** (not for Minimal) **→ Configuring → Registering with Cipi → Ready**. If one fails, the folder and the database made for it are removed. Migrations, the Messenger worker and the scheduled tasks are in the [wizard](site-page.md#set-up-with-the-wizard), from **Set up** on the last screen.
 
 ### WordPress
 

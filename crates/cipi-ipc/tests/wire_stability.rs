@@ -4222,6 +4222,47 @@ fn request_create_site_composer_frameworks_byte_shape() {
 }
 
 #[test]
+fn request_create_site_symfony_byte_shape() {
+    use cipi_ipc::{CreateSiteSpec, Framework, SymfonyDatabase, SymfonyKind, SymfonyOptions};
+    for (options, shape) in [
+        (
+            SymfonyOptions {
+                kind: SymfonyKind::Web,
+                version: Some("7.4".into()),
+                database: Some(SymfonyDatabase::Mariadb),
+                git: true,
+            },
+            r#"{"kind":"web","version":"7.4","database":"mariadb","git":true}"#,
+        ),
+        (
+            SymfonyOptions {
+                kind: SymfonyKind::Minimal,
+                version: None,
+                database: None,
+                git: false,
+            },
+            r#"{"kind":"minimal","git":false}"#,
+        ),
+    ] {
+        let r = Request::CreateSite {
+            spec: CreateSiteSpec {
+                name: "shop".into(),
+                parent_dir: PathBuf::from("/srv"),
+                php: PhpVersion::new(8, 4),
+                secure: true,
+                framework: Framework::Symfony { options },
+            },
+        };
+        let s = serde_json::to_string(&r).unwrap();
+        let expected = format!(
+            r#"{{"type":"create_site","spec":{{"name":"shop","parent_dir":"/srv","php":"8.4","secure":true,"framework":{{"framework":"symfony","options":{shape}}}}}}}"#
+        );
+        assert_eq!(s, expected);
+        assert_eq!(serde_json::from_str::<Request>(&s).unwrap(), r);
+    }
+}
+
+#[test]
 fn request_create_site_laravel_rust_byte_shape() {
     use cipi_ipc::{CreateSiteSpec, Framework, LaravelRustDatabase, LaravelRustOptions};
     for (database, tag) in [

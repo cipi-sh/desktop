@@ -72,8 +72,8 @@ it for you. See [Vault](vault.md).
 
 ## Your first site
 
-In **Local › Sites**, **New site** creates a Laravel, WordPress, Slim, CodeIgniter
-or CakePHP project and serves it. **Add existing** serves projects you have: a
+In **Local › Sites**, **New site** creates a Laravel, Symfony, WordPress, CakePHP,
+CodeIgniter or Slim project and serves it. **Add existing** serves projects you have: a
 folder of them, a single one, or those of [another tool](importing-from-other-tools.md).
 
 **Set up with the wizard**, on the site, does what is missing to make it run: packages,

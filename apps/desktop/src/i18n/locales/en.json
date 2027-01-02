@@ -1115,7 +1115,7 @@
       "folderExample": "e.g. ~/Code or ~/Sites",
       "chooseFolder": "Choose folder…",
       "newProject": "Start a new project",
-      "newProjectHint": "Laravel, WordPress, Slim or another starter",
+      "newProjectHint": "Laravel, Symfony, WordPress or another starter",
       "linkProject": "Link one existing project",
       "linkProjectHint": "Serve a single folder from anywhere on disk"
     },
@@ -1563,7 +1563,7 @@
       "startFrom": "Start from",
       "laravelHint": "PHP, Rust or Go",
       "wordpressHint": "Latest release, admin ready",
-      "slimHint": "Micro framework",
+      "symfonyHint": "Pages, an API or a service",
       "existingFolder": "Existing folder",
       "name": "Project name",
       "nameInvalid": "Use a single label: letters, numbers and hyphens only.",
@@ -1646,6 +1646,21 @@
       "installerFailed": "Can't install the Laravel installer",
       "installerFailedDetail": "Cipi needs its own Composer to build it - install Cipi's Composer, or run `composer global require laravel/installer`.",
       "summary": "Creating a Laravel site needs PHP, Composer and the Laravel installer."
+    },
+    "symfony": {
+      "kind": "What it is",
+      "web": "Web app",
+      "webHint": "Pages with Twig, and Doctrine, forms, login and mail",
+      "api": "API",
+      "apiHint": "API Platform with Doctrine, and its documentation page",
+      "minimal": "Minimal",
+      "minimalHint": "The skeleton alone: add what you need later",
+      "version": "Version",
+      "newest": "The newest one",
+      "lts": "{version}, long-term support",
+      "dbLater": "Set up the site later gives it one.",
+      "gitHint": "With a first commit of what was created.",
+      "note": "The database, the mail and the address of this computer go to .env.local, which Git does not see."
     },
     "app": {
       "dbServiceNote": "Cipi installs and starts its {db} service if needed and creates a database named after the site.",

@@ -78,6 +78,16 @@ impl Copier {
         self.copies().copy(text).map_err(failed)
     }
 
+    /// Whether what is on the clipboard is `this`.
+    pub fn holds(&self, this: impl Fn(&str) -> bool) -> bool {
+        self.copies().text().is_some_and(|text| this(&text))
+    }
+
+    /// Empties the clipboard if what is on it is `this`.
+    pub fn clear_if(&self, this: impl Fn(&str) -> bool) -> Result<(), GuiError> {
+        self.copies().clear_if(this).map_err(failed)
+    }
+
     /// Takes a copied secret off now, because the app closes.
     pub fn forget(&self) {
         self.copies().forget();

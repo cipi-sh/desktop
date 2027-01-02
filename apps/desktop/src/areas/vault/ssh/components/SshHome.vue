@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { FileInput, Plus, SquareTerminal } from "lucide-vue-next";
+import { FileInput, Link2, Plus, SquareTerminal } from "lucide-vue-next";
 import { computed, ref } from "vue";
 
+import { pasteCipiLink } from "@/areas/vault/cipiLink";
 import Button from "@/components/ui/Button.vue";
 import Input from "@/components/ui/Input.vue";
 import { humaniseAgo } from "@/lib/utils";
@@ -53,6 +54,7 @@ function connect(): void {
       <div class="mt-4 flex flex-wrap gap-2">
         <Button variant="outline" @click="$emit('create')"><Plus /> New connection</Button>
         <Button variant="outline" @click="$emit('import')"><FileInput /> Import from ~/.ssh/config</Button>
+        <Button variant="outline" @click="pasteCipiLink"><Link2 /> Paste a Cipi link</Button>
       </div>
 
       <section v-if="recent.length" class="mt-9" aria-label="Used last">

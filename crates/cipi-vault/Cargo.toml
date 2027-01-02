@@ -18,7 +18,9 @@ base64           = { workspace = true }
 zeroize          = { workspace = true }
 chacha20poly1305 = { workspace = true }
 argon2           = { workspace = true }
-# One-time codes (RFC 6238), and the fingerprints of SSH keys.
+# The links of `cipi link`, which a server's PHP encrypts.
+aes-gcm          = "0.11"
+# One-time codes (RFC 6238), the fingerprints of SSH keys, the key of a link.
 hmac             = { workspace = true }
 sha1             = "0.10"
 sha2             = { workspace = true }

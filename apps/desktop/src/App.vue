@@ -5,6 +5,7 @@ import { computed, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import BrowserAsks from "@/areas/vault/components/BrowserAsks.vue";
+import CipiLinkDialog from "@/areas/vault/components/CipiLinkDialog.vue";
 import AppShell from "@/components/AppShell.vue";
 import DumpsWindowView from "@/views/DumpsWindowView.vue";
 import MailsViewerView from "@/views/MailsViewerView.vue";
@@ -34,6 +35,7 @@ const windowLabel = getCurrentWindow().label;
 const isDumpsWindow = windowLabel === "dumps";
 const isMailsWindow = windowLabel === "mails";
 const isTrayPanel = windowLabel === "tray-panel";
+const isMainWindow = !isDumpsWindow && !isMailsWindow && !isTrayPanel;
 
 if (isDumpsWindow) useShortcuts("dumps");
 else if (isMailsWindow) useShortcuts("mails");
@@ -151,5 +153,7 @@ onUnmounted(() => {
     <BrowserAsks />
     <PackageJobDialog />
   </template>
+  <!-- Also over the welcome: a clicked link may be why Cipi was installed. -->
+  <CipiLinkDialog v-if="isMainWindow && !standalone && !probing" />
   <Toaster />
 </template>

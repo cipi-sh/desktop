@@ -62,8 +62,11 @@ fn main() {
     launch_probe::install_launch_probe();
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            show_main(app);
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            match areas::vault::link::among(&args) {
+                Some(link) => areas::vault::link::arrive(app, link),
+                None => show_main(app),
+            }
             tray::spawn_launch_update_check(app.clone());
         }))
         .plugin(tauri_plugin_opener::init())
@@ -371,6 +374,14 @@ fn main() {
             areas::vault::vault_remove_project,
             areas::vault::vault_settings,
             areas::vault::vault_save_settings,
+            areas::vault::link::vault_link_arrived,
+            areas::vault::link::vault_link_check,
+            areas::vault::link::vault_link_open,
+            areas::vault::link::vault_link_preview,
+            areas::vault::link::vault_link_apply,
+            areas::vault::link::vault_link_close,
+            areas::vault::link::vault_link_on_clipboard,
+            areas::vault::link::vault_link_clear_clipboard,
             areas::vault::transfer::vault_import_open,
             areas::vault::transfer::vault_import_state,
             areas::vault::transfer::vault_import_passphrase,
@@ -542,6 +553,7 @@ fn main() {
             areas::servers::servers_list,
             areas::servers::servers_test,
             areas::servers::servers_add,
+            areas::servers::servers_add_linked,
             areas::servers::servers_edit,
             areas::servers::servers_remove,
             areas::servers::servers_reorder,
@@ -678,13 +690,21 @@ fn main() {
             eprintln!("cipi-desktop: fatal error while running: {e}");
             std::process::exit(1);
         })
-        .run(|app, event| {
-            if let tauri::RunEvent::Exit = event {
+        .run(|app, event| match event {
+            tauri::RunEvent::Exit => {
                 areas::vault::stop(app);
                 areas::vault::browser::stop();
                 areas::local_ai::stop(app);
                 daemon::stop_on_exit();
             }
+            // macOS opens a link this way, whether the app was running or not.
+            #[cfg(target_os = "macos")]
+            tauri::RunEvent::Opened { urls } => {
+                if let Some(url) = urls.iter().find(|url| url.scheme() == "cipi") {
+                    areas::vault::link::arrive(app, url.as_str());
+                }
+            }
+            _ => {}
         });
 }
 
@@ -694,6 +714,10 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     set_main_window_icon(app);
     app.manage(areas::Areas::new(areas_dir(app)?));
     areas::vault::start(app.handle());
+    let args: Vec<String> = std::env::args().collect();
+    if let Some(link) = areas::vault::link::among(&args) {
+        areas::vault::link::keep(link);
+    }
     areas::vault::browser::start(app.handle());
     areas::security::start(app.handle());
     #[cfg(target_os = "linux")]

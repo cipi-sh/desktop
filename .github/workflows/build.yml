@@ -431,6 +431,9 @@ jobs:
           # SMAppService path so this headless launch makes no register()/status()
           # call (which could otherwise pollute the signing-failure grep below).
           EXE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")
+          # A click on a Cipi link (cipi://link/…) opens the app only if this is there.
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes' "$APP/Contents/Info.plist" | grep -qw cipi \
+            || { echo "::error::the app does not register the cipi:// scheme"; exit 1; }
           CIPI_NO_AUTO_DAEMON=1 "$APP/Contents/MacOS/$EXE" >/tmp/app.log 2>&1 & PID=$!
           sleep 8
           if kill -0 "$PID" 2>/dev/null; then
@@ -512,6 +515,10 @@ jobs:
               [ -x "$tmp/usr/bin/$b" ] \
                 || { echo "::error::GUI .deb ($deb) /usr/bin/$b is not executable (lost its execute bit)"; rm -rf "$tmp"; exit 1; }
             done
+            # A click on a Cipi link (cipi://link/…) needs the scheme, and the link as an argument.
+            launcher=$(cat "$tmp"/usr/share/applications/*.desktop)
+            { grep -q '^MimeType=.*x-scheme-handler/cipi;' <<<"$launcher" && grep -q '^Exec=.* %u$' <<<"$launcher"; } \
+              || { echo "::error::GUI .deb ($deb) does not open cipi:// links"; echo "$launcher"; rm -rf "$tmp"; exit 1; }
             rm -rf "$tmp"
             dpkg-deb -e "$deb" /tmp/ctrl-$$ 2>/dev/null || true
             [ -f "/tmp/ctrl-$$/postinst" ] \
@@ -634,6 +641,8 @@ jobs:
           tmp=$(mktemp -d)
           bsdtar -xf "$PKG" -C "$tmp" usr/share/applications/cipi-desktop.desktop usr/bin/cipid
           desktop-file-validate "$tmp/usr/share/applications/cipi-desktop.desktop"
+          grep -q '^MimeType=.*x-scheme-handler/cipi;' "$tmp/usr/share/applications/cipi-desktop.desktop" \
+            || { echo "::error::Arch package does not open cipi:// links"; exit 1; }
           namcap "$PKG" || true
           # Pkg-format gate: run the daemon FROM THE PACKAGE (not the build tree) so a
           # packaging-path mistake can't pass. The shipped daemon must self-update via
@@ -723,6 +732,13 @@ jobs:
           # The %post scriptlet (setcap) must be present.
           grep -qi "postinstall" <<<"$(rpm -qp --scripts "$pkg")" \
             || { echo "::error::.rpm has no %post scriptlet"; exit 1; }
+          # A click on a Cipi link (cipi://link/…) needs the scheme, and the link as an argument.
+          sudo apt-get install -y --no-install-recommends cpio
+          tmp=$(mktemp -d)
+          (cd "$tmp" && rpm2cpio "$pkg" | cpio -id --quiet './usr/share/applications/*')
+          launcher=$(cat "$tmp"/usr/share/applications/*.desktop)
+          { grep -q '^MimeType=.*x-scheme-handler/cipi;' <<<"$launcher" && grep -q '^Exec=.* %u$' <<<"$launcher"; } \
+            || { echo "::error::.rpm does not open cipi:// links"; echo "$launcher"; exit 1; }
           echo "Fedora .rpm OK: $pkg (pkg-format=rpm)"
 
       # ──────────────────────────────── Upload ──────────────────────────────────

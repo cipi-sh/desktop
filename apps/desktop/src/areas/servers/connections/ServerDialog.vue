@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
+import { pasteCipiLink } from "@/areas/vault/cipiLink";
 import Button from "@/components/ui/Button.vue";
 import InfoBanner from "@/components/ui/InfoBanner.vue";
 import Input from "@/components/ui/Input.vue";
@@ -103,6 +104,10 @@ async function saveAnyway(): Promise<void> {
   }
 }
 
+function pasteInstead(): void {
+  emit("update:open", false);
+  pasteCipiLink();
+}
 function importInstead(): void {
   emit("update:open", false);
   importingServers.value = true;
@@ -183,6 +188,7 @@ function importInstead(): void {
 
     <template v-if="!server" #footer-start>
       <button type="button" class="text-brand hover:underline" @click="importInstead">Import from cipi-cli</button>
+      <button type="button" class="text-brand hover:underline" @click="pasteInstead">Paste a Cipi link</button>
     </template>
   </FormDialog>
 </template>

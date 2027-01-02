@@ -128,6 +128,10 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
 
 export const listServers = (): Promise<Server[]> => call("servers_list");
 export const addServer = (draft: Draft): Promise<Server> => call("servers_add", { draft });
+/** Connects the server of the Cipi link that is open. Its token is in the app's
+ *  hands, and only its name comes from here. */
+export const addLinkedServer = (name: string, production: boolean, unchecked: boolean): Promise<Server> =>
+  call("servers_add_linked", { name, production, unchecked });
 export const editServer = (id: string, draft: Draft): Promise<Server> => call("servers_edit", { id, draft });
 /** `keepProfile` leaves the token and the profile where cipi-cli reads them. */
 export const removeServer = (id: string, keepProfile: boolean): Promise<void> => call("servers_remove", { id, keepProfile });

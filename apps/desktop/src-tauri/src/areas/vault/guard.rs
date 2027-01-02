@@ -7,6 +7,7 @@ use cipi_vault::{Protection, Settings, Vault, VaultStatus, Watch};
 use tauri::{AppHandle, Manager};
 
 use super::clipboard::Copier;
+use super::link::Links;
 use super::screen;
 use super::transfer::Imports;
 use crate::areas::{now, Areas};
@@ -38,10 +39,16 @@ fn lockable(vault: &mut Vault) -> Option<Settings> {
     }
 }
 
-/// Locks an open vault. An import in progress holds what was in its file, so
-/// it goes too.
-pub fn lock(app: &AppHandle) {
+/// Forgets what was read and not saved yet: an import in progress holds what
+/// was in its file, and an open link what is in it.
+pub fn forget(app: &AppHandle) {
     app.state::<Imports>().drop_all();
+    app.state::<Links>().close();
+}
+
+/// Locks an open vault.
+pub fn lock(app: &AppHandle) {
+    forget(app);
     if let Err(error) = app.state::<Areas>().change_vault(app, Vault::lock) {
         tracing::warn!("the vault did not lock: {}", error.message);
     }
@@ -52,6 +59,7 @@ pub fn start(app: &AppHandle) {
     app.manage(Copier::default());
     app.manage(Guard::default());
     app.manage(Imports::default());
+    app.manage(Links::default());
 
     let on_screen_lock = app.clone();
     screen::watch(move || {

@@ -13,6 +13,7 @@
           "libcap",
           "libxcrypt-compat"
         ],
+        "desktopTemplate": "linux/cipi.desktop.hbs",
         "postInstallScript": "rpm/postinst.sh",
         "postRemoveScript": "rpm/postrm.sh"
       }

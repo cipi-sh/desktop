@@ -7,8 +7,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use cipi_remote::{
-    Call, Cancel, Client, Contact, Credentials, Draft, Dump, ErrorKind, Importable, Method,
-    Network, Profiles, RemoteError, Server, Servers, UploadProgress,
+    Call, Cancel, Client, Contact, Credentials, Draft, Dump, Endpoint, ErrorKind, Importable,
+    Method, Network, Profiles, RemoteError, Server, Servers, UploadProgress,
 };
 use serde::Serialize;
 use serde_json::{Map, Value};
@@ -143,6 +143,48 @@ pub async fn servers_test(app: AppHandle, id: Option<String>, draft: Draft) -> A
 #[tauri::command]
 pub async fn servers_add(app: AppHandle, draft: Draft) -> Answer<Server> {
     change(&app, move |remote| remote.servers.add(&draft)).await
+}
+
+/// Connects the server of the Cipi link that is open, whose token never leaves
+/// this side. One that is here already gets the new token. It is asked how it
+/// is first, unless the user said to save it `unchecked`.
+#[tauri::command]
+pub async fn servers_add_linked(
+    app: AppHandle,
+    name: String,
+    production: bool,
+    unchecked: bool,
+) -> Answer<Server> {
+    let api = app
+        .state::<super::vault::link::Links>()
+        .api()
+        .ok_or_else(|| local_trouble("The link was closed. Open it again."))?;
+    let url = Endpoint::parse(&api.url)?;
+    let here = with(&app, move |remote| {
+        let servers = remote.servers.list();
+        Ok(servers.into_iter().find(|s| s.url == url.as_str()))
+    })
+    .await?;
+    let mut draft = Draft {
+        name,
+        url: api.url.clone(),
+        token: api.token.expose().to_owned(),
+        production,
+        ..Draft::default()
+    };
+    if let Some(here) = &here {
+        draft.name.clone_from(&here.name);
+        draft.production = here.production;
+        draft.access_client_id = here.access_client_id.clone().unwrap_or_default();
+    }
+    let id = here.map(|here| here.id);
+    if !unchecked {
+        servers_test(app.clone(), id.clone(), draft.clone()).await?;
+    }
+    match id {
+        Some(id) => servers_edit(app, id, draft).await,
+        None => servers_add(app, draft).await,
+    }
 }
 
 #[tauri::command]

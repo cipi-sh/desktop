@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FileInput, SquareTerminal } from "lucide-vue-next";
+import { FileInput, Link2, SquareTerminal } from "lucide-vue-next";
 import { ref } from "vue";
 
 import Button from "@/components/ui/Button.vue";
@@ -8,6 +8,7 @@ import Spinner from "@/components/ui/Spinner.vue";
 import { pickOpenFile, type IpcError } from "@/ipc/client";
 
 import { vaultImportOpen, type VaultImport } from "../api";
+import { pasteCipiLink } from "../cipiLink";
 
 /** Chooses what to import. Cipi tells what a file is by its contents, so the
  *  only thing to know is how to get one out of the other app. */
@@ -61,6 +62,14 @@ const APPS = [
         </Button>
       </div>
       <InfoBanner v-if="failure" variant="destructive">{{ failure }}</InfoBanner>
+      <div class="flex items-center gap-3 border bg-card py-2.5 pl-3 pr-2.5">
+        <Link2 class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <p class="min-w-0 flex-1 text-[13px]">
+          <span class="font-medium">A Cipi server, or an app on it</span>
+          <span class="block truncate font-mono text-xs text-muted-foreground">cipi link server</span>
+        </p>
+        <Button variant="outline" size="sm" data-testid="import-cipi-link" @click="pasteCipiLink">Paste its link</Button>
+      </div>
       <div class="flex items-center gap-3 border bg-card py-2.5 pl-3 pr-2.5">
         <SquareTerminal class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <p class="min-w-0 flex-1 text-[13px]">

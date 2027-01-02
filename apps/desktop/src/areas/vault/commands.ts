@@ -1,5 +1,5 @@
 /** The passwords in the command palette. */
-import { ArrowLeftRight, Copy, Puzzle, KeyRound, LockKeyhole, Plus, ShieldCheck, Sparkles } from "lucide-vue-next";
+import { ArrowLeftRight, Copy, Puzzle, KeyRound, Link2, LockKeyhole, Plus, ShieldCheck, Sparkles } from "lucide-vue-next";
 import { ref } from "vue";
 
 import type { Command } from "@/lib/shortcuts/registry";
@@ -7,6 +7,7 @@ import type { Command } from "@/lib/shortcuts/registry";
 import { copyField, mainField } from "./actions";
 import { canLock, LOCK_CHORD, lockVault } from "./activity";
 import { vaultExists, type ItemSummary, type Project } from "./api";
+import { pasteCipiLink } from "./cipiLink";
 import { ENGINES, ENVIRONMENTS, KINDS, SECRET_KINDS } from "./kinds";
 import { shortDetail } from "./lists";
 import { peekVault, useVault } from "./useVault";
@@ -75,7 +76,18 @@ function pageCommands(): Command[] {
   const made = SECRET_KINDS.map((kind) =>
     page(`new-${kind}`, `New ${KINDS[kind].one}`, Plus, `${KINDS[kind].path}?new=${kind}`, "add create"),
   );
+  const link: Command = {
+    id: "vault:cipi-link",
+    title: "Paste a Cipi link",
+    group: GROUP,
+    icon: Link2,
+    keywords: "import server app ssh database credentials cipi://",
+    scopes: ["main"],
+    inPalette: true,
+    run: pasteCipiLink,
+  };
   return [
+    link,
     page("items", "Passwords", KeyRound, "/vault/passwords", "vault secrets"),
     page("all", "Everything in the vault", KeyRound, "/vault", "all items"),
     page("generator", "Password generator", Sparkles, "/vault/generator", "random words"),

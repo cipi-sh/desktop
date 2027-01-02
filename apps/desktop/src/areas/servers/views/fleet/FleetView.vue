@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Download, ExternalLink, Plus, RefreshCw, Search, Server as ServerIcon } from "lucide-vue-next";
+import { Download, ExternalLink, Link2, Plus, RefreshCw, Search, Server as ServerIcon } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 
+import { pasteCipiLink } from "@/areas/vault/cipiLink";
 import PageHeader from "@/components/PageHeader.vue";
 import Button from "@/components/ui/Button.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
@@ -79,6 +80,7 @@ function move(id: string, by: -1 | 1): void {
           <RefreshCw :class="reading ? 'animate-spin' : ''" />
         </Button>
         <Button variant="outline" size="sm" @click="importingServers = true"><Download /> Import</Button>
+        <Button variant="outline" size="sm" @click="pasteCipiLink"><Link2 /> Paste a link</Button>
         <Button size="sm" @click="addingServer = true"><Plus /> Add server</Button>
       </template>
     </PageHeader>
@@ -96,6 +98,7 @@ function move(id: string, by: -1 | 1): void {
     >
       <div class="flex flex-wrap justify-center gap-2">
         <Button @click="addingServer = true"><Plus /> Connect a server</Button>
+        <Button variant="outline" @click="pasteCipiLink"><Link2 /> Paste a Cipi link</Button>
         <Button v-if="profiles" variant="outline" @click="importingServers = true"><Download /> Import {{ count(profiles, "server") }} from cipi-cli</Button>
         <Button variant="outline" @click="openInBrowser('https://cipi.sh/docs')"><ExternalLink /> Read about Cipi</Button>
       </div>

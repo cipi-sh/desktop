@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Plus } from "lucide-vue-next";
+import { Link2, Plus } from "lucide-vue-next";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 
 import Button from "@/components/ui/Button.vue";
 import { humaniseAgo } from "@/lib/utils";
 
+import { pasteCipiLink } from "../cipiLink";
 import { useVault } from "../useVault";
 import EngineMark from "./EngineMark.vue";
 import { localId } from "./engines";
@@ -79,7 +80,10 @@ const isOpen = (id: string): boolean => openWorkspaces.value.some((w) => w.id ==
       <p v-else class="text-[13px] text-muted-foreground">
         {{ saved ? "Choose one in the sidebar. A double click opens it." : "MySQL, MariaDB, PostgreSQL, SQLite or Redis. Paste a URL, or the .env of a Laravel project." }}
       </p>
-      <Button class="mt-4" variant="outline" @click="$emit('create')"><Plus /> New connection</Button>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <Button variant="outline" @click="$emit('create')"><Plus /> New connection</Button>
+        <Button variant="outline" @click="pasteCipiLink"><Link2 /> Paste a Cipi link</Button>
+      </div>
     </section>
   </div>
 </template>

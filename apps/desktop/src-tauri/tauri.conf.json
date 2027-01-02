@@ -58,6 +58,14 @@
       "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data: blob: http: https:; style-src 'self' 'unsafe-inline'; frame-src 'self'"
     }
   },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["cipi"],
+        "role": "Viewer"
+      }
+    }
+  },
   "bundle": {
     "active": true,
     "targets": ["deb", "app"],

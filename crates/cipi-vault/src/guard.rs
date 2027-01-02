@@ -3,6 +3,7 @@
 //! clipboard are the caller's.
 
 use sha2::{Digest, Sha256};
+use zeroize::Zeroizing;
 
 use crate::model::Settings;
 
@@ -99,13 +100,29 @@ impl<C: Clipboard> Copies<C> {
         }
     }
 
+    /// The text on it, whoever put it there.
+    pub fn text(&mut self) -> Option<Zeroizing<String>> {
+        self.clipboard.text().map(Zeroizing::new)
+    }
+
+    /// Empties it if what is on it is `this`. Anything else is the user's.
+    pub fn clear_if(&mut self, this: impl Fn(&str) -> bool) -> Result<(), C::Error> {
+        if self.text().is_some_and(|text| this(&text)) {
+            self.clipboard.clear()?;
+            self.secret = None;
+        }
+        Ok(())
+    }
+
     /// Takes the secret off now, before the app closes.
     pub fn forget(&mut self) {
         let Some((digest, _)) = self.secret.take() else {
             return;
         };
-        let there = self.clipboard.text().map(zeroize::Zeroizing::new);
-        if there.is_some_and(|text| <[u8; 32]>::from(Sha256::digest(text.as_bytes())) == digest) {
+        if self
+            .text()
+            .is_some_and(|text| <[u8; 32]>::from(Sha256::digest(text.as_bytes())) == digest)
+        {
             let _ = self.clipboard.clear();
         }
     }

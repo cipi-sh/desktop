@@ -3,6 +3,7 @@
 pub mod browser;
 mod clipboard;
 mod guard;
+pub mod link;
 mod screen;
 pub mod transfer;
 
@@ -64,7 +65,7 @@ pub async fn vault_unlock(app: AppHandle, password: String) -> Result<Status, Gu
 pub async fn vault_lock(app: AppHandle) -> Result<Status, GuiError> {
     blocking(move || {
         let areas = app.state::<Areas>();
-        app.state::<transfer::Imports>().drop_all();
+        guard::forget(&app);
         areas.change_vault(&app, cipi_vault::Vault::lock)?;
         status(&areas)
     })

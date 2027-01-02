@@ -1,12 +1,15 @@
 //! What goes in and out of the vault: Cipi's own encrypted backups, plain CSV
-//! and JSON, other password managers' exports, and `~/.ssh/config`.
+//! and JSON, other password managers' exports, and `~/.ssh/config`. The links
+//! a Cipi server makes are read by [`CipiLink`], with a plan of its own.
 //!
 //! Everything read becomes [`Incoming`], a small vault of its own, so one plan
 //! (what is new, changed, already there) and one preview serve them all.
 
 mod backup;
 mod bitwarden;
+mod cipi_link;
 mod entry;
+mod link_format;
 mod onepassword;
 mod plain;
 mod plan;
@@ -17,6 +20,11 @@ mod table;
 use serde::{Deserialize, Serialize};
 
 pub use backup::seal_backup;
+pub use cipi_link::{
+    check_link, CipiLink, LinkApiView, LinkChange, LinkChoices, LinkItem, LinkKind, LinkOutcome,
+    LinkPreview,
+};
+pub use link_format::{LinkApi, MAX_LINK};
 pub use plain::{to_csv, to_json};
 pub use plan::{
     Action, Because, Destination, Groups, Mode, Outcome, Placement, Plan, PlannedItem,

@@ -5,6 +5,7 @@
     "linux": {
       "deb": {
         "depends": ["libcap2-bin"],
+        "desktopTemplate": "linux/cipi.desktop.hbs",
         "postInstallScript": "deb/postinst.sh",
         "postRemoveScript": "deb/postrm.sh"
       }

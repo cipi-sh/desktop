@@ -18,6 +18,8 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 # Internal crates — the GUI is a client of the same contract the CLI uses.
 cipi-core     = { path = "../../../crates/cipi-core" }
+# Understands the code of a site, for its editor.
+cipi-code     = { path = "../../../crates/cipi-code" }
 cipi-ipc      = { path = "../../../crates/cipi-ipc", features = ["transport"] }
 cipi-platform = { path = "../../../crates/cipi-platform" }
 # The areas beyond the local environment (areas/).
@@ -87,6 +89,8 @@ portable-pty = "0.9.0"
 ignore = "0.4.35"
 regex = "1.13.2"
 trash = "5.4.2"
+# A copy of a file, for the tools that only lay out files (areas/site_format.rs).
+tempfile = { workspace = true }
 
 # Linux only: pin the GTK program name so the Wayland app_id matches our
 # .desktop entry (cipi-desktop.desktop) for the taskbar/dock icon, and reach the
@@ -137,7 +141,6 @@ pem                    = { workspace = true }
 
 [dev-dependencies]
 tokio       = { workspace = true, features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time"] }
-tempfile    = { workspace = true }
 
 # This crate wraps a macro-heavy framework (Tauri). It deliberately does NOT opt
 # into the strict workspace lints (pedantic / missing_docs would fire on

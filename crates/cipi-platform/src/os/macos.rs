@@ -14,6 +14,7 @@
 
 #![allow(clippy::similar_names)]
 
+use std::ffi::OsString;
 use std::fs;
 use std::io;
 use std::net::{Ipv4Addr, SocketAddr, TcpListener};
@@ -39,8 +40,8 @@ use crate::port_redirect::{
 };
 use crate::process_table::ProcessTable;
 use crate::pure::ide_spec::{
-    ide_cli_candidates_macos, mac_app_name_matches, mac_application_locations, spec_for, IdeSpec,
-    IDE_SPECS,
+    args_at, ide_cli_candidates_macos, mac_app_name_matches, mac_application_locations,
+    mac_bundled_cli, spec_for, IdeSpec, IDE_SPECS,
 };
 use crate::pure::libvips;
 use crate::pure::system_proxy::{parse_scutil_proxy, MacProxySettings};
@@ -228,16 +229,25 @@ fn wait_and_check(command: &mut Command, program: &str) -> io::Result<()> {
     }
 }
 
+/// Runs `/usr/bin/open` with `command`'s arguments.
+fn open_with(command: &mut Command) -> Result<(), PlatformError> {
+    wait_and_check(command, "/usr/bin/open").map_err(|source| PlatformError::SystemOpen {
+        reason: OpenErrorReason::Launch {
+            program: "/usr/bin/open".to_owned(),
+            source,
+        },
+    })
+}
+
 impl SystemOpener for MacosSystemOpener {
     fn open_path(&self, path: &Path) -> Result<(), PlatformError> {
-        let mut command = Command::new("/usr/bin/open");
-        command.arg(path);
-        wait_and_check(&mut command, "/usr/bin/open").map_err(|source| PlatformError::SystemOpen {
-            reason: OpenErrorReason::Launch {
-                program: "/usr/bin/open".to_owned(),
-                source,
-            },
-        })
+        open_with(Command::new("/usr/bin/open").arg(path))
+    }
+
+    /// `-t` is the default text editor, so that a page of HTML is not opened by
+    /// the browser.
+    fn open_text(&self, path: &Path) -> Result<(), PlatformError> {
+        open_with(Command::new("/usr/bin/open").arg("-t").arg(path))
     }
 }
 
@@ -288,6 +298,30 @@ where
     detected
 }
 
+fn launch_failed(ide: &DetectedIde, source: io::Error) -> PlatformError {
+    PlatformError::Ide {
+        reason: IdeErrorReason::Launch {
+            ide: ide.display_name.to_owned(),
+            source,
+        },
+    }
+}
+
+/// `LaunchServices` has no word for a line, so an application is asked through
+/// the launcher it carries, or with the arguments `JetBrains` documents.
+fn application_at(ide: &DetectedIde, bundle: &Path, args: &[OsString]) -> io::Result<()> {
+    if let Some(cli) = mac_bundled_cli(ide.id).map(|cli| bundle.join(cli)) {
+        if cli.is_file() {
+            let program = cli.to_string_lossy().into_owned();
+            let mut command = Command::new(&cli);
+            return spawn_and_check(command.args(args), &program, DEFAULT_STARTUP_WINDOW);
+        }
+    }
+    let mut command = Command::new("/usr/bin/open");
+    command.arg("-na").arg(bundle).arg("--args").args(args);
+    wait_and_check(&mut command, "/usr/bin/open")
+}
+
 impl IdeLauncher for MacosIdeLauncher {
     fn detect(&self) -> Vec<DetectedIde> {
         detect_ides(ide_cli, detected_applications)
@@ -307,12 +341,28 @@ impl IdeLauncher for MacosIdeLauncher {
                 wait_and_check(&mut command, "/usr/bin/open")
             }
         };
-        started.map_err(|source| PlatformError::Ide {
-            reason: IdeErrorReason::Launch {
-                ide: ide.display_name.to_owned(),
-                source,
-            },
-        })
+        started.map_err(|source| launch_failed(ide, source))
+    }
+
+    fn launch_at(
+        &self,
+        ide: &DetectedIde,
+        folder: &Path,
+        file: &Path,
+        line: usize,
+        column: usize,
+    ) -> Result<(), PlatformError> {
+        let args = args_at(ide.id, folder, file, line, column);
+        let started = match &ide.launch {
+            LaunchTarget::Cli(executable) => {
+                let program = executable.to_string_lossy().into_owned();
+                let mut command = Command::new(executable);
+                command.args(&args).current_dir(folder);
+                spawn_and_check(&mut command, &program, DEFAULT_STARTUP_WINDOW)
+            }
+            LaunchTarget::Application(bundle) => application_at(ide, bundle, &args),
+        };
+        started.map_err(|source| launch_failed(ide, source))
     }
 }
 

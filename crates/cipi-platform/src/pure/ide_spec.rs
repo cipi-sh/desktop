@@ -1,5 +1,6 @@
 //! Pure metadata for supported IDE launchers.
 
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 /// Executable and application names used to detect one IDE on each OS.
@@ -96,6 +97,40 @@ pub const IDE_SPECS: &[IdeSpec] = &[
 #[must_use]
 pub fn spec_for(id: &str) -> Option<&'static IdeSpec> {
     IDE_SPECS.iter().find(|spec| spec.id == id)
+}
+
+/// What an IDE wants on its command line to open `folder` with `file` in front,
+/// at a line and a column counted from 1.
+#[must_use]
+pub fn args_at(id: &str, folder: &Path, file: &Path, line: usize, column: usize) -> Vec<OsString> {
+    let mut args = vec![folder.as_os_str().to_owned()];
+    let mut place = file.as_os_str().to_owned();
+    match id {
+        // JetBrains counts columns in its own way: the line is enough.
+        "phpstorm" => args.extend(["--line".into(), line.to_string().into()]),
+        "zed" | "sublime" => place.push(format!(":{line}:{column}")),
+        _ => {
+            args.push("--goto".into());
+            place.push(format!(":{line}:{column}"));
+        }
+    }
+    args.push(place);
+    args
+}
+
+/// Where a macOS application keeps its own command-line launcher, for the
+/// editors whose launcher is not in `PATH` until the user asks for it.
+#[must_use]
+pub fn mac_bundled_cli(id: &str) -> Option<&'static str> {
+    Some(match id {
+        "vscode" => "Contents/Resources/app/bin/code",
+        "cursor" => "Contents/Resources/app/bin/cursor",
+        "windsurf" => "Contents/Resources/app/bin/windsurf",
+        "vscodium" => "Contents/Resources/app/bin/codium",
+        "zed" => "Contents/MacOS/cli",
+        "sublime" => "Contents/SharedSupport/bin/subl",
+        _ => return None,
+    })
 }
 
 /// Return extra macOS CLI directories used when the GUI has no shell `PATH`.
@@ -314,6 +349,32 @@ mod tests {
     use std::path::PathBuf;
 
     use super::*;
+
+    #[test]
+    fn a_file_is_asked_for_the_way_each_ide_wants_it() {
+        let say = |id| {
+            args_at(
+                id,
+                Path::new("/srv/blog"),
+                Path::new("/srv/blog/a b.php"),
+                12,
+                5,
+            )
+            .into_iter()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            say("vscode"),
+            ["/srv/blog", "--goto", "/srv/blog/a b.php:12:5"]
+        );
+        assert_eq!(say("cursor"), say("vscode"));
+        assert_eq!(say("zed"), ["/srv/blog", "/srv/blog/a b.php:12:5"]);
+        assert_eq!(
+            say("phpstorm"),
+            ["/srv/blog", "--line", "12", "/srv/blog/a b.php"]
+        );
+    }
 
     #[test]
     fn rank_order_is_the_documented_auto_detect_preference() {

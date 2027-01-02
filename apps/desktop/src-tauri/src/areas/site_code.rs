@@ -1,5 +1,5 @@
-//! What the editor asks the tools of a site about one of its files: whether
-//! its PHP is valid, and to lay it out the way the project does.
+//! What the editor asks the PHP of a site about one of its files: whether it
+//! is valid.
 
 use std::process::Stdio;
 use std::time::Duration;
@@ -17,6 +17,15 @@ const LIMIT: Duration = Duration::from_secs(60);
 pub struct Mistake {
     line: usize,
     message: String,
+}
+
+impl Mistake {
+    pub fn new(line: usize, message: &str) -> Self {
+        Self {
+            line,
+            message: message.to_owned(),
+        }
+    }
 }
 
 async fn said(mut command: Command) -> Result<(bool, String), GuiError> {
@@ -55,47 +64,6 @@ fn mistake(text: &str) -> Option<Mistake> {
                 .to_owned(),
         })
     })
-}
-
-/// Lays a file out with what the project has for it: Pint for PHP, Prettier
-/// for the rest. Returns which one did it.
-#[tauri::command]
-pub async fn site_file_format(site: String, path: String) -> Result<&'static str, GuiError> {
-    let site = site_env::find(&site).await?;
-    let file = site.inside(&path)?;
-    let php = path.ends_with(".php") && !path.ends_with(".blade.php");
-    let (tool, mut command) = if php {
-        let pint = site.root().join("vendor/bin/pint");
-        if !pint.is_file() {
-            return Err(missing(
-                "Laravel Pint",
-                "composer require laravel/pint --dev",
-            ));
-        }
-        ("Pint", site.php_command([pint.as_os_str()])?)
-    } else {
-        let prettier = site.root().join("node_modules/.bin/prettier");
-        if !prettier.exists() {
-            return Err(missing("Prettier", "npm install --save-dev prettier"));
-        }
-        let mut command = site.command(prettier);
-        command.arg("--write");
-        ("Prettier", command)
-    };
-    command.arg(file);
-    let (ok, text) = said(command).await?;
-    if ok {
-        return Ok(tool);
-    }
-    let why = text.lines().rfind(|l| !l.trim().is_empty()).unwrap_or("");
-    Err(GuiError::internal(format!("{tool} could not do it. {why}")))
-}
-
-fn missing(tool: &str, how: &str) -> GuiError {
-    GuiError {
-        code: "no_tool".to_owned(),
-        message: format!("This project does not have {tool}. Add it with: {how}"),
-    }
 }
 
 #[cfg(test)]

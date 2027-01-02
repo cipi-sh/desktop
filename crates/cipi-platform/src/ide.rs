@@ -41,6 +41,21 @@ pub trait IdeLauncher {
 
     /// Open `path` in a previously detected IDE.
     fn launch(&self, ide: &DetectedIde, path: &Path) -> Result<(), PlatformError>;
+
+    /// Open the project at `folder` with one of its files in front, at a line
+    /// and a column counted from 1. Where a host can only hand over a folder,
+    /// that is what is opened.
+    fn launch_at(
+        &self,
+        ide: &DetectedIde,
+        folder: &Path,
+        file: &Path,
+        line: usize,
+        column: usize,
+    ) -> Result<(), PlatformError> {
+        let _ = (file, line, column);
+        self.launch(ide, folder)
+    }
 }
 
 /// Test fake returning a fixed detection list and recording every launch.

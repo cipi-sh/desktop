@@ -10,6 +10,11 @@ use crate::PlatformError;
 pub trait SystemOpener {
     /// Open `path` using the host desktop integration.
     fn open_path(&self, path: &Path) -> Result<(), PlatformError>;
+
+    /// Open `path` with the text editor of the host, whatever it is written in.
+    fn open_text(&self, path: &Path) -> Result<(), PlatformError> {
+        self.open_path(path)
+    }
 }
 
 /// Test fake recording every opened path.

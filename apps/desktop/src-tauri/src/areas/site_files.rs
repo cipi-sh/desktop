@@ -151,7 +151,12 @@ fn read(root: &Path, path: &str) -> Result<Text, GuiError> {
 
 /// Puts `bytes` in place of the file in one go: a crash leaves the old file or
 /// the new one. With a `known` stamp, a file changed since is not overwritten.
-fn write(root: &Path, path: &str, bytes: &[u8], known: Option<&str>) -> Result<String, GuiError> {
+pub(super) fn write(
+    root: &Path,
+    path: &str,
+    bytes: &[u8],
+    known: Option<&str>,
+) -> Result<String, GuiError> {
     let at = site_env::inside(root, path)?;
     let before = std::fs::metadata(&at).ok();
     if let (Some(known), now) = (known, before.as_ref().map(stamp)) {
@@ -186,7 +191,7 @@ fn write(root: &Path, path: &str, bytes: &[u8], known: Option<&str>) -> Result<S
 }
 
 /// A new, empty file or folder, with the folders on the way to it.
-fn make(root: &Path, path: &str, kind: Kind) -> Result<(), GuiError> {
+pub(super) fn make(root: &Path, path: &str, kind: Kind) -> Result<(), GuiError> {
     let path = tidy(path);
     let mut folder = String::new();
     let mut parts = path.split('/').peekable();
@@ -207,7 +212,7 @@ fn make(root: &Path, path: &str, kind: Kind) -> Result<(), GuiError> {
     Ok(())
 }
 
-fn rename(root: &Path, from: &str, to: &str) -> Result<(), GuiError> {
+pub(super) fn rename(root: &Path, from: &str, to: &str) -> Result<(), GuiError> {
     let (from, to) = (tidy(from), tidy(to));
     let old = site_env::inside(root, from)?;
     let new = site_env::inside(root, to)?;

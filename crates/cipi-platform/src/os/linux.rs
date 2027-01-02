@@ -30,7 +30,7 @@ use crate::port_binder::{BoundPort, PortBinder, PortPair};
 use crate::port_redirect::PortRedirector;
 use crate::process_table::ProcessTable;
 use crate::pure::ide_spec::{
-    desktop_entry_matches, ide_cli_candidates_linux, spec_for, IdeSpec, IDE_SPECS,
+    args_at, desktop_entry_matches, ide_cli_candidates_linux, spec_for, IdeSpec, IDE_SPECS,
 };
 use crate::pure::libvips;
 use crate::pure::opener_spec::linux_default_openers;
@@ -435,6 +435,15 @@ where
     detected
 }
 
+fn launch_failed(ide: &DetectedIde, source: std::io::Error) -> PlatformError {
+    PlatformError::Ide {
+        reason: IdeErrorReason::Launch {
+            ide: ide.display_name.to_owned(),
+            source,
+        },
+    }
+}
+
 impl IdeLauncher for LinuxIdeLauncher {
     fn detect(&self) -> Vec<DetectedIde> {
         detect_ides(ide_executable, desktop_entries_for_ides)
@@ -450,12 +459,28 @@ impl IdeLauncher for LinuxIdeLauncher {
             }
             LaunchTarget::Application(desktop_entry) => launch_desktop_entry(desktop_entry, path),
         };
-        started.map_err(|source| PlatformError::Ide {
-            reason: IdeErrorReason::Launch {
-                ide: ide.display_name.to_owned(),
-                source,
-            },
-        })
+        started.map_err(|source| launch_failed(ide, source))
+    }
+
+    /// A desktop entry takes only what to open, so there the folder is opened.
+    fn launch_at(
+        &self,
+        ide: &DetectedIde,
+        folder: &Path,
+        file: &Path,
+        line: usize,
+        column: usize,
+    ) -> Result<(), PlatformError> {
+        let LaunchTarget::Cli(executable) = &ide.launch else {
+            return self.launch(ide, folder);
+        };
+        let program = executable.to_string_lossy().into_owned();
+        let mut command = Command::new(executable);
+        command
+            .args(args_at(ide.id, folder, file, line, column))
+            .current_dir(folder);
+        spawn_and_check(&mut command, &program, DEFAULT_STARTUP_WINDOW)
+            .map_err(|source| launch_failed(ide, source))
     }
 }
 

@@ -19,6 +19,7 @@
     server("b2c3d4e5f6", "web-02", { production: true, ip: "198.51.100.42" }),
     server("c3d4e5f6a7", "staging", { ip: "198.51.100.7", cipi: "5.42.1", last_seen: NOW - 7200, last_error: DOWN }),
   ];
+  globalThis.__MOCK_SERVERS = servers;
   const api = (globalThis.__MOCK_SERVER_API ??= {});
   const fail = (status, code, message, errors = {}) => ({ code, message, status, errors });
   globalThis.__MOCK_SERVER_FAIL = fail;

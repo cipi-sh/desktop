@@ -71,6 +71,8 @@ A Linux desktop without a keyring leaves the key in a file beside the vault. Cip
 
 One-time codes come along, also when an item has several.
 
+A server with Cipi brings in its own connections and passwords with a [Cipi link](cipi-links.md).
+
 You see what is new, what changed and what you already have before anything is saved.
 
 Exports of other password managers are plain text. Delete the file once it is in; Cipi reminds you.

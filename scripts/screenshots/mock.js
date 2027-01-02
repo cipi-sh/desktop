@@ -20,7 +20,7 @@
   const theme = shot.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const recording = shot.recording !== false;
   const insightsSite = shot.site || "acme";
-  const VERSION = "3.2.0";
+  const VERSION = "3.3.0";
 
   const report = {
     daemon_pid: 3557, uptime_secs: 17940, daemon_rss_bytes: 40000000, tld: "test",

@@ -5,6 +5,17 @@ also the text of its GitHub release, and its first sentences are what the app
 shows under *What's new*. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.3.0] - Unreleased
+
+### Added
+
+- **Cipi links**: a server with Cipi 6.4 puts itself, or one of its apps, in a link, with its
+  SSH connection, its databases and their passwords. Click it, or paste it in Servers, SSH,
+  Databases or Passwords, and enter its code: you see who and where before anything is
+  saved, and what you already have only gets its new password. Where the server takes a
+  key, you choose yours. A link made with `--api` can also add the server to Servers, if you
+  say so. A click alone does nothing but open that window.
+
 ## [3.2.0] - Unreleased
 
 ### Added

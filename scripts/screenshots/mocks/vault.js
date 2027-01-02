@@ -10,6 +10,8 @@
  * `__SHOT.vault`: "locked", "empty", "key_missing", "file" (the key store is a
  * file), "error" or "loading"; `__SHOT.vaultImport`: "backup", "bitwarden",
  * "csv" or "ssh" (what the next chosen file turns out to be).
+ * `__SHOT.cipiLink`: "app" (a pasted Cipi link is of an app, not of a server),
+ * or "clicked" (one was clicked and waits).
  */
 (() => {
   const shot = { ...Object.fromEntries(new URLSearchParams(globalThis.location?.search ?? "")), ...globalThis.__SHOT };
@@ -332,6 +334,64 @@
     else store.items.push(saved);
     return saved.id;
   };
+  /* The Cipi link that is open. Its code is the one below, whatever is pasted. */
+  const LINK_CODE = "1X5FXX1801R0HEY0AB0MWWGMH";
+  const LINK = "cipi://link/1/bNYVV12z9dwYAYiye37jWd29gf3OS71wAg6wloJjI3Zl4lcOWfG6scmzIacaB6uJJNe9lTwAdyb61zDfS3UgevCHWg2N_uFNLtDBTrcVaukq28BssxhMTP7wC2vBHephZoyzKVTnjH0LaX-VldXsS_zSVGO3pF53fgvSSOtzIQb9g2CocMm4yER4";
+  let arrived = shot.cipiLink === "clicked" ? LINK : null;
+  let link = null;
+  const linkOfApp = shot.cipiLink === "app";
+  const linked = linkOfApp
+    ? [
+        { kind: "ssh", name: "shop on web1", user: "shop", host: "203.0.113.7" },
+        { kind: "database", name: "shop on web1", user: "shop", host: "127.0.0.1", engine: "mariadb", port: 3306, database: "shop", via: "shop on web1" },
+      ]
+    : [
+        { kind: "ssh", name: "cipi on web1", user: "cipi", host: "203.0.113.7" },
+        { kind: "database", name: "MariaDB on web1", user: "root", host: "127.0.0.1", engine: "mariadb", port: 3306, database: "", via: "cipi on web1" },
+        { kind: "database", name: "PostgreSQL on web1", user: "postgres", host: "127.0.0.1", engine: "postgres", port: 5432, database: "postgres", via: "cipi on web1" },
+        { kind: "database", name: "Valkey on web1", user: "default", host: "127.0.0.1", engine: "redis", port: 6379, database: "0", via: "cipi on web1" },
+        { kind: "login", name: "root on web1", user: "root", host: "" },
+      ];
+  const linkState = (choices) => {
+    if (!link) fail("invalid", "The link was closed. Paste it again.");
+    opened();
+    const there = (one) => store.items.find((i) => !i.trashed_at && i.data.kind === one.kind && i.name === one.name && i.folder === "web1");
+    const left = {};
+    const rows = linked.map((one, n) => {
+      const key = `${one.kind}-${linked.filter((o, m) => m < n && o.kind === one.kind).length}`;
+      const old = there(one);
+      const needs = !old && one.via && left[one.via] ? one.via : null;
+      const taken = !old && !needs && (choices?.taken?.[key] ?? true);
+      if (one.kind === "ssh" && !old && !taken) left[one.name] = true;
+      return {
+        id: key, kind: one.kind, name: one.name, detail: one.host ? `${one.user}@${one.host}` : one.user, engine: one.engine ?? null, database: one.database || null,
+        through: one.via ?? null, action: old ? "nothing" : "add", changes: [], older: false, taken, needs, asks_key: one.kind === "ssh" && !old,
+      };
+    });
+    return {
+      kind: linkOfApp ? "app" : "server", name: linkOfApp ? "shop" : "web1", server: "web1", host: "203.0.113.7", domain: linkOfApp ? "shop.example.com" : "",
+      environment: linkOfApp ? "production" : "none", made_at: NOW - 2 * HOUR, folder: "web1", items: rows,
+      left_out: linkOfApp ? [{ name: "stats", reason: "Cipi does not keep the password of this database: it is in the settings of the app" }] : [],
+      api: linkOfApp ? null : { url: "https://panel.web1.example.com", name: "desktop-20261127-090000", expires: "2027-01-31" },
+    };
+  };
+  const applyLink = (choices) => {
+    const state = linkState(choices);
+    const made = {};
+    linked.forEach((one, n) => {
+      if (!state.items[n].taken) return;
+      const auth = choices.sign_in?.[state.items[n].id] ?? { method: "agent" };
+      const port = one.port ?? 22;
+      const data = {
+        ssh: { kind: "ssh", host: one.host, port, username: one.user, auth, jump_id: null, directory: "", startup_command: "", environment: choices.environment },
+        database: { kind: "database", engine: one.engine, host: one.host, port, username: one.user, password: "example", database: one.database, path: "", tls: "prefer", ssh_id: made[`ssh ${one.via}`] ?? null, read_only: false, environment: choices.environment },
+        login: { ...login(one.user, "example", "") },
+      }[one.kind];
+      made[`${one.kind} ${one.name}`] = save({ id: null, project_id: choices.project_id, folder: "web1", name: one.name, favorite: false, tags: [], notes: "", data });
+    });
+    const first = (kind) => store.items.find((i) => i.data.kind === kind && i.folder === "web1" && !i.trashed_at)?.id ?? null;
+    return { added: state.items.filter((i) => i.taken).length, updated: 0, ssh_id: first("ssh"), database_id: first("database") };
+  };
   const each = (list, change) => { for (const itemId of list) change(find(itemId)); };
   const opened = () => (status.state === "open" ? undefined : fail("locked", "The vault is locked."));
 
@@ -429,6 +489,32 @@
     browsers_remove: ({ id: pair }) => (Object.assign(browsers, { pairs: browsers.pairs.filter((p) => p.id !== pair) }), clone(browsers)),
     browsers_open: () => null,
     vault_save_settings: (args) => { Object.assign(settings, args.settings); return null; },
+    vault_link_arrived: () => { const now = arrived; arrived = null; return now; },
+    vault_link_check: ({ link: pasted }) => {
+      const text = pasted.replace(/\s+/g, "");
+      if (!text.includes("cipi://link/")) fail("invalid", "This is not a Cipi link. It starts with cipi://link/ and the server prints it: cipi link server, or cipi link app and the name of the app.");
+      if (!text.includes("cipi://link/1/")) fail("invalid", "This link was made by a newer Cipi. Update Cipi for desktop to open it.");
+      return null;
+    },
+    vault_link_open: ({ code: typed }) => {
+      if (typed.toUpperCase().replace(/[\s-]/g, "") !== LINK_CODE) fail("invalid", "This code does not open this link. The two are printed together: check that both are of the same one, and that the link was copied to its end.");
+      link = true;
+      return linkState();
+    },
+    vault_link_preview: ({ choices }) => linkState(choices),
+    vault_link_apply: ({ choices }) => applyLink(choices),
+    vault_link_close: () => { link = null; return null; },
+    vault_link_on_clipboard: () => Boolean(link) && shot.clipboard !== "other",
+    vault_link_clear_clipboard: () => null,
+    servers_add_linked: ({ name, production, unchecked }) => {
+      if (shot.linkedServer === "down" && !unchecked) fail("unreachable", "The server did not answer.");
+      const made = {
+        id: "link000001", name, url: "https://panel.web1.example.com", production, paused: false, from_cli: false, ip: "203.0.113.7", hostname: "web1", cipi: "6.4.0",
+        access_client_id: null, last_seen: NOW, last_error: null,
+      };
+      globalThis.__MOCK_SERVERS?.push(made);
+      return made;
+    },
     vault_import_open: ({ path }) => {
       const kind = path === "~/.ssh/config" ? "ssh" : shot.vaultImport || "bitwarden";
       importing = {

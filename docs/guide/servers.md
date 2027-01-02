@@ -25,6 +25,7 @@ Cipi asks the server how it is before it saves anything, so a wrong address or t
 - **Production** marks the server wherever it appears, so you notice before you change it.
 - **A narrower token** works too. What it may not do answers *Forbidden* when you try it.
 - **Behind Cloudflare Access**, open that section of the form and enter a service token.
+- **Have a [Cipi link](cipi-links.md) of the server**, made with `--api`? **Paste a link** adds it with its token, and its SSH and databases with it.
 - **Already using `cipi-cli`?** **Import from cipi-cli** brings its servers in. The two share names and tokens.
 
 The address must be `https://`, with a certificate your computer trusts. Only an API on this same computer may use `http://`.

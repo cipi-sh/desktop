@@ -13,6 +13,8 @@
 
 To go somewhere once, type its address in the search box of the list and press Enter. Its tab has **Save to the vault**, in case you come back.
 
+A server with Cipi can give you its connection in a [Cipi link](cipi-links.md): **Paste a Cipi link**.
+
 Servers you have in `~/.ssh/config` come in from **Import**, with their ports, users, keys and jump hosts.
 
 ### How it signs in

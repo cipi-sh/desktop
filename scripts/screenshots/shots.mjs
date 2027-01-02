@@ -51,6 +51,18 @@ export const SHOTS = [
   { name: "suite", route: "/suite" },
   { name: "server-app", route: "/servers/a1b2c3d4e5/apps/shop/deploy" },
   { name: "vault", route: "/vault/passwords", steps: async (page) => { await click(page, "Shop admin"); await page.mouse.move(900, 780); } },
+  {
+    name: "cipi-link",
+    route: "/ssh",
+    steps: async (page) => {
+      await click(page, "Paste a Cipi link");
+      await page.fill("#cipi-link-text", "cipi://link/1/example");
+      await page.fill("#cipi-link-code", "1X5FX-X1801-R0HEY-0AB0M-WWGMH");
+      await page.getByTestId("cipi-link-open").click();
+      await page.waitForSelector("[data-testid=cipi-link-preview]");
+      await page.waitForTimeout(500);
+    },
+  },
   { name: "passwords-browsers", route: "/vault/browsers", steps: (page) => page.waitForTimeout(900) },
   {
     name: "terminal",

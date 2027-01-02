@@ -39,6 +39,7 @@ New here? Start with [Getting started](guide/getting-started.md), or with
 ## Servers, connections and repositories
 
 - [Your servers](guide/servers.md): connect them, their apps, deploys, what runs where
+- [Cipi links](guide/cipi-links.md): a server or an app, with its SSH and its databases, in one link
 - [Providers](guide/providers.md): Cloudflare, Hetzner, AWS and 26 more
 - [The vault](guide/vault.md): passwords, one-time codes, projects, import and export
 - [Passwords in the browsers](guide/passwords-in-browsers.md): fill them in and keep them in Chrome, Edge, Brave, Firefox and others

@@ -5,7 +5,7 @@ also the text of its GitHub release, and its first sentences are what the app
 shows under *What's new*. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [3.1.0] - unreleased
+## [3.1.0] - 2027-01-02
 
 A site has a page of its own, so you can work on it without leaving Cipi: a wizard that
 sets it up, an editor with terminals and an assistant, its settings, and what is online.
